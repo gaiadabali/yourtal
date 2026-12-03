@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import { StagingBanner } from "./staging-banner";
-import { isStaging } from "./app-env";
+import { isStaging, showStagingBanner } from "./app-env";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -15,6 +15,25 @@ describe("staging posture", () => {
     expect(isStaging()).toBe(false);
     vi.stubEnv("APP_ENV", "staging");
     expect(isStaging()).toBe(true);
+  });
+
+  it("shows the banner on staging unless STAGING_BANNER switches it off", () => {
+    vi.stubEnv("APP_ENV", "staging");
+    vi.stubEnv("STAGING_BANNER", "");
+    expect(showStagingBanner()).toBe(true);
+    for (const off of ["off", "OFF", "0", "false"]) {
+      vi.stubEnv("STAGING_BANNER", off);
+      expect(showStagingBanner()).toBe(false);
+      expect(isStaging()).toBe(true); // noindex, demo sign-in etc. keep working
+    }
+    vi.stubEnv("STAGING_BANNER", "on");
+    expect(showStagingBanner()).toBe(true);
+  });
+
+  it("never shows the banner outside staging", () => {
+    vi.stubEnv("APP_ENV", "dev");
+    vi.stubEnv("STAGING_BANNER", "on");
+    expect(showStagingBanner()).toBe(false);
   });
 
   it("renders the banner in the document's language", () => {

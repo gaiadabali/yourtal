@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, JetBrains_Mono } from "next/font/google";
 import type { CSSProperties, ReactNode } from "react";
-import { isStaging } from "@/features/shell/app-env";
+import { isStaging, showStagingBanner } from "@/features/shell/app-env";
 import { StagingBanner } from "@/features/shell/staging-banner";
 
 import "./globals.css";
@@ -87,8 +87,12 @@ export function RootDocument({ lang, theme = "system", children }: RootDocumentP
       className={fontVariables}
       data-theme={theme === "system" ? undefined : theme}
     >
-      <body style={isStaging() ? ({ "--staging-banner-h": "2rem" } as CSSProperties) : undefined}>
-        {isStaging() ? <StagingBanner lang={lang} /> : null}
+      <body
+        style={
+          showStagingBanner() ? ({ "--staging-banner-h": "2rem" } as CSSProperties) : undefined
+        }
+      >
+        {showStagingBanner() ? <StagingBanner lang={lang} /> : null}
         {children}
       </body>
     </html>

@@ -126,6 +126,9 @@ jobs:
         # staging, not only run as it (2.3.g).
         env:
           APP_ENV: staging
+          # Hides only the visible banner; APP_ENV stays staging (noindex, simulated
+          # payments, demo sign-in). Baked at build time like the banner itself.
+          STAGING_BANNER: "off"
           # Canonical, OG and sitemap URLs are baked at build time too (2.3.h).
           # The repo variable moves them with the app's host (member.yourtal.gaiada.com, 2026-11).
           SITE_URL: ${{ vars.YOURTAL_APP_ORIGIN || 'https://yourtal.gaiada.com' }}

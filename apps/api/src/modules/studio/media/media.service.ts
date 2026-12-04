@@ -203,6 +203,8 @@ export class MediaService {
     const updated = await this.assets.markReady(assetId, {
       durationSeconds: input.durationSeconds,
       aspect: input.aspect,
+      width: input.width,
+      height: input.height,
       posterUrl: input.posterUrl,
       posterVariants: input.posterVariants,
       teaserUrl: input.teaserUrl,
@@ -220,6 +222,8 @@ export class MediaService {
       captionsUrl,
       // 13.9.b: submit needs these (campaigns_media_required_past_draft).
       aspect: input.aspect,
+      width: input.width,
+      height: input.height,
       estimatedBytes: input.renditionBytes.v540,
       durationSeconds: input.durationSeconds,
     });

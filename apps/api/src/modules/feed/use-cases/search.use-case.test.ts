@@ -39,6 +39,8 @@ function campaign(overrides: Partial<Campaign> = {}): Campaign {
     hlsUrl: "https://cdn.example.com/manifest.m3u8",
     captionsUrl: null,
     aspect: "9:16",
+    videoWidth: null,
+    videoHeight: null,
     estimatedBytes: 1_000_000,
     startsAt: new Date(Date.now() - 7 * 86_400_000).toISOString(),
     endsAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),

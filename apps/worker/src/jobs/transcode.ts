@@ -95,6 +95,8 @@ async function transcode(
     outputPath: teaserPath,
     startSeconds: Math.min(data.teaserStartSeconds, Math.max(0, probe.durationSeconds - 15)),
     aspect: probe.aspect,
+    width: probe.width,
+    height: probe.height,
   });
 
   const captionsPath = path.join(workDir, "captions.vtt");
@@ -121,6 +123,8 @@ async function transcode(
     status: "ready",
     durationSeconds: probe.durationSeconds,
     aspect: probe.aspect,
+    width: probe.width,
+    height: probe.height,
     // Absolute, per publicMediaUrl's own doc comment (F61-adjacent, 7.9.d):
     // a bare `/media/…` path fails campaignSchema's `z.url()` and crashes
     // mint-manifest-url.ts's `new URL(hlsUrl)`, so every campaign served by

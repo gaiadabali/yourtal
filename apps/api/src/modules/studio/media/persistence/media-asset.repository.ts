@@ -22,6 +22,9 @@ export interface CreateMediaAssetInput {
 export interface MarkReadyInput {
   readonly durationSeconds: number;
   readonly aspect: string;
+  /** The picture's display size; absent from a worker that predates it. */
+  readonly width?: number | undefined;
+  readonly height?: number | undefined;
   readonly posterUrl: string;
   /** 14.6.b: the poster sizes the worker uploaded; empty means only `posterUrl`. */
   readonly posterVariants: readonly PosterVariant[];
@@ -62,6 +65,8 @@ export interface MediaAssetRepository {
       hlsUrl: string;
       captionsUrl: string | null;
       aspect: string;
+      width?: number | undefined;
+      height?: number | undefined;
       /** The 540p rendition: what a viewer on the default quality downloads. */
       estimatedBytes: number;
       /** The video's real length; a long-form campaign takes it (13.3.b). */

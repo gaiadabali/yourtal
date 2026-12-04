@@ -46,7 +46,9 @@ const MAX_ESTIMATED_DATA_MB = 2_000;
 // narrowing.
 const MAX_QUESTION_COUNT = 5;
 const MAX_MERCHANT_NAME_LENGTH = 120;
-const ASPECT_RATIOS = ["16:9", "9:16"] as const;
+/** Landscape, portrait and square. `16:9` is any landscape shape, `9:16` any portrait one (see `videoBoxStyle`). */
+export const ASPECT_RATIOS = ["16:9", "9:16", "1:1"] as const;
+export const aspectRatioSchema = z.enum(ASPECT_RATIOS);
 
 export const campaignSchema = z
   .object({
@@ -89,7 +91,10 @@ export const campaignSchema = z
     hlsUrl: z.url(),
     /** A WebVTT track, or `null` until one is authored (3.5.b's CC toggle). */
     captionsUrl: z.url().nullable(),
-    aspect: z.enum(ASPECT_RATIOS),
+    aspect: aspectRatioSchema,
+    /** The picture's real pixel size, so the player draws the exact ratio (4:5, 4:3). `null` for a video encoded before this was kept: the `aspect` bucket is then the shape. */
+    videoWidth: z.number().int().positive().nullable().default(null),
+    videoHeight: z.number().int().positive().nullable().default(null),
     /** Byte-precise sibling of `estimatedDataMb`, for a data-cost estimate that does not round-trip through megabytes. */
     estimatedBytes: z.number().int().positive(),
     startsAt: z.iso.datetime(),

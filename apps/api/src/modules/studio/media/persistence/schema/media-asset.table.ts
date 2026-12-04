@@ -27,6 +27,8 @@ export const mediaAssets = studioPgSchema.table("media_assets", {
   teaserStartSeconds: integer("teaser_start_seconds").notNull().default(0),
   durationSeconds: integer("duration_seconds"),
   aspect: text("aspect"),
+  width: integer("width"),
+  height: integer("height"),
   posterUrl: text("poster_url"),
   // 14.6.b: the poster sizes actually uploaded; [] means only posterUrl.
   posterVariants: jsonb("poster_variants").notNull().$type<PosterVariant[]>().default([]),

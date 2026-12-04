@@ -217,8 +217,8 @@ describe("deleting one person", () => {
     expect(status["me_data"]).toEqual({ status: "erased", records: 10 });
     expect(status["account_security"]).toEqual({ status: "erased", records: 2 });
     expect(status["org_memberships"]).toEqual({ status: "erased", records: 2 });
-    // question_response + nonce + issue + coverage + session.
-    expect(status["watch_sessions"]).toEqual({ status: "erased", records: 5 });
+    // question_response + quiz_attempt + nonce + issue + coverage + session.
+    expect(status["watch_sessions"]).toEqual({ status: "erased", records: 6 });
 
     const after = await rowsFor(subject);
     for (const [table, n] of Object.entries(after)) expect(n, table).toBe(0);

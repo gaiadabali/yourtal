@@ -271,7 +271,7 @@ export const CONTRACT_COMPONENTS: readonly ContractComponent[] = [
   {
     id: "CampaignScoringRule",
     schema: campaignScoringRuleSchema,
-    description: "Whether the reward is completion-only or completion plus an accuracy bonus.",
+    description: "How the reward is scored: completion only, completion plus a perfect-score bonus, or a share per correct answer (per_question).",
     crossFieldRules: [],
   },
   {

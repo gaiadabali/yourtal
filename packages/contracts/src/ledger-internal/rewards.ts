@@ -79,6 +79,58 @@ export const grantRewardRequestSchema = z.object({
 export type GrantRewardRequest = z.infer<typeof grantRewardRequestSchema>;
 
 /**
+ * apps/api's signed attestation of one scored retry (owner decision
+ * 2026-12-04). Signed with the same key as a completion but a different
+ * canonical prefix (`v2-topup`), so neither can stand in for the other.
+ */
+export const topUpAttestationSchema = z.object({
+  attemptId: z.uuid(),
+  sessionId: z.string().min(1),
+  termsVersion: z.number().int().min(1),
+  /** RFC3339 in whole seconds, UTC. */
+  submittedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
+  asked: z.number().int().min(1),
+  correct: z.number().int().min(0),
+  signature: z.string().regex(/^[0-9a-f]{64}$/),
+});
+export type TopUpAttestation = z.infer<typeof topUpAttestationSchema>;
+
+/**
+ * A retry that beat the viewer's best score. The ledger, not the caller,
+ * works out the points: the share of the new score minus what its per-viewer
+ * running total (`ledger.campaign_earning`) already paid, under a row lock,
+ * so concurrent or repeated retries can never pay the same points twice.
+ */
+export const grantTopUpRequestSchema = z.object({
+  campaignId: z.uuid(),
+  userId: z.uuid(),
+  region: regionSchema,
+  trustTier: trustTierSchema,
+  /** `watch-topup:{attemptId}`: a replay answers the first result. */
+  idempotencyKey: z.string().min(1),
+  /** The retry reserve hold placed after the first grant, when one is live. */
+  holdId: z.string().min(1).optional(),
+  attestation: topUpAttestationSchema,
+  ageBand: ageBandSchema.optional(),
+});
+export type GrantTopUpRequest = z.infer<typeof grantTopUpRequestSchema>;
+
+export const topUpSchema = z.object({
+  /** null when the score did not beat the best already paid: nothing was granted. */
+  grantId: z.string().min(1).nullable(),
+  userId: z.uuid(),
+  region: regionSchema,
+  /** Added by this retry; 0 with no grant. */
+  points: pointsSchema,
+  /** The running total after this retry. */
+  bestCorrect: z.number().int().min(0),
+  paidPoints: pointsSchema,
+  maxPoints: pointsSchema,
+  unlockAt: z.iso.datetime().nullable(),
+});
+export type TopUp = z.infer<typeof topUpSchema>;
+
+/**
  * `streak` and `goodwill` grants are marketing-funded. From F127 (docs/27) a
  * `receipt` grant is paid from the partner's receipt package, so it names the
  * partner: `partnerId` is optional on the type (the other kinds send none) but

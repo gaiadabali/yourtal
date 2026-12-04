@@ -1,0 +1,3018 @@
+{
+ "//": "Shared by reward-for-completion.test.ts and services/ledger terms_points_test.go: both sides must compute exactly these numbers.",
+ "completion": [
+  {
+   "rule": "base_only",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 0,
+   "asked": 0,
+   "correct": 0,
+   "points": 100
+  },
+  {
+   "rule": "base_only",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 0,
+   "points": 100
+  },
+  {
+   "rule": "base_only",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 1,
+   "points": 100
+  },
+  {
+   "rule": "base_only",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 2,
+   "points": 100
+  },
+  {
+   "rule": "base_only",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 3,
+   "points": 100
+  },
+  {
+   "rule": "base_plus_accuracy_bonus",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 30,
+   "asked": 0,
+   "correct": 0,
+   "points": 100
+  },
+  {
+   "rule": "base_plus_accuracy_bonus",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 30,
+   "asked": 3,
+   "correct": 0,
+   "points": 100
+  },
+  {
+   "rule": "base_plus_accuracy_bonus",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 30,
+   "asked": 3,
+   "correct": 1,
+   "points": 100
+  },
+  {
+   "rule": "base_plus_accuracy_bonus",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 30,
+   "asked": 3,
+   "correct": 2,
+   "points": 100
+  },
+  {
+   "rule": "base_plus_accuracy_bonus",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 30,
+   "asked": 3,
+   "correct": 3,
+   "points": 130
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 3,
+   "correct": 1,
+   "points": 33
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 3,
+   "correct": 2,
+   "points": 66
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 3,
+   "correct": 3,
+   "points": 140
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 5,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 5,
+   "correct": 1,
+   "points": 20
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 5,
+   "correct": 2,
+   "points": 40
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 5,
+   "correct": 3,
+   "points": 60
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 5,
+   "correct": 4,
+   "points": 80
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 5,
+   "correct": 5,
+   "points": 140
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 7,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 7,
+   "correct": 1,
+   "points": 14
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 7,
+   "correct": 2,
+   "points": 28
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 7,
+   "correct": 3,
+   "points": 42
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 7,
+   "correct": 4,
+   "points": 57
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 7,
+   "correct": 5,
+   "points": 71
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 7,
+   "correct": 6,
+   "points": 85
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 7,
+   "correct": 7,
+   "points": 140
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 1,
+   "points": 10
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 2,
+   "points": 20
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 3,
+   "points": 30
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 4,
+   "points": 40
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 5,
+   "points": 50
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 6,
+   "points": 60
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 7,
+   "points": 70
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 8,
+   "points": 80
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 9,
+   "points": 90
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 100,
+   "accuracyBonusPoints": 40,
+   "asked": 10,
+   "correct": 10,
+   "points": 140
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 1,
+   "points": 166
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 2,
+   "points": 333
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 3,
+   "points": 500
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 1,
+   "points": 100
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 2,
+   "points": 200
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 3,
+   "points": 300
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 4,
+   "points": 400
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 5,
+   "points": 500
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 1,
+   "points": 71
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 2,
+   "points": 142
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 3,
+   "points": 214
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 4,
+   "points": 285
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 5,
+   "points": 357
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 6,
+   "points": 428
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 7,
+   "points": 500
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 1,
+   "points": 50
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 2,
+   "points": 100
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 3,
+   "points": 150
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 4,
+   "points": 200
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 5,
+   "points": 250
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 6,
+   "points": 300
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 7,
+   "points": 350
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 8,
+   "points": 400
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 9,
+   "points": 450
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 500,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 10,
+   "points": 500
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 3,
+   "correct": 1,
+   "points": 2
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 3,
+   "correct": 2,
+   "points": 4
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 3,
+   "correct": 3,
+   "points": 9
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 5,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 5,
+   "correct": 1,
+   "points": 1
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 5,
+   "correct": 2,
+   "points": 2
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 5,
+   "correct": 3,
+   "points": 4
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 5,
+   "correct": 4,
+   "points": 5
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 5,
+   "correct": 5,
+   "points": 9
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 7,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 7,
+   "correct": 1,
+   "points": 1
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 7,
+   "correct": 2,
+   "points": 2
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 7,
+   "correct": 3,
+   "points": 3
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 7,
+   "correct": 4,
+   "points": 4
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 7,
+   "correct": 5,
+   "points": 5
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 7,
+   "correct": 6,
+   "points": 6
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 7,
+   "correct": 7,
+   "points": 9
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 2,
+   "points": 1
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 3,
+   "points": 2
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 4,
+   "points": 2
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 5,
+   "points": 3
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 6,
+   "points": 4
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 7,
+   "points": 4
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 8,
+   "points": 5
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 9,
+   "points": 6
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 7,
+   "accuracyBonusPoints": 2,
+   "asked": 10,
+   "correct": 10,
+   "points": 9
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 3,
+   "correct": 3,
+   "points": 1
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 5,
+   "correct": 5,
+   "points": 1
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 6,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 7,
+   "correct": 7,
+   "points": 1
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 6,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 7,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 8,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 9,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 1,
+   "accuracyBonusPoints": 0,
+   "asked": 10,
+   "correct": 10,
+   "points": 1
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 3,
+   "correct": 1,
+   "points": 333333
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 3,
+   "correct": 2,
+   "points": 666666
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 3,
+   "correct": 3,
+   "points": 1399998
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 5,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 5,
+   "correct": 1,
+   "points": 199999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 5,
+   "correct": 2,
+   "points": 399999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 5,
+   "correct": 3,
+   "points": 599999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 5,
+   "correct": 4,
+   "points": 799999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 5,
+   "correct": 5,
+   "points": 1399998
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 7,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 7,
+   "correct": 1,
+   "points": 142857
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 7,
+   "correct": 2,
+   "points": 285714
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 7,
+   "correct": 3,
+   "points": 428571
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 7,
+   "correct": 4,
+   "points": 571428
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 7,
+   "correct": 5,
+   "points": 714285
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 7,
+   "correct": 6,
+   "points": 857142
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 7,
+   "correct": 7,
+   "points": 1399998
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 1,
+   "points": 99999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 2,
+   "points": 199999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 3,
+   "points": 299999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 4,
+   "points": 399999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 5,
+   "points": 499999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 6,
+   "points": 599999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 7,
+   "points": 699999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 8,
+   "points": 799999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 9,
+   "points": 899999
+  },
+  {
+   "rule": "per_question",
+   "rewardPoints": 999999,
+   "accuracyBonusPoints": 399999,
+   "asked": 10,
+   "correct": 10,
+   "points": 1399998
+  }
+ ],
+ "topUp": [
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 0,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 0,
+   "correct": 1,
+   "points": 33
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 0,
+   "correct": 2,
+   "points": 66
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 0,
+   "correct": 3,
+   "points": 100
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 1,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 1,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 1,
+   "correct": 2,
+   "points": 33
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 1,
+   "correct": 3,
+   "points": 67
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 2,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 2,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 2,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 2,
+   "correct": 3,
+   "points": 34
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 3,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 3,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 3,
+   "priorBestCorrect": 3,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 0,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 0,
+   "correct": 1,
+   "points": 20
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 0,
+   "correct": 2,
+   "points": 40
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 0,
+   "correct": 3,
+   "points": 60
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 0,
+   "correct": 4,
+   "points": 80
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 0,
+   "correct": 5,
+   "points": 100
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 1,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 1,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 1,
+   "correct": 2,
+   "points": 20
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 1,
+   "correct": 3,
+   "points": 40
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 1,
+   "correct": 4,
+   "points": 60
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 1,
+   "correct": 5,
+   "points": 80
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 2,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 2,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 2,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 2,
+   "correct": 3,
+   "points": 20
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 2,
+   "correct": 4,
+   "points": 40
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 2,
+   "correct": 5,
+   "points": 60
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 3,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 3,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 3,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 3,
+   "correct": 4,
+   "points": 20
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 3,
+   "correct": 5,
+   "points": 40
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 4,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 4,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 4,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 4,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 4,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 4,
+   "correct": 5,
+   "points": 20
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 5,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 5,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 5,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 5,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 5,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 100,
+   "questionCount": 5,
+   "priorBestCorrect": 5,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 0,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 0,
+   "correct": 1,
+   "points": 2
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 0,
+   "correct": 2,
+   "points": 4
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 0,
+   "correct": 3,
+   "points": 7
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 1,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 1,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 1,
+   "correct": 2,
+   "points": 2
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 1,
+   "correct": 3,
+   "points": 5
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 2,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 2,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 2,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 2,
+   "correct": 3,
+   "points": 3
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 3,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 3,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 7,
+   "questionCount": 3,
+   "priorBestCorrect": 3,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 0,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 0,
+   "correct": 1,
+   "points": 142
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 0,
+   "correct": 2,
+   "points": 285
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 0,
+   "correct": 3,
+   "points": 428
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 0,
+   "correct": 4,
+   "points": 571
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 0,
+   "correct": 5,
+   "points": 714
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 0,
+   "correct": 6,
+   "points": 857
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 0,
+   "correct": 7,
+   "points": 1000
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 1,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 1,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 1,
+   "correct": 2,
+   "points": 143
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 1,
+   "correct": 3,
+   "points": 286
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 1,
+   "correct": 4,
+   "points": 429
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 1,
+   "correct": 5,
+   "points": 572
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 1,
+   "correct": 6,
+   "points": 715
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 1,
+   "correct": 7,
+   "points": 858
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 2,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 2,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 2,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 2,
+   "correct": 3,
+   "points": 143
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 2,
+   "correct": 4,
+   "points": 286
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 2,
+   "correct": 5,
+   "points": 429
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 2,
+   "correct": 6,
+   "points": 572
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 2,
+   "correct": 7,
+   "points": 715
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 3,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 3,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 3,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 3,
+   "correct": 4,
+   "points": 143
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 3,
+   "correct": 5,
+   "points": 286
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 3,
+   "correct": 6,
+   "points": 429
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 3,
+   "correct": 7,
+   "points": 572
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 4,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 4,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 4,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 4,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 4,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 4,
+   "correct": 5,
+   "points": 143
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 4,
+   "correct": 6,
+   "points": 286
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 4,
+   "correct": 7,
+   "points": 429
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 5,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 5,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 5,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 5,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 5,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 5,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 5,
+   "correct": 6,
+   "points": 143
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 5,
+   "correct": 7,
+   "points": 286
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 6,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 6,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 6,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 6,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 6,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 6,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 6,
+   "correct": 6,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 6,
+   "correct": 7,
+   "points": 143
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 7,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 7,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 7,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 7,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 7,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 7,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 7,
+   "correct": 6,
+   "points": 0
+  },
+  {
+   "rewardPoints": 1000,
+   "questionCount": 7,
+   "priorBestCorrect": 7,
+   "correct": 7,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 1,
+   "points": 99999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 2,
+   "points": 199999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 3,
+   "points": 299999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 4,
+   "points": 399999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 5,
+   "points": 499999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 6,
+   "points": 599999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 7,
+   "points": 699999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 8,
+   "points": 799999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 9,
+   "points": 899999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 0,
+   "correct": 10,
+   "points": 999999
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 2,
+   "points": 100000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 3,
+   "points": 200000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 4,
+   "points": 300000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 5,
+   "points": 400000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 6,
+   "points": 500000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 7,
+   "points": 600000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 8,
+   "points": 700000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 9,
+   "points": 800000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 1,
+   "correct": 10,
+   "points": 900000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 3,
+   "points": 100000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 4,
+   "points": 200000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 5,
+   "points": 300000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 6,
+   "points": 400000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 7,
+   "points": 500000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 8,
+   "points": 600000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 9,
+   "points": 700000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 2,
+   "correct": 10,
+   "points": 800000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 4,
+   "points": 100000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 5,
+   "points": 200000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 6,
+   "points": 300000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 7,
+   "points": 400000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 8,
+   "points": 500000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 9,
+   "points": 600000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 3,
+   "correct": 10,
+   "points": 700000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 5,
+   "points": 100000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 6,
+   "points": 200000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 7,
+   "points": 300000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 8,
+   "points": 400000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 9,
+   "points": 500000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 4,
+   "correct": 10,
+   "points": 600000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 6,
+   "points": 100000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 7,
+   "points": 200000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 8,
+   "points": 300000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 9,
+   "points": 400000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 5,
+   "correct": 10,
+   "points": 500000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 6,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 7,
+   "points": 100000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 8,
+   "points": 200000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 9,
+   "points": 300000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 6,
+   "correct": 10,
+   "points": 400000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 6,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 7,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 8,
+   "points": 100000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 9,
+   "points": 200000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 7,
+   "correct": 10,
+   "points": 300000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 6,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 7,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 8,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 9,
+   "points": 100000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 8,
+   "correct": 10,
+   "points": 200000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 6,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 7,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 8,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 9,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 9,
+   "correct": 10,
+   "points": 100000
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 0,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 1,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 2,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 3,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 4,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 5,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 6,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 7,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 8,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 9,
+   "points": 0
+  },
+  {
+   "rewardPoints": 999999,
+   "questionCount": 10,
+   "priorBestCorrect": 10,
+   "correct": 10,
+   "points": 0
+  }
+ ]
+}

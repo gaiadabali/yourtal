@@ -4,6 +4,7 @@ import type { DomainHandler, HandlerRegistry } from "@yourtal/consent/dsar-orche
 import { meHandlers } from "./dsar-me-handlers";
 import { type ProcessorCustomerDeleter, paymentHandlers } from "./dsar-payment-handlers";
 import { eraseSpambank } from "./dsar-spambank-handlers";
+import { type AvatarContactReleaser, eraseAvatar } from "./dsar-avatar-handlers";
 
 /**
  * The deletion handlers for domains this database actually holds. YT-0036.
@@ -339,6 +340,8 @@ export function postgresHandlers(
     readonly deleteAtProcessor?: ProcessorCustomerDeleter;
     /** The environment's receivers; `[]` is production's. Without it the domain stays unhandled. */
     readonly receivers?: readonly EventReceiver[];
+    /** Releases an avatar's phone or P.O. Box at its provider; without it a row holding one fails. */
+    readonly releaseAvatarContact?: AvatarContactReleaser;
   } = {},
 ): HandlerRegistry {
   return {
@@ -354,6 +357,8 @@ export function postgresHandlers(
     // Spambank (BUILD.md 4.11): the mailbox row goes `erasing` and its name is retired; the worker
     // destroys the mail account.
     spambank: eraseSpambank(pool),
+    // The avatar: contacts released at their provider, then the row goes and the name is freed.
+    avatar: eraseAvatar(pool, options.releaseAvatarContact),
     // 1.20: me.*, account-security tokens, org memberships and watch sessions.
     ...meHandlers(pool),
     // 5.1.d, 5.1.h: a bidder's saved card, here and at the processor. Without a deleter the

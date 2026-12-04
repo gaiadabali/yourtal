@@ -411,6 +411,28 @@
       }
     }
   },
+  "reportsQuiz": {
+    "title": "How people answered",
+    "headline": "{first}% got it right first time, {best}% after another go.",
+    "headlineFirstOnly": "{first}% got it right first time.",
+    "headlineEmpty": "Not enough answers yet to show how people did.",
+    "firstAttempt": "Right first time",
+    "bestAttempt": "Right after another go",
+    "attemptsPerPerson": "Goes per person",
+    "retriedShare": "Had another go",
+    "hiddenValue": "Too few to show",
+    "funnel": {
+      "caption": "How many people reached each question, answered it and got it right on their first go",
+      "questionHeader": "Question",
+      "reachedHeader": "Reached",
+      "attemptedHeader": "Answered",
+      "correctHeader": "Right",
+      "timeHeader": "Average time to answer",
+      "question": "Question {number}",
+      "seconds": "{value} s",
+      "empty": "No question results yet."
+    }
+  },
   "reports": {
     "metrics": {
       "title": "Campaign performance",

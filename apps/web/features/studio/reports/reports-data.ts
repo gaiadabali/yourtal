@@ -107,6 +107,11 @@ const mockReportsDataSource: ReportsDataSource = {
       completionRate: 860 / 1_240,
       averageWatchTimeSeconds: 96,
       questionAccuracy: 0.78,
+      firstAttemptAccuracy: 0.78,
+      bestAttemptAccuracy: 0.91,
+      attemptsPerPerson: 1.4,
+      retriedShare: 0.4,
+      questionFunnel: [],
       pointsSpent: toPoints(42_000),
       merchantVouchersRedeemed: 37,
       // 11.2.d: a plausible-looking number, same reasoning as the rest of

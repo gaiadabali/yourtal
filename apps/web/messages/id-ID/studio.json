@@ -411,6 +411,28 @@
       }
     }
   },
+  "reportsQuiz": {
+    "title": "Hasil jawaban",
+    "headline": "{first}% menjawab benar di percobaan pertama, {best}% setelah mencoba lagi.",
+    "headlineFirstOnly": "{first}% menjawab benar di percobaan pertama.",
+    "headlineEmpty": "Jawaban yang masuk belum cukup untuk menampilkan hasilnya.",
+    "firstAttempt": "Benar di percobaan pertama",
+    "bestAttempt": "Benar setelah mencoba lagi",
+    "attemptsPerPerson": "Percobaan per orang",
+    "retriedShare": "Yang mencoba lagi",
+    "hiddenValue": "Belum cukup untuk ditampilkan",
+    "funnel": {
+      "caption": "Jumlah orang yang sampai ke tiap pertanyaan, menjawabnya, dan menjawab benar di percobaan pertama",
+      "questionHeader": "Pertanyaan",
+      "reachedHeader": "Sampai",
+      "attemptedHeader": "Menjawab",
+      "correctHeader": "Benar",
+      "timeHeader": "Rata-rata waktu menjawab",
+      "question": "Pertanyaan {number}",
+      "seconds": "{value} dtk",
+      "empty": "Belum ada hasil pertanyaan."
+    }
+  },
   "reports": {
     "metrics": {
       "title": "Performa kampanye",

@@ -13,6 +13,7 @@ import { ReportsCampaignFilter } from "./reports-campaign-filter";
 import { ReportsCampaignMetricsPanel } from "./reports-campaign-metrics-panel";
 import { ReportsCampaignOverviewTable } from "./reports-campaign-overview-table";
 import { ReportsProvenanceLegend } from "./reports-provenance-legend";
+import { ReportsQuizPanel } from "./reports-quiz-panel";
 import { ReportsQuestionBankPanel } from "./reports-question-bank-panel";
 import { ReportsRedemptionLedgerPanel } from "./reports-redemption-ledger-panel";
 import { ReportsUnavailablePanel } from "./reports-unavailable-panel";
@@ -147,6 +148,10 @@ export function ReportsScreen({
 
       {isAdvertiser && campaignsVisible ? (
         <ReportsCampaignMetricsPanel report={campaignReport} locale={locale} />
+      ) : null}
+
+      {isAdvertiser && campaignsVisible && campaignReport?.suppressed === false ? (
+        <ReportsQuizPanel report={campaignReport} locale={locale} />
       ) : null}
 
       {isAdvertiser && campaignsVisible ? (

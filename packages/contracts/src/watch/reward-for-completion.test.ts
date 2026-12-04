@@ -39,7 +39,11 @@ describe("pointsForCompletion", () => {
   });
 
   it("per_question pays each correct answer its share, and the first-attempt bonus only for a perfect first attempt", () => {
-    const terms = { rewardPoints: 100, accuracyBonusPoints: 40, scoringRule: "per_question" as const };
+    const terms = {
+      rewardPoints: 100,
+      accuracyBonusPoints: 40,
+      scoringRule: "per_question" as const,
+    };
     expect(pointsForCompletion(terms, 5, 0)).toBe(0);
     expect(pointsForCompletion(terms, 5, 3)).toBe(60);
     expect(pointsForCompletion(terms, 3, 1)).toBe(33);

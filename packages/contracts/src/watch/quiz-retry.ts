@@ -14,12 +14,25 @@ import { presentedQuestionSchema } from "../question/presented-question";
 export const quizRetryPolicySchema = z.object({
   enabled: z.boolean(),
   /** How long after the first completion retries stay open, and how long the top-up reserve is held. */
-  retryWindowHours: z.number().int().min(1).max(24 * 90),
+  retryWindowHours: z
+    .number()
+    .int()
+    .min(1)
+    .max(24 * 90),
   /**
    * Wait before retry n+1, indexed by retries already taken; the last value
    * repeats. Default 0, 0, 30 s, 2 min, 10 min.
    */
-  cooldownSeconds: z.array(z.number().int().min(0).max(7 * 24 * 3600)).min(1).max(20),
+  cooldownSeconds: z
+    .array(
+      z
+        .number()
+        .int()
+        .min(0)
+        .max(7 * 24 * 3600),
+    )
+    .min(1)
+    .max(20),
   /** Retries one person may start in a rolling 24 hours, across all campaigns. */
   dailyRetryCap: z.number().int().min(1).max(1000),
   /** After this many failed retries in a row, the video must be watched again first. */

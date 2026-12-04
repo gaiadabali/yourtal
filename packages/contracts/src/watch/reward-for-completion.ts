@@ -29,7 +29,11 @@ export interface RewardTerms {
  * `0..N`, so `share(N) = R` and nothing above R is ever owed. No questions
  * means nothing to divide the reward over, and pays 0.
  */
-export function questionShare(rewardPoints: number, questionCount: number, correct: number): number {
+export function questionShare(
+  rewardPoints: number,
+  questionCount: number,
+  correct: number,
+): number {
   if (questionCount <= 0 || rewardPoints <= 0) return 0;
   const k = Math.min(Math.max(0, Math.trunc(correct)), questionCount);
   const product = rewardPoints * k;

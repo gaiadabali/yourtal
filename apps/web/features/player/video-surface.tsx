@@ -5,6 +5,7 @@ import * as React from "react";
 import { Captions, CaptionsOff } from "lucide-react";
 import { Button } from "@yourtal/ui/button";
 import { cn } from "@yourtal/ui/cn";
+import { VIDEO_BOX_CLASS, videoBoxStyle, type VideoShape } from "./video-box";
 import { isCellularConnection, readNavigatorConnection } from "./network-connection";
 import {
   MAX_AUTO_HEIGHT,
@@ -55,6 +56,8 @@ export interface VideoSurfaceProps {
    * caller's own selector (e.g. a `QualitySelector`-like control) drives.
    */
   quality?: VideoSurfaceQualityId;
+  /** The video's shape (campaign `aspect` and picture size); landscape 16:9 when omitted. */
+  shape?: VideoShape;
   className?: string;
 }
 
@@ -76,6 +79,7 @@ export function VideoSurface({
   errorBody,
   retryLabel,
   quality,
+  shape,
   className,
 }: VideoSurfaceProps) {
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
@@ -114,7 +118,10 @@ export function VideoSurface({
   );
 
   return (
-    <div className={cn("relative aspect-video w-full overflow-hidden rounded-lg bg-fg", className)}>
+    <div
+      className={cn(VIDEO_BOX_CLASS, className)}
+      style={videoBoxStyle(shape ?? { aspect: "16:9" })}
+    >
       {/*
         No native `controls`: play/pause/seek chrome is composed around this
         primitive by its caller (the future watch page), the same split
@@ -125,7 +132,7 @@ export function VideoSurface({
       <video
         key={attempt}
         ref={videoRef}
-        className="h-full w-full"
+        className="h-full w-full object-contain"
         poster={poster}
         src={nativeHls ? src : undefined}
         playsInline

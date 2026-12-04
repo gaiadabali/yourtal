@@ -7,6 +7,7 @@ import { Badge } from "@yourtal/ui/badge";
 import { Button } from "@yourtal/ui/button";
 import { ChannelAvatar } from "@yourtal/ui/channel-avatar";
 import { VerticalFeedVideo } from "@yourtal/ui/vertical-feed/video";
+import { posterFitForShortsFrame } from "@/features/player/video-box";
 import { POSTER_SIZES, posterCardProps } from "./poster-srcset";
 import { earnsInFeed, feedTermsLine, type FeedLocale } from "./feed-terms";
 import { FeedItemActions } from "./feed-item-actions";
@@ -62,6 +63,7 @@ export function FeedItem({
         {...posterCardProps(item.posterVariants, POSTER_SIZES.shorts)}
         posterPriority={priority}
         posterAlt=""
+        posterFit={posterFitForShortsFrame(item)}
         label={item.title}
         playLabel={t("item.play", { title: item.title })}
         pauseLabel={t("item.pause", { title: item.title })}

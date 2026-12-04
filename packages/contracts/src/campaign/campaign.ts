@@ -93,8 +93,8 @@ export const campaignSchema = z
     captionsUrl: z.url().nullable(),
     aspect: aspectRatioSchema,
     /** The picture's real pixel size, so the player draws the exact ratio (4:5, 4:3). `null` for a video encoded before this was kept: the `aspect` bucket is then the shape. */
-    videoWidth: z.number().int().positive().nullable().default(null),
-    videoHeight: z.number().int().positive().nullable().default(null),
+    videoWidth: z.number().int().positive().nullable().optional(),
+    videoHeight: z.number().int().positive().nullable().optional(),
     /** Byte-precise sibling of `estimatedDataMb`, for a data-cost estimate that does not round-trip through megabytes. */
     estimatedBytes: z.number().int().positive(),
     startsAt: z.iso.datetime(),

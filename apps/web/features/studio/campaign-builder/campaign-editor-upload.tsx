@@ -41,6 +41,7 @@ export function CampaignEditorUpload({
 }: CampaignEditorUploadProps) {
   const t = useTranslations("studio");
   const inputId = useId();
+  const guidanceId = useId();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -111,6 +112,7 @@ export function CampaignEditorUpload({
         id={inputId}
         type="file"
         accept="video/*"
+        aria-describedby={guidanceId}
         disabled={disabled || video.status === "uploading" || video.status === "processing"}
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -120,6 +122,9 @@ export function CampaignEditorUpload({
         }}
         className="text-sm font-sans text-fg file:mr-3 file:rounded-md file:border file:border-border file:bg-surface-raised file:px-3 file:py-1.5 file:text-sm file:font-sans file:text-fg"
       />
+      <p id={guidanceId} className="text-xs font-sans text-fg-muted">
+        {t("campaignBuilder.upload.shapeGuidance")}
+      </p>
       <p className="text-xs font-sans text-fg-muted">{statusLabel[video.status]}</p>
       {video.status === "uploading" || video.status === "processing" ? (
         // Native <progress>, not `@yourtal/ui/progress` (`@radix-ui/react-progress`)

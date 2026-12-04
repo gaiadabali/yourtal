@@ -3,13 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { PresentedQuestion } from "@yourtal/contracts/question/presented-question";
+import { VIDEO_BOX_CLASS } from "./video-box";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 /** Past the server's 700 ms minimum read time, so a skip is not flagged as implausible timing. */
 const SKIP_AFTER_MS = 800;
 
-/** The video box. Only ~220px tall on a phone, which is why a question sits under it there. */
-export const PLAYER_BOX_CLASS = "relative aspect-video w-full overflow-hidden rounded-lg bg-fg";
+/**
+ * The video box. A landscape one is only ~220px tall on a phone, which is why a
+ * question sits under it there. Its shape comes from `videoBoxStyle` (the
+ * campaign's own aspect), never from this class.
+ */
+export const PLAYER_BOX_CLASS = VIDEO_BOX_CLASS;
 
 /**
  * The video box and its question as one unit: the question covers the box from
@@ -134,7 +139,7 @@ export function CheckpointOverlay({
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkpoint-prompt"
-      className="z-20 flex flex-col gap-3 rounded-lg bg-fg p-4 text-canvas focus-visible:outline-none sm:absolute sm:inset-0 sm:bg-fg/90 sm:p-6"
+      className="z-20 flex flex-col gap-3 rounded-lg bg-fg p-4 text-canvas focus-visible:outline-none sm:absolute sm:inset-0 sm:overflow-y-auto sm:bg-fg/90 sm:p-6"
     >
       <div className="flex shrink-0 items-center justify-between gap-3 text-sm font-sans">
         <span>{t("checkpoint.progress", { current: questionNumber, total: totalQuestions })}</span>

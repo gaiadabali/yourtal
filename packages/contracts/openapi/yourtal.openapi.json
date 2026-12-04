@@ -33433,7 +33433,6 @@
             ]
           },
           "videoWidth": {
-            "default": null,
             "anyOf": [
               {
                 "type": "integer",
@@ -33447,7 +33446,6 @@
             ]
           },
           "videoHeight": {
-            "default": null,
             "anyOf": [
               {
                 "type": "integer",
@@ -33515,8 +33513,6 @@
           "hlsUrl",
           "captionsUrl",
           "aspect",
-          "videoWidth",
-          "videoHeight",
           "estimatedBytes",
           "startsAt",
           "endsAt",
@@ -35013,7 +35009,6 @@
             "format": "uri"
           },
           "aspect": {
-            "default": "16:9",
             "type": "string",
             "enum": [
               "16:9",
@@ -35022,7 +35017,6 @@
             ]
           },
           "videoWidth": {
-            "default": null,
             "anyOf": [
               {
                 "type": "integer",
@@ -35036,7 +35030,6 @@
             ]
           },
           "videoHeight": {
-            "default": null,
             "anyOf": [
               {
                 "type": "integer",
@@ -35157,9 +35150,6 @@
           "posterUrl",
           "posterVariants",
           "teaserUrl",
-          "aspect",
-          "videoWidth",
-          "videoHeight",
           "durationSeconds",
           "rewardPoints",
           "kind",

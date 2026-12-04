@@ -58,10 +58,10 @@ export const feedItemSchema = z.object({
   /** 14.6.b: the same poster at other sizes, for `srcset`. `posterUrl` is the fallback. */
   posterVariants: posterVariantsSchema,
   teaserUrl: z.url(),
-  /** The card's shape; `16:9` for an older server that sends none. */
-  aspect: aspectRatioSchema.default("16:9"),
-  videoWidth: z.number().int().positive().nullable().default(null),
-  videoHeight: z.number().int().positive().nullable().default(null),
+  /** The card's shape; absent from an older server, which clients read as `16:9`. */
+  aspect: aspectRatioSchema.optional(),
+  videoWidth: z.number().int().positive().nullable().optional(),
+  videoHeight: z.number().int().positive().nullable().optional(),
   durationSeconds: z.number().int().positive(),
   rewardPoints: pointsSchema,
   /** 11.4.a's honest terms line (F78): quick campaigns earn in the feed (F15). */

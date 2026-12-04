@@ -7,6 +7,7 @@ import type { VoucherInternalClient } from "../../../shared/voucher-client/vouch
 import type { CampaignReportRepository } from "../persistence/campaign-report.repository";
 import type { GetCampaignReportError } from "../reports.errors";
 import { COHORT_FLOOR, TEEN_COHORT_FLOOR } from "../cohort-floor";
+import { buildQuestionFunnel, deriveAttemptMetrics } from "../quiz-metrics";
 import { wrapPersistence } from "../wrap-reports";
 
 /**
@@ -47,7 +48,13 @@ export function getCampaignReport(
           });
         }
 
-        return wrapPersistence(repo.questionAggregates(campaignId)).andThen((questions) =>
+        return wrapPersistence(
+          Promise.all([
+            repo.questionAggregates(campaignId),
+            repo.attemptAggregates(campaignId),
+            repo.questionPositionStats(campaignId),
+          ]),
+        ).andThen(([questions, attempts, positions]) =>
           ledger
             .campaignSpend(campaignId)
             .mapErr((error): GetCampaignReportError => ({
@@ -73,6 +80,8 @@ export function getCampaignReport(
                   averageWatchTimeSeconds: sessions.averageWatchTimeSeconds,
                   questionAccuracy:
                     questions === null ? null : questions.timesCorrect / questions.timesAsked,
+                  ...deriveAttemptMetrics(attempts, floor),
+                  questionFunnel: buildQuestionFunnel(positions, floor),
                   pointsSpent: toPoints(spend.grantedPoints),
                   merchantVouchersRedeemed: captureStats.captureCount,
                   openViews,

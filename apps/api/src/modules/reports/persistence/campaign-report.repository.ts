@@ -1,4 +1,6 @@
 import type { Audience } from "@yourtal/contracts/audience/audience";
+import type { BrandCampaignAggregates } from "../brand-roll-up";
+import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
 
 /** 7.6: read-only aggregates against campaign/watch tables. No write method -- Reports never writes anything. */
 
@@ -33,6 +35,14 @@ export interface CampaignReportRepository {
    * this is the one number it has to offer.
    */
   openViewCount(campaignId: string): Promise<number>;
+  /** Sums over people with a first attempt (`watch.quiz_attempt`), never a per-user row. */
+  attemptAggregates(campaignId: string): Promise<AttemptAggregates>;
+  /** First-attempt funnel counters, one row per position that has any. */
+  questionPositionStats(campaignId: string): Promise<FunnelPositionStat[]>;
+  /** Every campaign of this business with its attempt sums; campaigns nobody attempted are omitted. */
+  brandAttemptAggregates(businessId: string): Promise<BrandCampaignAggregates[]>;
+  /** Audiences of all this business's campaigns, for the roll-up floor when nothing qualifies. */
+  businessAudiences(businessId: string): Promise<Audience[]>;
 }
 
 export const CAMPAIGN_REPORT_REPOSITORY = Symbol("CAMPAIGN_REPORT_REPOSITORY");

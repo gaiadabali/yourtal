@@ -121,6 +121,9 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   voucherStatusReportRowSchema:
     "13.10: GET .../studio/reports/vouchers, not yet in a route registry, same as the campaign report beside it.",
   voucherStatusReportSchema: "Same as voucherStatusReportRowSchema above.",
+  questionFunnelRowSchema: "A row of CampaignReport.questionFunnel, inlined there.",
+  attemptMetricsSchema:
+    "The retry-aware fields CampaignReport and BrandReport both extend, inlined in each.",
   voucherGiftErrorCodeSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   voucherGiftErrorSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   voucherGiftStateSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,

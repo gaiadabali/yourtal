@@ -1,5 +1,8 @@
 import { requiredBankSize } from "@yourtal/contracts/question/bank";
-import { MIN_QUESTIONS, requiredBankSizeForCount } from "@yourtal/contracts/question/question-count";
+import {
+  MIN_QUESTIONS,
+  requiredBankSizeForCount,
+} from "@yourtal/contracts/question/question-count";
 import type { CampaignDraft } from "../persistence/campaign-draft.repository";
 import type { BankQuestionRecord } from "../persistence/question-bank.repository";
 

@@ -119,7 +119,12 @@ describe("campaignReadiness (B6, B7: what review needs)", () => {
   });
 
   it("counts an old-rule bank at the video's real length: 3x the questions it asks", () => {
-    const ninety = { ...READY, durationSeconds: 90, scoringRule: "base_only" as const, questionCount: 1 };
+    const ninety = {
+      ...READY,
+      durationSeconds: 90,
+      scoringRule: "base_only" as const,
+      questionCount: 1,
+    };
     expect(campaignReadiness(ninety, [question(), question()])).toMatchObject({
       gaps: ["questions"],
       questionsNeeded: 3,

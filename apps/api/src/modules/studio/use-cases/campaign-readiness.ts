@@ -1,4 +1,5 @@
 import { requiredBankSize } from "@yourtal/contracts/question/bank";
+import { MIN_QUESTIONS, requiredBankSizeForCount } from "@yourtal/contracts/question/question-count";
 import type { CampaignDraft } from "../persistence/campaign-draft.repository";
 import type { BankQuestionRecord } from "../persistence/question-bank.repository";
 
@@ -35,7 +36,17 @@ export function campaignReadiness(
     gaps.push("video");
   }
   const config = draft.rewardConfig;
-  if (config === null || draft.rewardPoints === null || config.rewardPointsPerCompletion <= 0) {
+  // A grandfathered mirror (old rule, or fewer than 3 questions) must re-save its reward.
+  const perQuestion =
+    draft.scoringRule === "per_question" &&
+    draft.questionCount !== null &&
+    draft.questionCount >= MIN_QUESTIONS;
+  if (
+    config === null ||
+    draft.rewardPoints === null ||
+    config.rewardPointsPerCompletion <= 0 ||
+    !perQuestion
+  ) {
     gaps.push("reward");
   } else if (
     config.maxPointsForCampaign <
@@ -43,7 +54,10 @@ export function campaignReadiness(
   ) {
     gaps.push("budget");
   }
-  const questionsNeeded = requiredBankSize(draft.durationSeconds);
+  const questionsNeeded =
+    perQuestion && draft.questionCount !== null
+      ? requiredBankSizeForCount(draft.questionCount)
+      : requiredBankSize(draft.durationSeconds);
   const questionsHave = usableQuestionCount(bank);
   if (questionsHave < questionsNeeded) gaps.push("questions");
   return { gaps, questionsNeeded, questionsHave };

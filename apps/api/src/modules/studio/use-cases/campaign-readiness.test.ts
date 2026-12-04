@@ -4,7 +4,7 @@ import type { CampaignDraft } from "../persistence/campaign-draft.repository";
 import type { BankQuestionRecord } from "../persistence/question-bank.repository";
 import { campaignReadiness, describeReadiness, usableQuestionCount } from "./campaign-readiness";
 
-/** A draft that has everything review needs, for a 20-second video (asks no questions). */
+/** A draft that has everything review needs: a per-question reward asking 3 questions (bank of 9 needed). */
 const READY: CampaignDraft = {
   id: "campaign-1",
   businessId: "business-1",
@@ -29,8 +29,8 @@ const READY: CampaignDraft = {
   teaserUrl: "https://media.test/teaser.mp4",
   hlsUrl: "https://media.test/index.m3u8",
   rewardPoints: 2,
-  questionCount: 0,
-  scoringRule: "base_only",
+  questionCount: 3,
+  scoringRule: "per_question",
   publishedAt: null,
   targetDistricts: [],
   rewardConfig: {
@@ -41,6 +41,8 @@ const READY: CampaignDraft = {
     dailyCapPoints: null,
   },
 };
+
+const BANK_OF_NINE = Array.from({ length: 9 }, () => question());
 
 function question(overrides: Partial<BankQuestionRecord> = {}): BankQuestionRecord {
   return {
@@ -55,8 +57,24 @@ function question(overrides: Partial<BankQuestionRecord> = {}): BankQuestionReco
 }
 
 describe("campaignReadiness (B6, B7: what review needs)", () => {
-  it("has no gaps for a complete draft whose video asks no questions", () => {
-    expect(campaignReadiness(READY, []).gaps).toEqual([]);
+  it("has no gaps for a complete draft with a bank of 3x its question count", () => {
+    expect(campaignReadiness(READY, BANK_OF_NINE).gaps).toEqual([]);
+  });
+
+  it("scales the bank with the author's question count", () => {
+    const seven = { ...READY, questionCount: 7 };
+    expect(campaignReadiness(seven, BANK_OF_NINE)).toMatchObject({
+      gaps: ["questions"],
+      questionsNeeded: 21,
+      questionsHave: 9,
+    });
+  });
+
+  it("asks a grandfathered draft to re-save its reward", () => {
+    const old = { ...READY, scoringRule: "base_plus_accuracy_bonus" as const, questionCount: 1 };
+    expect(campaignReadiness(old, BANK_OF_NINE).gaps).toEqual(["reward"]);
+    const few = { ...READY, questionCount: 2 };
+    expect(campaignReadiness(few, BANK_OF_NINE).gaps).toEqual(["reward"]);
   });
 
   it("names every gap of a fresh draft, once each", () => {
@@ -69,18 +87,20 @@ describe("campaignReadiness (B6, B7: what review needs)", () => {
       hlsUrl: null,
       rewardPoints: null,
       rewardConfig: null,
+      questionCount: null,
+      scoringRule: null,
     };
     expect(campaignReadiness(fresh, [])).toEqual({
       gaps: ["synopsis", "video", "reward", "questions"],
-      // F10: a minute asks one question, and the bank must be 3x that.
+      // Still on the old rule: a minute asks one question, and the bank must be 3x that.
       questionsNeeded: 3,
       questionsHave: 0,
     });
   });
 
   it("calls the video missing until all three renders exist", () => {
-    expect(campaignReadiness({ ...READY, hlsUrl: null }, []).gaps).toEqual(["video"]);
-    expect(campaignReadiness({ ...READY, posterUrl: null }, []).gaps).toEqual(["video"]);
+    expect(campaignReadiness({ ...READY, hlsUrl: null }, BANK_OF_NINE).gaps).toEqual(["video"]);
+    expect(campaignReadiness({ ...READY, posterUrl: null }, BANK_OF_NINE).gaps).toEqual(["video"]);
   });
 
   it("treats a blank title or a whitespace-only synopsis as missing", () => {
@@ -95,11 +115,11 @@ describe("campaignReadiness (B6, B7: what review needs)", () => {
       ...READY,
       rewardConfig: { ...READY.rewardConfig!, maxPointsForCampaign: 1 },
     };
-    expect(campaignReadiness(short, []).gaps).toEqual(["budget"]);
+    expect(campaignReadiness(short, BANK_OF_NINE).gaps).toEqual(["budget"]);
   });
 
-  it("counts the bank at the video's real length: 3x the questions it asks", () => {
-    const ninety = { ...READY, durationSeconds: 90 };
+  it("counts an old-rule bank at the video's real length: 3x the questions it asks", () => {
+    const ninety = { ...READY, durationSeconds: 90, scoringRule: "base_only" as const, questionCount: 1 };
     expect(campaignReadiness(ninety, [question(), question()])).toMatchObject({
       gaps: ["questions"],
       questionsNeeded: 3,
@@ -117,11 +137,11 @@ describe("campaignReadiness (B6, B7: what review needs)", () => {
 describe("describeReadiness", () => {
   it("says it in plain English, with the question counts", () => {
     const readiness = campaignReadiness(
-      { ...READY, durationSeconds: 90, hlsUrl: null, rewardConfig: null, rewardPoints: null },
+      { ...READY, hlsUrl: null, rewardConfig: null, rewardPoints: null, questionCount: 5 },
       [question()],
     );
     expect(describeReadiness(readiness)).toBe(
-      "This campaign can't go to review yet. It still needs a video that has finished processing, a saved reward, at least 3 questions (it has 1).",
+      "This campaign can't go to review yet. It still needs a video that has finished processing, a saved reward, at least 15 questions (it has 1).",
     );
   });
 });

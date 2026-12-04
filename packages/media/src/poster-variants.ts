@@ -11,6 +11,8 @@
  * Only posters under the public `posters/<uuid>.jpg` shape can have variants.
  */
 
+import type { VideoAspect } from "./video-shape";
+
 export const POSTER_LONG_SIDES = [320, 640, 960] as const;
 export type PosterLongSide = (typeof POSTER_LONG_SIDES)[number];
 
@@ -29,7 +31,7 @@ export const POSTER_JPEG_QUALITY: Readonly<Record<PosterLongSide, number>> = {
   960: 7,
 };
 
-export type PosterAspect = "16:9" | "9:16";
+export type PosterAspect = VideoAspect;
 
 export interface PosterVariant {
   readonly url: string;
@@ -55,6 +57,7 @@ export function posterVariantKey(baseKey: string, longSide: PosterLongSide): str
 
 /** Width in pixels of a poster whose long side is `longSide`. */
 export function posterWidth(longSide: PosterLongSide, aspect: PosterAspect): number {
+  if (aspect === "1:1") return longSide;
   return aspect === "16:9" ? longSide : Math.round((longSide * 9) / 16);
 }
 

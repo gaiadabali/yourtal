@@ -3,6 +3,8 @@ import { pointsForCompletion, questionShare, topUpPoints } from "./reward-for-co
 import type { ScoringRule } from "./reward-for-completion";
 import vectors from "./reward-vectors.json" with { type: "json" };
 
+const RULES: readonly ScoringRule[] = ["base_only", "base_plus_accuracy_bonus", "per_question"];
+
 describe("pointsForCompletion", () => {
   it("pays only the base under base_only, whatever the score", () => {
     const terms = {
@@ -81,9 +83,8 @@ describe("topUpPoints", () => {
             { length: 1 + (seed % 8) },
             (_, index) => (seed * 31 + index * 17) % (count + 1),
           );
-          let best = 0;
-          let paid = questionShare(reward, count, scores[0] ?? 0);
-          best = scores[0] ?? 0;
+          let best = scores[0] ?? 0;
+          let paid = questionShare(reward, count, best);
           for (const score of scores.slice(1)) {
             const delta = topUpPoints(reward, count, best, score);
             expect(delta).toBeGreaterThanOrEqual(0);
@@ -107,10 +108,12 @@ describe("topUpPoints", () => {
 describe("the vectors services/ledger also runs", () => {
   it("completion", () => {
     for (const vector of vectors.completion) {
+      const scoringRule = RULES.find((rule) => rule === vector.rule);
+      if (scoringRule === undefined) throw new Error(`unknown rule ${vector.rule}`);
       const terms = {
         rewardPoints: vector.rewardPoints,
         accuracyBonusPoints: vector.accuracyBonusPoints,
-        scoringRule: vector.rule as ScoringRule,
+        scoringRule,
       };
       expect(pointsForCompletion(terms, vector.asked, vector.correct), JSON.stringify(vector)).toBe(
         vector.points,

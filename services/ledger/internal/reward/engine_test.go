@@ -418,8 +418,8 @@ func TestEveryTaxonomyEntryIsUsable(t *testing.T) {
 		if !found {
 			t.Fatalf("%s is listed but has no definition", action)
 		}
-		// A watch is priced by its campaign's terms (4.4.a), never here.
-		if action != reward.ActionWatchCompleted && definition.Points <= 0 {
+		// A watch and a top-up are priced by the campaign's terms (4.4.a), never here.
+		if action != reward.ActionWatchCompleted && action != reward.ActionWatchScoreTopUp && definition.Points <= 0 {
 			t.Errorf("%s pays %d", action, definition.Points)
 		}
 		// F127: a receipt has no per-person count, said explicitly.

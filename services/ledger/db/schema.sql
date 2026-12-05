@@ -155,6 +155,22 @@ CREATE TABLE ledger.allocation_hold (
 );
 
 -- 20261020120826 (14.2): the campaign a session's hold reserves room in.
+CREATE TABLE ledger.campaign_earning (
+  user_id        text        NOT NULL,
+  campaign_id    uuid        NOT NULL,
+  region         text        NOT NULL,
+  terms_version  integer     NOT NULL,
+  session_id     text        NOT NULL,
+  question_count integer     NOT NULL,
+  max_points     bigint      NOT NULL,
+  paid_points    bigint      NOT NULL,
+  best_correct   integer     NOT NULL,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  updated_at     timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, campaign_id),
+  CONSTRAINT campaign_earning_within_max CHECK (paid_points <= max_points)
+);
+
 CREATE TABLE ledger.campaign_hold (
   hold_id     text        PRIMARY KEY REFERENCES ledger.allocation_hold (id),
   campaign_id uuid        NOT NULL,

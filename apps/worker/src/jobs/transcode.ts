@@ -25,6 +25,7 @@ import {
   TRANSCODE_FAILURE_MESSAGE,
 } from "@yourtal/media/ffmpeg-transcode";
 import { callReady } from "./transcode-ready-client";
+import { StaticFileRefusal, transcodeStatic } from "./transcode-static";
 
 /**
  * 7.2.b: HLS at 360p/540p/720p (6 s segments), a poster, a teaser, and an
@@ -51,14 +52,20 @@ export const job = defineJob({
     mkdirSync(workDir, { recursive: true });
 
     try {
-      const result = await transcode(data, workDir);
+      // Images and audio (docs/16 Y) have no ladder, teaser or captions: their own, smaller path.
+      const result =
+        data.format === "video"
+          ? await transcode(data, workDir)
+          : await transcodeStatic({ ...data, format: data.format }, workDir);
       await callReady(config, data.assetId, result);
     } catch (error) {
       // The raw ffmpeg text carries the command line: log it here, send the user a plain message.
       console.error(
         `[transcode] asset ${data.assetId} failed: ${error instanceof Error ? error.message : String(error)}`,
       );
-      const failureReason = TRANSCODE_FAILURE_MESSAGE;
+      // A refusal the author can act on (too small, wrong codec) says so; anything else stays generic.
+      const failureReason =
+        error instanceof StaticFileRefusal ? error.message : TRANSCODE_FAILURE_MESSAGE;
       // If even reporting the failure throws, let the job fail loudly and retry.
       await callReady(config, data.assetId, { status: "failed", failureReason });
     } finally {

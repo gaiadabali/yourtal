@@ -115,6 +115,14 @@ const DOMAINS: readonly DataDomain[] = [
     onDeletion: "erase",
   },
   {
+    id: "avatar",
+    holds:
+      "The member's avatar: its generated name, and the phone number and P.O. Box issued to it. The contacts are released at the provider that issued them; the name is retired for ever (only the name is kept, with no link to the person)",
+    service: "avatar",
+    owner: "ops",
+    onDeletion: "erase",
+  },
+  {
     id: "me_data",
     holds:
       "What the viewer declared, saved or was told: interests, followed businesses, saved campaigns, 'show me less' choices, streak, notifications and their settings, autoplay and theme, voucher-expiry warnings",

@@ -458,3 +458,14 @@ Owner requirement 2026-12-05: a business runs its ad as video (portrait, landsca
 | Y6 | **Reports.** The per-campaign report carries `format`; the brand report adds `byFormat` (each format rolled up from its own floor-cleared campaigns). The completion hook event and the complete response carry the report format. Delivery-log coverage is skipped for image and audio (no HLS segments). |
 
 Migration: `20261205090000_ad_formats.sql` (additive; rewrites two CHECKs per format). Not built: ledger-side billing by format (reports derive the format from the campaign), a data-cost estimate for image and audio, Open Viewing and signed-out feed for image and audio, a browser/axe pass on the new players.
+
+## Z — avatar identity, first release (2026-12-05)
+
+Every member has an avatar, and businesses only ever deal with it (god theme 1).
+
+- **The name is generated, never typed:** `<Adjective> <Animal>` from Spambank's word lists minus every word that is or contains a common AU or ID given name (`apps/api/src/modules/avatar/naming`). Unique across both regions (`identity.avatar.name_key`). Made at registration, or on the first read for older accounts. A member can ask for another three times in 24 hours. **A name once given out is retired for ever** (owner, 2026-12-05), like a Spambank address: a regenerated name and a deleted account's name go to `identity.avatar_retired_name` (the name only, no user id), and generation never reissues one.
+- **The email is the Spambank address** (adults only, F105's teen rules unchanged). It is read from `spambank.mailbox`, not copied.
+- **Phone and P.O. Box are slots** behind `AvatarContactProvider` (`issuePhone`, `issuePoBox`, `release`). `AVATAR_CONTACTS_DRIVER=off` (default) issues nothing; `simulated` issues demo values (ACMA fiction mobiles in AU, "(demo)" P.O. Boxes, no ID phone), refused in production. A real vendor is a new provider, not a schema change. Adults in good standing only; teens get a name and nothing else.
+- **Business-facing shape:** `businessFacingMemberSchema` (avatar name and real issued handles; simulated ones never leave). `business-facing-identity.test.ts` fails any business-facing contract that carries a real-identity field.
+- **Leaving:** the `avatar` DSAR domain releases contacts at the provider that issued them, then deletes the row and retires its name. A release that fails keeps the row for the retry.
+- **Open, for the owner:** the phone and P.O. Box vendors and who pays; owner approval of the avatar data wording in the privacy notice (avatar data gates are owner-approved, not outside counsel, 2026-12-05).

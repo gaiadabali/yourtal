@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { err, ok } from "neverthrow";
 import type { Result } from "neverthrow";
 import { ageYearsFrom } from "@yourtal/jurisdiction/age";
@@ -20,6 +20,7 @@ import { GUARDIAN_CONSENT_REPOSITORY } from "../identity/persistence/guardian-co
 import type { GuardianConsentRepository } from "../identity/persistence/guardian-consent.repository";
 import { GOD_CONSENT_REPOSITORY } from "../identity/persistence/god-consent.repository";
 import type { GodConsentRepository } from "../identity/persistence/god-consent.repository";
+import { AvatarService } from "../avatar/avatar.service";
 import { accountEmailContent, describeTtl } from "./account-email";
 import { guardianConsentEmailContent } from "./guardian-consent-email";
 import { hashPassword, verifyPassword } from "./crypto/password-hash";
@@ -115,6 +116,8 @@ export class AuthService {
     @Inject(EMAIL_DRIVER) private readonly email: EmailDriver,
     private readonly secondFactor: SecondFactorGate,
     @Inject(GOD_CONSENT_REPOSITORY) private readonly godConsents: GodConsentRepository,
+    // The avatar is made with the account. Optional so unit tests without it still build.
+    @Optional() private readonly avatars?: AvatarService,
   ) {}
 
   /**
@@ -268,6 +271,9 @@ export class AuthService {
       }
 
       const token = await this.sessionIssuer.issue(userId, now, PASSWORD_AMR);
+
+      // Best effort: the account has committed, and a first read of the avatar makes it anyway.
+      await this.makeAvatar(userId, profile.region, isAdult);
 
       // Best-effort, same reasoning `deliver()`'s own comment gives: the
       // account and its consent row already committed above, so a delivery
@@ -610,6 +616,16 @@ export class AuthService {
     this.logger.log(
       `${category} email accepted: route=${sent.value.route ?? "unknown"} id=${sent.value.id}`,
     );
+  }
+
+  private async makeAvatar(userId: string, region: "AU" | "ID", adult: boolean): Promise<void> {
+    if (this.avatars === undefined) return;
+    try {
+      await this.avatars.ensure({ userId, region, adult, onHold: false });
+    } catch (cause) {
+      const name = cause instanceof Error ? cause.name : "unknown";
+      this.logger.error(`avatar could not be made at registration: ${name}`);
+    }
   }
 
   /**

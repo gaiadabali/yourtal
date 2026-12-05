@@ -37,6 +37,8 @@ import { LazyMeMailSection } from "@/features/spambank/me-mail-lazy";
 import { getMailboxStatus } from "@/features/spambank/spambank-data";
 import { MeGodGroupSection } from "@/features/me/me-god-group-lazy";
 import { getGodConsentStatus } from "@/features/god-notice/god-notice-data";
+import { AvatarCard } from "@/features/avatar/avatar-card";
+import { getAvatar } from "@/features/avatar/avatar-data";
 
 /**
  * `/me` (TASKS.md 6.7.a), replacing the Phase U placeholder wholesale — see
@@ -54,6 +56,7 @@ import { getGodConsentStatus } from "@/features/god-notice/god-notice-data";
  */
 export default async function MePage() {
   const t = await getTranslations("me");
+  const tAvatar = await getTranslations("avatar");
   const [
     profile,
     consents,
@@ -65,6 +68,7 @@ export default async function MePage() {
     connectedApps,
     signInMethods,
     god,
+    avatar,
   ] = await Promise.all([
     getMeProfile(),
     listConsents(),
@@ -76,6 +80,7 @@ export default async function MePage() {
     listConnectedApps(),
     getSignInMethods(),
     getGodConsentStatus(),
+    getAvatar(),
   ]);
 
   // 12.2.b: the teen daily-cap meter is its own, teen-only read -- most
@@ -108,6 +113,12 @@ export default async function MePage() {
           description={t("page.intro")}
           actions={<LogoutButton label={t("logout.cta")} />}
         />
+
+        {avatar.ok ? (
+          <AvatarCard initialAvatar={avatar.data} />
+        ) : (
+          <MeSectionError title={tAvatar("heading")} error={avatar.error} />
+        )}
 
         {profile.ok ? (
           <>

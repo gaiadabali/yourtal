@@ -678,6 +678,16 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   transferProblemSchema:
     "oidc/transfer.ts's send-screen problem codes; joins InteractionDetails with the send screen (4.8 Y2).",
 
+  // --- avatar identity (route-registry.a-avatar.ts) ---
+  avatarNameSchema: "avatar/avatar.ts's name string, a field of avatarSchema.",
+  avatarContactSchema: "avatar/avatar.ts's nested contact state on avatarSchema.",
+  avatarSchema:
+    "avatar/avatar.ts's response for GET /api/avatar/me and POST /api/avatar/me/name, documented inline (route-registry.a-avatar.ts).",
+  avatarRegenerationLimitSchema:
+    "avatar/avatar.ts's 429 body for POST /api/avatar/me/name, documented inline (route-registry.a-avatar.ts).",
+  businessFacingMemberSchema:
+    "avatar/avatar.ts's member shape for business-facing responses; no route returns it yet, business-facing-identity.test.ts holds every business schema to it.",
+
   // --- spambank (spambank/BUILD.md section 5; routes arrive with T4/T5) ---
   spambankErrorSchema:
     "spambank/common.ts's { code, message } error body, shared by every Spambank route; published with the routes (T4/T5).",

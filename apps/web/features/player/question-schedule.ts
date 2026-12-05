@@ -37,12 +37,11 @@ export const MIN_QUESTIONS = 3;
 export const DEFAULT_QUESTIONS = 5;
 export const MAX_QUESTIONS = 10;
 const BANK_MULTIPLE = 3;
-export const END_QUIZ_BELOW_SECONDS = 180;
-
 export type QuestionPlacement = "in_content" | "end_quiz";
 
-export function questionPlacementFor(durationSeconds: number): QuestionPlacement {
-  return durationSeconds < END_QUIZ_BELOW_SECONDS ? "end_quiz" : "in_content";
+/** Every ad format asks all its questions at the end (owner 2026-12-05); the length no longer matters. */
+export function questionPlacementFor(_durationSeconds: number): QuestionPlacement {
+  return "end_quiz";
 }
 
 /** The approved bank a campaign asking `questionCount` needs. */

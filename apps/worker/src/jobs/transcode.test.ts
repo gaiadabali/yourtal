@@ -146,7 +146,7 @@ describe("transcode job", () => {
     const clipPath = generateClip();
     const rawKey = await uploadRaw(assetId, clipPath);
 
-    await job.handle(fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0 }), {
+    await job.handle(fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0, format: "video" }), {
       boss: undefined as never,
       config: undefined as never,
     });
@@ -198,7 +198,7 @@ describe("transcode job", () => {
     ]);
     const rawKey = await uploadRaw(assetId, muxed);
 
-    await job.handle(fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0 }), {
+    await job.handle(fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0, format: "video" }), {
       boss: undefined as never,
       config: undefined as never,
     });
@@ -230,7 +230,7 @@ describe("transcode job", () => {
     ]);
     const rawKey = await uploadRaw(assetId, audioOnly);
 
-    await job.handle(fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0 }), {
+    await job.handle(fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0, format: "video" }), {
       boss: undefined as never,
       config: undefined as never,
     });

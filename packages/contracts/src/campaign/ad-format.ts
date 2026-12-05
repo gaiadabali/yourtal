@@ -47,9 +47,9 @@ export const AD_UPLOAD_CONTENT_TYPES = [
 export type AdUploadContentType = (typeof AD_UPLOAD_CONTENT_TYPES)[number];
 
 export function adFormatForContentType(contentType: string): AdFormat | null {
-  if ((VIDEO_CONTENT_TYPES as readonly string[]).includes(contentType)) return "video";
-  if ((IMAGE_CONTENT_TYPES as readonly string[]).includes(contentType)) return "image";
-  if ((AUDIO_CONTENT_TYPES as readonly string[]).includes(contentType)) return "audio";
+  if (VIDEO_CONTENT_TYPES.some((type) => type === contentType)) return "video";
+  if (IMAGE_CONTENT_TYPES.some((type) => type === contentType)) return "image";
+  if (AUDIO_CONTENT_TYPES.some((type) => type === contentType)) return "audio";
   return null;
 }
 

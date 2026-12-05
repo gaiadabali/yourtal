@@ -57,10 +57,9 @@ export function campaignReadiness(
   ) {
     gaps.push("budget");
   }
-  const questionsNeeded =
-    perQuestion && draft.questionCount !== null
-      ? requiredBankSizeForCount(draft.questionCount)
-      : requiredBankSize(draft.durationSeconds);
+  const questionsNeeded = perQuestion
+    ? requiredBankSizeForCount(draft.questionCount)
+    : requiredBankSize(draft.durationSeconds);
   const questionsHave = usableQuestionCount(bank);
   if (questionsHave < questionsNeeded) gaps.push("questions");
   return { gaps, questionsNeeded, questionsHave };

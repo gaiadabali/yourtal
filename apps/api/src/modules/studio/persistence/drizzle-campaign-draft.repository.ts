@@ -34,6 +34,7 @@ export class DrizzleCampaignDraftRepository implements CampaignDraftRepository {
       .values({
         id: randomUUID(),
         kind: input.kind,
+        adFormat: input.adFormat,
         title: input.title,
         merchantId: input.businessId,
         merchantName: input.merchantName,
@@ -119,6 +120,8 @@ export class DrizzleCampaignDraftRepository implements CampaignDraftRepository {
       values["declaredInterests"] = columnPatch.declaredInterests;
     }
     if (columnPatch.captionsUrl !== undefined) values["captionsUrl"] = columnPatch.captionsUrl;
+    if (columnPatch.altText !== undefined) values["altText"] = columnPatch.altText;
+    if (columnPatch.transcript !== undefined) values["transcript"] = columnPatch.transcript;
     if (columnPatch.targetDistricts !== undefined) {
       values["targetDistricts"] = columnPatch.targetDistricts;
     }
@@ -272,6 +275,12 @@ function toDomain(
     businessId: row.businessId,
     region: row.region as CampaignDraft["region"],
     kind: row.kind as CampaignDraft["kind"],
+    adFormat: row.adFormat,
+    mediaUrl: row.mediaUrl,
+    altText: row.altText,
+    transcript: row.transcript,
+    imageWidth: row.imageWidth,
+    imageHeight: row.imageHeight,
     title: row.title,
     synopsis: row.synopsis,
     durationSeconds: row.durationSeconds,

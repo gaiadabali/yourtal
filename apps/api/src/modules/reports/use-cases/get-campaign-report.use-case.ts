@@ -42,6 +42,7 @@ export function getCampaignReport(
         if (sessions.rewardedViews < floor) {
           return okAsync<CampaignReportResult, GetCampaignReportError>({
             campaignId,
+            format: campaign.format,
             suppressed: true,
             floor,
             openViews,
@@ -73,6 +74,7 @@ export function getCampaignReport(
                 }))
                 .map((captureStats): CampaignReportResult => ({
                   campaignId,
+                  format: campaign.format,
                   suppressed: false,
                   rewardedViews: sessions.rewardedViews,
                   completions: sessions.completions,

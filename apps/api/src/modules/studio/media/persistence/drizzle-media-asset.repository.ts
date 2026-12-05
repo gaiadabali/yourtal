@@ -1,10 +1,12 @@
 import { and, eq, sql } from "drizzle-orm";
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { PosterVariant } from "@yourtal/contracts/campaign/poster-variant";
 import type { StudioMediaDb } from "./drizzle-client";
 import { mediaAssets } from "./schema/media-asset.table";
 import type {
   CreateMediaAssetInput,
   MarkReadyInput,
+  MarkReadyStaticInput,
   MediaAssetRecord,
   MediaAssetRepository,
 } from "./media-asset.repository";
@@ -21,6 +23,7 @@ export class DrizzleMediaAssetRepository implements MediaAssetRepository {
         campaignId: input.campaignId,
         status: "uploading",
         contentType: input.contentType,
+        format: input.format ?? "video",
         sizeBytes: input.sizeBytes,
         rawObjectKey: input.rawObjectKey,
         uploadId: input.uploadId,
@@ -96,6 +99,65 @@ export class DrizzleMediaAssetRepository implements MediaAssetRepository {
     return toDomain(row);
   }
 
+  async campaignAdFormat(campaignId: string, businessId: string): Promise<AdFormat | null> {
+    const result = await this.db.execute<{ ad_format: AdFormat }>(sql`
+      SELECT ad_format FROM campaign.campaigns
+       WHERE id = ${campaignId} AND business_id = ${businessId}
+    `);
+    return result.rows[0]?.ad_format ?? null;
+  }
+
+  async markReadyStatic(assetId: string, input: MarkReadyStaticInput): Promise<MediaAssetRecord> {
+    const [row] = await this.db
+      .update(mediaAssets)
+      .set({
+        status: "ready",
+        mediaUrl: input.mediaUrl,
+        aspect: input.aspect,
+        imageWidth: input.width,
+        imageHeight: input.height,
+        durationSeconds: input.durationSeconds,
+        posterUrl: input.posterUrl,
+        posterVariants: [...input.posterVariants],
+        updatedAt: new Date(),
+      })
+      .where(eq(mediaAssets.id, assetId))
+      .returning();
+    if (row === undefined) throw new Error(`no media_assets row for ${assetId}`);
+    return toDomain(row);
+  }
+
+  async writeCampaignStaticMedia(campaignId: string, media: MarkReadyStaticInput): Promise<void> {
+    // A few KB must not round to 0.00 MB: the campaign contract wants a positive number.
+    const megabytes = Math.max(0.01, media.bytes / (1024 * 1024)).toFixed(2);
+    await this.db.execute(sql`
+      UPDATE campaign.campaigns
+      SET poster_url = ${media.posterUrl},
+          poster_variants = ${JSON.stringify(media.posterVariants)}::jsonb,
+          media_url = ${media.mediaUrl},
+          aspect = ${media.aspect},
+          image_width = ${media.width},
+          image_height = ${media.height},
+          estimated_bytes = ${media.bytes},
+          estimated_data_mb = ${megabytes}
+      WHERE id = ${campaignId}
+    `);
+    // Audio runs for its real length; an image keeps the minimum view time its author set.
+    if (media.format === "audio" && media.durationSeconds !== null) {
+      await this.db.execute(sql`
+        UPDATE campaign.campaigns SET duration_seconds = ${media.durationSeconds}
+        WHERE id = ${campaignId}
+      `);
+    }
+    // campaignSchema wants a long_form campaign to have one chapter, as for video.
+    await this.db.execute(sql`
+      INSERT INTO campaign.chapter (campaign_id, ordinal, title, start_seconds, reward_weight)
+      SELECT c.id, 0, left(c.title, 120), 0, 1 FROM campaign.campaigns c
+      WHERE c.id = ${campaignId} AND c.kind = 'long_form'
+        AND NOT EXISTS (SELECT 1 FROM campaign.chapter ch WHERE ch.campaign_id = c.id)
+    `);
+  }
+
   async markFailed(assetId: string, failureReason: string): Promise<MediaAssetRecord> {
     const [row] = await this.db
       .update(mediaAssets)
@@ -161,11 +223,15 @@ function toDomain(row: typeof mediaAssets.$inferSelect): MediaAssetRecord {
     businessId: row.businessId,
     campaignId: row.campaignId,
     status: row.status,
+    format: row.format,
     contentType: row.contentType,
     sizeBytes: row.sizeBytes,
     teaserStartSeconds: row.teaserStartSeconds,
     durationSeconds: row.durationSeconds,
     aspect: row.aspect,
+    mediaUrl: row.mediaUrl,
+    imageWidth: row.imageWidth,
+    imageHeight: row.imageHeight,
     posterUrl: row.posterUrl,
     teaserUrl: row.teaserUrl,
     hlsUrl: row.hlsUrl,

@@ -8,6 +8,21 @@
 export const AD_FORMATS = ["video", "image", "audio"] as const;
 export type AdFormat = (typeof AD_FORMATS)[number];
 
+/**
+ * The format dimension of participation events and reports. A Short is a video
+ * campaign of kind `quick`; it is reported apart from a long video because the
+ * two are bought and read differently.
+ */
+export const REPORT_FORMATS = ["video", "short", "image", "audio"] as const;
+export type ReportFormat = (typeof REPORT_FORMATS)[number];
+
+export function reportFormatOf(
+  format: AdFormat,
+  kind: "long_form" | "quick",
+): ReportFormat {
+  return format === "video" && kind === "quick" ? "short" : format;
+}
+
 /** A campaign or feed item with no `format` is a video (every row before ad formats). */
 export function adFormatOf(item: { readonly format?: AdFormat | undefined }): AdFormat {
   return item.format ?? "video";

@@ -1,5 +1,12 @@
 import * as z from "zod";
 import { pointsSchema } from "../money/money";
+import { REPORT_FORMATS } from "../campaign/ad-format";
+
+/**
+ * docs/16 Y: the format dimension, on every report. A Short is reported apart
+ * from a long video. Optional on the wire so an older server still parses.
+ */
+export const reportFormatSchema = z.enum(REPORT_FORMATS);
 
 /**
  * 7.6.a: a business's own per-campaign report -- aggregates only, never a
@@ -21,6 +28,7 @@ import { pointsSchema } from "../money/money";
  */
 export const campaignReportSuppressedSchema = z.object({
   campaignId: z.uuid(),
+  format: reportFormatSchema.optional(),
   suppressed: z.literal(true),
   /** The floor this campaign's audience needed to clear (10, or 20 for `teen`). */
   floor: z.number().int().positive(),
@@ -69,6 +77,7 @@ export type AttemptMetrics = z.infer<typeof attemptMetricsSchema>;
 
 export const campaignReportSchema = attemptMetricsSchema.extend({
   campaignId: z.uuid(),
+  format: reportFormatSchema.optional(),
   suppressed: z.literal(false),
   /** Sessions on this campaign's own reward track -- never summed with open (anonymous) views. */
   rewardedViews: z.number().int().min(0),
@@ -105,6 +114,14 @@ export type CampaignReportResult = z.infer<typeof campaignReportResultSchema>;
  * clear its own floor (20 for teen), so a small campaign cannot be worked out
  * from the roll-up. A person in two campaigns counts once in each.
  */
+export const brandFormatRowSchema = attemptMetricsSchema.extend({
+  format: reportFormatSchema,
+  /** Campaigns of this format that cleared their floor. */
+  campaigns: z.number().int().min(1),
+  participants: z.number().int().min(1),
+});
+export type BrandFormatRow = z.infer<typeof brandFormatRowSchema>;
+
 export const brandReportSchema = z.discriminatedUnion("suppressed", [
   attemptMetricsSchema.extend({
     suppressed: z.literal(false),
@@ -112,6 +129,8 @@ export const brandReportSchema = z.discriminatedUnion("suppressed", [
     campaigns: z.number().int().min(1),
     /** People counted once per included campaign. */
     participants: z.number().int().min(1),
+    /** The same numbers split by format; only formats with an included campaign appear. */
+    byFormat: z.array(brandFormatRowSchema).optional(),
   }),
   z.object({
     suppressed: z.literal(true),

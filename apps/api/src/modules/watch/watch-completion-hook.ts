@@ -1,4 +1,5 @@
 import type { Region } from "@yourtal/contracts/region";
+import type { ReportFormat } from "@yourtal/contracts/campaign/ad-format";
 
 /**
  * The hook 5.5.d asks for: something outside this module can react the
@@ -35,6 +36,8 @@ export interface WatchCompletionEvent {
   readonly sessionId: string;
   readonly completedAt: Date;
   readonly region: Region;
+  /** docs/16 Y: what was completed: a video, a Short, an image view or an audio listen. The business is billed for one completion in each. */
+  readonly format: ReportFormat;
 }
 
 export interface WatchCompletionHook {

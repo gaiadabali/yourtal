@@ -7,6 +7,7 @@ import type {
 import { isKnownPostcode } from "@yourtal/contracts/areas/data";
 import type { UpdateCampaignDraftError } from "../studio.errors";
 import { categoryRefusal, openViewingRefusal } from "./category-policy";
+import { adFormatRefusal } from "./ad-format-policy";
 
 /**
  * TASKS.md 7.3.a: "an advertiser edits freely until they submit" (docs/17) —
@@ -37,6 +38,15 @@ export function updateCampaignDraft(
     // 13.9.d: the database CHECK would refuse this as a 503; say it plainly instead.
     if (existing.kind === "quick" && (patch.durationSeconds ?? existing.durationSeconds) > 60) {
       return errAsync<CampaignDraft, UpdateCampaignDraftError>({ type: "quick_too_long" });
+    }
+    const formatIssue = adFormatRefusal({
+      format: existing.adFormat,
+      kind: existing.kind,
+      durationSeconds: patch.durationSeconds ?? existing.durationSeconds,
+      openViewing: patch.openViewing ?? existing.openViewing,
+    });
+    if (formatIssue !== null) {
+      return errAsync<CampaignDraft, UpdateCampaignDraftError>(formatIssue);
     }
     // F116: a district is a postcode on the campaign's own region's list.
     const unknownDistricts = (patch.targetDistricts ?? []).filter(

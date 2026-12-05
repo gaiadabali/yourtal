@@ -2,6 +2,7 @@ import { interestTagsSchema } from "@yourtal/contracts/interest/tags";
 import { z } from "zod";
 import { createZodDto } from "nestjs-zod";
 import { audienceSchema } from "@yourtal/contracts/campaign";
+import { AUDIO_LIMITS, IMAGE_LIMITS } from "@yourtal/contracts/campaign/ad-format";
 import { campaignChapterSchema } from "@yourtal/contracts/campaign/chapter";
 import { contentCategorySchema } from "@yourtal/jurisdiction/content-category";
 import {
@@ -31,6 +32,9 @@ export const updateCampaignDraftSchema = z.object({
   declaredInterests: interestTagsSchema.optional(),
   chapters: z.array(campaignChapterSchema).optional(),
   captionsUrl: z.url().nullable().optional(),
+  /** docs/16 Y: an image's alt text and an audio ad's transcript; each is required before review for its format. */
+  altText: z.string().max(IMAGE_LIMITS.altTextMax).nullable().optional(),
+  transcript: z.string().max(AUDIO_LIMITS.transcriptMax).nullable().optional(),
   /**
    * 14.2, F116: replaces the whole set of postcodes; de-duplicated. Empty is
    * every district. The shape is checked here, and that each is on the

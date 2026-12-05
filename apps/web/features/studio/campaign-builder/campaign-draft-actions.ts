@@ -1,5 +1,5 @@
 import type { CampaignDraft } from "./campaign-draft";
-import { draftCompleteQuestionCount, draftDurationSeconds } from "./campaign-draft";
+import { draftCompleteQuestionCount } from "./campaign-draft";
 import { canPause, canResume, canSubmitForReview } from "./campaign-draft-status";
 import { evaluateBankSize } from "../question-bank/question-bank-rules";
 
@@ -41,10 +41,7 @@ export function submitForReview(draft: CampaignDraft): CampaignDraftActionResult
   if (draft.video.status !== "ready") {
     return { ok: false, error: { type: "no_video" } };
   }
-  const bankEvaluation = evaluateBankSize(
-    draftDurationSeconds(draft),
-    draftCompleteQuestionCount(draft),
-  );
+  const bankEvaluation = evaluateBankSize(draft.questionCount, draftCompleteQuestionCount(draft));
   if (!bankEvaluation.meetsRequirement) {
     return {
       ok: false,

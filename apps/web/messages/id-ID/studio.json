@@ -85,17 +85,17 @@
       "synopsisPlaceholder": "Tambahkan sinopsis sebelum Anda mengirim untuk ditinjau."
     },
     "reward": {
-      "scoringRuleBaseOnly": "Reward tetap — sama untuk setiap penonton yang menonton dan menjawab",
-      "scoringRuleBaseBonus": "Dasar + bonus akurasi — bonus (maksimal 40% tambahan) hanya diberikan kalau semua jawaban benar",
+      "scoringRuleBaseOnly": "Tanpa bonus percobaan pertama: reward dibagi ke setiap jawaban yang benar",
+      "scoringRuleBaseBonus": "Bonus percobaan pertama: diberikan kalau semua jawaban benar di percobaan pertama, maksimal 40% dari reward",
       "rewardLabel": "Reward (poin)",
-      "scoringRuleLabel": "Aturan penilaian",
+      "scoringRuleLabel": "Bonus percobaan pertama",
       "ratioPending": "Rasio belum tersedia",
       "fairTrade": "Sepadan",
       "rewardTooSmall": "Di bawah panduan",
       "ratioNoDataCost": "Kampanye ini tidak memiliki biaya data yang bisa diukur untuk dibandingkan.",
       "ratioMeetsGuideline": "Reward ini setara dengan sekitar {ratio}x perkiraan biaya data penonton — sudah memenuhi atau melampaui panduan 20x platform.",
       "ratioBelowGuideline": "Reward ini setara dengan sekitar {ratio}x perkiraan biaya data penonton, di bawah panduan 20x platform. Reward yang lebih besar membuat video layak ditonton dan membantu penyelesaian serta ulasan.",
-      "accuracyBonusLabel": "Bonus akurasi (poin)",
+      "accuracyBonusLabel": "Bonus percobaan pertama (poin)",
       "allocationLabel": "Didanai oleh",
       "allocationNone": "Tidak ada poin yang didanai — beli poin di Billing terlebih dahulu.",
       "saveReward": "Simpan reward",
@@ -111,9 +111,9 @@
       "limitPendingNote": "Jumlah yang bisa diperoleh penonton bergantung pada durasi video, yang diketahui setelah video selesai diproses.",
       "errors": {
         "ceilingFixed": "Video {seconds} detik paling banyak membayar {max} poin per penonton. Turunkan reward menjadi {max} atau kurang.",
-        "ceilingWithBonus": "Video {seconds} detik paling banyak membayar {max} poin per penonton, reward dan bonus akurasi digabung. Turunkan keduanya agar jumlahnya {max} atau kurang.",
+        "ceilingWithBonus": "Video {seconds} detik paling banyak membayar {max} poin per penonton, reward dan bonus percobaan pertama digabung. Turunkan keduanya agar jumlahnya {max} atau kurang.",
         "ceilingTooShort": "Video {seconds} detik terlalu pendek untuk membayar reward.",
-        "bonusTooHigh": "Bonus akurasi paling banyak 40% dari reward.",
+        "bonusTooHigh": "Bonus percobaan pertama paling banyak 40% dari reward.",
         "budgetNeeded": "Total anggaran harus mencukupi setidaknya reward penuh satu penonton."
       }
     },
@@ -189,8 +189,8 @@
       "noSynopsis": "Belum ada sinopsis.",
       "duration": "Durasi",
       "dataCost": "Biaya data",
-      "baseReward": "Reward dasar",
-      "accuracyBonus": "Bonus akurasi",
+      "baseReward": "Reward penuh",
+      "accuracyBonus": "Bonus percobaan pertama",
       "upToPoints": "Hingga {points}",
       "questions": "Pertanyaan",
       "scoring": "Penilaian",
@@ -201,8 +201,8 @@
       "durationMinutes": "{value} mnt",
       "dataCostMb": "~{value} MB",
       "questionCount": "{count, plural, =0 {Tidak ada pertanyaan} other {# pertanyaan}}",
-      "scoringWithBonus": "Reward dasar untuk menyelesaikan, ditambah bonus akurasi",
-      "scoringFixed": "Reward tetap untuk menyelesaikan dan menjawab",
+      "scoringWithBonus": "Reward dibagi ke jawaban yang benar, ditambah bonus percobaan pertama",
+      "scoringFixed": "Reward dibagi ke jawaban yang benar",
       "pending": "Menunggu",
       "pendingNote": "Durasi, biaya data, dan pertanyaan ditentukan oleh video setelah selesai diproses.",
       "dataCostBadgePending": "Biaya data menunggu",
@@ -344,7 +344,6 @@
       "unfinished": "Pertanyaan ini belum selesai."
     },
     "bankRules": {
-      "notRequired": "Video ini kurang dari satu menit, jadi tidak ada pertanyaan pemeriksaan. Bank pertanyaan tidak diperlukan.",
       "ok": "Setiap percobaan, penonton diberi {asked} pertanyaan yang dipilih acak dari bank Anda yang berisi {actual}. Jumlah itu sudah memenuhi minimum anti-berbagi 3x ({required}), sehingga kunci jawaban yang bocor hanya mencakup sebagian kecil dari yang dilihat satu penonton.",
       "short": "Setiap percobaan, penonton diberi {asked} pertanyaan. Bank Anda membutuhkan minimal {required} pertanyaan lengkap (3x jumlah yang ditanyakan) agar kunci jawaban yang dibagikan tidak dapat mencakup semua penonton — saat ini Anda punya {actual}. Tambahkan {missing} lagi sebelum kampanye ini dapat ditinjau."
     },
@@ -441,7 +440,8 @@
       "scoringRuleNotSet": "Belum diatur",
       "scoringRule": {
         "base_only": "Hanya reward dasar",
-        "base_plus_accuracy_bonus": "Dasar + bonus akurasi"
+        "base_plus_accuracy_bonus": "Dasar + bonus akurasi",
+        "per_question": "Per jawaban benar"
       },
       "status": {
         "active": "Aktif",
@@ -1217,5 +1217,15 @@
   },
   "dialog": {
     "close": "Tutup"
+  },
+  "questionCount": {
+    "label": "Jumlah pertanyaan per penonton",
+    "help": "Setiap penonton menjawab sejumlah pertanyaan ini, antara 3 dan 10. Bank pertanyaan Anda perlu berisi minimal {bank} pertanyaan.",
+    "perAnswer": "Setiap jawaban benar bernilai {points} pts.",
+    "perAnswerPending": "Isi reward untuk melihat nilai setiap jawaban benar.",
+    "endQuizNote": "Video ini berdurasi di bawah 3 menit, jadi pertanyaannya muncul sebagai kuis setelah video selesai.",
+    "inContentNote": "Pertanyaan muncul saat video diputar.",
+    "retryNote": "Penonton yang masih salah bisa mencoba lagi untuk mendapatkan sisanya. Hasil percobaan ulang hanya menampilkan skor.",
+    "previewEach": "Tiap jawaban benar"
   }
 }

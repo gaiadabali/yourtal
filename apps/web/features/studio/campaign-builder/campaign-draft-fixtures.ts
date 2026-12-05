@@ -1,5 +1,7 @@
+import { DEFAULT_QUESTIONS } from "@/features/player/question-schedule";
 import { createChapter } from "./campaign-chapter";
 import type { CampaignDraft } from "./campaign-draft";
+import type { QuestionDraft } from "../question-bank/question-draft";
 import { createEmptyQuestionDraft } from "../question-bank/question-draft";
 
 /** A fresh, empty draft — used both by "New campaign" in the screen and as the base every fixture below starts from. */
@@ -34,6 +36,7 @@ export function createEmptyCampaignDraft(
     captionsUrl: null,
     allocationId: null,
     accuracyBonusPoints: 0,
+    questionCount: DEFAULT_QUESTIONS,
     rewardValueMinorUnits: null,
     rewardCurrency: null,
     durationSeconds: null,
@@ -138,4 +141,13 @@ export function buildDemoCampaignDrafts(businessId: string, merchantName: string
   };
 
   return [draftCampaign, inReviewCampaign, liveCampaign, pausedCampaign, rejectedCampaign];
+}
+
+/** `count` complete true/false questions: all a bank-size check looks at. */
+export function completeQuestionBank(count: number, campaignId = "campaign"): QuestionDraft[] {
+  return Array.from({ length: count }, () => ({
+    ...createEmptyQuestionDraft("true_false", campaignId),
+    prompt: "Is this true?",
+    correctAnswer: true,
+  }));
 }

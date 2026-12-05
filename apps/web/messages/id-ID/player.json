@@ -85,7 +85,11 @@
     "questionCount": "{count, plural, one {# pertanyaan} other {# pertanyaan}} di sepanjang video",
     "noQuestions": "Tidak ada pertanyaan — cukup tonton sampai selesai",
     "stoppingEarly": "Berhenti di tengah jalan tidak memberi poin. Tonton sampai selesai untuk mendapatkan poin.",
-    "newAccountHold": "Poin akun baru terbuka setelah maksimal 3 hari"
+    "newAccountHold": "Poin akun baru terbuka setelah maksimal 3 hari",
+    "perQuestionPoints": "Hingga {points}: {each} untuk setiap jawaban benar",
+    "questionsAtEnd": "Jawab {count} pertanyaan setelah video selesai",
+    "retryHint": "Ada yang salah? Coba lagi untuk mendapatkan sisanya.",
+    "firstTimeBonus": "+{bonus} kalau semuanya benar di percobaan pertama"
   },
   "quietHours": {
     "message": "Jam tenang sampai jam 7 pagi -- coba lagi besok pagi."

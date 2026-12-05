@@ -85,17 +85,17 @@
       "synopsisPlaceholder": "Add a synopsis before you submit for review."
     },
     "reward": {
-      "scoringRuleBaseOnly": "Fixed reward — same for every viewer who watches and answers",
-      "scoringRuleBaseBonus": "Base + accuracy bonus — the bonus (up to 40% extra) is paid only when every answer is correct",
+      "scoringRuleBaseOnly": "No first-time bonus: the reward is shared across the right answers",
+      "scoringRuleBaseBonus": "First-time bonus: paid when every answer is right on the first go, up to 40% of the reward",
       "rewardLabel": "Reward (points)",
-      "scoringRuleLabel": "Scoring rule",
+      "scoringRuleLabel": "First-time bonus",
       "ratioPending": "Ratio pending",
       "fairTrade": "Fair trade",
       "rewardTooSmall": "Below guideline",
       "ratioNoDataCost": "This campaign has no measurable data cost to compare against.",
       "ratioMeetsGuideline": "The reward is worth about {ratio}x the viewer's estimated data cost — at or above the platform's 20x guideline.",
       "ratioBelowGuideline": "The reward is worth about {ratio}x the viewer's estimated data cost, below the platform's 20x guideline. A higher reward makes the video worth viewers' time and helps completion and reviews.",
-      "accuracyBonusLabel": "Accuracy bonus (points)",
+      "accuracyBonusLabel": "First-time bonus (points)",
       "allocationLabel": "Funded by",
       "allocationNone": "No funded points available — buy points in Billing first.",
       "saveReward": "Save reward",
@@ -111,9 +111,9 @@
       "limitPendingNote": "How much a viewer can earn depends on the video's length, which is known once the video has been processed.",
       "errors": {
         "ceilingFixed": "A {seconds}-second video can pay at most {max, plural, one {# point} other {# points}} to each viewer. Lower the reward to {max} or less.",
-        "ceilingWithBonus": "A {seconds}-second video can pay at most {max, plural, one {# point} other {# points}} to each viewer, reward and accuracy bonus together. Lower them so they add up to {max} or less.",
+        "ceilingWithBonus": "A {seconds}-second video can pay at most {max, plural, one {# point} other {# points}} to each viewer, reward and first-time bonus together. Lower them so they add up to {max} or less.",
         "ceilingTooShort": "A {seconds}-second video is too short to pay a reward.",
-        "bonusTooHigh": "The accuracy bonus can be at most 40% of the reward.",
+        "bonusTooHigh": "The first-time bonus can be at most 40% of the reward.",
         "budgetNeeded": "The total budget must cover at least one viewer's full reward."
       }
     },
@@ -189,8 +189,8 @@
       "noSynopsis": "No synopsis yet.",
       "duration": "Duration",
       "dataCost": "Data cost",
-      "baseReward": "Base reward",
-      "accuracyBonus": "Accuracy bonus",
+      "baseReward": "Full reward",
+      "accuracyBonus": "First-time bonus",
       "upToPoints": "Up to {points}",
       "questions": "Questions",
       "scoring": "Scoring",
@@ -201,8 +201,8 @@
       "durationMinutes": "{value} min",
       "dataCostMb": "~{value} MB",
       "questionCount": "{count, plural, =0 {No questions} one {# question} other {# questions}}",
-      "scoringWithBonus": "Base reward for completing, plus an accuracy bonus",
-      "scoringFixed": "Fixed reward for completing and answering",
+      "scoringWithBonus": "Reward shared across the right answers, plus a first-time bonus",
+      "scoringFixed": "Reward shared across the right answers",
       "pending": "Pending",
       "pendingNote": "Length, data cost and questions are set by the video once it has been processed.",
       "dataCostBadgePending": "Data cost pending",
@@ -344,7 +344,6 @@
       "unfinished": "This question is not finished yet."
     },
     "bankRules": {
-      "notRequired": "This video is under a minute, so no checkpoint question is asked. No question bank is required.",
       "ok": "A viewer is asked {asked, plural, one {# question} other {# questions}} per attempt, drawn at random from your bank of {actual}. That is at or above the 3x anti-sharing minimum ({required}), so a leaked answer key can only ever cover a fraction of what any one viewer sees.",
       "short": "A viewer is asked {asked, plural, one {# question} other {# questions}} per attempt. Your bank needs at least {required} complete questions (3x the asked count) so a shared answer key can't cover everyone who watches — you currently have {actual}. Add {missing} more before this campaign can go to review."
     },
@@ -441,7 +440,8 @@
       "scoringRuleNotSet": "Not set yet",
       "scoringRule": {
         "base_only": "Base reward only",
-        "base_plus_accuracy_bonus": "Base + accuracy bonus"
+        "base_plus_accuracy_bonus": "Base + accuracy bonus",
+        "per_question": "Per right answer"
       },
       "status": {
         "active": "Live",
@@ -1217,5 +1217,15 @@
   },
   "dialog": {
     "close": "Close"
+  },
+  "questionCount": {
+    "label": "Questions per viewer",
+    "help": "Each viewer answers this many questions, from 3 to 10. Your question bank needs at least {bank} questions.",
+    "perAnswer": "Each right answer earns {points, plural, one {# pt} other {# pts}}.",
+    "perAnswerPending": "Set a reward to see what each right answer earns.",
+    "endQuizNote": "This video is under 3 minutes, so its questions come as a quiz after the video.",
+    "inContentNote": "The questions appear during the video.",
+    "retryNote": "Viewers who miss some can try again to earn the rest. A retry shows only the score.",
+    "previewEach": "Each right answer"
   }
 }

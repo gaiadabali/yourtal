@@ -7,7 +7,6 @@ import { StudioIntlProvider } from "../studio-test-i18n";
 import { QuestionBankScreen } from "./question-bank-screen";
 
 const CAMPAIGN_ID = "00000000-0000-4000-8000-000000000900";
-const FIFTEEN_MINUTES = 15 * 60;
 
 function renderWithIntl(ui: ReactElement) {
   return render(<StudioIntlProvider>{ui}</StudioIntlProvider>);
@@ -19,7 +18,7 @@ describe("QuestionBankScreen", () => {
       <QuestionBankScreen
         businessId="00000000-0000-4000-8000-000000000800"
         campaignId={CAMPAIGN_ID}
-        durationSeconds={FIFTEEN_MINUTES}
+        questionCount={3}
         initialBank={[]}
       />,
     );
@@ -33,7 +32,7 @@ describe("QuestionBankScreen", () => {
       <QuestionBankScreen
         businessId="00000000-0000-4000-8000-000000000800"
         campaignId={CAMPAIGN_ID}
-        durationSeconds={FIFTEEN_MINUTES}
+        questionCount={3}
         initialBank={[]}
         onBankChange={onBankChange}
       />,
@@ -60,7 +59,7 @@ describe("QuestionBankScreen", () => {
       <QuestionBankScreen
         businessId="00000000-0000-4000-8000-000000000800"
         campaignId={CAMPAIGN_ID}
-        durationSeconds={FIFTEEN_MINUTES}
+        questionCount={3}
         initialBank={[]}
       />,
     );
@@ -87,7 +86,7 @@ describe("QuestionBankScreen", () => {
       <QuestionBankScreen
         businessId="00000000-0000-4000-8000-000000000800"
         campaignId={CAMPAIGN_ID}
-        durationSeconds={FIFTEEN_MINUTES}
+        questionCount={3}
         initialBank={[]}
       />,
     );
@@ -110,7 +109,7 @@ describe("QuestionBankScreen", () => {
       <QuestionBankScreen
         businessId="00000000-0000-4000-8000-000000000800"
         campaignId={CAMPAIGN_ID}
-        durationSeconds={FIFTEEN_MINUTES}
+        questionCount={3}
         initialBank={[]}
         readOnly
       />,

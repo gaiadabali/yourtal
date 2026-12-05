@@ -5,7 +5,8 @@ import {
   apiCampaignDraftSchema,
   apiRewardConfigResultSchema,
 } from "./campaign-draft-live-response";
-import type { CampaignDraft } from "./campaign-draft";
+import { DEFAULT_QUESTIONS, MIN_QUESTIONS } from "@/features/player/question-schedule";
+import type { CampaignDraft, DraftBonusRule } from "./campaign-draft";
 import type { CampaignDraftStatus } from "./campaign-draft-status";
 
 /**
@@ -67,6 +68,20 @@ const LEGACY_SYNOPSIS_PLACEHOLDERS = new Set([
   "Tambahkan sinopsis sebelum Anda mengirim untuk ditinjau.",
 ]);
 
+/** The server mirrors a saved reward as `per_question`; the editor's switch is just whether a first-time bonus is set. */
+function bonusRuleFor(api: ApiCampaignDraft): DraftBonusRule {
+  if (api.scoringRule !== "per_question") return api.scoringRule ?? "base_only";
+  return (api.rewardConfig?.accuracyBonusPoints ?? 0) > 0
+    ? "base_plus_accuracy_bonus"
+    : "base_only";
+}
+
+/** A draft still on an old rule has no author-chosen count yet, so it starts at the default and re-saves. */
+function authoredQuestionCount(api: ApiCampaignDraft): number {
+  const count = api.questionCount ?? 0;
+  return api.scoringRule === "per_question" && count >= MIN_QUESTIONS ? count : DEFAULT_QUESTIONS;
+}
+
 export function apiDraftToWebDraft(api: ApiCampaignDraft, merchantName: string): CampaignDraft {
   return {
     id: api.id,
@@ -93,7 +108,7 @@ export function apiDraftToWebDraft(api: ApiCampaignDraft, merchantName: string):
       startSeconds: chapter.startSeconds,
     })),
     rewardPoints: api.rewardPoints ?? 0,
-    scoringRule: api.scoringRule ?? "base_only",
+    scoringRule: bonusRuleFor(api),
     targeting: { interests: [...api.declaredInterests], districts: [...api.targetDistricts] },
     budget: {
       totalBudgetPoints: api.rewardConfig?.maxPointsForCampaign ?? 0,
@@ -112,6 +127,7 @@ export function apiDraftToWebDraft(api: ApiCampaignDraft, merchantName: string):
     captionsUrl: api.captionsUrl,
     allocationId: api.rewardConfig?.allocationId ?? null,
     accuracyBonusPoints: api.rewardConfig?.accuracyBonusPoints ?? 0,
+    questionCount: authoredQuestionCount(api),
     savedReward: api.rewardConfig
       ? {
           rewardPoints: api.rewardConfig.rewardPointsPerCompletion,
@@ -119,6 +135,7 @@ export function apiDraftToWebDraft(api: ApiCampaignDraft, merchantName: string):
           allocationId: api.rewardConfig.allocationId,
           totalBudgetPoints: api.rewardConfig.maxPointsForCampaign,
           dailyCapPoints: api.rewardConfig.dailyCapPoints,
+          questionCount: api.scoringRule === "per_question" ? api.questionCount : null,
         }
       : null,
     rewardValueMinorUnits: null,
@@ -183,6 +200,7 @@ export function apiRewardResultToWebDraft(
     ...apiDraftToWebDraft(api, merchantName),
     allocationId,
     accuracyBonusPoints,
+    scoringRule: accuracyBonusPoints > 0 ? "base_plus_accuracy_bonus" : "base_only",
     rewardValueMinorUnits: api.rewardValueMinor,
     rewardCurrency: api.currency,
   };

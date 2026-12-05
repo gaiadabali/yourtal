@@ -85,7 +85,11 @@
     "questionCount": "{count, plural, one {# question} other {# questions}} along the way",
     "noQuestions": "No questions — just watch the whole thing",
     "stoppingEarly": "Stopping early earns nothing. Finish the video to earn your points.",
-    "newAccountHold": "New accounts' points unlock after up to 3 days"
+    "newAccountHold": "New accounts' points unlock after up to 3 days",
+    "perQuestionPoints": "Up to {points}: {each} for each right answer",
+    "questionsAtEnd": "Answer {count, plural, one {# question} other {# questions}} after the video",
+    "retryHint": "Missed some? Try again to earn the rest.",
+    "firstTimeBonus": "+{bonus} if you get them all right first time"
   },
   "quietHours": {
     "message": "Quiet hours until 7am -- try again in the morning."

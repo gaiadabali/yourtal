@@ -62,24 +62,25 @@ function wrap(ui: ReactElement) {
 }
 
 describe("Studio duration, data cost and questions come from the real campaign (1.6.m)", () => {
-  it("a live 30 second campaign with no chapters is 30 sec, ~3 MB and asks no questions", () => {
+  it("a live 30 second campaign with no chapters is 30 sec, ~3 MB and asks the default 5 questions", () => {
     const draft = apiDraftToWebDraft(apiDraft({}), "Kopi");
     expect(draftDurationSeconds(draft)).toBe(30);
     expect(draftEstimatedDataMb(draft)).toBe(3);
-    expect(draftQuestionsAsked(draft)).toBe(0);
+    expect(draftQuestionsAsked(draft)).toBe(5);
   });
 
-  it("a 180 second video with one chapter is 180 s and one question, not 30 s from the chapter", () => {
+  it("a 180 second video with one chapter is 180 s, and asks the author's count, not 30 s from the chapter", () => {
     const draft = apiDraftToWebDraft(
       apiDraft({
         durationSeconds: 180,
-        questionCount: 1,
+        questionCount: 8,
+        scoringRule: "per_question",
         chapters: [{ title: "Full video", startSeconds: 0, rewardWeight: 1 }],
       }),
       "Kopi",
     );
     expect(draftDurationSeconds(draft)).toBe(180);
-    expect(draftQuestionsAsked(draft)).toBe(1);
+    expect(draftQuestionsAsked(draft)).toBe(8);
   });
 
   it("before a video is ready, the chapters being laid out still drive the length", () => {
@@ -94,10 +95,10 @@ describe("Studio duration, data cost and questions come from the real campaign (
     expect(draftDurationSeconds(draft)).toBe(600);
   });
 
-  it("in mock mode (no server figures) it falls back to the chapters and the question formula", () => {
+  it("in mock mode (no server figures) it falls back to the chapters and the default question count", () => {
     const draft = createEmptyCampaignDraft(BUSINESS_ID, "Kopi");
     expect(draftDurationSeconds(draft)).toBe(0);
-    expect(draftQuestionsAsked({ ...draft, durationSeconds: null, questionsAsked: null })).toBe(0);
+    expect(draftQuestionsAsked({ ...draft, durationSeconds: null, questionsAsked: null })).toBe(5);
   });
 
   it("the list shows the real length, in seconds under a minute", () => {
@@ -123,12 +124,17 @@ describe("Studio duration, data cost and questions come from the real campaign (
 
   it("the preview card shows the real duration, data cost and question count", () => {
     const draft: CampaignDraft = apiDraftToWebDraft(
-      apiDraft({ durationSeconds: 180, questionCount: 1, title: "Sintel" }),
+      apiDraft({
+        durationSeconds: 180,
+        questionCount: 7,
+        scoringRule: "per_question",
+        title: "Sintel",
+      }),
       "Kopi",
     );
     render(wrap(<CampaignEntryPreview draft={draft} />));
     expect(screen.getByText("3 min")).toBeInTheDocument();
     expect(screen.getByText("~18 MB")).toBeInTheDocument();
-    expect(screen.getByText("1 question")).toBeInTheDocument();
+    expect(screen.getByText("7 questions")).toBeInTheDocument();
   });
 });

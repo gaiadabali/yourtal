@@ -106,6 +106,8 @@ export interface RewardConfigPatch {
   maxPointsForCampaign: number;
   /** 14.2: null is no daily cap. */
   dailyCapPoints: number | null;
+  /** Questions per viewer, 3 to 10. */
+  questionCount: number;
 }
 
 /**

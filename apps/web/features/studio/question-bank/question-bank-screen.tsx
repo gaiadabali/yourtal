@@ -28,8 +28,8 @@ import { QuestionTypePicker } from "./question-type-picker";
 export interface QuestionBankScreenProps {
   businessId: string;
   campaignId: string;
-  /** The campaign's video length — the bank-size rule scales with it (question-bank-rules.ts). */
-  durationSeconds: number;
+  /** How many questions each viewer is asked: the bank-size rule scales with it (question-bank-rules.ts). */
+  questionCount: number;
   initialBank: QuestionDraft[];
   /** Lets the campaign editor keep its own `questionCount`/preview in sync without duplicating this state. */
   onBankChange?: (bank: QuestionDraft[]) => void;
@@ -59,7 +59,7 @@ type EditorState = { open: false } | { open: true; draft: QuestionDraft; isNew: 
 export function QuestionBankScreen({
   businessId,
   campaignId,
-  durationSeconds,
+  questionCount,
   initialBank,
   onBankChange,
   readOnly = false,
@@ -74,7 +74,7 @@ export function QuestionBankScreen({
   const [removeError, setRemoveError] = useState<string | null>(null);
 
   const completeCount = bank.filter((draft) => toPublishableQuestionInput(draft) !== null).length;
-  const evaluation = evaluateBankSize(durationSeconds, completeCount);
+  const evaluation = evaluateBankSize(questionCount, completeCount);
 
   function commitBank(next: QuestionDraft[]) {
     setBank(next);

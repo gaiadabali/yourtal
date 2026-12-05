@@ -1,70 +1,35 @@
 /**
- * The two hard platform guardrails on a campaign's question bank
- * (docs/06-longform-video-and-attention.md §4.1):
+ * The platform guardrail on a campaign's question bank (docs/06 §4.1): the
+ * bank must be at least 3x the number of questions a viewer is asked, so no
+ * single shared answer key covers every viewer. The author picks how many
+ * questions are asked (3 to 10), so the bank size follows that count.
  *
- *   "Maximum 3–5 questions per campaign, hard-capped by video length
- *   (e.g. 1 question per 5 minutes, max 5)."
- *
- *   "Question bank must be ≥ 3× the number asked — this is the
- *   anti-sharing requirement, and it is enforced at campaign approval,
- *   not suggested."
- *
- * Both are enforced here as pure functions so `question-bank-screen.tsx`
- * can show the live, worked-out numbers rather than a flat "not enough
- * questions" — per this ticket's acceptance criterion, "enforced in the UI
- * with an explanation, not a silent block."
+ * Pure functions so `question-bank-screen.tsx` can show the worked-out
+ * numbers, not a flat "not enough questions".
  */
 
-import { questionsAskedFor } from "../../player/question-schedule";
+import { requiredBankSizeForCount } from "../../player/question-schedule";
 
-const BANK_SIZE_MULTIPLE = 3;
-
-/**
- * How many questions a viewer is asked per attempt: none under a minute,
- * one from a minute, then one per 5 minutes capped at 5. The player's own
- * mirror of `questionsAskedFor`, so this screen cannot disagree with the
- * server's rule (it once did: it said "none" for anything under 5 minutes).
- */
-export const computeMaxAskedQuestions = questionsAskedFor;
-
-/** The anti-sharing minimum bank size for a given asked count: at least 3x, so no single shared answer key covers every viewer. */
-export function computeMinBankSize(askedCount: number): number {
-  return askedCount * BANK_SIZE_MULTIPLE;
-}
+/** The anti-sharing minimum bank size for a given asked count: at least 3x. */
+export const computeMinBankSize = requiredBankSizeForCount;
 
 export interface BankSizeEvaluation {
   askedCount: number;
   requiredBankSize: number;
   actualBankSize: number;
   meetsRequirement: boolean;
-  /** Which explanation applies; `describeBankSize` words it for the viewer (the explanation this ticket asks for, not just a boolean). */
-  kind: "not_required" | "ok" | "short";
+  /** Which explanation applies; `describeBankSize` words it for the author. */
+  kind: "ok" | "short";
 }
 
 /**
- * Evaluates one campaign's bank against the anti-sharing rule for its
- * video length. `actualBankSize` should be the count of COMPLETE questions
- * (see `toPublishableQuestionInput`) — an empty in-progress draft does not
- * yet defend against anything.
+ * Evaluates one campaign's bank against the rule for its question count.
+ * `actualBankSize` should be the count of COMPLETE questions (see
+ * `toPublishableQuestionInput`): an empty in-progress draft defends nothing.
  */
-export function evaluateBankSize(
-  durationSeconds: number,
-  actualBankSize: number,
-): BankSizeEvaluation {
-  const askedCount = computeMaxAskedQuestions(durationSeconds);
+export function evaluateBankSize(askedCount: number, actualBankSize: number): BankSizeEvaluation {
   const requiredBankSize = computeMinBankSize(askedCount);
   const meetsRequirement = actualBankSize >= requiredBankSize;
-
-  if (askedCount === 0) {
-    return {
-      askedCount,
-      requiredBankSize,
-      actualBankSize,
-      meetsRequirement: true,
-      kind: "not_required",
-    };
-  }
-
   return {
     askedCount,
     requiredBankSize,
@@ -74,26 +39,20 @@ export function evaluateBankSize(
   };
 }
 
-/** The worked-out explanation under the bank-size badge, in the viewer's language. */
+/** The worked-out explanation under the bank-size badge, in the author's language. */
 export function describeBankSize(
   evaluation: BankSizeEvaluation,
   t: (key: string, values?: Record<string, number>) => string,
 ): string {
-  switch (evaluation.kind) {
-    case "not_required":
-      return t("questionBank.bankRules.notRequired");
-    case "ok":
-      return t("questionBank.bankRules.ok", {
-        asked: evaluation.askedCount,
-        actual: evaluation.actualBankSize,
-        required: evaluation.requiredBankSize,
-      });
-    case "short":
-      return t("questionBank.bankRules.short", {
-        asked: evaluation.askedCount,
-        actual: evaluation.actualBankSize,
-        required: evaluation.requiredBankSize,
+  const values = {
+    asked: evaluation.askedCount,
+    actual: evaluation.actualBankSize,
+    required: evaluation.requiredBankSize,
+  };
+  return evaluation.kind === "ok"
+    ? t("questionBank.bankRules.ok", values)
+    : t("questionBank.bankRules.short", {
+        ...values,
         missing: evaluation.requiredBankSize - evaluation.actualBankSize,
       });
-  }
 }

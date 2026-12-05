@@ -168,6 +168,7 @@
       "statusFailed": "Upload failed — try again",
       "statusFailedWithReason": "Upload failed: {reason}",
       "videoFileLabel": "Video file",
+      "shapeGuidance": "Vertical (9:16), horizontal (16:9) and square (1:1) videos all work, and so do 4:5 and 4:3. Each plays in its own shape and nothing is cropped. Film vertical for phones. Use mp4, mov or webm, up to 500 MB, at 720p or higher on the shorter side.",
       "progressAriaLabel": "Video upload progress",
       "reset": "Reset",
       "errors": {

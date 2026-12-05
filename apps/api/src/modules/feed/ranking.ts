@@ -218,6 +218,9 @@ export function toFeedItem(
     posterVariants: campaign.posterVariants,
     teaserUrl: campaign.teaserUrl,
     format: adFormatOf(campaign),
+    aspect: campaign.aspect,
+    videoWidth: campaign.videoWidth,
+    videoHeight: campaign.videoHeight,
     durationSeconds: campaign.durationSeconds,
     // The funded base, not the campaign row's display number: the terms line must match the hold.
     rewardPoints: toPoints(candidate.rewardConfig.rewardPointsPerCompletion),

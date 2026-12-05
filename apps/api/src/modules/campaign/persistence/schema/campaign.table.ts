@@ -67,6 +67,8 @@ export const campaigns = campaignPgSchema.table("campaigns", {
   transcript: text("transcript"),
   imageWidth: integer("image_width"),
   imageHeight: integer("image_height"),
+  videoWidth: integer("video_width"),
+  videoHeight: integer("video_height"),
   estimatedBytes: bigint("estimated_bytes", { mode: "number" }),
   startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),

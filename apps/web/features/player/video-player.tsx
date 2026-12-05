@@ -10,6 +10,7 @@ import { AccrualIndicator } from "./accrual-indicator";
 import { ChapterTrack } from "./chapter-track";
 import { CaptionsToggle } from "./captions-toggle";
 import { CheckpointOverlay, CheckpointStage, PLAYER_BOX_CLASS } from "./checkpoint-overlay";
+import { videoBoxStyle } from "./video-box";
 import { EarnMoment, NotEarningMoment } from "./earn-moment";
 import { identityCheckKey, nonEarningReasonKey } from "./non-earning-reason";
 import { IdentityCheckPrompt } from "./identity-check-prompt";
@@ -154,10 +155,10 @@ export function VideoPlayer({
         </div>
       ) : null}
       <CheckpointStage>
-        <div className={PLAYER_BOX_CLASS}>
+        <div className={PLAYER_BOX_CLASS} style={videoBoxStyle(campaign)}>
           <video
             ref={videoRef}
-            className="h-full w-full"
+            className="h-full w-full object-contain"
             playsInline
             autoPlay={isWatching}
             // Off while a question is up: the native bar would show through it.

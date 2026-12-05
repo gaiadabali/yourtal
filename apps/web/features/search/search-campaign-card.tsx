@@ -1,6 +1,7 @@
 import { MediaCard } from "@yourtal/ui/media-card";
 import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import type { FeedItem } from "@yourtal/contracts/feed";
+import { videoRatio } from "@/features/player/video-box";
 import { POSTER_SIZES, posterCardProps } from "@/features/feed/poster-srcset";
 import { feedTermsLine } from "@/features/feed/feed-terms";
 import { getFeedTermsTranslator, type FeedLocale } from "./search-feed-terms";
@@ -20,7 +21,8 @@ export function SearchCampaignCard({ item, locale }: SearchCampaignCardProps) {
       poster={item.posterUrl}
       {...posterCardProps(item.posterVariants, POSTER_SIZES.results)}
       posterAlt=""
-      aspect={item.kind === "quick" ? "9:16" : "16:9"}
+      aspect={item.aspect ?? "16:9"}
+      {...(item.videoWidth && item.videoHeight ? { aspectRatio: videoRatio(item) } : {})}
       title={item.title}
       {...(format === "video" ? {} : { format, formatLabel: t(`format.${format}`) })}
       channel={<span className="text-caption font-sans">{item.merchantName}</span>}

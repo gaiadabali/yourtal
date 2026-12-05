@@ -139,6 +139,18 @@ describe("VideoPlayer", () => {
     expect(screen.getByRole("button", { name: "Play Test Campaign" })).toBeInTheDocument();
   });
 
+  it.each([
+    [{ aspect: "16:9" }, "1.7778 / 1"],
+    [{ aspect: "9:16" }, "0.5625 / 1"],
+    [{ aspect: "1:1" }, "1 / 1"],
+    [{ aspect: "9:16", videoWidth: 1080, videoHeight: 1350 }, "0.8 / 1"],
+  ] as const)("draws the box in the campaign's own shape %j", (shape, ratio) => {
+    render(<VideoPlayer campaign={{ ...campaign, ...shape }} terms={terms} locale="en-AU" />);
+    const box = screen.getByLabelText("Test Campaign").parentElement;
+    expect(box?.style.aspectRatio).toBe(ratio);
+    expect(box).toHaveClass("overflow-hidden");
+  });
+
   // 12.4.d/#9: every long-form campaign is funded by a business — the
   // player says so in plain text, always, not tied to any playback phase.
   it("shows a Sponsored label", () => {

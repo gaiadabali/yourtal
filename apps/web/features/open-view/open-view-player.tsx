@@ -10,6 +10,7 @@ import { PlayerControls } from "@/features/player/player-controls";
 import { CaptionsToggle } from "@/features/player/captions-toggle";
 import { useCaptions } from "@/features/player/use-captions";
 import { PlayIcon } from "@/features/player/player-icons";
+import { VIDEO_BOX_CLASS, videoBoxStyle } from "@/features/player/video-box";
 import { SeekSlider } from "@/features/player/seek-slider";
 import type { SupportedLocale } from "@/features/player/player-i18n";
 import { buildOpenViewSignupHref } from "./open-view-signup-href";
@@ -120,7 +121,7 @@ export function OpenViewPlayer({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-fg">
+      <div className={VIDEO_BOX_CLASS} style={videoBoxStyle(campaign)}>
         {/* No native `controls`, matching video-player.tsx: every control is
             the custom set below. No claim affordance exists anywhere in this
             tree — the only actions this component ever renders are play,
@@ -128,7 +129,7 @@ export function OpenViewPlayer({
             claim of any kind (YT-0432's first acceptance criterion). */}
         <video
           ref={session.videoRef}
-          className="h-full w-full"
+          className="h-full w-full object-contain"
           poster={campaign.posterUrl}
           playsInline
           aria-hidden="true"

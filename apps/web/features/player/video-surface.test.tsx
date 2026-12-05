@@ -64,6 +64,26 @@ describe("VideoSurface", () => {
     expect(screen.getByLabelText("Weekend bonus").tagName).toBe("VIDEO");
   });
 
+  // jsdom resolves calc(), so the width below is the capped width in svh: height cap x ratio.
+  it.each([
+    ["16:9", "1.7778 / 1", "min(100%, 142.224svh)"],
+    ["9:16", "0.5625 / 1", "min(100%, 43.875svh)"],
+    ["1:1", "1 / 1", "min(100%, 70svh)"],
+  ] as const)("sizes the box for a %s video without cropping it", (aspect, ratio, width) => {
+    render(
+      <VideoSurface src="/hls/sample.m3u8" label="Clip" shape={{ aspect }} {...REQUIRED_COPY} />,
+    );
+    const box = screen.getByLabelText("Clip").parentElement;
+    expect(box?.style.aspectRatio).toBe(ratio);
+    expect(box?.style.width).toBe(width);
+    expect(screen.getByLabelText("Clip")).toHaveClass("object-contain");
+  });
+
+  it("is landscape when no shape is given", () => {
+    render(<VideoSurface src="/hls/sample.m3u8" label="Clip" {...REQUIRED_COPY} />);
+    expect(screen.getByLabelText("Clip").parentElement?.style.aspectRatio).toBe("1.7778 / 1");
+  });
+
   it("defaults to 360p on a cellular connection", async () => {
     stubConnection({ type: "cellular" });
     render(<VideoSurface src="/hls/sample.m3u8" label="Clip" {...REQUIRED_COPY} />);

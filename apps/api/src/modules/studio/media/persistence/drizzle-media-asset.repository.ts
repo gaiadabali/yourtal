@@ -85,6 +85,8 @@ export class DrizzleMediaAssetRepository implements MediaAssetRepository {
         status: "ready",
         durationSeconds: input.durationSeconds,
         aspect: input.aspect,
+        width: input.width ?? null,
+        height: input.height ?? null,
         posterUrl: input.posterUrl,
         posterVariants: [...input.posterVariants],
         teaserUrl: input.teaserUrl,
@@ -177,6 +179,8 @@ export class DrizzleMediaAssetRepository implements MediaAssetRepository {
       hlsUrl: string;
       captionsUrl: string | null;
       aspect: string;
+      width?: number | undefined;
+      height?: number | undefined;
       /** The 540p rendition: what a viewer on the default quality downloads. */
       estimatedBytes: number;
       /** The video's real length; a long-form campaign takes it (13.3.b). */
@@ -191,6 +195,8 @@ export class DrizzleMediaAssetRepository implements MediaAssetRepository {
           hls_url = ${media.hlsUrl},
           captions_url = ${media.captionsUrl},
           aspect = ${media.aspect},
+          video_width = ${media.width ?? null},
+          video_height = ${media.height ?? null},
           estimated_bytes = ${media.estimatedBytes},
           estimated_data_mb = ${(media.estimatedBytes / (1024 * 1024)).toFixed(2)}
       WHERE id = ${campaignId}
@@ -232,6 +238,8 @@ function toDomain(row: typeof mediaAssets.$inferSelect): MediaAssetRecord {
     mediaUrl: row.mediaUrl,
     imageWidth: row.imageWidth,
     imageHeight: row.imageHeight,
+    width: row.width,
+    height: row.height,
     posterUrl: row.posterUrl,
     teaserUrl: row.teaserUrl,
     hlsUrl: row.hlsUrl,

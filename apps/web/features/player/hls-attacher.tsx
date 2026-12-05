@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import Hls from "hls.js";
+import { levelShortSide } from "./video-box";
 
 /**
  * The only file in this feature that imports "hls.js" statically. It is
@@ -69,7 +70,11 @@ export function HlsAttacher({ videoRef, src, desiredHeight, onFatalError }: HlsA
   return null;
 }
 
-/** Forces (not merely suggests) the nearest-by-height rendition — docs/06 §2.3 rule 1: "never let ABR climb on its own." */
+/**
+ * Forces (not merely suggests) the nearest rendition by SHORT side — docs/06 §2.3 rule 1:
+ * "never let ABR climb on its own." The ladder is named by the short side (720p portrait is
+ * 720x1280), so a portrait rendition's `height` is not its "p" value.
+ */
 function applyDesiredLevel(hls: Hls, desiredHeight: number): void {
   if (hls.levels.length === 0) {
     return;
@@ -77,7 +82,7 @@ function applyDesiredLevel(hls: Hls, desiredHeight: number): void {
   let bestIndex = 0;
   let bestDiff = Number.POSITIVE_INFINITY;
   hls.levels.forEach((level, index) => {
-    const diff = Math.abs(level.height - desiredHeight);
+    const diff = Math.abs(levelShortSide(level) - desiredHeight);
     if (diff < bestDiff) {
       bestDiff = diff;
       bestIndex = index;

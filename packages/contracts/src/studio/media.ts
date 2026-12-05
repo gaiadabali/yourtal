@@ -96,6 +96,8 @@ export const mediaAssetSchema = z.object({
   mediaUrl: z.string().nullable().default(null),
   imageWidth: z.number().int().positive().nullable().default(null),
   imageHeight: z.number().int().positive().nullable().default(null),
+  width: z.number().int().positive().nullable().default(null),
+  height: z.number().int().positive().nullable().default(null),
   posterUrl: z.string().nullable(),
   teaserUrl: z.string().nullable(),
   hlsUrl: z.string().nullable(),
@@ -119,6 +121,9 @@ export const mediaReadyCallbackRequestSchema = z.discriminatedUnion("status", [
     status: z.literal("ready"),
     durationSeconds: z.number().int().positive(),
     aspect: z.string().min(1),
+    /** The picture's display size. Optional so a worker that predates it still validates. */
+    width: z.number().int().positive().optional(),
+    height: z.number().int().positive().optional(),
     posterUrl: z.string().min(1),
     /** 14.6.b: the poster sizes the worker uploaded, recorded as `poster_variants`. */
     posterVariants: posterVariantsSchema,

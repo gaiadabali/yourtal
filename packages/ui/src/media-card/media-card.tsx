@@ -14,7 +14,9 @@ type MediaCardCore = {
   /** Load this poster at high priority (the first card on a page); the rest are lazy. */
   posterPriority?: boolean;
   posterAlt: string;
-  aspect: "16:9" | "9:16";
+  aspect: "16:9" | "9:16" | "1:1";
+  /** The picture's real width/height, when known: the card then matches it exactly (4:5, 4:3). */
+  aspectRatio?: number;
   title: string;
   durationLabel?: string;
   /** An image or audio ad: the badge says which, in text, with an icon as a cue (never colour alone). Absent for a video. */
@@ -44,6 +46,7 @@ function MediaCardBody({
   posterPriority = false,
   posterAlt,
   aspect,
+  aspectRatio,
   title,
   durationLabel,
   format,
@@ -57,8 +60,14 @@ function MediaCardBody({
     <div
       className={cn(
         "relative overflow-hidden rounded-card bg-surface-sunken",
-        aspect === "16:9" ? "aspect-video" : "aspect-[9/16]",
+        aspectRatio === undefined &&
+          (aspect === "16:9"
+            ? "aspect-video"
+            : aspect === "1:1"
+              ? "aspect-square"
+              : "aspect-[9/16]"),
       )}
+      style={aspectRatio === undefined ? undefined : { aspectRatio: String(aspectRatio) }}
     >
       <img
         src={poster}

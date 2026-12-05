@@ -1,11 +1,16 @@
 import { getTranslations } from "next-intl/server";
 import { MediaCard } from "@yourtal/ui/media-card";
+import { cn } from "@yourtal/ui/cn";
+import { videoRatio } from "@/features/player/video-box";
 import { BrowseControls } from "./browse-controls";
 import { browseHref, type BrowseQuery } from "./browse-query";
 import { formatFeedDuration, type FeedLocale } from "./feed-terms";
 import { POSTER_SIZES, posterCardProps } from "./poster-srcset";
 import type { BrowseItem, HomeBrowseData } from "./home-data";
 import { VideoCard } from "./video-card";
+
+/** A shelf tile is as wide as its shape allows, so a portrait one is not three times taller than its neighbours. */
+const SHELF_WIDTH = { "16:9": "w-64", "1:1": "w-48", "9:16": "w-40" } as const;
 
 export interface HomeBrowseProps {
   data: HomeBrowseData;
@@ -119,13 +124,19 @@ export async function HomeBrowse({ data, query, locale, publicBase }: HomeBrowse
         <Shelf id="continue" title={t("rows.continue")}>
           <ul className="flex snap-x gap-4 overflow-x-auto pb-1 [scrollbar-width:thin]">
             {data.continueWatching.map((item) => (
-              <li key={item.campaignId} className="w-64 shrink-0 snap-start">
+              <li
+                key={item.campaignId}
+                className={cn("shrink-0 snap-start", SHELF_WIDTH[item.aspect])}
+              >
                 <MediaCard
                   href={`/watch/${item.campaignId}`}
                   poster={item.posterUrl}
                   {...posterCardProps(item.posterVariants, POSTER_SIZES.shelf)}
                   posterAlt=""
-                  aspect="16:9"
+                  aspect={item.aspect}
+                  {...(item.videoWidth && item.videoHeight
+                    ? { aspectRatio: videoRatio(item) }
+                    : {})}
                   title={item.title}
                   durationLabel={formatFeedDuration(t, item.durationSeconds)}
                   channel={<span className="text-caption font-sans">{item.merchantName}</span>}

@@ -4,7 +4,7 @@ import { pointsSchema } from "../money/money";
 import { regionSchema } from "../region/region";
 import { audienceSchema } from "../audience/audience";
 import { publicListingSchema } from "../listing/listing";
-import { campaignKindSchema, campaignSchema } from "../campaign/campaign";
+import { aspectRatioSchema, campaignKindSchema, campaignSchema } from "../campaign/campaign";
 import { interestTagsSchema } from "../interest/interest-tags";
 import { posterVariantsSchema } from "../campaign/poster-variant";
 import { AD_FORMATS } from "../campaign/ad-format";
@@ -61,6 +61,10 @@ export const feedItemSchema = z.object({
   teaserUrl: z.url(),
   /** What the creative is (docs/16 Y); absent means `video`. For image and audio, `teaserUrl` is the poster. */
   format: z.enum(AD_FORMATS).optional(),
+  /** The card's shape; absent from an older server, which clients read as `16:9`. */
+  aspect: aspectRatioSchema.optional(),
+  videoWidth: z.number().int().positive().nullable().optional(),
+  videoHeight: z.number().int().positive().nullable().optional(),
   durationSeconds: z.number().int().positive(),
   rewardPoints: pointsSchema,
   /** 11.4.a's honest terms line (F78): quick campaigns earn in the feed (F15). */

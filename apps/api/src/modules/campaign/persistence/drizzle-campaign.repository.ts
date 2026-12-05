@@ -304,6 +304,8 @@ export class DrizzleCampaignRepository implements CampaignRepository {
       transcript: row.transcript,
       imageWidth: row.imageWidth,
       imageHeight: row.imageHeight,
+      videoWidth: row.videoWidth,
+      videoHeight: row.videoHeight,
       estimatedBytes: row.estimatedBytes,
       startsAt: row.startsAt.toISOString(),
       endsAt: row.endsAt.toISOString(),

@@ -21,6 +21,12 @@ export interface VerticalFeedVideoProps {
   /** This is the first item on the page: its poster loads at high priority, not lazily. */
   posterPriority?: boolean;
   posterAlt: string;
+  /**
+   * How the poster fills the 9:16 frame. `cover` suits a vertical poster; a landscape or
+   * square one uses `contain` so none of the picture is cropped. The teaser itself is
+   * already composed to 9:16 by the encoder, so the video always covers.
+   */
+  posterFit?: "cover" | "contain";
   /** Accessible name for the `<video>` element itself. */
   label: string;
   /** Accessible name for the tap target while the video is paused (or hasn't started). No baked-in copy — the app is bilingual. */
@@ -60,6 +66,7 @@ export const VerticalFeedVideo = React.forwardRef<HTMLVideoElement | null, Verti
       posterSizes,
       posterPriority = false,
       posterAlt,
+      posterFit = "cover",
       label,
       playLabel,
       pauseLabel,
@@ -139,7 +146,11 @@ export const VerticalFeedVideo = React.forwardRef<HTMLVideoElement | null, Verti
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : "auto"}
         decoding="async"
-        className={cn("h-full w-full object-cover", extra)}
+        className={cn(
+          "h-full w-full",
+          posterFit === "contain" ? "bg-black object-contain" : "object-cover",
+          extra,
+        )}
       />
     );
 

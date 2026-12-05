@@ -51,6 +51,7 @@ export function CampaignEditorUpload({
   const t = useTranslations("studio");
   const [checking, setChecking] = useState(false);
   const inputId = useId();
+  const guidanceId = useId();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -157,6 +158,7 @@ export function CampaignEditorUpload({
         id={inputId}
         type="file"
         accept={acceptFor(format)}
+        aria-describedby={guidanceId}
         disabled={
           disabled || checking || video.status === "uploading" || video.status === "processing"
         }
@@ -168,17 +170,17 @@ export function CampaignEditorUpload({
         }}
         className="text-sm font-sans text-fg file:mr-3 file:rounded-md file:border file:border-border file:bg-surface-raised file:px-3 file:py-1.5 file:text-sm file:font-sans file:text-fg"
       />
-      {format === "video" ? null : (
-        <p className="text-xs font-sans text-fg-muted">
-          {t(`campaignBuilder.upload.hint.${format}`, {
-            imageMb: IMAGE_LIMITS.maxBytes / MB,
-            imageMinSide: IMAGE_LIMITS.minShortSidePx,
-            audioMb: AUDIO_LIMITS.maxBytes / MB,
-            audioMin: AUDIO_LIMITS.minSeconds,
-            audioMax: AUDIO_LIMITS.maxSeconds,
-          })}
-        </p>
-      )}
+      <p id={guidanceId} className="text-xs font-sans text-fg-muted">
+        {format === "video"
+          ? t("campaignBuilder.upload.shapeGuidance")
+          : t(`campaignBuilder.upload.hint.${format}`, {
+              imageMb: IMAGE_LIMITS.maxBytes / MB,
+              imageMinSide: IMAGE_LIMITS.minShortSidePx,
+              audioMb: AUDIO_LIMITS.maxBytes / MB,
+              audioMin: AUDIO_LIMITS.minSeconds,
+              audioMax: AUDIO_LIMITS.maxSeconds,
+            })}
+      </p>
       <p className="text-xs font-sans text-fg-muted">
         {checking ? t("campaignBuilder.upload.checking") : statusLabel[video.status]}
       </p>

@@ -168,6 +168,7 @@
       "statusFailed": "Unggah gagal — coba lagi",
       "statusFailedWithReason": "Unggah gagal: {reason}",
       "videoFileLabel": "Berkas video",
+      "shapeGuidance": "Video vertikal (9:16), horizontal (16:9), dan persegi (1:1) semuanya bisa diunggah, begitu juga 4:5 dan 4:3. Setiap video tampil dalam bentuk aslinya, tanpa dipotong. Rekam secara vertikal agar pas di ponsel. Gunakan mp4, mov, atau webm, maksimal 500 MB, minimal 720p pada sisi yang lebih pendek.",
       "progressAriaLabel": "Progres unggah video",
       "reset": "Atur ulang",
       "errors": {

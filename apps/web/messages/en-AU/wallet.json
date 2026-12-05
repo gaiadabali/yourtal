@@ -196,5 +196,39 @@
       "gift_window_closed": "The 7 days to accept this gift are over.",
       "failed": "The gift couldn't be sent. Try again."
     }
+  },
+  "holdings": {
+    "heading": "Everything you hold",
+    "intro": "Points, vouchers and every other reward you've earned, in one place.",
+    "points": "YourTal points",
+    "onHold": "{amount} on hold",
+    "cash": "Cash rewards",
+    "cashTest": "Test balance",
+    "vouchers": "Vouchers",
+    "voucherCount": "{count} in your wallet",
+    "voucherCountMore": "More than {count} in your wallet",
+    "seeVouchers": "See your vouchers",
+    "businessPoints": "Loyalty points from businesses",
+    "freebies": "Freebies",
+    "prizes": "Prizes",
+    "entries": "Competition entries",
+    "gifts": "Instant gifts",
+    "quantity": "× {count}",
+    "from": "From {business}",
+    "useBy": "Use by {date}",
+    "state": {
+      "used": "Used",
+      "expired": "Expired",
+      "void": "Cancelled"
+    },
+    "empty": {
+      "cash": "No cash rewards yet.",
+      "vouchers": "No vouchers yet.",
+      "businessPoints": "No loyalty points from businesses yet.",
+      "freebies": "No freebies yet.",
+      "prizes": "No prizes yet.",
+      "entries": "No competition entries yet.",
+      "gifts": "No instant gifts yet."
+    }
   }
 }

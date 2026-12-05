@@ -196,5 +196,39 @@
       "gift_window_closed": "Batas 7 hari untuk menerima hadiah ini sudah lewat.",
       "failed": "Hadiah belum terkirim. Coba lagi."
     }
+  },
+  "holdings": {
+    "heading": "Isi dompetmu",
+    "intro": "Poin, voucher, dan semua reward yang sudah kamu dapat, ada di sini.",
+    "points": "Poin YourTal",
+    "onHold": "{amount} tertahan",
+    "cash": "Reward tunai",
+    "cashTest": "Saldo uji coba",
+    "vouchers": "Voucher",
+    "voucherCount": "{count} di dompetmu",
+    "voucherCountMore": "Lebih dari {count} di dompetmu",
+    "seeVouchers": "Lihat vouchermu",
+    "businessPoints": "Poin member dari bisnis",
+    "freebies": "Item gratis",
+    "prizes": "Hadiah utama",
+    "entries": "Entri kompetisi",
+    "gifts": "Hadiah langsung",
+    "quantity": "× {count}",
+    "from": "Dari {business}",
+    "useBy": "Pakai sebelum {date}",
+    "state": {
+      "used": "Terpakai",
+      "expired": "Kedaluwarsa",
+      "void": "Dibatalkan"
+    },
+    "empty": {
+      "cash": "Belum ada reward tunai.",
+      "vouchers": "Belum ada voucher.",
+      "businessPoints": "Belum ada poin member dari bisnis.",
+      "freebies": "Belum ada item gratis.",
+      "prizes": "Belum ada hadiah utama.",
+      "entries": "Belum ada entri kompetisi.",
+      "gifts": "Belum ada hadiah langsung."
+    }
   }
 }

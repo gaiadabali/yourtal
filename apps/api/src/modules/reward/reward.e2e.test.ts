@@ -44,6 +44,7 @@ async function draft() {
     headers: { cookie: session.cookie, "idempotency-key": `test-${randomUUID()}` },
     payload: {
       kind: "long_form",
+      format: "video",
       title: "Basket campaign",
       synopsis: "A campaign with a reward basket.",
       durationSeconds: 20 * 60,

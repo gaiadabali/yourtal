@@ -92,6 +92,7 @@ async function createSubmittedCampaign(
     headers: { cookie, "idempotency-key": `test-${randomUUID()}` },
     payload: {
       kind: "long_form",
+      format: "video",
       title: "9.2.a Check campaign",
       synopsis: "Exercises the staff campaign moderation queue end to end.",
       durationSeconds: 20 * 60,

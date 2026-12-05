@@ -121,6 +121,7 @@ async function createDraftCampaign(cookie: string, businessId: string): Promise<
       // realistically, so "long_form" it is (no chapters required at the
       // database level; the reward/media CHECKs are the only gate here).
       kind: "long_form",
+      format: "video",
       title: "7.3.e Check campaign",
       synopsis: "A funded campaign at the F12 ceiling, with a question bank.",
       durationSeconds: 20 * 60,

@@ -3,7 +3,6 @@ import { Authorize } from "../../shared/authz/authorize.decorator";
 import { NotValueMoving } from "../../shared/idempotency/idempotent.decorator";
 import { LEDGER_INTERNAL_CLIENT } from "../../shared/ledger-client/ledger-internal-client";
 import type { LedgerInternalClient } from "../../shared/ledger-client/ledger-internal-client";
-import { DEFAULT_QUESTIONS } from "@yourtal/contracts/question/question-count";
 import { SetRewardConfigDto } from "./dto/set-reward-config.schema";
 import { CAMPAIGN_DRAFT_REPOSITORY } from "./persistence/campaign-draft.repository";
 import type { CampaignDraftRepository } from "./persistence/campaign-draft.repository";
@@ -41,8 +40,7 @@ export class RewardConfigController {
         accuracyBonusPoints: body.accuracyBonusPoints,
         maxPointsForCampaign: body.maxPointsForCampaign,
         dailyCapPoints: body.dailyCapPoints,
-        // The DTO defaults it; a caller without the global Zod pipe (the e2e apps) sends none.
-        questionCount: body.questionCount ?? DEFAULT_QUESTIONS,
+        questionCount: body.questionCount,
       },
     );
     if (result.isErr()) throw mapStudioErrorToHttpException(result.error);

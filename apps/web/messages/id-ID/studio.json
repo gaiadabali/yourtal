@@ -128,7 +128,9 @@
       "boost": "Boost",
       "needsAttention": "Perlu diperiksa",
       "issueElsewhere": "Tab {tab}: {message}",
-      "openTab": "Buka tab {tab}"
+      "openTab": "Buka tab {tab}",
+      "image": "Gambar",
+      "audio": "Audio"
     },
     "status": {
       "label": {
@@ -178,6 +180,26 @@
         "uploadFailed": "Video tidak dapat diunggah.",
         "transcodeFailed": "Transkode gagal.",
         "stillProcessing": "Masih diproses setelah 5 menit — periksa lagi sebentar lagi."
+      },
+      "imageFileLabel": "Berkas gambar",
+      "audioFileLabel": "Berkas audio",
+      "statusIdleImage": "Belum ada gambar diunggah",
+      "statusIdleAudio": "Belum ada audio diunggah",
+      "checking": "Memeriksa berkas…",
+      "hint": {
+        "image": "JPEG, PNG, atau WebP, maks. {imageMb} MB. Sisi terpendek minimal {imageMinSide} piksel.",
+        "audio": "MP3, M4A, atau WAV, {audioMin}–{audioMax} detik, maks. {audioMb} MB."
+      },
+      "problems": {
+        "unsupported_type": "Jenis berkas ini tidak didukung.",
+        "wrong_format": "Berkas ini tidak sesuai dengan format kampanye. Pilih berkas yang sejenis dengan kampanye: video, gambar, atau audio.",
+        "too_large": "Berkas terlalu besar. Gambar maksimal {imageMb} MB dan audio maksimal {audioMb} MB.",
+        "image_too_small": "Sisi terpendek gambar minimal {imageMinSide} piksel.",
+        "image_too_large": "Gambar terlalu besar: maksimal {imageMaxSide} piksel per sisi.",
+        "audio_too_short": "Klip minimal berdurasi {audioMin} detik.",
+        "audio_too_long": "Klip maksimal berdurasi {audioMax} detik.",
+        "not_audio": "Berkas ini tidak punya trek audio.",
+        "not_image": "Berkas ini tidak bisa dibaca sebagai gambar."
       }
     },
     "editor": {
@@ -195,8 +217,6 @@
       "questions": "Pertanyaan",
       "scoring": "Penilaian",
       "dataCostBadge": "Biaya data {amount}",
-      "startVideo": "Mulai video",
-      "startVideoAriaLabel": "Mulai video — hanya pratinjau, tidak interaktif di sini",
       "durationSeconds": "{value} dtk",
       "durationMinutes": "{value} mnt",
       "dataCostMb": "~{value} MB",
@@ -207,7 +227,16 @@
       "pendingNote": "Durasi, biaya data, dan pertanyaan ditentukan oleh video setelah selesai diproses.",
       "dataCostBadgePending": "Biaya data menunggu",
       "unsaved": "belum tersimpan",
-      "unsavedNote": "Reward yang ditampilkan di sini belum tersimpan."
+      "unsavedNote": "Reward yang ditampilkan di sini belum tersimpan.",
+      "viewTime": "Waktu tayang",
+      "start": {
+        "video": "Mulai video",
+        "videoAriaLabel": "Mulai video — hanya pratinjau, tidak interaktif di sini",
+        "image": "Lihat gambar",
+        "imageAriaLabel": "Lihat gambar — hanya pratinjau, tidak interaktif di sini",
+        "audio": "Putar audio",
+        "audioAriaLabel": "Putar audio — hanya pratinjau, tidak interaktif di sini"
+      }
     },
     "captions": {
       "label": "File takarir (.vtt)",
@@ -220,7 +249,9 @@
       "wrongStatus": "Kampanye ini sedang berstatus “{status}” — tindakan ini tidak tersedia dari status tersebut.",
       "noVideo": "Unggah video dan tunggu hingga selesai diproses sebelum dikirim untuk ditinjau.",
       "noTitle": "Beri judul kampanye sebelum mengirimnya untuk ditinjau.",
-      "bankTooSmall": "Bank pertanyaan membutuhkan minimal {required} pertanyaan lengkap sebelum kampanye ini dapat ditinjau — saat ini ada {actual}."
+      "bankTooSmall": "Bank pertanyaan membutuhkan minimal {required} pertanyaan lengkap sebelum kampanye ini dapat ditinjau — saat ini ada {actual}.",
+      "noAltText": "Isi teks alternatif gambar sebelum mengirim untuk ditinjau.",
+      "noTranscript": "Isi transkrip audio sebelum mengirim untuk ditinjau."
     },
     "validation": {
       "titleRequired": "Beri judul kampanye.",
@@ -253,13 +284,77 @@
       "gap": {
         "title": "Judul (tab Detail).",
         "synopsis": "Sinopsis (tab Detail).",
-        "videoMissing": "Video (tab Video & bab).",
-        "videoProcessing": "Video selesai diproses (tab Video & bab).",
+        "videoMissing": "{format, select, image {Berkas gambar (tab Gambar).} audio {Berkas audio (tab Audio).} other {Video (tab Video & bab).}}",
+        "videoProcessing": "{format, select, image {Gambar selesai diproses (tab Gambar).} audio {Audio selesai diproses (tab Audio).} other {Video selesai diproses (tab Video & bab).}}",
         "reward": "Reward yang tersimpan (tab Reward).",
         "rewardUnsaved": "Perubahan reward Anda disimpan dengan “Simpan reward” (tab Reward).",
         "budget": "Anggaran total yang mencakup minimal reward satu penonton (tab Anggaran).",
-        "questions": "Minimal {needed} pertanyaan; Anda punya {have} (tab Pertanyaan)."
+        "questions": "Minimal {needed} pertanyaan; Anda punya {have} (tab Pertanyaan).",
+        "altText": "Teks alternatif gambar, minimal {altMin} karakter (tab Gambar).",
+        "transcript": "Transkrip audio, minimal {transcriptMin} karakter (tab Audio)."
       }
+    },
+    "format": {
+      "legend": "Format iklan",
+      "option": {
+        "video": "Video",
+        "image": "Gambar",
+        "audio": "Audio"
+      },
+      "help": {
+        "video": "Vertikal, horizontal, atau persegi. Penonton menontonnya, lalu menjawab pertanyaan.",
+        "image": "Penonton melihat gambar selama {imageMinView}–{imageMaxView} detik sesuai waktu yang Anda tetapkan, lalu menjawab pertanyaan. JPEG, PNG, atau WebP, maks. {imageMb} MB.",
+        "audio": "Klip berdurasi {audioMin}–{audioMax} detik dengan transkrip tertulis, lalu pertanyaan. MP3, M4A, atau WAV, maks. {audioMb} MB."
+      },
+      "lengthLegend": "Durasi video",
+      "kind": {
+        "long_form": "Video biasa",
+        "quick": "Short"
+      },
+      "kindHelp": {
+        "long_form": "Durasi bebas. Pertanyaan muncul sebagai kuis setelah video selesai.",
+        "quick": "Maksimal {shortMax} detik, cocok untuk ditonton sekilas. Pertanyaannya juga muncul sebagai kuis setelah video selesai."
+      },
+      "lengthLabel": {
+        "image": "Waktu tayang (detik)",
+        "audio": "Perkiraan durasi (detik)"
+      },
+      "lengthHelp": {
+        "image": "Berapa lama penonton melihat gambar sebelum kuis, antara {imageMinView} dan {imageMaxView} detik.",
+        "audio": "Perkiraan durasi klip, antara {audioMin} dan {audioMax} detik. Durasi sebenarnya kami ukur setelah klip diunggah."
+      },
+      "lengthInvalid": "Masukkan bilangan bulat dari {min} sampai {max}.",
+      "create": "Buat kampanye",
+      "cancel": "Batal",
+      "editorLabel": "Format:",
+      "badge": {
+        "video": "Video",
+        "short": "Short",
+        "image": "Gambar",
+        "audio": "Audio"
+      }
+    },
+    "accessibleText": {
+      "altText": {
+        "label": "Jelaskan gambar ini untuk orang yang tidak bisa melihatnya",
+        "help": "Wajib diisi. Tuliskan apa yang tampak di gambar, termasuk tulisan di dalamnya. {count} dari {max} karakter.",
+        "missing": "Isi teks alternatif. Ini wajib sebelum ditinjau.",
+        "too_short": "Tulis minimal {min} karakter.",
+        "too_long": "Maksimal {max} karakter."
+      },
+      "transcript": {
+        "label": "Transkrip audio",
+        "help": "Wajib diisi. Tuliskan semua yang diucapkan di klip, supaya orang yang tidak bisa mendengarnya tetap bisa mengikuti. {count} dari {max} karakter (minimal {min}).",
+        "missing": "Isi transkrip. Ini wajib sebelum ditinjau.",
+        "too_short": "Tulis minimal {min} karakter.",
+        "too_long": "Maksimal {max} karakter."
+      }
+    },
+    "mediaPreview": {
+      "imageFallbackAlt": "Gambar yang Anda unggah",
+      "imageSize": "{width} × {height} piksel",
+      "audioLabel": "Pratinjau klip audio",
+      "audioNeedsTranscript": "Isi transkrip di bawah agar orang yang tidak bisa mendengar klip ini tetap bisa mengikutinya."
     }
   },
   "questionBank": {
@@ -446,7 +541,8 @@
       "pointsSpentLabel": "{formatted} poin terpakai",
       "vouchersRedeemed": "Voucher Anda yang ditukarkan",
       "openViews": "Tontonan tanpa akun",
-      "openViewsSuppressedInline": "Masih terlalu sedikit untuk ditampilkan"
+      "openViewsSuppressedInline": "Masih terlalu sedikit untuk ditampilkan",
+      "formatLabel": "Format"
     },
     "filter": {
       "ariaLabel": "Filter laporan berdasarkan kampanye",
@@ -474,7 +570,8 @@
       "completionsHeader": "Penyelesaian",
       "spendHeader": "Poin terpakai",
       "fewViewers": "Di bawah {floor} penonton sejauh ini",
-      "hiddenForRole": "Kampanye {business} dan hasilnya tidak ditampilkan untuk peran Anda ({role}). Pemilik, Admin, Pemasar, dan Analis dapat melihatnya di sini."
+      "hiddenForRole": "Kampanye {business} dan hasilnya tidak ditampilkan untuk peran Anda ({role}). Pemilik, Admin, Pemasar, dan Analis dapat melihatnya di sini.",
+      "formatHeader": "Format"
     },
     "legend": {
       "title": "Cara membaca angka-angka ini",
@@ -538,6 +635,20 @@
         "configured": "Menggambarkan apa yang diatur bisnis — jumlah pertanyaan, jenis, aturan penilaian — bukan hasil kinerja. Ditampilkan agar kerangka laporan tetap jelas bahkan sebelum ada satu pun angka kinerja.",
         "unavailable": "Belum ada kontrak atau log kejadian untuk menghasilkan angka ini secara jujur. Ditampilkan sebagai celah yang disebutkan jelas, bukan angka rekaan yang tampak meyakinkan."
       }
+    },
+    "format": {
+      "video": "Video",
+      "short": "Short",
+      "image": "Gambar",
+      "audio": "Audio"
+    },
+    "byFormat": {
+      "title": "Menurut format",
+      "intro": "Hasil kuis penonton, dipisah menurut jenis iklan. Hanya format dengan jumlah penonton yang cukup yang ditampilkan.",
+      "caption": "Hasil kuis menurut format iklan",
+      "formatHeader": "Format",
+      "campaignsHeader": "Kampanye",
+      "participantsHeader": "Orang"
     }
   },
   "team": {
@@ -1245,8 +1356,7 @@
     "help": "Setiap penonton menjawab sejumlah pertanyaan ini, antara 3 dan 10. Bank pertanyaan Anda perlu berisi minimal {bank} pertanyaan.",
     "perAnswer": "Setiap jawaban benar bernilai {points} pts.",
     "perAnswerPending": "Isi reward untuk melihat nilai setiap jawaban benar.",
-    "endQuizNote": "Video ini berdurasi di bawah 3 menit, jadi pertanyaannya muncul sebagai kuis setelah video selesai.",
-    "inContentNote": "Pertanyaan muncul saat video diputar.",
+    "endQuizNote": "{format, select, image {Pertanyaan muncul sebagai kuis setelah penonton selesai melihat gambar.} audio {Pertanyaan muncul sebagai kuis setelah klip selesai diputar.} other {Pertanyaan muncul sebagai kuis setelah video selesai. Ini juga berlaku untuk Short.}}",
     "retryNote": "Penonton yang masih salah bisa mencoba lagi untuk mendapatkan sisanya. Hasil percobaan ulang hanya menampilkan skor.",
     "previewEach": "Tiap jawaban benar"
   }

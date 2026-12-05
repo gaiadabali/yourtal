@@ -1,3 +1,4 @@
+import { accessibilityTextProblem } from "@yourtal/contracts/campaign/ad-format";
 import { requiredBankSizeForCount } from "@/features/player/question-schedule";
 import type { CampaignDraft } from "./campaign-draft";
 import { draftCompleteQuestionCount } from "./campaign-draft";
@@ -9,6 +10,8 @@ export type SubmitGap =
   | "synopsis"
   | "videoMissing"
   | "videoProcessing"
+  | "altText"
+  | "transcript"
   | "reward"
   | "rewardUnsaved"
   | "budget"
@@ -34,6 +37,13 @@ export function submitReadiness(draft: CampaignDraft): SubmitReadiness {
   } else if (draft.video.status !== "ready") {
     gaps.push("videoMissing");
   }
+  // The accessible text is part of the creative: alt text for an image, a transcript for audio.
+  if (draft.adFormat === "image" && accessibilityTextProblem("image", draft.altText) !== null) {
+    gaps.push("altText");
+  }
+  if (draft.adFormat === "audio" && accessibilityTextProblem("audio", draft.transcript) !== null) {
+    gaps.push("transcript");
+  }
   if (draft.rewardPoints <= 0 || draft.savedReward === null) {
     gaps.push("reward");
   } else if (draftRewardConfigUnsaved(draft)) {
@@ -54,7 +64,10 @@ export function submitReadiness(draft: CampaignDraft): SubmitReadiness {
 const SERVER_GAPS: Record<string, SubmitGap> = {
   title: "title",
   synopsis: "synopsis",
+  // "video" is the API's word for the creative file, whatever its format.
   video: "videoMissing",
+  alt_text: "altText",
+  transcript: "transcript",
   reward: "reward",
   budget: "budget",
   questions: "questions",

@@ -1,9 +1,9 @@
 import type { CampaignKind, CampaignScoringRule } from "@yourtal/contracts/campaign";
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
 
 export type DraftBonusRule = Exclude<CampaignScoringRule, "per_question">;
 import type { CampaignChapter } from "./campaign-chapter";
 import { estimateDataMb, totalDurationSeconds } from "./campaign-chapter";
-import { questionPlacementFor } from "@/features/player/question-schedule";
 import type { CampaignDraftStatus } from "./campaign-draft-status";
 import type { QuestionDraft } from "../question-bank/question-draft";
 import { toPublishableQuestionInput } from "../question-bank/question-draft-to-question";
@@ -35,6 +35,12 @@ export interface CampaignVideoUpload {
   assetId?: string | null;
   /** Set only on a real `failed` status (7.2's `ready` callback, or a client-side upload error) — never shown for the mock simulation, which never fails. */
   failureReason?: string | null;
+  /** An image's display copy or an audio file, once processed (video uses `hlsUrl`, which the editor never plays). */
+  mediaUrl?: string | null;
+  imageWidth?: number | null;
+  imageHeight?: number | null;
+  /** The real length the worker measured; audio's replaces the intended length. */
+  durationSeconds?: number | null;
 }
 
 export interface CampaignTargeting {
@@ -65,6 +71,11 @@ export interface CampaignDraft {
   synopsis: string;
   merchantName: string;
   kind: CampaignKind;
+  /** What the creative is; fixed at creation, and the upload must match it. A Short is a `video` of kind `quick`. */
+  adFormat: AdFormat;
+  /** Required before review for an image (alt text) or audio (transcript); empty for a video. */
+  altText: string;
+  transcript: string;
   video: CampaignVideoUpload;
   chapters: CampaignChapter[];
   rewardPoints: number;
@@ -114,6 +125,8 @@ export interface CampaignDraft {
  */
 export function draftDurationSeconds(draft: CampaignDraft): number {
   const known = draft.durationSeconds ?? 0;
+  // An image's figure is its view time and an audio clip's is its length: chapters are for video.
+  if (draft.adFormat !== "video") return known;
   if (draft.video.status === "ready" && known > 0) return known;
   const fromChapters = totalDurationSeconds(draft.chapters);
   return fromChapters > 0 ? fromChapters : known;
@@ -125,17 +138,13 @@ export function draftDurationSeconds(draft: CampaignDraft): number {
  * length either, so the preview says "pending" rather than a figure that then changes.
  */
 export function draftDurationPending(draft: CampaignDraft, isLiveMode: boolean): boolean {
-  return isLiveMode && draft.video.status !== "ready";
+  // An image's view time is the author's own number, so there is nothing to wait for.
+  return isLiveMode && draft.adFormat !== "image" && draft.video.status !== "ready";
 }
 
 /** How many questions a viewer will be asked: the author's pick. Not the size of the question bank, which only has to be big enough to draw from. */
 export function draftQuestionsAsked(draft: CampaignDraft): number {
   return draft.questionCount;
-}
-
-/** Content under three minutes asks its questions as an end quiz once the video is watched. */
-export function draftHasEndQuiz(draft: CampaignDraft): boolean {
-  return questionPlacementFor(draftDurationSeconds(draft)) === "end_quiz";
 }
 
 export function draftEstimatedDataMb(draft: CampaignDraft): number {

@@ -10,7 +10,6 @@ import {
   requiredBankSizeForCount,
 } from "@/features/player/question-schedule";
 import type { CampaignDraft } from "./campaign-draft";
-import { draftHasEndQuiz } from "./campaign-draft";
 
 export interface QuestionCountFieldProps {
   draft: CampaignDraft;
@@ -75,8 +74,7 @@ export function QuestionCountField({ draft, onChange, disabled }: QuestionCountF
           : t("questionCount.perAnswerPending")}
       </p>
       <p className="text-xs font-sans text-fg-muted">
-        {draftHasEndQuiz(draft) ? t("questionCount.endQuizNote") : t("questionCount.inContentNote")}{" "}
-        {t("questionCount.retryNote")}
+        {t("questionCount.endQuizNote", { format: draft.adFormat })} {t("questionCount.retryNote")}
       </p>
     </div>
   );

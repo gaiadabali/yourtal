@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import type { BillingAllocation } from "@yourtal/contracts/billing";
 import type { CampaignDraft } from "./campaign-draft";
 import { CampaignDraftList } from "./campaign-draft-list";
+import { CampaignNewPanel } from "./campaign-new-panel";
+import type { NewCampaignChoice } from "./campaign-format";
 import { createEmptyCampaignDraft } from "./campaign-draft-fixtures";
 import {
   createCampaignDraftLive,
@@ -62,6 +64,9 @@ export function CampaignBuilderScreen({
   const [drafts, setDrafts] = useState<CampaignDraft[]>(initialDrafts);
   const [openDraftId, setOpenDraftId] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
+  /** The format picker is open: a campaign is created once the author has chosen what it is. */
+  const [choosing, setChoosing] = useState(false);
+  const [creating, setCreating] = useState(false);
   /** The details as the server holds them, as a `detailsSaveKey`; what the screen compares the draft against to know it is not saved. */
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -92,24 +97,33 @@ export function CampaignBuilderScreen({
     setSaveError(null);
   }
 
-  async function createDraft() {
+  async function createDraft(choice: NewCampaignChoice) {
     if (isLiveMode) {
-      const result = await createCampaignDraftLive(businessId, merchantName, {
-        title: t("campaignBuilder.newDraft.title"),
-        // Left empty: the editor shows its hint as a placeholder, never as the text itself.
-        synopsis: "",
-      });
-      if (!result.ok) {
-        setCreateError(result.message);
+      setCreating(true);
+      const result = await createCampaignDraftLive(
+        businessId,
+        merchantName,
+        {
+          title: t("campaignBuilder.newDraft.title"),
+          // Left empty: the editor shows its hint as a placeholder, never as the text itself.
+          synopsis: "",
+        },
+        choice,
+      ).catch(() => null);
+      setCreating(false);
+      if (result === null || !result.ok) {
+        setCreateError(result === null ? t("campaignBuilder.save.failed") : result.message);
         return;
       }
       setCreateError(null);
+      setChoosing(false);
       setDrafts((current) => [result.value, ...current]);
       markSaved(result.value);
       setOpenDraftId(result.value.id);
       return;
     }
-    const draft = createEmptyCampaignDraft(businessId, merchantName);
+    const draft = createEmptyCampaignDraft(businessId, merchantName, undefined, choice);
+    setChoosing(false);
     setDrafts((current) => [draft, ...current]);
     setOpenDraftId(draft.id);
   }
@@ -258,10 +272,17 @@ export function CampaignBuilderScreen({
           {createError}
         </p>
       ) : null}
+      {choosing ? (
+        <CampaignNewPanel
+          onCreate={(choice) => void createDraft(choice)}
+          onCancel={() => setChoosing(false)}
+          busy={creating}
+        />
+      ) : null}
       <CampaignDraftList
         drafts={drafts}
         onOpen={(draftId) => void openDraft(draftId)}
-        onCreate={() => void createDraft()}
+        onCreate={() => setChoosing(true)}
         canEdit={canEdit}
       />
     </div>

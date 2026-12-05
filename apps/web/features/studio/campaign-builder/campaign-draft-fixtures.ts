@@ -1,6 +1,7 @@
 import { DEFAULT_QUESTIONS } from "@/features/player/question-schedule";
 import { createChapter } from "./campaign-chapter";
 import type { CampaignDraft } from "./campaign-draft";
+import type { NewCampaignChoice } from "./campaign-format";
 import type { QuestionDraft } from "../question-bank/question-draft";
 import { createEmptyQuestionDraft } from "../question-bank/question-draft";
 
@@ -9,6 +10,7 @@ export function createEmptyCampaignDraft(
   businessId: string,
   merchantName: string,
   idFactory: () => string = () => crypto.randomUUID(),
+  choice?: NewCampaignChoice,
 ): CampaignDraft {
   return {
     id: idFactory(),
@@ -16,7 +18,10 @@ export function createEmptyCampaignDraft(
     title: "",
     synopsis: "",
     merchantName,
-    kind: "long_form",
+    kind: choice?.kind ?? "long_form",
+    adFormat: choice?.format ?? "video",
+    altText: "",
+    transcript: "",
     video: { fileName: null, status: "idle", progressPercent: 0 },
     chapters: [],
     rewardPoints: 0,
@@ -39,7 +44,9 @@ export function createEmptyCampaignDraft(
     questionCount: DEFAULT_QUESTIONS,
     rewardValueMinorUnits: null,
     rewardCurrency: null,
-    durationSeconds: null,
+    // Mock mode has no server figures, except the length the author chose for an image or audio ad.
+    durationSeconds:
+      choice !== undefined && choice.format !== "video" ? choice.durationSeconds : null,
     questionsAsked: null,
   };
 }

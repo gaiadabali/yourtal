@@ -8,6 +8,7 @@ import {
 import { DEFAULT_QUESTIONS, MIN_QUESTIONS } from "@/features/player/question-schedule";
 import type { CampaignDraft, DraftBonusRule } from "./campaign-draft";
 import type { CampaignDraftStatus } from "./campaign-draft-status";
+import type { NewCampaignChoice } from "./campaign-format";
 
 /**
  * The bridge between 7.3's real `apps/api` campaign-authoring shape
@@ -83,6 +84,7 @@ function authoredQuestionCount(api: ApiCampaignDraft): number {
 }
 
 export function apiDraftToWebDraft(api: ApiCampaignDraft, merchantName: string): CampaignDraft {
+  const creativeReady = api.adFormat === "video" ? api.hlsUrl !== null : api.mediaUrl !== null;
   return {
     id: api.id,
     businessId: api.businessId,
@@ -90,17 +92,24 @@ export function apiDraftToWebDraft(api: ApiCampaignDraft, merchantName: string):
     synopsis: LEGACY_SYNOPSIS_PLACEHOLDERS.has(api.synopsis) ? "" : api.synopsis,
     merchantName,
     kind: api.kind,
+    adFormat: api.adFormat,
+    altText: api.altText ?? "",
+    transcript: api.transcript ?? "",
     video: {
       fileName: null,
-      // A real, ready HLS render is the one signal available from the
-      // draft row itself; anything still in flight from `media.e2e`'s own
-      // asset-status polling is only known to the specific upload session
-      // that started it, not to a fresh page load — see
-      // `campaign-editor-upload.tsx`'s own real-upload path for that part.
-      status: api.hlsUrl ? "ready" : "idle",
-      progressPercent: api.hlsUrl ? 100 : 0,
+      // A real, ready render is the one signal available from the draft row
+      // itself (an HLS stream for a video, the processed file for an image or
+      // audio); anything still in flight from `media.e2e`'s own asset-status
+      // polling is only known to the specific upload session that started it,
+      // not to a fresh page load — see `campaign-editor-upload.tsx`'s own
+      // real-upload path for that part.
+      status: creativeReady ? "ready" : "idle",
+      progressPercent: creativeReady ? 100 : 0,
       assetId: null,
       failureReason: null,
+      mediaUrl: api.mediaUrl,
+      imageWidth: api.imageWidth,
+      imageHeight: api.imageHeight,
     },
     chapters: api.chapters.map((chapter, index) => ({
       id: `${api.id}-chapter-${index}`,
@@ -148,6 +157,7 @@ export function apiDraftToWebDraft(api: ApiCampaignDraft, merchantName: string):
 /** A safe, always-valid starting point for `POST .../studio/campaigns` (7.3.a) — this editor still has no CREATE-TIME intake form for the fields the endpoint requires up front (category/audience/schedule); the author edits them immediately afterward in the Details tab instead, through the real `PATCH`. */
 export interface NewCampaignDraftDefaults {
   readonly kind: z.infer<typeof campaignKindSchema>;
+  readonly format: NewCampaignChoice["format"];
   readonly title: string;
   readonly synopsis: string;
   readonly durationSeconds: number;
@@ -160,21 +170,22 @@ export interface NewCampaignDraftDefaults {
   readonly declaredInterests: readonly string[];
 }
 
-export function newCampaignDraftDefaults(copy: {
-  title: string;
-  synopsis: string;
-}): NewCampaignDraftDefaults {
+export function newCampaignDraftDefaults(
+  copy: { title: string; synopsis: string },
+  choice: NewCampaignChoice = { format: "video", kind: "long_form", durationSeconds: 60 },
+): NewCampaignDraftDefaults {
   const now = new Date();
   const endsAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
   return {
-    kind: "long_form",
+    kind: choice.kind,
+    format: choice.format,
     // Worded in the author's language: it becomes their draft's real title.
     title: copy.title,
     synopsis: copy.synopsis,
-    // A minute — a plausible placeholder until the real video upload
-    // (already wired, `media-upload-client.ts`) tells the campaign how
-    // long it actually is.
-    durationSeconds: 60,
+    // The author's own number for an image (view time) or audio (intended
+    // length); a video's placeholder until the real upload
+    // (`media-upload-client.ts`) tells the campaign how long it actually is.
+    durationSeconds: choice.durationSeconds,
     // `all_ages`/a neutral, non-regulated category: the safest default this
     // ticket can pick without a category/audience field in the editor yet
     // to ask the author directly (F8/red-line-adjacent — never default

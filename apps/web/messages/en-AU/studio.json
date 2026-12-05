@@ -128,7 +128,9 @@
       "boost": "Boost",
       "needsAttention": "Needs attention",
       "issueElsewhere": "{tab} tab: {message}",
-      "openTab": "Go to {tab}"
+      "openTab": "Go to {tab}",
+      "image": "Image",
+      "audio": "Audio"
     },
     "status": {
       "label": {
@@ -178,6 +180,26 @@
         "uploadFailed": "Could not upload the video.",
         "transcodeFailed": "Transcoding failed.",
         "stillProcessing": "Still processing after 5 minutes — check back shortly."
+      },
+      "imageFileLabel": "Image file",
+      "audioFileLabel": "Audio file",
+      "statusIdleImage": "No image uploaded yet",
+      "statusIdleAudio": "No audio uploaded yet",
+      "checking": "Checking the file…",
+      "hint": {
+        "image": "JPEG, PNG or WebP, up to {imageMb} MB. The shorter side needs at least {imageMinSide} pixels.",
+        "audio": "MP3, M4A or WAV, {audioMin} to {audioMax} seconds, up to {audioMb} MB."
+      },
+      "problems": {
+        "unsupported_type": "That file type isn't supported.",
+        "wrong_format": "That file doesn't match this campaign's format. Pick the same kind of file as the campaign: video, image or audio.",
+        "too_large": "That file is too large. Images can be up to {imageMb} MB and audio up to {audioMb} MB.",
+        "image_too_small": "The image's shorter side must be at least {imageMinSide} pixels.",
+        "image_too_large": "The image is too large: at most {imageMaxSide} pixels on a side.",
+        "audio_too_short": "The clip must be at least {audioMin} seconds long.",
+        "audio_too_long": "The clip must be at most {audioMax} seconds long.",
+        "not_audio": "That file has no audio track.",
+        "not_image": "That file couldn't be read as a picture."
       }
     },
     "editor": {
@@ -195,8 +217,6 @@
       "questions": "Questions",
       "scoring": "Scoring",
       "dataCostBadge": "{amount} data cost",
-      "startVideo": "Start video",
-      "startVideoAriaLabel": "Start video — preview only, not interactive here",
       "durationSeconds": "{value} sec",
       "durationMinutes": "{value} min",
       "dataCostMb": "~{value} MB",
@@ -207,7 +227,16 @@
       "pendingNote": "Length, data cost and questions are set by the video once it has been processed.",
       "dataCostBadgePending": "Data cost pending",
       "unsaved": "not saved",
-      "unsavedNote": "The reward shown here is not saved yet."
+      "unsavedNote": "The reward shown here is not saved yet.",
+      "viewTime": "View time",
+      "start": {
+        "video": "Start video",
+        "videoAriaLabel": "Start video — preview only, not interactive here",
+        "image": "View image",
+        "imageAriaLabel": "View image — preview only, not interactive here",
+        "audio": "Play audio",
+        "audioAriaLabel": "Play audio — preview only, not interactive here"
+      }
     },
     "captions": {
       "label": "Captions file (.vtt)",
@@ -220,7 +249,9 @@
       "wrongStatus": "This campaign is currently “{status}” — this action isn’t available from that state.",
       "noVideo": "Upload and finish processing the video before submitting for review.",
       "noTitle": "Give the campaign a title before submitting for review.",
-      "bankTooSmall": "The question bank needs at least {required} complete questions before this campaign can go to review — it currently has {actual}."
+      "bankTooSmall": "The question bank needs at least {required} complete questions before this campaign can go to review — it currently has {actual}.",
+      "noAltText": "Add alt text describing the image before submitting for review.",
+      "noTranscript": "Add a transcript of the audio before submitting for review."
     },
     "validation": {
       "titleRequired": "Give the campaign a title.",
@@ -253,13 +284,77 @@
       "gap": {
         "title": "A title (Details tab).",
         "synopsis": "A synopsis (Details tab).",
-        "videoMissing": "A video (Video & chapters tab).",
-        "videoProcessing": "The video to finish processing (Video & chapters tab).",
+        "videoMissing": "{format, select, image {The image file (Image tab).} audio {The audio file (Audio tab).} other {A video (Video & chapters tab).}}",
+        "videoProcessing": "{format, select, image {The image to finish processing (Image tab).} audio {The audio to finish processing (Audio tab).} other {The video to finish processing (Video & chapters tab).}}",
         "reward": "A saved reward (Reward tab).",
         "rewardUnsaved": "Your reward changes saved with “Save reward” (Reward tab).",
         "budget": "A total budget that covers at least one viewer's reward (Budget tab).",
-        "questions": "At least {needed} questions; you have {have} (Questions tab)."
+        "questions": "At least {needed} questions; you have {have} (Questions tab).",
+        "altText": "Alt text of at least {altMin} characters describing the image (Image tab).",
+        "transcript": "A transcript of at least {transcriptMin} characters (Audio tab)."
       }
+    },
+    "format": {
+      "legend": "Ad format",
+      "option": {
+        "video": "Video",
+        "image": "Image",
+        "audio": "Audio"
+      },
+      "help": {
+        "video": "Portrait, landscape or square. Viewers watch it, then answer questions.",
+        "image": "Viewers look at the picture for {imageMinView} to {imageMaxView} seconds, as you set, then answer questions. JPEG, PNG or WebP, up to {imageMb} MB.",
+        "audio": "A clip of {audioMin} to {audioMax} seconds with a written transcript, then questions. MP3, M4A or WAV, up to {audioMb} MB."
+      },
+      "lengthLegend": "Video length",
+      "kind": {
+        "long_form": "Standard video",
+        "quick": "Short"
+      },
+      "kindHelp": {
+        "long_form": "Any length. The questions come in a quiz after the video.",
+        "quick": "Up to {shortMax} seconds, made for quick viewing. The questions come in a quiz after it too."
+      },
+      "lengthLabel": {
+        "image": "View time (seconds)",
+        "audio": "Intended length (seconds)"
+      },
+      "lengthHelp": {
+        "image": "How long viewers keep the image open before the quiz, from {imageMinView} to {imageMaxView} seconds.",
+        "audio": "About how long your clip is, from {audioMin} to {audioMax} seconds. We measure the real length after you upload."
+      },
+      "lengthInvalid": "Enter a whole number from {min} to {max}.",
+      "create": "Create campaign",
+      "cancel": "Cancel",
+      "editorLabel": "Format:",
+      "badge": {
+        "video": "Video",
+        "short": "Short",
+        "image": "Image",
+        "audio": "Audio"
+      }
+    },
+    "accessibleText": {
+      "altText": {
+        "label": "Describe the image for people who cannot see it",
+        "help": "Required. Say what the image shows, including any words in it. {count} of {max} characters.",
+        "missing": "Add alt text. It is required before review.",
+        "too_short": "Write at least {min} characters.",
+        "too_long": "Keep it to {max} characters or fewer."
+      },
+      "transcript": {
+        "label": "Transcript of the audio",
+        "help": "Required. Write out everything said in the clip, so people who cannot hear it can follow. {count} of {max} characters (at least {min}).",
+        "missing": "Add a transcript. It is required before review.",
+        "too_short": "Write at least {min} characters.",
+        "too_long": "Keep it to {max} characters or fewer."
+      }
+    },
+    "mediaPreview": {
+      "imageFallbackAlt": "Your uploaded image",
+      "imageSize": "{width} × {height} pixels",
+      "audioLabel": "Preview of your audio clip",
+      "audioNeedsTranscript": "Add a transcript below so people who cannot hear the clip can follow it."
     }
   },
   "questionBank": {
@@ -446,7 +541,8 @@
       "pointsSpentLabel": "{formatted} points spent",
       "vouchersRedeemed": "Your vouchers redeemed",
       "openViews": "Open views (no account)",
-      "openViewsSuppressedInline": "Too few viewers so far to show"
+      "openViewsSuppressedInline": "Too few viewers so far to show",
+      "formatLabel": "Format"
     },
     "filter": {
       "ariaLabel": "Filter reports by campaign",
@@ -474,7 +570,8 @@
       "completionsHeader": "Completions",
       "spendHeader": "Points spent",
       "fewViewers": "Under {floor} viewers so far",
-      "hiddenForRole": "{business}'s campaigns and their results are not shown to your role ({role}). Owners, Admins, Marketers and Analysts can see them here."
+      "hiddenForRole": "{business}'s campaigns and their results are not shown to your role ({role}). Owners, Admins, Marketers and Analysts can see them here.",
+      "formatHeader": "Format"
     },
     "legend": {
       "title": "How to read these numbers",
@@ -538,6 +635,20 @@
         "configured": "Describes what the business set up — question count, type, scoring rule — not a performance outcome. Shown so the reporting frame is legible even before a single performance number exists.",
         "unavailable": "No contract or event log exists yet to produce this honestly. Shown as an explicit, named gap rather than a plausible-looking fabricated figure."
       }
+    },
+    "format": {
+      "video": "Video",
+      "short": "Short",
+      "image": "Image",
+      "audio": "Audio"
+    },
+    "byFormat": {
+      "title": "By format",
+      "intro": "How people did on your quiz questions, split by the kind of ad. Only formats with enough viewers appear.",
+      "caption": "Quiz results by ad format",
+      "formatHeader": "Format",
+      "campaignsHeader": "Campaigns",
+      "participantsHeader": "People"
     }
   },
   "team": {
@@ -1245,8 +1356,7 @@
     "help": "Each viewer answers this many questions, from 3 to 10. Your question bank needs at least {bank} questions.",
     "perAnswer": "Each right answer earns {points, plural, one {# pt} other {# pts}}.",
     "perAnswerPending": "Set a reward to see what each right answer earns.",
-    "endQuizNote": "This video is under 3 minutes, so its questions come as a quiz after the video.",
-    "inContentNote": "The questions appear during the video.",
+    "endQuizNote": "{format, select, image {The questions come in a quiz after viewers have looked at the image.} audio {The questions come in a quiz after the clip finishes.} other {The questions come in a quiz after the video finishes. This applies to Shorts too.}}",
     "retryNote": "Viewers who miss some can try again to earn the rest. A retry shows only the score.",
     "previewEach": "Each right answer"
   }

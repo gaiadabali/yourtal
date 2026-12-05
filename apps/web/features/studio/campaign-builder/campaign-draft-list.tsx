@@ -6,6 +6,7 @@ import { Button } from "@yourtal/ui/button";
 import { Card, CardContent } from "@yourtal/ui/card";
 import { draftDurationSeconds } from "./campaign-draft";
 import type { CampaignDraft } from "./campaign-draft";
+import { CampaignFormatBadge } from "./campaign-format-badge";
 import { CampaignDraftStatusBadge } from "./campaign-draft-status-badge";
 import { TagChips } from "../tag-picker";
 
@@ -66,6 +67,7 @@ export function CampaignDraftList({ drafts, onOpen, onCreate, canEdit }: Campaig
                         <span className="min-w-0 break-words text-sm font-sans font-semibold text-fg">
                           {draft.title || t("campaignBuilder.list.untitled")}
                         </span>
+                        <CampaignFormatBadge adFormat={draft.adFormat} kind={draft.kind} />
                         <CampaignDraftStatusBadge status={draft.status} />
                       </span>
                       <span className="text-xs font-sans text-fg-muted">

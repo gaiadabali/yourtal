@@ -23,7 +23,7 @@ type ApiDevicesUnlockPost200Response struct {
 	Unlocked bool `json:"unlocked"`
 	Region NullableString `json:"region"`
 	Label string `json:"label"`
-	LocationId NullableString `json:"locationId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	LocationId string `json:"locationId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	LocationName string `json:"locationName"`
 	AdditionalProperties map[string]interface{}
 }
@@ -34,7 +34,7 @@ type _ApiDevicesUnlockPost200Response ApiDevicesUnlockPost200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiDevicesUnlockPost200Response(unlocked bool, region NullableString, label string, locationId NullableString, locationName string) *ApiDevicesUnlockPost200Response {
+func NewApiDevicesUnlockPost200Response(unlocked bool, region NullableString, label string, locationId string, locationName string) *ApiDevicesUnlockPost200Response {
 	this := ApiDevicesUnlockPost200Response{}
 	this.Unlocked = unlocked
 	this.Region = region
@@ -127,29 +127,27 @@ func (o *ApiDevicesUnlockPost200Response) SetLabel(v string) {
 }
 
 // GetLocationId returns the LocationId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiDevicesUnlockPost200Response) GetLocationId() string {
-	if o == nil || o.LocationId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.LocationId.Get()
+	return o.LocationId
 }
 
 // GetLocationIdOk returns a tuple with the LocationId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiDevicesUnlockPost200Response) GetLocationIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.LocationId.Get(), o.LocationId.IsSet()
+	return &o.LocationId, true
 }
 
 // SetLocationId sets field value
 func (o *ApiDevicesUnlockPost200Response) SetLocationId(v string) {
-	o.LocationId.Set(&v)
+	o.LocationId = v
 }
 
 // GetLocationName returns the LocationName field value
@@ -189,7 +187,7 @@ func (o ApiDevicesUnlockPost200Response) ToMap() (map[string]interface{}, error)
 	toSerialize["unlocked"] = o.Unlocked
 	toSerialize["region"] = o.Region.Get()
 	toSerialize["label"] = o.Label
-	toSerialize["locationId"] = o.LocationId.Get()
+	toSerialize["locationId"] = o.LocationId
 	toSerialize["locationName"] = o.LocationName
 
 	for key, value := range o.AdditionalProperties {

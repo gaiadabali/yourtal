@@ -21,8 +21,8 @@ var _ MappedNullable = &WalletVoucher{}
 
 // WalletVoucher A voucher the caller holds (4.8.a). Its words and value come from the store listing.
 type WalletVoucher struct {
-	VoucherId NullableString `json:"voucherId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	ListingId NullableString `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	VoucherId string `json:"voucherId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	ListingId string `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	State string `json:"state"`
 	Status *VoucherStatus `json:"status,omitempty"`
 	MerchantName NullableString `json:"merchantName,omitempty"`
@@ -46,7 +46,7 @@ type _WalletVoucher WalletVoucher
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewWalletVoucher(voucherId NullableString, listingId NullableString, state string) *WalletVoucher {
+func NewWalletVoucher(voucherId string, listingId string, state string) *WalletVoucher {
 	this := WalletVoucher{}
 	this.VoucherId = voucherId
 	this.ListingId = listingId
@@ -63,55 +63,51 @@ func NewWalletVoucherWithDefaults() *WalletVoucher {
 }
 
 // GetVoucherId returns the VoucherId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *WalletVoucher) GetVoucherId() string {
-	if o == nil || o.VoucherId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.VoucherId.Get()
+	return o.VoucherId
 }
 
 // GetVoucherIdOk returns a tuple with the VoucherId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *WalletVoucher) GetVoucherIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.VoucherId.Get(), o.VoucherId.IsSet()
+	return &o.VoucherId, true
 }
 
 // SetVoucherId sets field value
 func (o *WalletVoucher) SetVoucherId(v string) {
-	o.VoucherId.Set(&v)
+	o.VoucherId = v
 }
 
 // GetListingId returns the ListingId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *WalletVoucher) GetListingId() string {
-	if o == nil || o.ListingId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.ListingId.Get()
+	return o.ListingId
 }
 
 // GetListingIdOk returns a tuple with the ListingId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *WalletVoucher) GetListingIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.ListingId.Get(), o.ListingId.IsSet()
+	return &o.ListingId, true
 }
 
 // SetListingId sets field value
 func (o *WalletVoucher) SetListingId(v string) {
-	o.ListingId.Set(&v)
+	o.ListingId = v
 }
 
 // GetState returns the State field value
@@ -520,8 +516,8 @@ func (o WalletVoucher) MarshalJSON() ([]byte, error) {
 
 func (o WalletVoucher) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["voucherId"] = o.VoucherId.Get()
-	toSerialize["listingId"] = o.ListingId.Get()
+	toSerialize["voucherId"] = o.VoucherId
+	toSerialize["listingId"] = o.ListingId
 	toSerialize["state"] = o.State
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status

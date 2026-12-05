@@ -21,14 +21,14 @@ var _ MappedNullable = &SettlementDecreaseRequest{}
 
 // SettlementDecreaseRequest A two-person-approval request to lower a listing's settlement value S (YT-0575, 7.4.g). GET .../store/settlement-decreases?state=pending lists a business's own outstanding ones.
 type SettlementDecreaseRequest struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	ListingId NullableString `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	ListingId string `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Currency Currency `json:"currency"`
 	// A whole number of some currency's minor unit, WITHOUT saying which (YT-0513). The currency is a sibling field on the same record — listingSchema.currency, voucherSchema.currency — one per record, so an amount can never be stored without its currency and two amounts on one record can never disagree. This replaced IdrMinorUnits on the wire: that brand named a currency it did not always hold, and AU fixtures stored AUD cents in a field typed IdrMinorUnits. Not a nested Money object, because the contracts-to-migrations drift gate maps each field to a snake_case column and a nested object needs columns corresponding to nothing; callers compose money(record.fooMinor, record.currency) at the point of use.
 	CurrentSettlementValueMinor int64 `json:"currentSettlementValueMinor"`
 	// A whole number of some currency's minor unit, WITHOUT saying which (YT-0513). The currency is a sibling field on the same record — listingSchema.currency, voucherSchema.currency — one per record, so an amount can never be stored without its currency and two amounts on one record can never disagree. This replaced IdrMinorUnits on the wire: that brand named a currency it did not always hold, and AU fixtures stored AUD cents in a field typed IdrMinorUnits. Not a nested Money object, because the contracts-to-migrations drift gate maps each field to a snake_case column and a nested object needs columns corresponding to nothing; callers compose money(record.fooMinor, record.currency) at the point of use.
 	ProposedSettlementValueMinor int64 `json:"proposedSettlementValueMinor"`
-	RequestedBy NullableString `json:"requestedBy" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	RequestedBy string `json:"requestedBy" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Reason NullableString `json:"reason"`
 	State SettlementDecreaseRequestState `json:"state"`
 	ApprovedBy NullableString `json:"approvedBy" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
@@ -43,7 +43,7 @@ type _SettlementDecreaseRequest SettlementDecreaseRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSettlementDecreaseRequest(id NullableString, listingId NullableString, currency Currency, currentSettlementValueMinor int64, proposedSettlementValueMinor int64, requestedBy NullableString, reason NullableString, state SettlementDecreaseRequestState, approvedBy NullableString, approvedAt NullableTime, createdAt time.Time) *SettlementDecreaseRequest {
+func NewSettlementDecreaseRequest(id string, listingId string, currency Currency, currentSettlementValueMinor int64, proposedSettlementValueMinor int64, requestedBy string, reason NullableString, state SettlementDecreaseRequestState, approvedBy NullableString, approvedAt NullableTime, createdAt time.Time) *SettlementDecreaseRequest {
 	this := SettlementDecreaseRequest{}
 	this.Id = id
 	this.ListingId = listingId
@@ -68,55 +68,51 @@ func NewSettlementDecreaseRequestWithDefaults() *SettlementDecreaseRequest {
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *SettlementDecreaseRequest) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *SettlementDecreaseRequest) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *SettlementDecreaseRequest) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetListingId returns the ListingId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *SettlementDecreaseRequest) GetListingId() string {
-	if o == nil || o.ListingId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.ListingId.Get()
+	return o.ListingId
 }
 
 // GetListingIdOk returns a tuple with the ListingId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *SettlementDecreaseRequest) GetListingIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.ListingId.Get(), o.ListingId.IsSet()
+	return &o.ListingId, true
 }
 
 // SetListingId sets field value
 func (o *SettlementDecreaseRequest) SetListingId(v string) {
-	o.ListingId.Set(&v)
+	o.ListingId = v
 }
 
 // GetCurrency returns the Currency field value
@@ -192,29 +188,27 @@ func (o *SettlementDecreaseRequest) SetProposedSettlementValueMinor(v int64) {
 }
 
 // GetRequestedBy returns the RequestedBy field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *SettlementDecreaseRequest) GetRequestedBy() string {
-	if o == nil || o.RequestedBy.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.RequestedBy.Get()
+	return o.RequestedBy
 }
 
 // GetRequestedByOk returns a tuple with the RequestedBy field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *SettlementDecreaseRequest) GetRequestedByOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.RequestedBy.Get(), o.RequestedBy.IsSet()
+	return &o.RequestedBy, true
 }
 
 // SetRequestedBy sets field value
 func (o *SettlementDecreaseRequest) SetRequestedBy(v string) {
-	o.RequestedBy.Set(&v)
+	o.RequestedBy = v
 }
 
 // GetReason returns the Reason field value
@@ -353,12 +347,12 @@ func (o SettlementDecreaseRequest) MarshalJSON() ([]byte, error) {
 
 func (o SettlementDecreaseRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
-	toSerialize["listingId"] = o.ListingId.Get()
+	toSerialize["id"] = o.Id
+	toSerialize["listingId"] = o.ListingId
 	toSerialize["currency"] = o.Currency
 	toSerialize["currentSettlementValueMinor"] = o.CurrentSettlementValueMinor
 	toSerialize["proposedSettlementValueMinor"] = o.ProposedSettlementValueMinor
-	toSerialize["requestedBy"] = o.RequestedBy.Get()
+	toSerialize["requestedBy"] = o.RequestedBy
 	toSerialize["reason"] = o.Reason.Get()
 	toSerialize["state"] = o.State
 	toSerialize["approvedBy"] = o.ApprovedBy.Get()

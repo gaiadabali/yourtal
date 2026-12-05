@@ -20,8 +20,8 @@ var _ MappedNullable = &ApiStaffModerationListingsGet200ResponseListingsInner{}
 
 // ApiStaffModerationListingsGet200ResponseListingsInner struct for ApiStaffModerationListingsGet200ResponseListingsInner
 type ApiStaffModerationListingsGet200ResponseListingsInner struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	MerchantId NullableString `json:"merchantId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	MerchantId string `json:"merchantId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	MerchantName NullableString `json:"merchantName"`
 	Title NullableString `json:"title"`
 	Region NullableString `json:"region"`
@@ -38,7 +38,7 @@ type _ApiStaffModerationListingsGet200ResponseListingsInner ApiStaffModerationLi
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffModerationListingsGet200ResponseListingsInner(id NullableString, merchantId NullableString, merchantName NullableString, title NullableString, region NullableString, audience string, contentCategory string, lifecycleState string, rejectionReason NullableString) *ApiStaffModerationListingsGet200ResponseListingsInner {
+func NewApiStaffModerationListingsGet200ResponseListingsInner(id string, merchantId string, merchantName NullableString, title NullableString, region NullableString, audience string, contentCategory string, lifecycleState string, rejectionReason NullableString) *ApiStaffModerationListingsGet200ResponseListingsInner {
 	this := ApiStaffModerationListingsGet200ResponseListingsInner{}
 	this.Id = id
 	this.MerchantId = merchantId
@@ -61,55 +61,51 @@ func NewApiStaffModerationListingsGet200ResponseListingsInnerWithDefaults() *Api
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffModerationListingsGet200ResponseListingsInner) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffModerationListingsGet200ResponseListingsInner) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *ApiStaffModerationListingsGet200ResponseListingsInner) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetMerchantId returns the MerchantId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffModerationListingsGet200ResponseListingsInner) GetMerchantId() string {
-	if o == nil || o.MerchantId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.MerchantId.Get()
+	return o.MerchantId
 }
 
 // GetMerchantIdOk returns a tuple with the MerchantId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffModerationListingsGet200ResponseListingsInner) GetMerchantIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.MerchantId.Get(), o.MerchantId.IsSet()
+	return &o.MerchantId, true
 }
 
 // SetMerchantId sets field value
 func (o *ApiStaffModerationListingsGet200ResponseListingsInner) SetMerchantId(v string) {
-	o.MerchantId.Set(&v)
+	o.MerchantId = v
 }
 
 // GetMerchantName returns the MerchantName field value
@@ -298,8 +294,8 @@ func (o ApiStaffModerationListingsGet200ResponseListingsInner) MarshalJSON() ([]
 
 func (o ApiStaffModerationListingsGet200ResponseListingsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
-	toSerialize["merchantId"] = o.MerchantId.Get()
+	toSerialize["id"] = o.Id
+	toSerialize["merchantId"] = o.MerchantId
 	toSerialize["merchantName"] = o.MerchantName.Get()
 	toSerialize["title"] = o.Title.Get()
 	toSerialize["region"] = o.Region.Get()

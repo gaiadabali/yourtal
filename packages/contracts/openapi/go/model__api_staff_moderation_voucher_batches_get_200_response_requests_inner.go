@@ -21,11 +21,11 @@ var _ MappedNullable = &ApiStaffModerationVoucherBatchesGet200ResponseRequestsIn
 
 // ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner struct for ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner
 type ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	ListingId NullableString `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	MerchantId NullableString `json:"merchantId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	ListingId string `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	MerchantId string `json:"merchantId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Quantity int64 `json:"quantity"`
-	RequestedBy NullableString `json:"requestedBy" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	RequestedBy string `json:"requestedBy" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Reason NullableString `json:"reason"`
 	State string `json:"state"`
 	ApprovedBy NullableString `json:"approvedBy" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
@@ -41,7 +41,7 @@ type _ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner ApiStaffModera
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffModerationVoucherBatchesGet200ResponseRequestsInner(id NullableString, listingId NullableString, merchantId NullableString, quantity int64, requestedBy NullableString, reason NullableString, state string, approvedBy NullableString, decidedAt NullableTime, mintedBatchId NullableString, createdAt time.Time) *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner {
+func NewApiStaffModerationVoucherBatchesGet200ResponseRequestsInner(id string, listingId string, merchantId string, quantity int64, requestedBy string, reason NullableString, state string, approvedBy NullableString, decidedAt NullableTime, mintedBatchId NullableString, createdAt time.Time) *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner {
 	this := ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner{}
 	this.Id = id
 	this.ListingId = listingId
@@ -66,81 +66,75 @@ func NewApiStaffModerationVoucherBatchesGet200ResponseRequestsInnerWithDefaults(
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetListingId returns the ListingId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) GetListingId() string {
-	if o == nil || o.ListingId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.ListingId.Get()
+	return o.ListingId
 }
 
 // GetListingIdOk returns a tuple with the ListingId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) GetListingIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.ListingId.Get(), o.ListingId.IsSet()
+	return &o.ListingId, true
 }
 
 // SetListingId sets field value
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) SetListingId(v string) {
-	o.ListingId.Set(&v)
+	o.ListingId = v
 }
 
 // GetMerchantId returns the MerchantId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) GetMerchantId() string {
-	if o == nil || o.MerchantId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.MerchantId.Get()
+	return o.MerchantId
 }
 
 // GetMerchantIdOk returns a tuple with the MerchantId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) GetMerchantIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.MerchantId.Get(), o.MerchantId.IsSet()
+	return &o.MerchantId, true
 }
 
 // SetMerchantId sets field value
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) SetMerchantId(v string) {
-	o.MerchantId.Set(&v)
+	o.MerchantId = v
 }
 
 // GetQuantity returns the Quantity field value
@@ -168,29 +162,27 @@ func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) SetQuantit
 }
 
 // GetRequestedBy returns the RequestedBy field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) GetRequestedBy() string {
-	if o == nil || o.RequestedBy.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.RequestedBy.Get()
+	return o.RequestedBy
 }
 
 // GetRequestedByOk returns a tuple with the RequestedBy field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) GetRequestedByOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.RequestedBy.Get(), o.RequestedBy.IsSet()
+	return &o.RequestedBy, true
 }
 
 // SetRequestedBy sets field value
 func (o *ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) SetRequestedBy(v string) {
-	o.RequestedBy.Set(&v)
+	o.RequestedBy = v
 }
 
 // GetReason returns the Reason field value
@@ -355,11 +347,11 @@ func (o ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) MarshalJSON
 
 func (o ApiStaffModerationVoucherBatchesGet200ResponseRequestsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
-	toSerialize["listingId"] = o.ListingId.Get()
-	toSerialize["merchantId"] = o.MerchantId.Get()
+	toSerialize["id"] = o.Id
+	toSerialize["listingId"] = o.ListingId
+	toSerialize["merchantId"] = o.MerchantId
 	toSerialize["quantity"] = o.Quantity
-	toSerialize["requestedBy"] = o.RequestedBy.Get()
+	toSerialize["requestedBy"] = o.RequestedBy
 	toSerialize["reason"] = o.Reason.Get()
 	toSerialize["state"] = o.State
 	toSerialize["approvedBy"] = o.ApprovedBy.Get()

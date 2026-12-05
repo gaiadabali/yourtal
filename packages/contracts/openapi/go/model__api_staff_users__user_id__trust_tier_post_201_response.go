@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiStaffUsersUserIdTrustTierPost201Response{}
 
 // ApiStaffUsersUserIdTrustTierPost201Response struct for ApiStaffUsersUserIdTrustTierPost201Response
 type ApiStaffUsersUserIdTrustTierPost201Response struct {
-	UserId NullableString `json:"userId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	UserId string `json:"userId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	TrustTier float32 `json:"trustTier"`
 	AdditionalProperties map[string]interface{}
 }
@@ -31,7 +31,7 @@ type _ApiStaffUsersUserIdTrustTierPost201Response ApiStaffUsersUserIdTrustTierPo
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffUsersUserIdTrustTierPost201Response(userId NullableString, trustTier float32) *ApiStaffUsersUserIdTrustTierPost201Response {
+func NewApiStaffUsersUserIdTrustTierPost201Response(userId string, trustTier float32) *ApiStaffUsersUserIdTrustTierPost201Response {
 	this := ApiStaffUsersUserIdTrustTierPost201Response{}
 	this.UserId = userId
 	this.TrustTier = trustTier
@@ -47,29 +47,27 @@ func NewApiStaffUsersUserIdTrustTierPost201ResponseWithDefaults() *ApiStaffUsers
 }
 
 // GetUserId returns the UserId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffUsersUserIdTrustTierPost201Response) GetUserId() string {
-	if o == nil || o.UserId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.UserId.Get()
+	return o.UserId
 }
 
 // GetUserIdOk returns a tuple with the UserId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffUsersUserIdTrustTierPost201Response) GetUserIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.UserId.Get(), o.UserId.IsSet()
+	return &o.UserId, true
 }
 
 // SetUserId sets field value
 func (o *ApiStaffUsersUserIdTrustTierPost201Response) SetUserId(v string) {
-	o.UserId.Set(&v)
+	o.UserId = v
 }
 
 // GetTrustTier returns the TrustTier field value
@@ -106,7 +104,7 @@ func (o ApiStaffUsersUserIdTrustTierPost201Response) MarshalJSON() ([]byte, erro
 
 func (o ApiStaffUsersUserIdTrustTierPost201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["userId"] = o.UserId.Get()
+	toSerialize["userId"] = o.UserId
 	toSerialize["trustTier"] = o.TrustTier
 
 	for key, value := range o.AdditionalProperties {

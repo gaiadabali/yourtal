@@ -20,8 +20,8 @@ var _ MappedNullable = &BankQuestion{}
 
 // BankQuestion A question's standing in a campaign's bank (YT-0102). Carries timesAsked and timesCorrect as COUNTERS rather than a stored accuracy rate: a rate loses the denominator, and 97% from four answers cannot be told from 97% from four thousand — a leak detector that cannot distinguish those fires on noise and gets muted.
 type BankQuestion struct {
-	QuestionId NullableString `json:"questionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	QuestionId string `json:"questionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Status QuestionStatus `json:"status"`
 	PiiScreen NullablePiiScreenVerdict `json:"piiScreen"`
 	TimesAsked int64 `json:"timesAsked"`
@@ -36,7 +36,7 @@ type _BankQuestion BankQuestion
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewBankQuestion(questionId NullableString, campaignId NullableString, status QuestionStatus, piiScreen NullablePiiScreenVerdict, timesAsked int64, timesCorrect int64, retiredReason NullableString) *BankQuestion {
+func NewBankQuestion(questionId string, campaignId string, status QuestionStatus, piiScreen NullablePiiScreenVerdict, timesAsked int64, timesCorrect int64, retiredReason NullableString) *BankQuestion {
 	this := BankQuestion{}
 	this.QuestionId = questionId
 	this.CampaignId = campaignId
@@ -57,55 +57,51 @@ func NewBankQuestionWithDefaults() *BankQuestion {
 }
 
 // GetQuestionId returns the QuestionId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *BankQuestion) GetQuestionId() string {
-	if o == nil || o.QuestionId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.QuestionId.Get()
+	return o.QuestionId
 }
 
 // GetQuestionIdOk returns a tuple with the QuestionId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *BankQuestion) GetQuestionIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.QuestionId.Get(), o.QuestionId.IsSet()
+	return &o.QuestionId, true
 }
 
 // SetQuestionId sets field value
 func (o *BankQuestion) SetQuestionId(v string) {
-	o.QuestionId.Set(&v)
+	o.QuestionId = v
 }
 
 // GetCampaignId returns the CampaignId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *BankQuestion) GetCampaignId() string {
-	if o == nil || o.CampaignId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CampaignId.Get()
+	return o.CampaignId
 }
 
 // GetCampaignIdOk returns a tuple with the CampaignId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *BankQuestion) GetCampaignIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CampaignId.Get(), o.CampaignId.IsSet()
+	return &o.CampaignId, true
 }
 
 // SetCampaignId sets field value
 func (o *BankQuestion) SetCampaignId(v string) {
-	o.CampaignId.Set(&v)
+	o.CampaignId = v
 }
 
 // GetStatus returns the Status field value
@@ -242,8 +238,8 @@ func (o BankQuestion) MarshalJSON() ([]byte, error) {
 
 func (o BankQuestion) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["questionId"] = o.QuestionId.Get()
-	toSerialize["campaignId"] = o.CampaignId.Get()
+	toSerialize["questionId"] = o.QuestionId
+	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["status"] = o.Status
 	toSerialize["piiScreen"] = o.PiiScreen.Get()
 	toSerialize["timesAsked"] = o.TimesAsked

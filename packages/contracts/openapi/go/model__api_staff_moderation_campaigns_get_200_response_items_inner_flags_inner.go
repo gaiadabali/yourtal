@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiStaffModerationCampaignsGet200ResponseItemsInnerFlags
 
 // ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner struct for ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner
 type ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner struct {
-	QuestionId NullableString `json:"questionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	QuestionId string `json:"questionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Kind string `json:"kind"`
 	Category NullableString `json:"category,omitempty"`
 	Reason NullableString `json:"reason"`
@@ -33,7 +33,7 @@ type _ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner ApiStaffMode
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner(questionId NullableString, kind string, reason NullableString) *ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner {
+func NewApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner(questionId string, kind string, reason NullableString) *ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner {
 	this := ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner{}
 	this.QuestionId = questionId
 	this.Kind = kind
@@ -50,29 +50,27 @@ func NewApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInnerWithDefault
 }
 
 // GetQuestionId returns the QuestionId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner) GetQuestionId() string {
-	if o == nil || o.QuestionId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.QuestionId.Get()
+	return o.QuestionId
 }
 
 // GetQuestionIdOk returns a tuple with the QuestionId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner) GetQuestionIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.QuestionId.Get(), o.QuestionId.IsSet()
+	return &o.QuestionId, true
 }
 
 // SetQuestionId sets field value
 func (o *ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner) SetQuestionId(v string) {
-	o.QuestionId.Set(&v)
+	o.QuestionId = v
 }
 
 // GetKind returns the Kind field value
@@ -177,7 +175,7 @@ func (o ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner) MarshalJS
 
 func (o ApiStaffModerationCampaignsGet200ResponseItemsInnerFlagsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["questionId"] = o.QuestionId.Get()
+	toSerialize["questionId"] = o.QuestionId
 	toSerialize["kind"] = o.Kind
 	if o.Category.IsSet() {
 		toSerialize["category"] = o.Category.Get()

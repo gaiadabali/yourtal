@@ -21,7 +21,7 @@ var _ MappedNullable = &PurchaseResult{}
 // PurchaseResult 5.1.a: a started card purchase. awaiting_payment carries the checkout page to send the browser to (checkoutUrl is set exactly then); paid carries the allocation already funded.
 type PurchaseResult struct {
 	Status string `json:"status"`
-	PurchaseId NullableString `json:"purchaseId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	PurchaseId string `json:"purchaseId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	CheckoutUrl NullableString `json:"checkoutUrl"`
 	Purchase CardPurchase `json:"purchase"`
 	Allocation NullableBillingAllocation `json:"allocation"`
@@ -34,7 +34,7 @@ type _PurchaseResult PurchaseResult
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPurchaseResult(status string, purchaseId NullableString, checkoutUrl NullableString, purchase CardPurchase, allocation NullableBillingAllocation) *PurchaseResult {
+func NewPurchaseResult(status string, purchaseId string, checkoutUrl NullableString, purchase CardPurchase, allocation NullableBillingAllocation) *PurchaseResult {
 	this := PurchaseResult{}
 	this.Status = status
 	this.PurchaseId = purchaseId
@@ -77,29 +77,27 @@ func (o *PurchaseResult) SetStatus(v string) {
 }
 
 // GetPurchaseId returns the PurchaseId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *PurchaseResult) GetPurchaseId() string {
-	if o == nil || o.PurchaseId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.PurchaseId.Get()
+	return o.PurchaseId
 }
 
 // GetPurchaseIdOk returns a tuple with the PurchaseId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PurchaseResult) GetPurchaseIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.PurchaseId.Get(), o.PurchaseId.IsSet()
+	return &o.PurchaseId, true
 }
 
 // SetPurchaseId sets field value
 func (o *PurchaseResult) SetPurchaseId(v string) {
-	o.PurchaseId.Set(&v)
+	o.PurchaseId = v
 }
 
 // GetCheckoutUrl returns the CheckoutUrl field value
@@ -189,7 +187,7 @@ func (o PurchaseResult) MarshalJSON() ([]byte, error) {
 func (o PurchaseResult) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["status"] = o.Status
-	toSerialize["purchaseId"] = o.PurchaseId.Get()
+	toSerialize["purchaseId"] = o.PurchaseId
 	toSerialize["checkoutUrl"] = o.CheckoutUrl.Get()
 	toSerialize["purchase"] = o.Purchase
 	toSerialize["allocation"] = o.Allocation.Get()

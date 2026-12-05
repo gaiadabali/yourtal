@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200Respo
 
 // ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner struct for ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner
 type ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Label string `json:"label"`
 	AdditionalProperties map[string]interface{}
 }
@@ -31,7 +31,7 @@ type _ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOn
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner(id NullableString, label string) *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner {
+func NewApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner(id string, label string) *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner {
 	this := ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner{}
 	this.Id = id
 	this.Label = label
@@ -47,29 +47,27 @@ func NewApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestion
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetLabel returns the Label field value
@@ -106,7 +104,7 @@ func (o ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestion
 
 func (o ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
+	toSerialize["id"] = o.Id
 	toSerialize["label"] = o.Label
 
 	for key, value := range o.AdditionalProperties {

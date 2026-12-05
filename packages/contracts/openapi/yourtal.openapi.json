@@ -34865,7 +34865,34 @@
             "type": "string",
             "enum": [
               "16:9",
-              "9:16"
+              "9:16",
+              "1:1"
+            ]
+          },
+          "videoWidth": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "videoHeight": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "estimatedBytes": {
@@ -36636,6 +36663,40 @@
               "audio"
             ]
           },
+          "aspect": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1"
+            ]
+          },
+          "videoWidth": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "videoHeight": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "durationSeconds": {
             "type": "integer",
             "exclusiveMinimum": 0,
@@ -37693,6 +37754,34 @@
               }
             ]
           },
+          "width": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "posterUrl": {
             "type": [
               "string",
@@ -37765,6 +37854,8 @@
           "mediaUrl",
           "imageWidth",
           "imageHeight",
+          "width",
+          "height",
           "posterUrl",
           "teaserUrl",
           "hlsUrl",

@@ -22,8 +22,8 @@ var _ MappedNullable = &ContinueWatchingResponseSessionsInner{}
 
 // ContinueWatchingResponseSessionsInner struct for ContinueWatchingResponseSessionsInner
 type ContinueWatchingResponseSessionsInner struct {
-	SessionId NullableString `json:"sessionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	SessionId string `json:"sessionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	LastProgressAt time.Time `json:"lastProgressAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	CoveredSeconds int64 `json:"coveredSeconds"`
 	DurationSeconds int64 `json:"durationSeconds"`
@@ -35,7 +35,7 @@ type _ContinueWatchingResponseSessionsInner ContinueWatchingResponseSessionsInne
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewContinueWatchingResponseSessionsInner(sessionId NullableString, campaignId NullableString, lastProgressAt time.Time, coveredSeconds int64, durationSeconds int64) *ContinueWatchingResponseSessionsInner {
+func NewContinueWatchingResponseSessionsInner(sessionId string, campaignId string, lastProgressAt time.Time, coveredSeconds int64, durationSeconds int64) *ContinueWatchingResponseSessionsInner {
 	this := ContinueWatchingResponseSessionsInner{}
 	this.SessionId = sessionId
 	this.CampaignId = campaignId
@@ -54,55 +54,51 @@ func NewContinueWatchingResponseSessionsInnerWithDefaults() *ContinueWatchingRes
 }
 
 // GetSessionId returns the SessionId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ContinueWatchingResponseSessionsInner) GetSessionId() string {
-	if o == nil || o.SessionId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.SessionId.Get()
+	return o.SessionId
 }
 
 // GetSessionIdOk returns a tuple with the SessionId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ContinueWatchingResponseSessionsInner) GetSessionIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.SessionId.Get(), o.SessionId.IsSet()
+	return &o.SessionId, true
 }
 
 // SetSessionId sets field value
 func (o *ContinueWatchingResponseSessionsInner) SetSessionId(v string) {
-	o.SessionId.Set(&v)
+	o.SessionId = v
 }
 
 // GetCampaignId returns the CampaignId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ContinueWatchingResponseSessionsInner) GetCampaignId() string {
-	if o == nil || o.CampaignId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CampaignId.Get()
+	return o.CampaignId
 }
 
 // GetCampaignIdOk returns a tuple with the CampaignId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ContinueWatchingResponseSessionsInner) GetCampaignIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CampaignId.Get(), o.CampaignId.IsSet()
+	return &o.CampaignId, true
 }
 
 // SetCampaignId sets field value
 func (o *ContinueWatchingResponseSessionsInner) SetCampaignId(v string) {
-	o.CampaignId.Set(&v)
+	o.CampaignId = v
 }
 
 // GetLastProgressAt returns the LastProgressAt field value
@@ -187,8 +183,8 @@ func (o ContinueWatchingResponseSessionsInner) MarshalJSON() ([]byte, error) {
 
 func (o ContinueWatchingResponseSessionsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["sessionId"] = o.SessionId.Get()
-	toSerialize["campaignId"] = o.CampaignId.Get()
+	toSerialize["sessionId"] = o.SessionId
+	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["lastProgressAt"] = o.LastProgressAt
 	toSerialize["coveredSeconds"] = o.CoveredSeconds
 	toSerialize["durationSeconds"] = o.DurationSeconds

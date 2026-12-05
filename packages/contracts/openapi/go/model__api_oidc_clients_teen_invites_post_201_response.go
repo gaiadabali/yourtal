@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiOidcClientsTeenInvitesPost201Response{}
 
 // ApiOidcClientsTeenInvitesPost201Response struct for ApiOidcClientsTeenInvitesPost201Response
 type ApiOidcClientsTeenInvitesPost201Response struct {
-	InviteId NullableString `json:"inviteId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	InviteId string `json:"inviteId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Code *string `json:"code,omitempty"`
 	ExpiresAt time.Time `json:"expiresAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"`
 	AdditionalProperties map[string]interface{}
@@ -33,7 +33,7 @@ type _ApiOidcClientsTeenInvitesPost201Response ApiOidcClientsTeenInvitesPost201R
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiOidcClientsTeenInvitesPost201Response(inviteId NullableString, expiresAt time.Time) *ApiOidcClientsTeenInvitesPost201Response {
+func NewApiOidcClientsTeenInvitesPost201Response(inviteId string, expiresAt time.Time) *ApiOidcClientsTeenInvitesPost201Response {
 	this := ApiOidcClientsTeenInvitesPost201Response{}
 	this.InviteId = inviteId
 	this.ExpiresAt = expiresAt
@@ -49,29 +49,27 @@ func NewApiOidcClientsTeenInvitesPost201ResponseWithDefaults() *ApiOidcClientsTe
 }
 
 // GetInviteId returns the InviteId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiOidcClientsTeenInvitesPost201Response) GetInviteId() string {
-	if o == nil || o.InviteId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.InviteId.Get()
+	return o.InviteId
 }
 
 // GetInviteIdOk returns a tuple with the InviteId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiOidcClientsTeenInvitesPost201Response) GetInviteIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.InviteId.Get(), o.InviteId.IsSet()
+	return &o.InviteId, true
 }
 
 // SetInviteId sets field value
 func (o *ApiOidcClientsTeenInvitesPost201Response) SetInviteId(v string) {
-	o.InviteId.Set(&v)
+	o.InviteId = v
 }
 
 // GetCode returns the Code field value if set, zero value otherwise.
@@ -140,7 +138,7 @@ func (o ApiOidcClientsTeenInvitesPost201Response) MarshalJSON() ([]byte, error) 
 
 func (o ApiOidcClientsTeenInvitesPost201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["inviteId"] = o.InviteId.Get()
+	toSerialize["inviteId"] = o.InviteId
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}

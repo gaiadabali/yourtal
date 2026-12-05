@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiPartnersActionsPostRequest{}
 // ApiPartnersActionsPostRequest struct for ApiPartnersActionsPostRequest
 type ApiPartnersActionsPostRequest struct {
 	User *string `json:"user,omitempty"`
-	LinkId NullableString `json:"linkId,omitempty" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	LinkId *string `json:"linkId,omitempty" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Action string `json:"action"`
 	ExternalRef string `json:"externalRef"`
 	Evidence map[string]*interface{} `json:"evidence"`
@@ -82,46 +82,36 @@ func (o *ApiPartnersActionsPostRequest) SetUser(v string) {
 	o.User = &v
 }
 
-// GetLinkId returns the LinkId field value if set, zero value otherwise (both if not set or set to explicit null).
+// GetLinkId returns the LinkId field value if set, zero value otherwise.
 func (o *ApiPartnersActionsPostRequest) GetLinkId() string {
-	if o == nil || IsNil(o.LinkId.Get()) {
+	if o == nil || IsNil(o.LinkId) {
 		var ret string
 		return ret
 	}
-	return *o.LinkId.Get()
+	return *o.LinkId
 }
 
 // GetLinkIdOk returns a tuple with the LinkId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiPartnersActionsPostRequest) GetLinkIdOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.LinkId) {
 		return nil, false
 	}
-	return o.LinkId.Get(), o.LinkId.IsSet()
+	return o.LinkId, true
 }
 
 // HasLinkId returns a boolean if a field has been set.
 func (o *ApiPartnersActionsPostRequest) HasLinkId() bool {
-	if o != nil && o.LinkId.IsSet() {
+	if o != nil && !IsNil(o.LinkId) {
 		return true
 	}
 
 	return false
 }
 
-// SetLinkId gets a reference to the given NullableString and assigns it to the LinkId field.
+// SetLinkId gets a reference to the given string and assigns it to the LinkId field.
 func (o *ApiPartnersActionsPostRequest) SetLinkId(v string) {
-	o.LinkId.Set(&v)
-}
-// SetLinkIdNil sets the value for LinkId to be an explicit nil
-func (o *ApiPartnersActionsPostRequest) SetLinkIdNil() {
-	o.LinkId.Set(nil)
-}
-
-// UnsetLinkId ensures that no value is present for LinkId, not even an explicit nil
-func (o *ApiPartnersActionsPostRequest) UnsetLinkId() {
-	o.LinkId.Unset()
+	o.LinkId = &v
 }
 
 // GetAction returns the Action field value
@@ -209,8 +199,8 @@ func (o ApiPartnersActionsPostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.User) {
 		toSerialize["user"] = o.User
 	}
-	if o.LinkId.IsSet() {
-		toSerialize["linkId"] = o.LinkId.Get()
+	if !IsNil(o.LinkId) {
+		toSerialize["linkId"] = o.LinkId
 	}
 	toSerialize["action"] = o.Action
 	toSerialize["externalRef"] = o.ExternalRef

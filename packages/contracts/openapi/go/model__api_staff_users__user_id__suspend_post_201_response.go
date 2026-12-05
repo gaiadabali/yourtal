@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiStaffUsersUserIdSuspendPost201Response{}
 
 // ApiStaffUsersUserIdSuspendPost201Response struct for ApiStaffUsersUserIdSuspendPost201Response
 type ApiStaffUsersUserIdSuspendPost201Response struct {
-	UserId NullableString `json:"userId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	UserId string `json:"userId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	SuspendedAt time.Time `json:"suspendedAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	EscrowId NullableString `json:"escrowId"`
 	EscrowedPoints int64 `json:"escrowedPoints"`
@@ -34,7 +34,7 @@ type _ApiStaffUsersUserIdSuspendPost201Response ApiStaffUsersUserIdSuspendPost20
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffUsersUserIdSuspendPost201Response(userId NullableString, suspendedAt time.Time, escrowId NullableString, escrowedPoints int64) *ApiStaffUsersUserIdSuspendPost201Response {
+func NewApiStaffUsersUserIdSuspendPost201Response(userId string, suspendedAt time.Time, escrowId NullableString, escrowedPoints int64) *ApiStaffUsersUserIdSuspendPost201Response {
 	this := ApiStaffUsersUserIdSuspendPost201Response{}
 	this.UserId = userId
 	this.SuspendedAt = suspendedAt
@@ -52,29 +52,27 @@ func NewApiStaffUsersUserIdSuspendPost201ResponseWithDefaults() *ApiStaffUsersUs
 }
 
 // GetUserId returns the UserId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffUsersUserIdSuspendPost201Response) GetUserId() string {
-	if o == nil || o.UserId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.UserId.Get()
+	return o.UserId
 }
 
 // GetUserIdOk returns a tuple with the UserId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffUsersUserIdSuspendPost201Response) GetUserIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.UserId.Get(), o.UserId.IsSet()
+	return &o.UserId, true
 }
 
 // SetUserId sets field value
 func (o *ApiStaffUsersUserIdSuspendPost201Response) SetUserId(v string) {
-	o.UserId.Set(&v)
+	o.UserId = v
 }
 
 // GetSuspendedAt returns the SuspendedAt field value
@@ -161,7 +159,7 @@ func (o ApiStaffUsersUserIdSuspendPost201Response) MarshalJSON() ([]byte, error)
 
 func (o ApiStaffUsersUserIdSuspendPost201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["userId"] = o.UserId.Get()
+	toSerialize["userId"] = o.UserId
 	toSerialize["suspendedAt"] = o.SuspendedAt
 	toSerialize["escrowId"] = o.EscrowId.Get()
 	toSerialize["escrowedPoints"] = o.EscrowedPoints

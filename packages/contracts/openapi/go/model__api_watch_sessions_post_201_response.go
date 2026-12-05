@@ -25,6 +25,10 @@ type ApiWatchSessionsPost201Response struct {
 	AlreadyEarned bool `json:"alreadyEarned"`
 	ManifestUrl NullableString `json:"manifestUrl"`
 	IdentityCheck *ApiWatchSessionsPost201ResponseIdentityCheck `json:"identityCheck,omitempty"`
+	// How many questions this session owes: the frozen terms' count (3-10 for per_question; F10's duration formula for older terms).
+	QuestionsExpected int32 `json:"questionsExpected"`
+	// in_content: checkpoints during the video. end_quiz: every question once the video is fully watched (per_question content under 3 minutes).
+	QuestionPlacement string `json:"questionPlacement"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -34,12 +38,14 @@ type _ApiWatchSessionsPost201Response ApiWatchSessionsPost201Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiWatchSessionsPost201Response(session WatchSession, durationSeconds int32, alreadyEarned bool, manifestUrl NullableString) *ApiWatchSessionsPost201Response {
+func NewApiWatchSessionsPost201Response(session WatchSession, durationSeconds int32, alreadyEarned bool, manifestUrl NullableString, questionsExpected int32, questionPlacement string) *ApiWatchSessionsPost201Response {
 	this := ApiWatchSessionsPost201Response{}
 	this.Session = session
 	this.DurationSeconds = durationSeconds
 	this.AlreadyEarned = alreadyEarned
 	this.ManifestUrl = manifestUrl
+	this.QuestionsExpected = questionsExpected
+	this.QuestionPlacement = questionPlacement
 	return &this
 }
 
@@ -181,6 +187,54 @@ func (o *ApiWatchSessionsPost201Response) SetIdentityCheck(v ApiWatchSessionsPos
 	o.IdentityCheck = &v
 }
 
+// GetQuestionsExpected returns the QuestionsExpected field value
+func (o *ApiWatchSessionsPost201Response) GetQuestionsExpected() int32 {
+	if o == nil {
+		var ret int32
+		return ret
+	}
+
+	return o.QuestionsExpected
+}
+
+// GetQuestionsExpectedOk returns a tuple with the QuestionsExpected field value
+// and a boolean to check if the value has been set.
+func (o *ApiWatchSessionsPost201Response) GetQuestionsExpectedOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.QuestionsExpected, true
+}
+
+// SetQuestionsExpected sets field value
+func (o *ApiWatchSessionsPost201Response) SetQuestionsExpected(v int32) {
+	o.QuestionsExpected = v
+}
+
+// GetQuestionPlacement returns the QuestionPlacement field value
+func (o *ApiWatchSessionsPost201Response) GetQuestionPlacement() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.QuestionPlacement
+}
+
+// GetQuestionPlacementOk returns a tuple with the QuestionPlacement field value
+// and a boolean to check if the value has been set.
+func (o *ApiWatchSessionsPost201Response) GetQuestionPlacementOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.QuestionPlacement, true
+}
+
+// SetQuestionPlacement sets field value
+func (o *ApiWatchSessionsPost201Response) SetQuestionPlacement(v string) {
+	o.QuestionPlacement = v
+}
+
 func (o ApiWatchSessionsPost201Response) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -198,6 +252,8 @@ func (o ApiWatchSessionsPost201Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.IdentityCheck) {
 		toSerialize["identityCheck"] = o.IdentityCheck
 	}
+	toSerialize["questionsExpected"] = o.QuestionsExpected
+	toSerialize["questionPlacement"] = o.QuestionPlacement
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -215,6 +271,8 @@ func (o *ApiWatchSessionsPost201Response) UnmarshalJSON(data []byte) (err error)
 		"durationSeconds",
 		"alreadyEarned",
 		"manifestUrl",
+		"questionsExpected",
+		"questionPlacement",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -249,6 +307,8 @@ func (o *ApiWatchSessionsPost201Response) UnmarshalJSON(data []byte) (err error)
 		delete(additionalProperties, "alreadyEarned")
 		delete(additionalProperties, "manifestUrl")
 		delete(additionalProperties, "identityCheck")
+		delete(additionalProperties, "questionsExpected")
+		delete(additionalProperties, "questionPlacement")
 		o.AdditionalProperties = additionalProperties
 	}
 

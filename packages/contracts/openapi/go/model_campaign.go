@@ -20,7 +20,7 @@ import (
 // checks if the Campaign type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &Campaign{}
 
-// Campaign The earn-loop unit. Duration, reward, data cost and question count are never optional — the entry card is a contract with the viewer (docs/17 section 1.2).  Rules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are enforced only by the Zod schema in @yourtal/contracts):   - A quick campaign must be 60 seconds or shorter (docs/17 section 1.1).   - A long-form campaign must have at least one chapter.   - A quick campaign must have no chapters.   - An accuracy bonus requires at least one question to score accuracy against.   - A long_form campaign must have at least one chapter; a quick campaign has none.   - The first chapter must start at second 0.   - Chapter start times must be strictly increasing.   - Every chapter must start before the campaign's own durationSeconds.   - endsAt must be after startsAt.   - teaserStartSeconds must be before the campaign ends.
+// Campaign The earn-loop unit. Duration, reward, data cost and question count are never optional — the entry card is a contract with the viewer (docs/17 section 1.2).  Rules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are enforced only by the Zod schema in @yourtal/contracts):   - A quick campaign must be 60 seconds or shorter (docs/17 section 1.1).   - A long-form campaign must have at least one chapter.   - A quick campaign must have no chapters.   - An accuracy bonus requires at least one question to score accuracy against.   - Scoring per question needs 3 to 10 questions.   - A long_form campaign must have at least one chapter; a quick campaign has none.   - The first chapter must start at second 0.   - Chapter start times must be strictly increasing.   - Every chapter must start before the campaign's own durationSeconds.   - endsAt must be after startsAt.   - teaserStartSeconds must be before the campaign ends.
 type Campaign struct {
 	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Kind CampaignKind `json:"kind"`
@@ -50,11 +50,19 @@ type Campaign struct {
 	HlsUrl string `json:"hlsUrl"`
 	CaptionsUrl NullableString `json:"captionsUrl"`
 	Aspect string `json:"aspect"`
+	VideoWidth NullableInt64 `json:"videoWidth,omitempty"`
+	VideoHeight NullableInt64 `json:"videoHeight,omitempty"`
 	EstimatedBytes int64 `json:"estimatedBytes"`
 	StartsAt time.Time `json:"startsAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	EndsAt time.Time `json:"endsAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	OpenViewing bool `json:"openViewing"`
 	TeaserStartSeconds int64 `json:"teaserStartSeconds"`
+	Format *string `json:"format,omitempty"`
+	MediaUrl NullableString `json:"mediaUrl,omitempty"`
+	AltText NullableString `json:"altText,omitempty"`
+	Transcript NullableString `json:"transcript,omitempty"`
+	ImageWidth NullableInt64 `json:"imageWidth,omitempty"`
+	ImageHeight NullableInt64 `json:"imageHeight,omitempty"`
 }
 
 type _Campaign Campaign
@@ -737,6 +745,90 @@ func (o *Campaign) SetAspect(v string) {
 	o.Aspect = v
 }
 
+// GetVideoWidth returns the VideoWidth field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Campaign) GetVideoWidth() int64 {
+	if o == nil || IsNil(o.VideoWidth.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.VideoWidth.Get()
+}
+
+// GetVideoWidthOk returns a tuple with the VideoWidth field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Campaign) GetVideoWidthOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VideoWidth.Get(), o.VideoWidth.IsSet()
+}
+
+// HasVideoWidth returns a boolean if a field has been set.
+func (o *Campaign) HasVideoWidth() bool {
+	if o != nil && o.VideoWidth.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetVideoWidth gets a reference to the given NullableInt64 and assigns it to the VideoWidth field.
+func (o *Campaign) SetVideoWidth(v int64) {
+	o.VideoWidth.Set(&v)
+}
+// SetVideoWidthNil sets the value for VideoWidth to be an explicit nil
+func (o *Campaign) SetVideoWidthNil() {
+	o.VideoWidth.Set(nil)
+}
+
+// UnsetVideoWidth ensures that no value is present for VideoWidth, not even an explicit nil
+func (o *Campaign) UnsetVideoWidth() {
+	o.VideoWidth.Unset()
+}
+
+// GetVideoHeight returns the VideoHeight field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Campaign) GetVideoHeight() int64 {
+	if o == nil || IsNil(o.VideoHeight.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.VideoHeight.Get()
+}
+
+// GetVideoHeightOk returns a tuple with the VideoHeight field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Campaign) GetVideoHeightOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VideoHeight.Get(), o.VideoHeight.IsSet()
+}
+
+// HasVideoHeight returns a boolean if a field has been set.
+func (o *Campaign) HasVideoHeight() bool {
+	if o != nil && o.VideoHeight.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetVideoHeight gets a reference to the given NullableInt64 and assigns it to the VideoHeight field.
+func (o *Campaign) SetVideoHeight(v int64) {
+	o.VideoHeight.Set(&v)
+}
+// SetVideoHeightNil sets the value for VideoHeight to be an explicit nil
+func (o *Campaign) SetVideoHeightNil() {
+	o.VideoHeight.Set(nil)
+}
+
+// UnsetVideoHeight ensures that no value is present for VideoHeight, not even an explicit nil
+func (o *Campaign) UnsetVideoHeight() {
+	o.VideoHeight.Unset()
+}
+
 // GetEstimatedBytes returns the EstimatedBytes field value
 func (o *Campaign) GetEstimatedBytes() int64 {
 	if o == nil {
@@ -857,6 +949,248 @@ func (o *Campaign) SetTeaserStartSeconds(v int64) {
 	o.TeaserStartSeconds = v
 }
 
+// GetFormat returns the Format field value if set, zero value otherwise.
+func (o *Campaign) GetFormat() string {
+	if o == nil || IsNil(o.Format) {
+		var ret string
+		return ret
+	}
+	return *o.Format
+}
+
+// GetFormatOk returns a tuple with the Format field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Campaign) GetFormatOk() (*string, bool) {
+	if o == nil || IsNil(o.Format) {
+		return nil, false
+	}
+	return o.Format, true
+}
+
+// HasFormat returns a boolean if a field has been set.
+func (o *Campaign) HasFormat() bool {
+	if o != nil && !IsNil(o.Format) {
+		return true
+	}
+
+	return false
+}
+
+// SetFormat gets a reference to the given string and assigns it to the Format field.
+func (o *Campaign) SetFormat(v string) {
+	o.Format = &v
+}
+
+// GetMediaUrl returns the MediaUrl field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Campaign) GetMediaUrl() string {
+	if o == nil || IsNil(o.MediaUrl.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.MediaUrl.Get()
+}
+
+// GetMediaUrlOk returns a tuple with the MediaUrl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Campaign) GetMediaUrlOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.MediaUrl.Get(), o.MediaUrl.IsSet()
+}
+
+// HasMediaUrl returns a boolean if a field has been set.
+func (o *Campaign) HasMediaUrl() bool {
+	if o != nil && o.MediaUrl.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMediaUrl gets a reference to the given NullableString and assigns it to the MediaUrl field.
+func (o *Campaign) SetMediaUrl(v string) {
+	o.MediaUrl.Set(&v)
+}
+// SetMediaUrlNil sets the value for MediaUrl to be an explicit nil
+func (o *Campaign) SetMediaUrlNil() {
+	o.MediaUrl.Set(nil)
+}
+
+// UnsetMediaUrl ensures that no value is present for MediaUrl, not even an explicit nil
+func (o *Campaign) UnsetMediaUrl() {
+	o.MediaUrl.Unset()
+}
+
+// GetAltText returns the AltText field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Campaign) GetAltText() string {
+	if o == nil || IsNil(o.AltText.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.AltText.Get()
+}
+
+// GetAltTextOk returns a tuple with the AltText field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Campaign) GetAltTextOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AltText.Get(), o.AltText.IsSet()
+}
+
+// HasAltText returns a boolean if a field has been set.
+func (o *Campaign) HasAltText() bool {
+	if o != nil && o.AltText.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAltText gets a reference to the given NullableString and assigns it to the AltText field.
+func (o *Campaign) SetAltText(v string) {
+	o.AltText.Set(&v)
+}
+// SetAltTextNil sets the value for AltText to be an explicit nil
+func (o *Campaign) SetAltTextNil() {
+	o.AltText.Set(nil)
+}
+
+// UnsetAltText ensures that no value is present for AltText, not even an explicit nil
+func (o *Campaign) UnsetAltText() {
+	o.AltText.Unset()
+}
+
+// GetTranscript returns the Transcript field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Campaign) GetTranscript() string {
+	if o == nil || IsNil(o.Transcript.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Transcript.Get()
+}
+
+// GetTranscriptOk returns a tuple with the Transcript field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Campaign) GetTranscriptOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Transcript.Get(), o.Transcript.IsSet()
+}
+
+// HasTranscript returns a boolean if a field has been set.
+func (o *Campaign) HasTranscript() bool {
+	if o != nil && o.Transcript.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTranscript gets a reference to the given NullableString and assigns it to the Transcript field.
+func (o *Campaign) SetTranscript(v string) {
+	o.Transcript.Set(&v)
+}
+// SetTranscriptNil sets the value for Transcript to be an explicit nil
+func (o *Campaign) SetTranscriptNil() {
+	o.Transcript.Set(nil)
+}
+
+// UnsetTranscript ensures that no value is present for Transcript, not even an explicit nil
+func (o *Campaign) UnsetTranscript() {
+	o.Transcript.Unset()
+}
+
+// GetImageWidth returns the ImageWidth field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Campaign) GetImageWidth() int64 {
+	if o == nil || IsNil(o.ImageWidth.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.ImageWidth.Get()
+}
+
+// GetImageWidthOk returns a tuple with the ImageWidth field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Campaign) GetImageWidthOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ImageWidth.Get(), o.ImageWidth.IsSet()
+}
+
+// HasImageWidth returns a boolean if a field has been set.
+func (o *Campaign) HasImageWidth() bool {
+	if o != nil && o.ImageWidth.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetImageWidth gets a reference to the given NullableInt64 and assigns it to the ImageWidth field.
+func (o *Campaign) SetImageWidth(v int64) {
+	o.ImageWidth.Set(&v)
+}
+// SetImageWidthNil sets the value for ImageWidth to be an explicit nil
+func (o *Campaign) SetImageWidthNil() {
+	o.ImageWidth.Set(nil)
+}
+
+// UnsetImageWidth ensures that no value is present for ImageWidth, not even an explicit nil
+func (o *Campaign) UnsetImageWidth() {
+	o.ImageWidth.Unset()
+}
+
+// GetImageHeight returns the ImageHeight field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Campaign) GetImageHeight() int64 {
+	if o == nil || IsNil(o.ImageHeight.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.ImageHeight.Get()
+}
+
+// GetImageHeightOk returns a tuple with the ImageHeight field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Campaign) GetImageHeightOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ImageHeight.Get(), o.ImageHeight.IsSet()
+}
+
+// HasImageHeight returns a boolean if a field has been set.
+func (o *Campaign) HasImageHeight() bool {
+	if o != nil && o.ImageHeight.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetImageHeight gets a reference to the given NullableInt64 and assigns it to the ImageHeight field.
+func (o *Campaign) SetImageHeight(v int64) {
+	o.ImageHeight.Set(&v)
+}
+// SetImageHeightNil sets the value for ImageHeight to be an explicit nil
+func (o *Campaign) SetImageHeightNil() {
+	o.ImageHeight.Set(nil)
+}
+
+// UnsetImageHeight ensures that no value is present for ImageHeight, not even an explicit nil
+func (o *Campaign) UnsetImageHeight() {
+	o.ImageHeight.Unset()
+}
+
 func (o Campaign) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -893,11 +1227,35 @@ func (o Campaign) ToMap() (map[string]interface{}, error) {
 	toSerialize["hlsUrl"] = o.HlsUrl
 	toSerialize["captionsUrl"] = o.CaptionsUrl.Get()
 	toSerialize["aspect"] = o.Aspect
+	if o.VideoWidth.IsSet() {
+		toSerialize["videoWidth"] = o.VideoWidth.Get()
+	}
+	if o.VideoHeight.IsSet() {
+		toSerialize["videoHeight"] = o.VideoHeight.Get()
+	}
 	toSerialize["estimatedBytes"] = o.EstimatedBytes
 	toSerialize["startsAt"] = o.StartsAt
 	toSerialize["endsAt"] = o.EndsAt
 	toSerialize["openViewing"] = o.OpenViewing
 	toSerialize["teaserStartSeconds"] = o.TeaserStartSeconds
+	if !IsNil(o.Format) {
+		toSerialize["format"] = o.Format
+	}
+	if o.MediaUrl.IsSet() {
+		toSerialize["mediaUrl"] = o.MediaUrl.Get()
+	}
+	if o.AltText.IsSet() {
+		toSerialize["altText"] = o.AltText.Get()
+	}
+	if o.Transcript.IsSet() {
+		toSerialize["transcript"] = o.Transcript.Get()
+	}
+	if o.ImageWidth.IsSet() {
+		toSerialize["imageWidth"] = o.ImageWidth.Get()
+	}
+	if o.ImageHeight.IsSet() {
+		toSerialize["imageHeight"] = o.ImageHeight.Get()
+	}
 	return toSerialize, nil
 }
 

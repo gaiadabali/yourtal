@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiTenantIdStudioDevelopersWebhooksGet200Response{}
 
 // ApiTenantIdStudioDevelopersWebhooksGet200Response struct for ApiTenantIdStudioDevelopersWebhooksGet200Response
 type ApiTenantIdStudioDevelopersWebhooksGet200Response struct {
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Url string `json:"url"`
 	SecretIssuedAt time.Time `json:"secretIssuedAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	AdditionalProperties map[string]interface{}
@@ -33,7 +33,7 @@ type _ApiTenantIdStudioDevelopersWebhooksGet200Response ApiTenantIdStudioDevelop
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiTenantIdStudioDevelopersWebhooksGet200Response(businessId NullableString, url string, secretIssuedAt time.Time) *ApiTenantIdStudioDevelopersWebhooksGet200Response {
+func NewApiTenantIdStudioDevelopersWebhooksGet200Response(businessId string, url string, secretIssuedAt time.Time) *ApiTenantIdStudioDevelopersWebhooksGet200Response {
 	this := ApiTenantIdStudioDevelopersWebhooksGet200Response{}
 	this.BusinessId = businessId
 	this.Url = url
@@ -50,29 +50,27 @@ func NewApiTenantIdStudioDevelopersWebhooksGet200ResponseWithDefaults() *ApiTena
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiTenantIdStudioDevelopersWebhooksGet200Response) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiTenantIdStudioDevelopersWebhooksGet200Response) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *ApiTenantIdStudioDevelopersWebhooksGet200Response) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetUrl returns the Url field value
@@ -133,7 +131,7 @@ func (o ApiTenantIdStudioDevelopersWebhooksGet200Response) MarshalJSON() ([]byte
 
 func (o ApiTenantIdStudioDevelopersWebhooksGet200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["businessId"] = o.BusinessId.Get()
+	toSerialize["businessId"] = o.BusinessId
 	toSerialize["url"] = o.Url
 	toSerialize["secretIssuedAt"] = o.SecretIssuedAt
 

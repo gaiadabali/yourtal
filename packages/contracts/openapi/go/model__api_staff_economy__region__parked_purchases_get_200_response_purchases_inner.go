@@ -21,8 +21,8 @@ var _ MappedNullable = &ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurcha
 
 // ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner struct for ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner
 type ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner struct {
-	PurchaseId NullableString `json:"purchaseId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	PurchaseId string `json:"purchaseId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	BusinessName NullableString `json:"businessName"`
 	Region NullableString `json:"region"`
 	Currency string `json:"currency"`
@@ -49,7 +49,7 @@ type _ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner ApiStaffE
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner(purchaseId NullableString, businessId NullableString, businessName NullableString, region NullableString, currency string, tierKey NullableString, points int64, subtotalMinor int64, taxMinor int64, totalMinor int64, status string, reason string, paidAt NullableTime, refundedAt NullableTime, refundedBy NullableString, refundedByEmail NullableString, proposal NullableApiStaffEconomyRegionRateProposalsPost201Response, proposedByEmail NullableString, refundable bool) *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner {
+func NewApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner(purchaseId string, businessId string, businessName NullableString, region NullableString, currency string, tierKey NullableString, points int64, subtotalMinor int64, taxMinor int64, totalMinor int64, status string, reason string, paidAt NullableTime, refundedAt NullableTime, refundedBy NullableString, refundedByEmail NullableString, proposal NullableApiStaffEconomyRegionRateProposalsPost201Response, proposedByEmail NullableString, refundable bool) *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner {
 	this := ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner{}
 	this.PurchaseId = purchaseId
 	this.BusinessId = businessId
@@ -82,55 +82,51 @@ func NewApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInnerWithDefa
 }
 
 // GetPurchaseId returns the PurchaseId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) GetPurchaseId() string {
-	if o == nil || o.PurchaseId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.PurchaseId.Get()
+	return o.PurchaseId
 }
 
 // GetPurchaseIdOk returns a tuple with the PurchaseId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) GetPurchaseIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.PurchaseId.Get(), o.PurchaseId.IsSet()
+	return &o.PurchaseId, true
 }
 
 // SetPurchaseId sets field value
 func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) SetPurchaseId(v string) {
-	o.PurchaseId.Set(&v)
+	o.PurchaseId = v
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetBusinessName returns the BusinessName field value
@@ -569,8 +565,8 @@ func (o ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) Marsha
 
 func (o ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["purchaseId"] = o.PurchaseId.Get()
-	toSerialize["businessId"] = o.BusinessId.Get()
+	toSerialize["purchaseId"] = o.PurchaseId
+	toSerialize["businessId"] = o.BusinessId
 	toSerialize["businessName"] = o.BusinessName.Get()
 	toSerialize["region"] = o.Region.Get()
 	toSerialize["currency"] = o.Currency

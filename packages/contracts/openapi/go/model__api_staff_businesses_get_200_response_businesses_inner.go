@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiStaffBusinessesGet200ResponseBusinessesInner{}
 
 // ApiStaffBusinessesGet200ResponseBusinessesInner struct for ApiStaffBusinessesGet200ResponseBusinessesInner
 type ApiStaffBusinessesGet200ResponseBusinessesInner struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	LegalName string `json:"legalName"`
 	DisplayName string `json:"displayName"`
 	Handle string `json:"handle"`
@@ -38,7 +38,7 @@ type _ApiStaffBusinessesGet200ResponseBusinessesInner ApiStaffBusinessesGet200Re
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffBusinessesGet200ResponseBusinessesInner(id NullableString, legalName string, displayName string, handle string, region NullableString, isVerified bool, suspendedAt NullableTime, createdAt time.Time) *ApiStaffBusinessesGet200ResponseBusinessesInner {
+func NewApiStaffBusinessesGet200ResponseBusinessesInner(id string, legalName string, displayName string, handle string, region NullableString, isVerified bool, suspendedAt NullableTime, createdAt time.Time) *ApiStaffBusinessesGet200ResponseBusinessesInner {
 	this := ApiStaffBusinessesGet200ResponseBusinessesInner{}
 	this.Id = id
 	this.LegalName = legalName
@@ -60,29 +60,27 @@ func NewApiStaffBusinessesGet200ResponseBusinessesInnerWithDefaults() *ApiStaffB
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffBusinessesGet200ResponseBusinessesInner) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffBusinessesGet200ResponseBusinessesInner) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *ApiStaffBusinessesGet200ResponseBusinessesInner) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetLegalName returns the LegalName field value
@@ -267,7 +265,7 @@ func (o ApiStaffBusinessesGet200ResponseBusinessesInner) MarshalJSON() ([]byte, 
 
 func (o ApiStaffBusinessesGet200ResponseBusinessesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
+	toSerialize["id"] = o.Id
 	toSerialize["legalName"] = o.LegalName
 	toSerialize["displayName"] = o.DisplayName
 	toSerialize["handle"] = o.Handle

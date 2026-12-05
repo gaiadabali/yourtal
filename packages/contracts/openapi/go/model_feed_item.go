@@ -20,14 +20,18 @@ var _ MappedNullable = &FeedItem{}
 
 // FeedItem One campaign card in the feed or search results, with the reason it was shown (`why`) and whether it is ending soon (EW-16).
 type FeedItem struct {
-	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	MerchantName string `json:"merchantName"`
 	Title string `json:"title"`
 	Synopsis NullableString `json:"synopsis"`
 	PosterUrl string `json:"posterUrl"`
 	PosterVariants []PosterVariant `json:"posterVariants"`
 	TeaserUrl string `json:"teaserUrl"`
+	Format *string `json:"format,omitempty"`
+	Aspect *string `json:"aspect,omitempty"`
+	VideoWidth NullableInt64 `json:"videoWidth,omitempty"`
+	VideoHeight NullableInt64 `json:"videoHeight,omitempty"`
 	DurationSeconds int64 `json:"durationSeconds"`
 	// Platform points. Always a whole number; there is no fractional point.
 	RewardPoints int64 `json:"rewardPoints"`
@@ -57,7 +61,7 @@ type _FeedItem FeedItem
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFeedItem(campaignId NullableString, businessId NullableString, merchantName string, title string, synopsis NullableString, posterUrl string, posterVariants []PosterVariant, teaserUrl string, durationSeconds int64, rewardPoints int64, kind CampaignKind, questionCount int64, maxRewardPoints int64, estimatedDataMb float32, contentCategory string, tags []string, audience Audience, region Region, openViewing bool, endingSoon bool, why string, whyReason FeedWhyReason, channelHandle string, channelLogoUrl NullableString, boosted bool) *FeedItem {
+func NewFeedItem(campaignId string, businessId string, merchantName string, title string, synopsis NullableString, posterUrl string, posterVariants []PosterVariant, teaserUrl string, durationSeconds int64, rewardPoints int64, kind CampaignKind, questionCount int64, maxRewardPoints int64, estimatedDataMb float32, contentCategory string, tags []string, audience Audience, region Region, openViewing bool, endingSoon bool, why string, whyReason FeedWhyReason, channelHandle string, channelLogoUrl NullableString, boosted bool) *FeedItem {
 	this := FeedItem{}
 	this.CampaignId = campaignId
 	this.BusinessId = businessId
@@ -98,55 +102,51 @@ func NewFeedItemWithDefaults() *FeedItem {
 }
 
 // GetCampaignId returns the CampaignId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *FeedItem) GetCampaignId() string {
-	if o == nil || o.CampaignId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CampaignId.Get()
+	return o.CampaignId
 }
 
 // GetCampaignIdOk returns a tuple with the CampaignId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *FeedItem) GetCampaignIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CampaignId.Get(), o.CampaignId.IsSet()
+	return &o.CampaignId, true
 }
 
 // SetCampaignId sets field value
 func (o *FeedItem) SetCampaignId(v string) {
-	o.CampaignId.Set(&v)
+	o.CampaignId = v
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *FeedItem) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *FeedItem) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *FeedItem) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetMerchantName returns the MerchantName field value
@@ -293,6 +293,154 @@ func (o *FeedItem) GetTeaserUrlOk() (*string, bool) {
 // SetTeaserUrl sets field value
 func (o *FeedItem) SetTeaserUrl(v string) {
 	o.TeaserUrl = v
+}
+
+// GetFormat returns the Format field value if set, zero value otherwise.
+func (o *FeedItem) GetFormat() string {
+	if o == nil || IsNil(o.Format) {
+		var ret string
+		return ret
+	}
+	return *o.Format
+}
+
+// GetFormatOk returns a tuple with the Format field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FeedItem) GetFormatOk() (*string, bool) {
+	if o == nil || IsNil(o.Format) {
+		return nil, false
+	}
+	return o.Format, true
+}
+
+// HasFormat returns a boolean if a field has been set.
+func (o *FeedItem) HasFormat() bool {
+	if o != nil && !IsNil(o.Format) {
+		return true
+	}
+
+	return false
+}
+
+// SetFormat gets a reference to the given string and assigns it to the Format field.
+func (o *FeedItem) SetFormat(v string) {
+	o.Format = &v
+}
+
+// GetAspect returns the Aspect field value if set, zero value otherwise.
+func (o *FeedItem) GetAspect() string {
+	if o == nil || IsNil(o.Aspect) {
+		var ret string
+		return ret
+	}
+	return *o.Aspect
+}
+
+// GetAspectOk returns a tuple with the Aspect field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FeedItem) GetAspectOk() (*string, bool) {
+	if o == nil || IsNil(o.Aspect) {
+		return nil, false
+	}
+	return o.Aspect, true
+}
+
+// HasAspect returns a boolean if a field has been set.
+func (o *FeedItem) HasAspect() bool {
+	if o != nil && !IsNil(o.Aspect) {
+		return true
+	}
+
+	return false
+}
+
+// SetAspect gets a reference to the given string and assigns it to the Aspect field.
+func (o *FeedItem) SetAspect(v string) {
+	o.Aspect = &v
+}
+
+// GetVideoWidth returns the VideoWidth field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *FeedItem) GetVideoWidth() int64 {
+	if o == nil || IsNil(o.VideoWidth.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.VideoWidth.Get()
+}
+
+// GetVideoWidthOk returns a tuple with the VideoWidth field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FeedItem) GetVideoWidthOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VideoWidth.Get(), o.VideoWidth.IsSet()
+}
+
+// HasVideoWidth returns a boolean if a field has been set.
+func (o *FeedItem) HasVideoWidth() bool {
+	if o != nil && o.VideoWidth.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetVideoWidth gets a reference to the given NullableInt64 and assigns it to the VideoWidth field.
+func (o *FeedItem) SetVideoWidth(v int64) {
+	o.VideoWidth.Set(&v)
+}
+// SetVideoWidthNil sets the value for VideoWidth to be an explicit nil
+func (o *FeedItem) SetVideoWidthNil() {
+	o.VideoWidth.Set(nil)
+}
+
+// UnsetVideoWidth ensures that no value is present for VideoWidth, not even an explicit nil
+func (o *FeedItem) UnsetVideoWidth() {
+	o.VideoWidth.Unset()
+}
+
+// GetVideoHeight returns the VideoHeight field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *FeedItem) GetVideoHeight() int64 {
+	if o == nil || IsNil(o.VideoHeight.Get()) {
+		var ret int64
+		return ret
+	}
+	return *o.VideoHeight.Get()
+}
+
+// GetVideoHeightOk returns a tuple with the VideoHeight field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FeedItem) GetVideoHeightOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VideoHeight.Get(), o.VideoHeight.IsSet()
+}
+
+// HasVideoHeight returns a boolean if a field has been set.
+func (o *FeedItem) HasVideoHeight() bool {
+	if o != nil && o.VideoHeight.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetVideoHeight gets a reference to the given NullableInt64 and assigns it to the VideoHeight field.
+func (o *FeedItem) SetVideoHeight(v int64) {
+	o.VideoHeight.Set(&v)
+}
+// SetVideoHeightNil sets the value for VideoHeight to be an explicit nil
+func (o *FeedItem) SetVideoHeightNil() {
+	o.VideoHeight.Set(nil)
+}
+
+// UnsetVideoHeight ensures that no value is present for VideoHeight, not even an explicit nil
+func (o *FeedItem) UnsetVideoHeight() {
+	o.VideoHeight.Unset()
 }
 
 // GetDurationSeconds returns the DurationSeconds field value
@@ -715,14 +863,26 @@ func (o FeedItem) MarshalJSON() ([]byte, error) {
 
 func (o FeedItem) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["campaignId"] = o.CampaignId.Get()
-	toSerialize["businessId"] = o.BusinessId.Get()
+	toSerialize["campaignId"] = o.CampaignId
+	toSerialize["businessId"] = o.BusinessId
 	toSerialize["merchantName"] = o.MerchantName
 	toSerialize["title"] = o.Title
 	toSerialize["synopsis"] = o.Synopsis.Get()
 	toSerialize["posterUrl"] = o.PosterUrl
 	toSerialize["posterVariants"] = o.PosterVariants
 	toSerialize["teaserUrl"] = o.TeaserUrl
+	if !IsNil(o.Format) {
+		toSerialize["format"] = o.Format
+	}
+	if !IsNil(o.Aspect) {
+		toSerialize["aspect"] = o.Aspect
+	}
+	if o.VideoWidth.IsSet() {
+		toSerialize["videoWidth"] = o.VideoWidth.Get()
+	}
+	if o.VideoHeight.IsSet() {
+		toSerialize["videoHeight"] = o.VideoHeight.Get()
+	}
 	toSerialize["durationSeconds"] = o.DurationSeconds
 	toSerialize["rewardPoints"] = o.RewardPoints
 	toSerialize["kind"] = o.Kind
@@ -815,6 +975,10 @@ func (o *FeedItem) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "posterUrl")
 		delete(additionalProperties, "posterVariants")
 		delete(additionalProperties, "teaserUrl")
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "aspect")
+		delete(additionalProperties, "videoWidth")
+		delete(additionalProperties, "videoHeight")
 		delete(additionalProperties, "durationSeconds")
 		delete(additionalProperties, "rewardPoints")
 		delete(additionalProperties, "kind")

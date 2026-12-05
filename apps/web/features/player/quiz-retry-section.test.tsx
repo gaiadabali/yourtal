@@ -88,6 +88,7 @@ async function answerAll() {
   for (let n = 1; n <= 3; n += 1) {
     await act(async () => {
       fireEvent.click(screen.getByRole("radio", { name: "True" }));
+      await Promise.resolve();
     });
   }
 }
@@ -114,6 +115,7 @@ describe("QuizRetrySection", () => {
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Try the questions again" }));
+      await Promise.resolve();
     });
     expect(screen.getByText("Question 1 of 3")).toBeInTheDocument();
     await answerAll();
@@ -145,6 +147,7 @@ describe("QuizRetrySection", () => {
     renderSection(retryStatus());
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Try the questions again" }));
+      await Promise.resolve();
     });
     await answerAll();
     expect(screen.getByText("0 of 3 right")).toBeInTheDocument();
@@ -161,6 +164,7 @@ describe("QuizRetrySection", () => {
     renderSection(retryStatus());
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Try the questions again" }));
+      await Promise.resolve();
     });
     await answerAll();
     expect(screen.getByText("Your higher score couldn't be added this time.")).toBeInTheDocument();
@@ -176,11 +180,13 @@ describe("QuizRetrySection", () => {
     renderSection(retryStatus());
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Try the questions again" }));
+      await Promise.resolve();
     });
     await answerAll();
     expect(screen.getByText("Your answers didn't go through. Try again.")).toBeInTheDocument();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Send my answers" }));
+      await Promise.resolve();
     });
     expect(submit).toHaveBeenCalledTimes(2);
     expect(screen.getByText("3 of 3 right")).toBeInTheDocument();

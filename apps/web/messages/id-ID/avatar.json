@@ -1,0 +1,20 @@
+{
+  "heading": "Avatarmu",
+  "intro": "Bisnis hanya berurusan dengan avatarmu. Yang mereka lihat data di bawah ini, bukan datamu.",
+  "nameLabel": "Nama",
+  "nameHint": "Nama ini dibuatkan untukmu, jadi tidak pernah memakai nama orang sungguhan.",
+  "emailLabel": "Email",
+  "phoneLabel": "Telepon",
+  "poBoxLabel": "Kotak Pos",
+  "emailNotIssued": "Aktifkan Email untuk mendapat alamat email avatarmu.",
+  "openMailCta": "Buka Email",
+  "notIssued": "Belum tersedia",
+  "teenNotAllowed": "Tidak tersedia untuk akun remaja",
+  "demoBadge": "Demo",
+  "demoNote": "Data demo untuk pengujian. Tidak tersambung ke siapa pun.",
+  "newNameCta": "Ganti nama",
+  "remaining": "{count, plural, =0 {Jatah ganti nama hari ini sudah habis.} other {Bisa ganti nama # kali lagi hari ini.}}",
+  "resetsAt": "Bisa lagi mulai {time}.",
+  "limitReached": "Kamu sudah ganti nama tiga kali hari ini. Bisa ganti lagi mulai {time}.",
+  "failed": "Nama avatarmu gagal diganti. Coba lagi sebentar lagi."
+}

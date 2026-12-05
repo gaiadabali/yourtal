@@ -30,6 +30,9 @@ import { ME_PG_POOL } from "./me.tokens";
 import type { MePgPool } from "./me.tokens";
 import { CONSENT_RECORD_REPOSITORY } from "./persistence/consent-record.repository";
 import { GOD_CONSENT_REPOSITORY } from "../identity/persistence/god-consent.repository";
+import { AVATAR_CONTACT_PROVIDER } from "../avatar/contacts/avatar-contact-provider";
+import type { AvatarContactProvider } from "../avatar/contacts/avatar-contact-provider";
+import { releaserFor } from "../avatar/contacts/simulated-avatar-contacts";
 import type { GodConsentRepository } from "../identity/persistence/god-consent.repository";
 import type { ConsentRecordRepository } from "./persistence/consent-record.repository";
 import { INTEREST_REPOSITORY } from "./persistence/interest.repository";
@@ -89,6 +92,7 @@ export class AccountController {
     @Inject(PAYMENT_PROVIDERS) private readonly payments: RegionPaymentProviders,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(GOD_CONSENT_REPOSITORY) private readonly godConsents: GodConsentRepository,
+    @Inject(AVATAR_CONTACT_PROVIDER) private readonly avatarContacts: AvatarContactProvider,
   ) {}
 
   /** Every ledger entry for the caller, newest first, page by page. */
@@ -147,6 +151,8 @@ export class AccountController {
       this.ledger,
       this.payments,
       receiversFor(this.config.appEnv),
+      // The avatar's phone and P.O. Box go back to the provider that issued them.
+      releaserFor(this.avatarContacts),
     );
     return executeDeletion(userId, handlers);
   }

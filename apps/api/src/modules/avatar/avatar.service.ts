@@ -7,7 +7,12 @@ import type {
   AvatarRegion,
   ContactIssue,
 } from "./contacts/avatar-contact-provider";
-import type { AvatarRecord, AvatarStore, IssuedContacts, RegenWindow } from "./persistence/avatar.store";
+import type {
+  AvatarRecord,
+  AvatarStore,
+  IssuedContacts,
+  RegenWindow,
+} from "./persistence/avatar.store";
 
 /** The member, as the layer above has authenticated them. */
 export interface AvatarPerson {
@@ -33,7 +38,6 @@ export interface AvatarServiceDeps {
   readonly provider: AvatarContactProvider;
   readonly now?: () => Date;
   readonly random?: RandomInt;
-  readonly log?: { warn(message: string): void };
 }
 
 /** A window that has run its 24 hours no longer counts. */
@@ -125,7 +129,10 @@ export class AvatarService {
         if (name === record.name) continue;
         const renamed = await this.deps.store.rename(person.userId, name, expected, next);
         if (renamed === "renamed") {
-          return { ok: true, avatar: await this.present(person, { ...record, name, ...windowOf(next) }) };
+          return {
+            ok: true,
+            avatar: await this.present(person, { ...record, name, ...windowOf(next) }),
+          };
         }
         if (renamed === "stale") break;
       }

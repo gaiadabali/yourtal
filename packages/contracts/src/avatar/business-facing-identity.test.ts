@@ -35,19 +35,20 @@ const BUSINESS_FACING_MODULES: Record<string, Record<string, unknown>> = {
 
 type JsonNode = Record<string, unknown>;
 
+const isRecord = (node: unknown): node is JsonNode => node !== null && typeof node === "object";
+
 /** Every property name in a JSON Schema, at any depth. */
 function propertyNames(node: unknown, found: Set<string> = new Set()): Set<string> {
   if (Array.isArray(node)) {
     for (const child of node) propertyNames(child, found);
     return found;
   }
-  if (node === null || typeof node !== "object") return found;
-  const record = node as JsonNode;
-  const properties = record["properties"];
+  if (!isRecord(node)) return found;
+  const properties = node["properties"];
   if (properties !== null && typeof properties === "object") {
     for (const name of Object.keys(properties)) found.add(name);
   }
-  for (const value of Object.values(record)) propertyNames(value, found);
+  for (const value of Object.values(node)) propertyNames(value, found);
   return found;
 }
 

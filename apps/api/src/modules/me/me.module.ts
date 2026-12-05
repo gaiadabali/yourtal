@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { AvatarModule } from "../avatar/avatar.module";
 import { AuthModule } from "../auth/auth.module";
 import { createPool } from "../../shared/persistence/create-pool";
 import { APP_CONFIG } from "../../config/app-config.module";
@@ -87,6 +88,8 @@ export const ME_DB = Symbol("ME_DB");
     PaymentProvidersModule,
     // F126: streak bonuses wait for the identity check like every other earn.
     EarningCheckModule,
+    // Account deletion releases the avatar's contacts through its provider.
+    AvatarModule,
   ],
   controllers: [
     ConsentController,

@@ -1,6 +1,11 @@
 import { avatarNameKey } from "../naming/avatar-name";
 import type { AvatarRegion } from "../contacts/avatar-contact-provider";
-import type { AvatarRecord, AvatarStore, IssuedContacts, RegenWindow } from "../persistence/avatar.store";
+import type {
+  AvatarRecord,
+  AvatarStore,
+  IssuedContacts,
+  RegenWindow,
+} from "../persistence/avatar.store";
 
 interface MemoryRow extends AvatarRecord {
   readonly phoneRef: string | null;

@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { AppConfigModule } from "./config/app-config.module";
 import { AuthModule } from "./modules/auth/auth.module";
+import { AvatarModule } from "./modules/avatar/avatar.module";
 import { BillingModule } from "./modules/billing/billing.module";
 import { InvoicesModule } from "./modules/invoices/invoices.module";
 import { PayoutsModule } from "./modules/payouts/payouts.module";
@@ -88,6 +89,7 @@ import { RateLimitModule } from "./shared/rate-limit/rate-limit.module";
     SpambankManagementModule,
     SpambankMailModule,
     SpambankStaffModule,
+    AvatarModule,
   ],
   // Global rather than per-controller: a new module inherits idempotency
   // instead of having to remember it. It acts only on routes carrying

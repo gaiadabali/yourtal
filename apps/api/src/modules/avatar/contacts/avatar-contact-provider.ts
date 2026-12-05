@@ -31,7 +31,10 @@ export interface AvatarContactProvider {
   issuePhone(request: AvatarContactRequest): Promise<ContactIssue>;
   issuePoBox(request: AvatarContactRequest): Promise<ContactIssue>;
   /** Gives a handle back. Resolves when it is released (or was never known); rejects to retry. */
-  release(contact: { readonly kind: "phone" | "po_box"; readonly providerRef: string }): Promise<void>;
+  release(contact: {
+    readonly kind: "phone" | "po_box";
+    readonly providerRef: string;
+  }): Promise<void>;
 }
 
 export const AVATAR_CONTACT_PROVIDER = Symbol("AVATAR_CONTACT_PROVIDER");

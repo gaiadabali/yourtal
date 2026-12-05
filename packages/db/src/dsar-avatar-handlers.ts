@@ -22,7 +22,8 @@ export function contactsOf(row: AvatarRow): AvatarContactToRelease[] {
   const provider = row.contacts_provider;
   if (provider === null) return [];
   const contacts: AvatarContactToRelease[] = [];
-  if (row.phone_ref !== null) contacts.push({ kind: "phone", provider, providerRef: row.phone_ref });
+  if (row.phone_ref !== null)
+    contacts.push({ kind: "phone", provider, providerRef: row.phone_ref });
   if (row.po_box_ref !== null) {
     contacts.push({ kind: "po_box", provider, providerRef: row.po_box_ref });
   }

@@ -45,7 +45,7 @@ export const apiCampaignDraftSchema = z.object({
   hlsUrl: z.string().nullable(),
   rewardPoints: z.number().nullable(),
   questionCount: z.number().nullable(),
-  scoringRule: z.enum(["base_only", "base_plus_accuracy_bonus"]).nullable(),
+  scoringRule: z.enum(["base_only", "base_plus_accuracy_bonus", "per_question"]).nullable(),
   publishedAt: z.string().nullable(),
   /** 14.2: the districts the campaign is shown in; empty is every district. */
   targetDistricts: z.array(z.string()),

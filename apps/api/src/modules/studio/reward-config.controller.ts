@@ -40,6 +40,7 @@ export class RewardConfigController {
         accuracyBonusPoints: body.accuracyBonusPoints,
         maxPointsForCampaign: body.maxPointsForCampaign,
         dailyCapPoints: body.dailyCapPoints,
+        questionCount: body.questionCount,
       },
     );
     if (result.isErr()) throw mapStudioErrorToHttpException(result.error);

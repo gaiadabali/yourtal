@@ -18,7 +18,13 @@
     "oneQuestion": "1 pertanyaan",
     "manyQuestions": "{count} pertanyaan",
     "scoringBaseOnly": "Reward penuh diberikan untuk menonton dan menjawab, tanpa syarat jawaban benar.",
-    "scoringBaseBonus": "Reward dasar diberikan untuk menonton dan menjawab; bonus tambahan mengikuti jumlah jawaban yang benar."
+    "scoringBaseBonus": "Reward dasar diberikan untuk menonton dan menjawab; bonus tambahan mengikuti jumlah jawaban yang benar.",
+    "fullReward": "Reward penuh",
+    "firstTimeBonus": "Bonus percobaan pertama",
+    "scoringPerQuestionEnd": "Hingga {max}: {each} untuk setiap jawaban benar. Tonton videonya sampai habis, lalu jawab {count} pertanyaan. Ada yang salah? Coba lagi untuk mendapatkan sisanya.",
+    "scoringPerQuestionInVideo": "Hingga {max}: {each} untuk setiap jawaban benar. Tonton videonya sampai habis dan jawab {count} pertanyaan di sepanjang video. Ada yang salah? Coba lagi untuk mendapatkan sisanya.",
+    "scoringPerQuestionGeneral": "Setiap jawaban benar mendapat bagiannya dari reward. Ada yang salah? Coba lagi untuk mendapatkan sisanya.",
+    "scoringFirstTimeBonus": "+{bonus} kalau semuanya benar di percobaan pertama."
   },
   "campaign": {
     "emptyFiltered": "Belum ada campaign {filterLabel} saat ini",

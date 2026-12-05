@@ -10,13 +10,13 @@ import { Button } from "@yourtal/ui/button";
 import { Input } from "@yourtal/ui/input";
 import { MoneyAmount } from "@yourtal/ui/money-amount";
 import { NativeSelect } from "@yourtal/ui/native-select";
-import type { CampaignScoringRule } from "@yourtal/contracts/campaign";
 import { useRegion } from "@/features/region/use-region";
 import { rewardRatioText, rewardRatioView } from "./campaign-reward-risk";
 import { draftRewardUnsaved } from "./campaign-reward-patch";
 import type { RewardConfigSave } from "./use-reward-config-save";
+import { QuestionCountField } from "./question-count-field";
 import { fundingOptions } from "./campaign-funding-label";
-import type { CampaignDraft, CampaignDraftFormValues } from "./campaign-draft";
+import type { CampaignDraft, CampaignDraftFormValues, DraftBonusRule } from "./campaign-draft";
 import {
   campaignFormErrorText,
   draftDurationPending,
@@ -78,7 +78,7 @@ export function CampaignEditorReward({
     rewardSave.clear();
     onChange(next);
   }
-  const scoringRuleLabels: Record<CampaignScoringRule, string> = {
+  const scoringRuleLabels: Record<DraftBonusRule, string> = {
     base_only: t("campaignBuilder.reward.scoringRuleBaseOnly"),
     base_plus_accuracy_bonus: t("campaignBuilder.reward.scoringRuleBaseBonus"),
   };
@@ -119,6 +119,12 @@ export function CampaignEditorReward({
             : {})}
       />
 
+      <QuestionCountField
+        draft={draft}
+        disabled={disabled}
+        onChange={(questionCount) => edit({ ...draft, questionCount })}
+      />
+
       <NativeSelect
         label={t("campaignBuilder.reward.scoringRuleLabel")}
         id={scoringRuleId}
@@ -127,8 +133,8 @@ export function CampaignEditorReward({
         onChange={(event) => {
           // Safe: the <option> values below are drawn from
           // `scoringRuleLabels`'s own keys, which are exactly
-          // `CampaignScoringRule`'s two members.
-          const scoringRule = event.target.value as CampaignScoringRule;
+          // `DraftBonusRule`'s two members.
+          const scoringRule = event.target.value as DraftBonusRule;
           // A fixed reward has no bonus, so a number left in the field does not count.
           edit({
             ...draft,
@@ -137,7 +143,7 @@ export function CampaignEditorReward({
           });
         }}
       >
-        {(Object.keys(scoringRuleLabels) as CampaignScoringRule[]).map((rule) => (
+        {(Object.keys(scoringRuleLabels) as DraftBonusRule[]).map((rule) => (
           <option key={rule} value={rule}>
             {scoringRuleLabels[rule]}
           </option>

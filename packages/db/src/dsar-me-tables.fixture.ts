@@ -188,6 +188,12 @@ async function seedWatch(owner: pg.Pool, person: Person, s: Seeded): Promise<voi
      VALUES ($1, $2, $3, true, 2500)`,
     [s.sessionId, s.questionId, s.optionId],
   );
+  await owner.query(
+    `INSERT INTO watch.quiz_attempt
+       (id, session_id, user_id, campaign_id, terms_version, attempt_no, kind, asked, correct, submitted_at)
+     VALUES ($1, $2, $3, $4, 1, 1, 'in_content', 1, 1, now())`,
+    [randomUUID(), s.sessionId, person.id, s.campaignId],
+  );
 }
 
 export async function seedPerson(owner: pg.Pool, person: Person): Promise<Seeded> {
@@ -236,6 +242,7 @@ export async function cleanup(owner: pg.Pool, people: readonly Seeded[]): Promis
     const doomed = `SELECT id FROM watch.session WHERE campaign_id = $1`;
     for (const table of [
       "campaign.question_response",
+      "watch.quiz_attempt",
       "watch.checkpoint_nonce",
       "watch.checkpoint_issue",
       "watch.coverage",

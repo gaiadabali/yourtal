@@ -50,8 +50,8 @@ export const campaignTermsSchema = z.object({
    */
   version: z.number().int().positive(),
   rewardPoints: pointsSchema,
-  // F10 (TASKS.md 1.1.f): a session never asks more than 5 questions.
-  questionCount: z.number().int().min(0).max(5),
+  // F10 asked at most 5; `per_question` terms carry the author's 3-10.
+  questionCount: z.number().int().min(0).max(10),
   scoringRule: campaignScoringRuleSchema,
   durationSeconds: z.number().int().positive(),
   /**

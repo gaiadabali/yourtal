@@ -2498,13 +2498,28 @@
                         "missing"
                       ],
                       "additionalProperties": false
+                    },
+                    "questionsExpected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "How many questions this session owes: the frozen terms' count (3-10 for per_question; F10's duration formula for older terms)."
+                    },
+                    "questionPlacement": {
+                      "type": "string",
+                      "enum": [
+                        "in_content",
+                        "end_quiz"
+                      ],
+                      "description": "in_content: checkpoints during the video. end_quiz: every question once the video is fully watched (per_question content under 3 minutes)."
                     }
                   },
                   "required": [
                     "session",
                     "durationSeconds",
                     "alreadyEarned",
-                    "manifestUrl"
+                    "manifestUrl",
+                    "questionsExpected",
+                    "questionPlacement"
                   ],
                   "additionalProperties": false
                 }
@@ -2750,6 +2765,14 @@
                       "type": "integer",
                       "minimum": 0,
                       "description": "How many checkpoint questions this session has answered so far."
+                    },
+                    "questionPlacement": {
+                      "type": "string",
+                      "enum": [
+                        "in_content",
+                        "end_quiz"
+                      ],
+                      "description": "in_content: checkpoints during the video. end_quiz: every question once the video is fully watched (per_question content under 3 minutes)."
                     }
                   },
                   "required": [
@@ -2760,7 +2783,8 @@
                     "fraction",
                     "gaps",
                     "questionsExpected",
-                    "questionsAnswered"
+                    "questionsAnswered",
+                    "questionPlacement"
                   ],
                   "additionalProperties": false
                 }
@@ -3067,6 +3091,29 @@
                         "gap_detected",
                         "unknown"
                       ]
+                    },
+                    "firstAttempt": {
+                      "type": "object",
+                      "description": "per_question terms only: the first attempt's score, which the first grant paid its share of.",
+                      "properties": {
+                        "asked": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "correct": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "asked",
+                        "correct"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "retry": {
+                      "$ref": "#/components/schemas/QuizRetryStatus",
+                      "description": "per_question terms only: where retries stand. Completing an already paid per_question session again answers this refreshed (never a second grant), which is how a rewatch is claimed."
                     }
                   },
                   "required": [
@@ -3460,6 +3507,372 @@
           },
           "404": {
             "description": "No such open-view session for this caller's IP, or its campaignId does not match the body's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Nest's own default HttpException body for a plain string message — not this API's {code,message} ErrorResponse envelope. See NEST_DEFAULT_ERROR_SCHEMA in route-registry-shared.ts.",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watch/sessions/{sessionId}/retries": {
+      "get": {
+        "summary": "Where this session's question retries stand",
+        "tags": [
+          "watch"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "description": "A completed, paid watch session on per_question terms.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "First and best score, points earned for the questions so far, the window, and whether a retry may start now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizRetryStatus"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such watch session belonging to this caller, its terms no longer exist, or retries do not apply to it (not per_question, not completed, or never paid).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Nest's own default HttpException body for a plain string message — not this API's {code,message} ErrorResponse envelope. See NEST_DEFAULT_ERROR_SCHEMA in route-registry-shared.ts.",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Open a question retry (or get back the one still open)",
+        "tags": [
+          "watch"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "description": "A completed, paid watch session on per_question terms.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The open attempt: fresh questions first, options shuffled for it, answer-free.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizRetryStarted"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A PDP denial (ErrorResponse); a teen's quiet hours (`teen_quiet_hours`); or the identity check (`identity_check_required`, with the steps still `missing`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "description": "Nest's own default HttpException body for a plain string message — not this API's {code,message} ErrorResponse envelope. See NEST_DEFAULT_ERROR_SCHEMA in route-registry-shared.ts.",
+                      "properties": {
+                        "statusCode": {
+                          "type": "integer"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "statusCode",
+                        "message",
+                        "error"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "teen_quiet_hours",
+                            "identity_check_required"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "missing": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such watch session belonging to this caller, its terms no longer exist, or retries do not apply to it (not per_question, not completed, or never paid).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Nest's own default HttpException body for a plain string message — not this API's {code,message} ErrorResponse envelope. See NEST_DEFAULT_ERROR_SCHEMA in route-registry-shared.ts.",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`retry_not_allowed`: the region's retry policy refuses a retry now (off, window closed, already perfect, cooling down, daily cap, rewatch required, campaign not live); `status` says which. `retry_unavailable`: the bank cannot supply a full retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "retry_not_allowed",
+                        "retry_unavailable"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "$ref": "#/components/schemas/QuizRetryStatus"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watch/sessions/{sessionId}/retries/{attemptId}/submit": {
+      "post": {
+        "summary": "Submit a question retry once, for its score",
+        "tags": [
+          "watch"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "description": "A completed, paid watch session on per_question terms.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "description": "The retry attempt being submitted (QuizRetryStarted.attemptId).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Every answer of the attempt, sent together.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizRetrySubmit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The score, the best score now and the points this retry added (only the difference over the best already paid). A repeat answers the same result; an attempt that ran out scores 0. Never which answers were right.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizRetryResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a list of answers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Nest's own default HttpException body for a plain string message — not this API's {code,message} ErrorResponse envelope. See NEST_DEFAULT_ERROR_SCHEMA in route-registry-shared.ts.",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such retry on this caller's session, or retries do not apply.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5875,7 +6288,8 @@
                           "type": "string",
                           "enum": [
                             "base_only",
-                            "base_plus_accuracy_bonus"
+                            "base_plus_accuracy_bonus",
+                            "per_question"
                           ]
                         },
                         {
@@ -6264,7 +6678,8 @@
                             "type": "string",
                             "enum": [
                               "base_only",
-                              "base_plus_accuracy_bonus"
+                              "base_plus_accuracy_bonus",
+                              "per_question"
                             ]
                           },
                           {
@@ -6654,7 +7069,8 @@
                           "type": "string",
                           "enum": [
                             "base_only",
-                            "base_plus_accuracy_bonus"
+                            "base_plus_accuracy_bonus",
+                            "per_question"
                           ]
                         },
                         {
@@ -7199,7 +7615,8 @@
                           "type": "string",
                           "enum": [
                             "base_only",
-                            "base_plus_accuracy_bonus"
+                            "base_plus_accuracy_bonus",
+                            "per_question"
                           ]
                         },
                         {
@@ -7608,7 +8025,8 @@
                           "type": "string",
                           "enum": [
                             "base_only",
-                            "base_plus_accuracy_bonus"
+                            "base_plus_accuracy_bonus",
+                            "per_question"
                           ]
                         },
                         {
@@ -10521,7 +10939,8 @@
                               "type": "string",
                               "enum": [
                                 "base_only",
-                                "base_plus_accuracy_bonus"
+                                "base_plus_accuracy_bonus",
+                                "per_question"
                               ]
                             },
                             {
@@ -32985,6 +33404,109 @@
         ],
         "additionalProperties": false
       },
+      "BrandReport": {
+        "description": "GET .../studio/reports/brand: first-try and best-try accuracy, attempts per person and retried share rolled up over the business's campaigns that cleared their cohort floor.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "firstAttemptAccuracy": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bestAttemptAccuracy": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "attemptsPerPerson": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "retriedShare": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "suppressed": {
+                "type": "boolean",
+                "const": false
+              },
+              "campaigns": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              "participants": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              }
+            },
+            "required": [
+              "firstAttemptAccuracy",
+              "bestAttemptAccuracy",
+              "attemptsPerPerson",
+              "retriedShare",
+              "suppressed",
+              "campaigns",
+              "participants"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "suppressed": {
+                "type": "boolean",
+                "const": true
+              },
+              "floor": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              }
+            },
+            "required": [
+              "suppressed",
+              "floor"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
       "BudgetAlert": {
         "description": "14.13.b (F121): a package or a campaign budget reached 50%, 80% or 100% used. Raised once each, and emailed to the owner and finance members. At 100% rewards stop.",
         "type": "object",
@@ -33278,7 +33800,7 @@
         ]
       },
       "Campaign": {
-        "description": "The earn-loop unit. Duration, reward, data cost and question count are never optional — the entry card is a contract with the viewer (docs/17 section 1.2).\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A quick campaign must be 60 seconds or shorter (docs/17 section 1.1).\n  - A long-form campaign must have at least one chapter.\n  - A quick campaign must have no chapters.\n  - An accuracy bonus requires at least one question to score accuracy against.\n  - A long_form campaign must have at least one chapter; a quick campaign has none.\n  - The first chapter must start at second 0.\n  - Chapter start times must be strictly increasing.\n  - Every chapter must start before the campaign's own durationSeconds.\n  - endsAt must be after startsAt.\n  - teaserStartSeconds must be before the campaign ends.",
+        "description": "The earn-loop unit. Duration, reward, data cost and question count are never optional — the entry card is a contract with the viewer (docs/17 section 1.2).\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A quick campaign must be 60 seconds or shorter (docs/17 section 1.1).\n  - A long-form campaign must have at least one chapter.\n  - A quick campaign must have no chapters.\n  - An accuracy bonus requires at least one question to score accuracy against.\n  - Scoring per question needs 3 to 10 questions.\n  - A long_form campaign must have at least one chapter; a quick campaign has none.\n  - The first chapter must start at second 0.\n  - Chapter start times must be strictly increasing.\n  - Every chapter must start before the campaign's own durationSeconds.\n  - endsAt must be after startsAt.\n  - teaserStartSeconds must be before the campaign ends.",
         "type": "object",
         "properties": {
           "id": {
@@ -33325,7 +33847,7 @@
           "questionCount": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 5
+            "maximum": 10
           },
           "scoringRule": {
             "$ref": "#/components/schemas/CampaignScoringRule"
@@ -33553,6 +34075,53 @@
         "description": "A business's own per-campaign aggregates (7.6.a) -- rewarded views, completions, question accuracy and points spent. Never a per-user row.",
         "type": "object",
         "properties": {
+          "firstAttemptAccuracy": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bestAttemptAccuracy": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attemptsPerPerson": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retriedShare": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "campaignId": {
             "type": "string",
             "format": "uuid",
@@ -33602,6 +34171,78 @@
               }
             ]
           },
+          "questionFunnel": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "format": "int64"
+                },
+                "reached": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "format": "int64"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "attempted": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "format": "int64"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "correct": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "format": "int64"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "averageTimeToAnswerMs": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "position",
+                "reached",
+                "attempted",
+                "correct",
+                "averageTimeToAnswerMs"
+              ],
+              "additionalProperties": false
+            }
+          },
           "pointsSpent": {
             "$ref": "#/components/schemas/Points"
           },
@@ -33626,6 +34267,10 @@
           }
         },
         "required": [
+          "firstAttemptAccuracy",
+          "bestAttemptAccuracy",
+          "attemptsPerPerson",
+          "retriedShare",
           "campaignId",
           "suppressed",
           "rewardedViews",
@@ -33633,6 +34278,7 @@
           "completionRate",
           "averageWatchTimeSeconds",
           "questionAccuracy",
+          "questionFunnel",
           "pointsSpent",
           "merchantVouchersRedeemed",
           "openViews"
@@ -33739,11 +34385,12 @@
         "additionalProperties": false
       },
       "CampaignScoringRule": {
-        "description": "Whether the reward is completion-only or completion plus an accuracy bonus.",
+        "description": "How the reward is scored: completion only, completion plus a perfect-score bonus, or a share per correct answer (per_question).",
         "type": "string",
         "enum": [
           "base_only",
-          "base_plus_accuracy_bonus"
+          "base_plus_accuracy_bonus",
+          "per_question"
         ]
       },
       "CampaignStatus": {
@@ -33776,7 +34423,7 @@
           "questionCount": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 5
+            "maximum": 10
           },
           "scoringRule": {
             "$ref": "#/components/schemas/CampaignScoringRule"
@@ -37387,6 +38034,351 @@
           "approved",
           "retired"
         ]
+      },
+      "QuizRetryResult": {
+        "description": "A submitted retry's score and what it added. Never which answers were right: a retry answers with the score only.",
+        "type": "object",
+        "properties": {
+          "attemptNo": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "asked": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "bestCorrect": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "toppedUpPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "topUpRefusal": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unlockAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuizRetryStatus"
+          }
+        },
+        "required": [
+          "attemptNo",
+          "asked",
+          "correct",
+          "bestCorrect",
+          "toppedUpPoints",
+          "topUpRefusal",
+          "unlockAt",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "QuizRetryStarted": {
+        "description": "An open retry: its questions, answer-free with options shuffled for this attempt, and when it runs out.",
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "attemptNo": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "questions": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PresentedQuestion"
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "answerTimerMs": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "attemptId",
+          "attemptNo",
+          "questions",
+          "expiresAt",
+          "answerTimerMs"
+        ],
+        "additionalProperties": false
+      },
+      "QuizRetryStatus": {
+        "description": "Where a completed per_question session's retries stand: first and best score, the points the best score has earned and the most it can, retries taken, when the window closes, and whether a retry may start now (and if not, why).",
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "questionCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "firstCorrect": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "bestCorrect": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "earnedPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "maxPoints": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "retriesTaken": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "windowEndsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eligibility": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "allowed"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "disabled"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "already_perfect"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "campaign_not_live"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "window_closed"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "attempt_open"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "daily_cap"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "rewatch_required"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "cooling_down"
+                  },
+                  "retryAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "retryAt"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "sessionId",
+          "questionCount",
+          "firstCorrect",
+          "bestCorrect",
+          "earnedPoints",
+          "maxPoints",
+          "retriesTaken",
+          "windowEndsAt",
+          "eligibility"
+        ],
+        "additionalProperties": false
+      },
+      "QuizRetrySubmit": {
+        "description": "A whole retry's answers, sent once.",
+        "type": "object",
+        "properties": {
+          "answers": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "questionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "selectedOptionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "answeredBool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "questionId"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "additionalProperties": false
       },
       "RaiseStatementDisputeRequest": {
         "description": "10.6.b: disputing a statement holds its payout until staff resolve it (10.6.a/10.5.a).",

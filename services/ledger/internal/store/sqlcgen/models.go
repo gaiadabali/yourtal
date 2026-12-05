@@ -112,6 +112,20 @@ type LedgerBurnReinstatement struct {
 	CreatedAt           pgtype.Timestamptz
 }
 
+type LedgerCampaignEarning struct {
+	UserID        string
+	CampaignID    pgtype.UUID
+	Region        string
+	TermsVersion  int32
+	SessionID     string
+	QuestionCount int32
+	MaxPoints     int64
+	PaidPoints    int64
+	BestCorrect   int32
+	CreatedAt     pgtype.Timestamptz
+	UpdatedAt     pgtype.Timestamptz
+}
+
 type LedgerCampaignHold struct {
 	HoldID     string
 	CampaignID pgtype.UUID

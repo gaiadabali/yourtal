@@ -30,7 +30,14 @@ export type { Audience, AgeBand, AudienceReachContext } from "../audience/audien
 export const campaignKindSchema = z.enum(CAMPAIGN_KINDS);
 export type CampaignKind = z.infer<typeof campaignKindSchema>;
 
-export const campaignScoringRuleSchema = z.enum(["base_only", "base_plus_accuracy_bonus"]);
+// `per_question` (owner decision 2026-12-04): each correct answer earns its
+// share of the reward, retries top up to the best score, and the bonus is a
+// first-attempt bonus. The two older rules stay for frozen older terms.
+export const campaignScoringRuleSchema = z.enum([
+  "base_only",
+  "base_plus_accuracy_bonus",
+  "per_question",
+]);
 export type CampaignScoringRule = z.infer<typeof campaignScoringRuleSchema>;
 
 export const campaignStatusSchema = z.enum(["active", "paused", "ended"]);
@@ -38,13 +45,10 @@ export type CampaignStatus = z.infer<typeof campaignStatusSchema>;
 
 const MAX_DURATION_SECONDS = 3 * 60 * 60; // 3 hours, a generous ceiling for long-form
 const MAX_ESTIMATED_DATA_MB = 2_000;
-// F10 caps how many questions a session ever asks at 5
-// (`questionsAskedFor`, ../question/question-bank.ts). This field IS that
-// asked count (frozen per session onto `campaignTermsSchema`), so its ceiling
-// must agree — TASKS.md 1.1.f. It was 20 before F10 was decided; nothing
-// seeded or tested ever used a value above 6, so tightening it is a pure
-// narrowing.
-const MAX_QUESTION_COUNT = 5;
+// The asked count, frozen per session onto `campaignTermsSchema`. F10 capped
+// it at 5; `per_question` terms let the author pick 3-10
+// (../question/question-count.ts), so the ceiling is now that maximum.
+const MAX_QUESTION_COUNT = 10;
 const MAX_MERCHANT_NAME_LENGTH = 120;
 const ASPECT_RATIOS = ["16:9", "9:16"] as const;
 
@@ -125,6 +129,15 @@ export const campaignSchema = z
     {
       message: "An accuracy bonus requires at least one question to score accuracy against",
       path: ["scoringRule"],
+    },
+  )
+  .refine(
+    (campaign) =>
+      campaign.scoringRule !== "per_question" ||
+      (campaign.questionCount >= 3 && campaign.questionCount <= 10),
+    {
+      message: "Scoring per question needs 3 to 10 questions",
+      path: ["questionCount"],
     },
   )
   .refine((campaign) => (campaign.kind === "long_form") === campaign.chapters.length > 0, {

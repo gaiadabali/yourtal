@@ -84,4 +84,39 @@ describe("watch-player-actions", () => {
     const [, , init] = apiFetchMock.mock.calls[0]!;
     expect(init.body).toEqual({ token: "tok123", answeredBool: false });
   });
+
+  it("reads the retry status and opens a retry without a body", async () => {
+    apiFetchMock.mockResolvedValue({ ok: true, data: {} });
+    const { getQuizRetryStatusAction, startQuizRetryAction } =
+      await import("./watch-player-actions");
+
+    apiFetchMock.mockClear();
+    await getQuizRetryStatusAction("s-1");
+    expect(apiFetchMock.mock.calls[0]![0]).toBe("/api/watch/sessions/s-1/retries");
+    expect(apiFetchMock.mock.calls[0]![2]).toBeUndefined();
+
+    apiFetchMock.mockClear();
+    await startQuizRetryAction("s-1");
+    const [path, , init] = apiFetchMock.mock.calls[0]!;
+    expect(path).toBe("/api/watch/sessions/s-1/retries");
+    expect(init).toEqual({ method: "POST" });
+  });
+
+  it("submits a retry once, with its own idempotency key", async () => {
+    apiFetchMock.mockResolvedValue({ ok: true, data: {} });
+    const { submitQuizRetryAction } = await import("./watch-player-actions");
+    const body = { answers: [{ questionId: "q-1", answeredBool: true }] };
+
+    apiFetchMock.mockClear();
+    await submitQuizRetryAction("s-1", "a-1", body);
+    await submitQuizRetryAction("s-1", "a-1", body);
+
+    const [path, , init] = apiFetchMock.mock.calls[0]!;
+    expect(path).toBe("/api/watch/sessions/s-1/retries/a-1/submit");
+    expect(init.method).toBe("POST");
+    expect(init.body).toEqual(body);
+    expect(apiFetchMock.mock.calls[1]![2].headers["idempotency-key"]).not.toBe(
+      init.headers["idempotency-key"],
+    );
+  });
 });

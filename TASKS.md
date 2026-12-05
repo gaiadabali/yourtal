@@ -1798,6 +1798,14 @@ Group 5.7, the founder's walkthrough, is 13.6 here.
 - [ ] **14.30 Spambank stage 1: a mailbox for every account, as a module of this API** (group 10.2) · A · needs: — — 🔄 2026-11-27
   - [ ] 14.30.b (T2) The `spambank` driver boundary (live Stalwart management + as-the-account JMAP/HTTP, simulated twin; the 4th staging exception), every `SPAMBANK_*` setting, the 30-minute mail-token library, `SpambankModule` skeleton, the worker's `--spambank-ping`. Design in `god/spambank/BUILD.md` §4.3, §5.8, T2.
 
+- [ ] **14.31 Questions scored one by one, with best-score retries** (docs/16 W1–W5) · A + B + C · needs: — — 🔄 2026-12-04, branch `feat/question-scoring-retries` (not pushed)
+  - [x] 14.31.a 3–10 questions frozen per terms version, end quiz under 3 minutes, `per_question` scoring in contracts, DB check and Go `TermsPoints` (one shared vector file) → 240d3210, 76e1b26e
+  - [x] 14.31.b Best-score retries: `watch.quiz_attempt`, the ledger's running total (`ledger.campaign_earning`) and `POST /v1/rewards/topups`, retry routes with cool-downs, daily cap and rewatch, the retry reserve hold → 76e1b26e, af1dffb7
+  - [x] 14.31.c Builder question count, terms and entry copy, the retry section (score only) → a5e1aa3d
+  - [x] 14.31.d Reports: first- vs best-attempt accuracy, per-question funnel, per-brand roll-up, privacy floors → 36c7f36d, f904719d
+  - [ ] 14.31.e Run what needs Postgres: Go DB tests (`topup_test.go`), `quiz-retry.e2e.test.ts`, `ledger-client.contract.spec.ts`, Atlas migrate, `openapi:go:check` (regenerate `openapi/go`)
+  - [ ] 14.31.f A native speaker reviews the new Indonesian strings (`reportsQuiz`, `quizRetry`, per_question terms copy)
+
 ## Not in this plan (deferred)
 
 These come after the finish line, per `docs/audit/2026-09-25/product-intent.md` §7:

@@ -245,6 +245,8 @@ const KNOWN_OUT_OF_SCOPE: Readonly<Record<string, string>> = {
   // ReportsModule -- TASKS.md 7.6, this pass's own ticket.
   "GET /api/{tenantId}/studio/reports/campaigns/{campaignId}":
     "ReportsModule -- TASKS.md 7.6.a, this pass's own ticket.",
+  "GET /api/{tenantId}/studio/reports/brand":
+    "ReportsModule -- retry-aware roll-up over a business's campaigns; shape in report/campaign-report.ts (BrandReport).",
   "GET /api/{tenantId}/studio/reports/vouchers":
     "ReportsModule -- TASKS.md 13.10, alongside the campaign report above; shape in report/voucher-status-report.ts.",
 

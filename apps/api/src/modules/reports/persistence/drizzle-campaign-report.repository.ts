@@ -1,5 +1,8 @@
 import { sql } from "drizzle-orm";
 import { audienceSchema } from "@yourtal/contracts/audience/audience";
+import type { Audience } from "@yourtal/contracts/audience/audience";
+import type { BrandCampaignAggregates } from "../brand-roll-up";
+import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
 import type {
   CampaignReportRepository,
@@ -78,4 +81,113 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
     if (timesAsked === 0) return null;
     return { timesAsked, timesCorrect: Number(row?.times_correct ?? 0) };
   }
+
+  async attemptAggregates(campaignId: string): Promise<AttemptAggregates> {
+    const rows = await this.attemptRows(sql`a.campaign_id = ${campaignId}`);
+    return rows[0]?.aggregates ?? EMPTY_AGGREGATES;
+  }
+
+  async brandAttemptAggregates(businessId: string): Promise<BrandCampaignAggregates[]> {
+    return (
+      await this.attemptRows(
+        sql`a.campaign_id IN (SELECT id FROM campaign.campaigns WHERE business_id = ${businessId})`,
+      )
+    ).map(({ audience, aggregates }) => ({ audience, aggregates }));
+  }
+
+  async businessAudiences(businessId: string): Promise<Audience[]> {
+    const result = await this.db.execute<{ audience: string }>(sql`
+      SELECT audience FROM campaign.campaigns WHERE business_id = ${businessId}
+    `);
+    return result.rows.map((row) => audienceSchema.parse(row.audience));
+  }
+
+  async questionPositionStats(campaignId: string): Promise<FunnelPositionStat[]> {
+    const result = await this.db.execute<{
+      position: number;
+      reached: string;
+      attempted: string;
+      correct: string;
+      latency_ms_sum: string;
+    }>(sql`
+      SELECT position, reached, attempted, correct, latency_ms_sum
+        FROM campaign.question_position_stat
+       WHERE campaign_id = ${campaignId}
+       ORDER BY position
+    `);
+    return result.rows.map((row) => ({
+      position: row.position,
+      reached: Number(row.reached),
+      attempted: Number(row.attempted),
+      correct: Number(row.correct),
+      latencyMsSum: Number(row.latency_ms_sum),
+    }));
+  }
+
+  /**
+   * One row per campaign, grouped from one row per person. People who only
+   * have a retry row (no scored first attempt) are not counted. A retry
+   * counts once it is submitted or abandoned; an open one is still running.
+   */
+  private async attemptRows(
+    where: ReturnType<typeof sql>,
+  ): Promise<{ audience: Audience; aggregates: AttemptAggregates }[]> {
+    const result = await this.db.execute<{
+      audience: string;
+      people: string;
+      first_asked: string;
+      first_correct: string;
+      best_ratio_sum: number | string;
+      attempts: string;
+      retried_people: string;
+    }>(sql`
+      WITH per_person AS (
+        SELECT a.campaign_id, a.user_id,
+               max(a.correct::float8 / NULLIF(a.asked, 0)) AS best,
+               count(*) FILTER (
+                 WHERE a.kind = 'in_content' OR a.submitted_at IS NOT NULL OR a.abandoned
+               ) AS attempts,
+               count(*) FILTER (
+                 WHERE a.kind = 'retry' AND (a.submitted_at IS NOT NULL OR a.abandoned)
+               ) AS retries,
+               COALESCE(sum(a.asked) FILTER (WHERE a.attempt_no = 1 AND a.correct IS NOT NULL), 0)
+                 AS first_asked,
+               COALESCE(sum(a.correct) FILTER (WHERE a.attempt_no = 1), 0) AS first_correct
+          FROM watch.quiz_attempt a
+         WHERE ${where}
+         GROUP BY a.campaign_id, a.user_id
+        HAVING bool_or(a.attempt_no = 1 AND a.correct IS NOT NULL)
+      )
+      SELECT c.audience,
+             count(*) AS people,
+             sum(p.first_asked) AS first_asked,
+             sum(p.first_correct) AS first_correct,
+             COALESCE(sum(p.best), 0) AS best_ratio_sum,
+             sum(p.attempts) AS attempts,
+             count(*) FILTER (WHERE p.retries > 0) AS retried_people
+        FROM per_person p
+        JOIN campaign.campaigns c ON c.id = p.campaign_id
+       GROUP BY p.campaign_id, c.audience
+    `);
+    return result.rows.map((row) => ({
+      audience: audienceSchema.parse(row.audience),
+      aggregates: {
+        people: Number(row.people),
+        firstAsked: Number(row.first_asked),
+        firstCorrect: Number(row.first_correct),
+        bestRatioSum: Number(row.best_ratio_sum),
+        attempts: Number(row.attempts),
+        retriedPeople: Number(row.retried_people),
+      },
+    }));
+  }
 }
+
+const EMPTY_AGGREGATES: AttemptAggregates = {
+  people: 0,
+  firstAsked: 0,
+  firstCorrect: 0,
+  bestRatioSum: 0,
+  attempts: 0,
+  retriedPeople: 0,
+};

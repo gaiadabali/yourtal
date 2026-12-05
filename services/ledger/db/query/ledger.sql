@@ -512,3 +512,33 @@ WHERE g.action_type = 'receipt_scanned'
 GROUP BY g.user_id
 ORDER BY SUM(g.points) DESC, COUNT(*) DESC, g.user_id
 LIMIT 10;
+
+-- name: InsertCampaignEarning :exec
+-- Owner decision 2026-12-04: the per-viewer running total a `per_question`
+-- campaign's first grant opens, in that grant's transaction.
+INSERT INTO ledger.campaign_earning
+  (user_id, campaign_id, region, terms_version, session_id, question_count, max_points, paid_points, best_correct)
+VALUES (sqlc.arg(user_id), sqlc.arg(campaign_id), sqlc.arg(region), sqlc.arg(terms_version),
+        sqlc.arg(session_id), sqlc.arg(question_count), sqlc.arg(max_points), sqlc.arg(paid_points),
+        sqlc.arg(best_correct));
+
+-- name: LockCampaignEarning :one
+-- A top-up's read of the running total, row-locked until its grant commits.
+SELECT user_id, campaign_id, region, terms_version, session_id, question_count,
+       max_points, paid_points, best_correct
+FROM ledger.campaign_earning
+WHERE user_id = sqlc.arg(user_id) AND campaign_id = sqlc.arg(campaign_id)
+FOR UPDATE;
+
+-- name: GetCampaignEarning :one
+SELECT user_id, campaign_id, region, terms_version, session_id, question_count,
+       max_points, paid_points, best_correct
+FROM ledger.campaign_earning
+WHERE user_id = sqlc.arg(user_id) AND campaign_id = sqlc.arg(campaign_id);
+
+-- name: RaiseCampaignEarning :execrows
+-- Only ever upward, and never past max_points (the table's CHECK).
+UPDATE ledger.campaign_earning
+SET paid_points = sqlc.arg(paid_points), best_correct = sqlc.arg(best_correct), updated_at = now()
+WHERE user_id = sqlc.arg(user_id) AND campaign_id = sqlc.arg(campaign_id)
+  AND best_correct < sqlc.arg(best_correct) AND paid_points <= sqlc.arg(paid_points);

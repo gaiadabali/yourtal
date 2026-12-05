@@ -1,6 +1,6 @@
-import { questionsAskedFor } from "@/features/player/question-schedule";
+import { requiredBankSizeForCount } from "@/features/player/question-schedule";
 import type { CampaignDraft } from "./campaign-draft";
-import { draftCompleteQuestionCount, draftDurationSeconds } from "./campaign-draft";
+import { draftCompleteQuestionCount } from "./campaign-draft";
 import { draftRewardConfigUnsaved, oneCompletionPoints } from "./campaign-reward-patch";
 
 /** One thing review needs that the draft does not have yet. Each names the tab where it is fixed. */
@@ -19,9 +19,6 @@ export interface SubmitReadiness {
   questionsNeeded: number;
   questionsHave: number;
 }
-
-/** F10 and the 3x rule, as the API checks them at submit (`campaign-readiness.ts` there). */
-const BANK_MULTIPLE = 3;
 
 /**
  * What the API needs before it will take a draft into review, worked out here first so
@@ -48,7 +45,7 @@ export function submitReadiness(draft: CampaignDraft): SubmitReadiness {
     // Saved with the reward, so it is only short of one viewer's reward if it was never set.
     gaps.push("budget");
   }
-  const questionsNeeded = questionsAskedFor(draftDurationSeconds(draft)) * BANK_MULTIPLE;
+  const questionsNeeded = requiredBankSizeForCount(draft.questionCount);
   const questionsHave = draftCompleteQuestionCount(draft);
   if (questionsHave < questionsNeeded) gaps.push("questions");
   return { gaps, questionsNeeded, questionsHave };

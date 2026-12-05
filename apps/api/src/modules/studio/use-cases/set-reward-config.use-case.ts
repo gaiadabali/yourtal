@@ -6,7 +6,6 @@ import {
   exceedsRewardCeiling,
   maxRewardPointsFor,
 } from "@yourtal/contracts/campaign/reward-config";
-import { questionsAskedFor } from "@yourtal/contracts/question/bank";
 import type { Points } from "@yourtal/contracts/money";
 import { toPoints } from "@yourtal/contracts/money";
 import type { Currency } from "@yourtal/contracts/money/currency";
@@ -33,6 +32,8 @@ export interface SetRewardConfigInput {
   readonly maxPointsForCampaign: Points;
   /** 14.2: null is no daily cap. */
   readonly dailyCapPoints: Points | null;
+  /** Questions asked, 3..10 (the route defaults it to 5). */
+  readonly questionCount: number;
 }
 
 /**
@@ -161,9 +162,8 @@ export function setRewardConfig(
             wrap(
               deps.drafts.patchRewardMirror(input.businessId, input.campaignId, {
                 rewardPoints: input.rewardPointsPerCompletion,
-                questionCount: questionsAskedFor(draft.durationSeconds),
-                scoringRule:
-                  input.accuracyBonusPoints > 0 ? "base_plus_accuracy_bonus" : "base_only",
+                questionCount: input.questionCount,
+                scoringRule: "per_question",
               }),
             )
               .andThen((updated) =>

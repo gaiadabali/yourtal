@@ -1,5 +1,6 @@
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
 import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
+import { perAnswerShare, questionPlacementFor } from "./question-schedule";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 export interface TermsCardProps {
@@ -17,8 +18,11 @@ export interface TermsCardProps {
  */
 export function TermsCard({ terms, locale }: TermsCardProps) {
   const t = getPlayerTranslator(locale);
+  const pts = (value: number) => formatPointsIn(locale, asDisplayPoints(value));
+  if (terms.scoringRule === "per_question")
+    return <PerQuestionTerms terms={terms} locale={locale} />;
   const maxPoints = terms.rewardPoints + terms.accuracyBonusPoints;
-  const pointsLabel = formatPointsIn(locale, asDisplayPoints(maxPoints));
+  const pointsLabel = pts(maxPoints);
 
   return (
     <section
@@ -35,6 +39,39 @@ export function TermsCard({ terms, locale }: TermsCardProps) {
           ? t("terms.questionCount", { count: terms.questionCount })
           : t("terms.noQuestions")}
       </p>
+      <p className="text-sm font-sans text-fg-muted">{t("terms.stoppingEarly")}</p>
+      <p className="text-xs font-sans text-fg-muted">{t("terms.newAccountHold")}</p>
+    </section>
+  );
+}
+
+/** Per-question terms: the most earnable, each answer's share, when the questions come, retries and the first-time bonus. */
+function PerQuestionTerms({ terms, locale }: TermsCardProps) {
+  const t = getPlayerTranslator(locale);
+  const pts = (value: number) => formatPointsIn(locale, asDisplayPoints(value));
+  const endQuiz = questionPlacementFor(terms.durationSeconds) === "end_quiz";
+  return (
+    <section
+      aria-label={t("terms.ariaLabel")}
+      className="flex flex-col gap-2 rounded-lg border border-border bg-surface-raised p-4"
+    >
+      <p className="text-sm font-sans font-semibold text-fg">
+        {t("terms.perQuestionPoints", {
+          points: pts(terms.rewardPoints),
+          each: pts(perAnswerShare(terms.rewardPoints, terms.questionCount)),
+        })}
+      </p>
+      <p className="text-sm font-sans text-fg-muted">
+        {t(endQuiz ? "terms.questionsAtEnd" : "terms.questionCount", {
+          count: terms.questionCount,
+        })}
+      </p>
+      <p className="text-sm font-sans text-fg-muted">{t("terms.retryHint")}</p>
+      {terms.accuracyBonusPoints > 0 ? (
+        <p className="text-sm font-sans text-fg-muted">
+          {t("terms.firstTimeBonus", { bonus: pts(terms.accuracyBonusPoints) })}
+        </p>
+      ) : null}
       <p className="text-sm font-sans text-fg-muted">{t("terms.stoppingEarly")}</p>
       <p className="text-xs font-sans text-fg-muted">{t("terms.newAccountHold")}</p>
     </section>

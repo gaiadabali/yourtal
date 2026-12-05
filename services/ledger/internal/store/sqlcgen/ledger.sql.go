@@ -416,6 +416,47 @@ func (q *Queries) GetBurn(ctx context.Context, sagaID string) (GetBurnRow, error
 	return i, err
 }
 
+const getCampaignEarning = `-- name: GetCampaignEarning :one
+SELECT user_id, campaign_id, region, terms_version, session_id, question_count,
+       max_points, paid_points, best_correct
+FROM ledger.campaign_earning
+WHERE user_id = $1 AND campaign_id = $2
+`
+
+type GetCampaignEarningParams struct {
+	UserID     string
+	CampaignID pgtype.UUID
+}
+
+type GetCampaignEarningRow struct {
+	UserID        string
+	CampaignID    pgtype.UUID
+	Region        string
+	TermsVersion  int32
+	SessionID     string
+	QuestionCount int32
+	MaxPoints     int64
+	PaidPoints    int64
+	BestCorrect   int32
+}
+
+func (q *Queries) GetCampaignEarning(ctx context.Context, arg GetCampaignEarningParams) (GetCampaignEarningRow, error) {
+	row := q.db.QueryRow(ctx, getCampaignEarning, arg.UserID, arg.CampaignID)
+	var i GetCampaignEarningRow
+	err := row.Scan(
+		&i.UserID,
+		&i.CampaignID,
+		&i.Region,
+		&i.TermsVersion,
+		&i.SessionID,
+		&i.QuestionCount,
+		&i.MaxPoints,
+		&i.PaidPoints,
+		&i.BestCorrect,
+	)
+	return i, err
+}
+
 const getCampaignOwner = `-- name: GetCampaignOwner :one
 SELECT id, business_id, region, state FROM campaign.campaign_owner WHERE id = $1
 `
@@ -905,6 +946,43 @@ func (q *Queries) InsertBurnReinstatement(ctx context.Context, arg InsertBurnRei
 		arg.PointsTransferID,
 		arg.LiabilityTransferID,
 		arg.Reason,
+	)
+	return err
+}
+
+const insertCampaignEarning = `-- name: InsertCampaignEarning :exec
+INSERT INTO ledger.campaign_earning
+  (user_id, campaign_id, region, terms_version, session_id, question_count, max_points, paid_points, best_correct)
+VALUES ($1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9)
+`
+
+type InsertCampaignEarningParams struct {
+	UserID        string
+	CampaignID    pgtype.UUID
+	Region        string
+	TermsVersion  int32
+	SessionID     string
+	QuestionCount int32
+	MaxPoints     int64
+	PaidPoints    int64
+	BestCorrect   int32
+}
+
+// Owner decision 2026-12-04: the per-viewer running total a `per_question`
+// campaign's first grant opens, in that grant's transaction.
+func (q *Queries) InsertCampaignEarning(ctx context.Context, arg InsertCampaignEarningParams) error {
+	_, err := q.db.Exec(ctx, insertCampaignEarning,
+		arg.UserID,
+		arg.CampaignID,
+		arg.Region,
+		arg.TermsVersion,
+		arg.SessionID,
+		arg.QuestionCount,
+		arg.MaxPoints,
+		arg.PaidPoints,
+		arg.BestCorrect,
 	)
 	return err
 }
@@ -1702,6 +1780,49 @@ func (q *Queries) LockAccount(ctx context.Context, accountID string) error {
 	return err
 }
 
+const lockCampaignEarning = `-- name: LockCampaignEarning :one
+SELECT user_id, campaign_id, region, terms_version, session_id, question_count,
+       max_points, paid_points, best_correct
+FROM ledger.campaign_earning
+WHERE user_id = $1 AND campaign_id = $2
+FOR UPDATE
+`
+
+type LockCampaignEarningParams struct {
+	UserID     string
+	CampaignID pgtype.UUID
+}
+
+type LockCampaignEarningRow struct {
+	UserID        string
+	CampaignID    pgtype.UUID
+	Region        string
+	TermsVersion  int32
+	SessionID     string
+	QuestionCount int32
+	MaxPoints     int64
+	PaidPoints    int64
+	BestCorrect   int32
+}
+
+// A top-up's read of the running total, row-locked until its grant commits.
+func (q *Queries) LockCampaignEarning(ctx context.Context, arg LockCampaignEarningParams) (LockCampaignEarningRow, error) {
+	row := q.db.QueryRow(ctx, lockCampaignEarning, arg.UserID, arg.CampaignID)
+	var i LockCampaignEarningRow
+	err := row.Scan(
+		&i.UserID,
+		&i.CampaignID,
+		&i.Region,
+		&i.TermsVersion,
+		&i.SessionID,
+		&i.QuestionCount,
+		&i.MaxPoints,
+		&i.PaidPoints,
+		&i.BestCorrect,
+	)
+	return i, err
+}
+
 const lockCampaignGrants = `-- name: LockCampaignGrants :exec
 SELECT pg_advisory_xact_lock(hashtextextended('ledger.campaign:' || $1::text, 0))
 `
@@ -1791,6 +1912,34 @@ func (q *Queries) PendingBuckets(ctx context.Context, userID string) ([]PendingB
 		return nil, err
 	}
 	return items, nil
+}
+
+const raiseCampaignEarning = `-- name: RaiseCampaignEarning :execrows
+UPDATE ledger.campaign_earning
+SET paid_points = $1, best_correct = $2, updated_at = now()
+WHERE user_id = $3 AND campaign_id = $4
+  AND best_correct < $2 AND paid_points <= $1
+`
+
+type RaiseCampaignEarningParams struct {
+	PaidPoints  int64
+	BestCorrect int32
+	UserID      string
+	CampaignID  pgtype.UUID
+}
+
+// Only ever upward, and never past max_points (the table's CHECK).
+func (q *Queries) RaiseCampaignEarning(ctx context.Context, arg RaiseCampaignEarningParams) (int64, error) {
+	result, err := q.db.Exec(ctx, raiseCampaignEarning,
+		arg.PaidPoints,
+		arg.BestCorrect,
+		arg.UserID,
+		arg.CampaignID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const receiptPackagesWithRoom = `-- name: ReceiptPackagesWithRoom :many

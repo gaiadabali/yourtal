@@ -5,6 +5,7 @@ import { Button } from "@yourtal/ui/button";
 import { Card, CardContent } from "@yourtal/ui/card";
 import { formatMoneyAmount } from "@yourtal/ui/money-amount";
 import { useRegion } from "@/features/region/use-region";
+import { perAnswerShare } from "@/features/player/question-schedule";
 import type { CampaignDraft } from "./campaign-draft";
 import { draftDurationSeconds, draftEstimatedDataMb, draftQuestionsAsked } from "./campaign-draft";
 import { assessRewardToDataCost, rewardRatioText, rewardRatioView } from "./campaign-reward-risk";
@@ -129,6 +130,14 @@ export function CampaignEntryPreview({
           <PreviewFact
             label={t("campaignBuilder.preview.scoring")}
             value={describePreviewScoringRule(hasAccuracyBonus, t)}
+          />
+          <PreviewFact
+            label={t("questionCount.previewEach")}
+            value={formatPointsIn(
+              locale,
+              asDisplayPoints(perAnswerShare(draft.rewardPoints, questionCount)),
+            )}
+            valueClassName="text-reward"
           />
         </dl>
 

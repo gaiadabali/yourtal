@@ -18,7 +18,8 @@ export function draftRewardUnsaved(draft: CampaignDraft): boolean {
   if (saved === null) return draft.rewardPoints > 0;
   return (
     saved.rewardPoints !== draft.rewardPoints ||
-    saved.accuracyBonusPoints !== effectiveBonusPoints(draft)
+    saved.accuracyBonusPoints !== effectiveBonusPoints(draft) ||
+    saved.questionCount !== draft.questionCount
   );
 }
 
@@ -63,6 +64,7 @@ export function rewardConfigPatchFor(draft: CampaignDraft): RewardConfigPatch | 
     accuracyBonusPoints: effectiveBonusPoints(draft),
     maxPointsForCampaign: draft.budget.totalBudgetPoints,
     dailyCapPoints: draft.budget.dailyCapPoints,
+    questionCount: draft.questionCount,
   };
 }
 
@@ -114,6 +116,7 @@ export function savedRewardPatch(saved: CampaignDraft): Partial<CampaignDraft> {
     rewardPoints: saved.rewardPoints,
     allocationId: saved.allocationId,
     accuracyBonusPoints: saved.accuracyBonusPoints,
+    questionCount: saved.questionCount,
     rewardValueMinorUnits: saved.rewardValueMinorUnits,
     rewardCurrency: saved.rewardCurrency,
     budget: saved.budget,

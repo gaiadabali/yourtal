@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CampaignDraft } from "./campaign-draft";
+import { completeQuestionBank as bankOf } from "./campaign-draft-fixtures";
 import { liveApiDraft, liveDraft } from "./campaign-draft-live-fixtures";
 import {
   submitGapsFromRefusal,
@@ -7,7 +8,7 @@ import {
   submitRefusalText,
 } from "./campaign-submit-readiness";
 
-/** A 20-second video, processed, with a saved reward and budget: asks no questions, so none are needed. */
+/** A 20-second video, processed, with a saved per-question reward asking 5 questions and a bank of 15. */
 function readyDraft(overrides: Partial<CampaignDraft> = {}): CampaignDraft {
   return {
     ...liveDraft({
@@ -16,6 +17,8 @@ function readyDraft(overrides: Partial<CampaignDraft> = {}): CampaignDraft {
       durationSeconds: 20,
       hlsUrl: "https://media.test/index.m3u8",
       rewardPoints: 2,
+      questionCount: 5,
+      scoringRule: "per_question",
       rewardConfig: {
         allocationId: "alloc-1",
         rewardPointsPerCompletion: 2,
@@ -24,12 +27,13 @@ function readyDraft(overrides: Partial<CampaignDraft> = {}): CampaignDraft {
         dailyCapPoints: null,
       },
     }),
+    questionBank: bankOf(15),
     ...overrides,
   };
 }
 
 describe("submitReadiness (B6, B7: say what is missing before asking)", () => {
-  it("is ready when title, synopsis, video, reward and budget are in and no questions are needed", () => {
+  it("is ready when title, synopsis, video, reward and budget are in and a bank of 3x the question count are in", () => {
     expect(submitReadiness(readyDraft()).gaps).toEqual([]);
   });
 
@@ -37,8 +41,8 @@ describe("submitReadiness (B6, B7: say what is missing before asking)", () => {
     const fresh = liveDraft();
     expect(submitReadiness(fresh)).toEqual({
       gaps: ["synopsis", "videoMissing", "reward", "questions"],
-      // The placeholder minute asks one question, so three are needed (F10, 3x).
-      questionsNeeded: 3,
+      // A fresh draft asks the default 5 questions, so 15 are needed (3x).
+      questionsNeeded: 15,
       questionsHave: 0,
     });
   });
@@ -65,22 +69,36 @@ describe("submitReadiness (B6, B7: say what is missing before asking)", () => {
         allocationId: "alloc-1",
         totalBudgetPoints: 0,
         dailyCapPoints: null,
+        questionCount: 5,
       },
       budget: { totalBudgetPoints: 0, dailyCapPoints: null },
     });
     expect(submitReadiness(draft).gaps).toEqual(["budget"]);
   });
 
-  it("counts the questions the video's real length needs", () => {
-    const draft = readyDraft({
-      durationSeconds: 90,
-      video: { fileName: null, status: "ready", progressPercent: 100 },
+  it("counts the bank at 3x the author's question count, a short video included", () => {
+    const three = readyDraft({ questionCount: 3, questionBank: bankOf(8) });
+    expect(submitReadiness(three)).toMatchObject({
+      gaps: ["rewardUnsaved", "questions"],
+      questionsNeeded: 9,
+      questionsHave: 8,
     });
-    expect(submitReadiness(draft)).toMatchObject({
-      gaps: ["questions"],
-      questionsNeeded: 3,
-      questionsHave: 0,
+    expect(submitReadiness(readyDraft({ questionBank: bankOf(14) })).gaps).toEqual(["questions"]);
+    expect(submitReadiness(readyDraft({ questionCount: 10 })).questionsNeeded).toBe(30);
+  });
+
+  it("asks a grandfathered draft to re-save its reward before it can go to review", () => {
+    const old = readyDraft({
+      savedReward: {
+        rewardPoints: 2,
+        accuracyBonusPoints: 0,
+        allocationId: "alloc-1",
+        totalBudgetPoints: 100,
+        dailyCapPoints: null,
+        questionCount: null,
+      },
     });
+    expect(submitReadiness(old).gaps).toEqual(["rewardUnsaved"]);
   });
 });
 

@@ -17,7 +17,7 @@ import { withEarnCaps } from "../testing/with-earn-caps";
 import { FakeLedgerClient } from "./fake-ledger-client";
 import { HttpLedgerClient } from "./http-ledger-client";
 import { generateStatementFake } from "./fake/fake-ledger-economy";
-import { signRewardAttestation } from "./reward-attestation";
+import { signRewardAttestation, signTopUpAttestation } from "./reward-attestation";
 import type { LedgerInternalClient } from "./ledger-internal-client";
 
 /**
@@ -192,7 +192,12 @@ interface PayingCampaign {
  * `ORDER BY random()` control read, found the hard way) could land on it
  * and 404.
  */
-async function rewardedCampaign(): Promise<PayingCampaign> {
+async function rewardedCampaign(
+  scoring: { rule: "base_only" | "per_question"; questions: number } = {
+    rule: "base_only",
+    questions: 0,
+  },
+): Promise<PayingCampaign> {
   const campaignId = randomUUID();
   const businessId = randomUUID();
   await db.execute(sql`
@@ -204,7 +209,7 @@ async function rewardedCampaign(): Promise<PayingCampaign> {
        starts_at, ends_at, open_viewing, teaser_start_seconds)
     VALUES
       (${campaignId}, 'long_form', 'ledger-client contract fixture', ${randomUUID()}, 'contract-spec merchant',
-       'fixture', 600, 5, 500, 0, 'base_only',
+       'fixture', 600, 5, 500, ${scoring.questions}, ${scoring.rule},
        'live', now(), ${businessId}, 'ID', 'all_ages', 'entertainment',
        'https://example.test/poster.jpg', 'https://example.test/teaser.m3u8',
        'https://example.test/hls.m3u8', '16:9', 1000000,
@@ -235,7 +240,7 @@ async function rewardedCampaign(): Promise<PayingCampaign> {
   await db.execute(sql`
     INSERT INTO campaign.terms_version
       (campaign_id, version, reward_points, question_count, scoring_rule, duration_seconds, effective_from, accuracy_bonus_points)
-    VALUES (${campaignId}::uuid, ${termsVersion}, 500, 0, 'base_only', 600, now(), 0)
+    VALUES (${campaignId}::uuid, ${termsVersion}, 500, ${scoring.questions}, ${scoring.rule}, 600, now(), 0)
   `);
   await db.execute(
     sql`UPDATE campaign.campaigns SET lifecycle_state = 'live' WHERE id = ${campaignId}::uuid`,
@@ -509,6 +514,137 @@ describe("funding and allocations", () => {
     expect(paid.isOk()).toBe(true);
     const unheld = await client.grantReward(reward(campaign, randomUUID(), 3));
     expect(unheld._unsafeUnwrapErr().code).toBe("campaign_daily_cap_reached");
+  });
+});
+
+describe("best-score top-ups (owner decision 2026-12-04)", () => {
+  // 500 points over 5 questions: each correct answer is worth 100.
+  const perQuestion = { rule: "per_question" as const, questions: 5 };
+
+  interface Earner {
+    readonly campaign: PayingCampaign;
+    readonly userId: string;
+    readonly sessionId: string;
+  }
+
+  async function firstGrant(correct: number, asked = 5): Promise<Earner> {
+    const campaign = await rewardedCampaign(perQuestion);
+    const userId = randomUUID();
+    const sessionId = randomUUID();
+    const granted = await client.grantReward({
+      ...reward(campaign, userId, 3),
+      points: toPoints(100 * correct),
+      attestation: signRewardAttestation(attestationSecret, {
+        sessionId,
+        userId,
+        campaignId: campaign.campaignId,
+        termsVersion: campaign.termsVersion,
+        completedAt: new Date(),
+        asked,
+        correct,
+      }),
+    });
+    expect(granted.isOk()).toBe(true);
+    return { campaign, userId, sessionId };
+  }
+
+  function topUp(earner: Earner, correct: number, idempotencyKey: string = randomUUID()) {
+    const attemptId = randomUUID();
+    return client.grantTopUp({
+      campaignId: earner.campaign.campaignId,
+      userId: earner.userId,
+      region: "ID",
+      trustTier: 3,
+      idempotencyKey,
+      ageBand: "adult",
+      attestation: signTopUpAttestation(attestationSecret, {
+        attemptId,
+        sessionId: earner.sessionId,
+        userId: earner.userId,
+        campaignId: earner.campaign.campaignId,
+        termsVersion: earner.campaign.termsVersion,
+        submittedAt: new Date(),
+        asked: 5,
+        correct,
+      }),
+    });
+  }
+
+  it("the first grant opens the total; a better retry pays exactly the difference", async () => {
+    const earner = await firstGrant(2);
+    const raised = (await topUp(earner, 4))._unsafeUnwrap();
+    expect(raised.grantId).not.toBeNull();
+    expect(raised).toMatchObject({ points: 200, bestCorrect: 4, paidPoints: 400, maxPoints: 500 });
+  });
+
+  it("a replay of the same key answers the first result and pays nothing more", async () => {
+    const earner = await firstGrant(1);
+    const key = `watch-topup:${randomUUID()}`;
+    const first = (await topUp(earner, 3, key))._unsafeUnwrap();
+    const again = (await topUp(earner, 3, key))._unsafeUnwrap();
+    expect(again.grantId).toBe(first.grantId);
+    expect(again.points).toBe(200);
+    expect(again.paidPoints).toBe(300);
+  });
+
+  it("a retry that does not beat the best pays 0 and grants nothing", async () => {
+    const earner = await firstGrant(3);
+    const same = (await topUp(earner, 3))._unsafeUnwrap();
+    const lower = (await topUp(earner, 1))._unsafeUnwrap();
+    for (const result of [same, lower]) {
+      expect(result).toMatchObject({ grantId: null, points: 0, bestCorrect: 3, paidPoints: 300 });
+    }
+  });
+
+  it("concurrent retries reaching the same score pay the difference once in total", async () => {
+    const earner = await firstGrant(2);
+    const results = await Promise.all([topUp(earner, 5), topUp(earner, 5), topUp(earner, 5)]);
+    const paid = results.map((result) => result._unsafeUnwrap());
+    expect(paid.reduce((sum, result) => sum + result.points, 0)).toBe(300);
+    expect(paid.filter((result) => result.grantId !== null)).toHaveLength(1);
+  });
+
+  it("never pays above the reward: a perfect total is final", async () => {
+    const earner = await firstGrant(4);
+    expect((await topUp(earner, 5))._unsafeUnwrap()).toMatchObject({
+      points: 100,
+      paidPoints: 500,
+    });
+    expect((await topUp(earner, 5))._unsafeUnwrap()).toMatchObject({ points: 0, paidPoints: 500 });
+  });
+
+  it("a first per_question grant must attest the frozen question count", async () => {
+    const campaign = await rewardedCampaign(perQuestion);
+    const userId = randomUUID();
+    const refused = await client.grantReward({
+      ...reward(campaign, userId, 3),
+      points: toPoints(300),
+      attestation: signRewardAttestation(attestationSecret, {
+        sessionId: randomUUID(),
+        userId,
+        campaignId: campaign.campaignId,
+        termsVersion: campaign.termsVersion,
+        completedAt: new Date(),
+        asked: 3,
+        correct: 3,
+      }),
+    });
+    expect(refused._unsafeUnwrapErr().code).toBe("refused");
+  });
+
+  it("a campaign under an older scoring rule cannot be topped up", async () => {
+    const campaign = await rewardedCampaign();
+    const userId = randomUUID();
+    const sessionId = randomUUID();
+    expect((await client.grantReward(reward(campaign, userId, 3))).isOk()).toBe(true);
+    const refused = await topUp({ campaign, userId, sessionId }, 1);
+    expect(refused._unsafeUnwrapErr().code).toBe("refused");
+  });
+
+  it("a retry on a session other than the one that earned is refused", async () => {
+    const earner = await firstGrant(2);
+    const refused = await topUp({ ...earner, sessionId: randomUUID() }, 4);
+    expect(refused._unsafeUnwrapErr().code).toBe("refused");
   });
 });
 

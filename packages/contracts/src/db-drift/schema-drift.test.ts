@@ -313,6 +313,8 @@ const MAPPINGS: readonly Mapping[] = [
         "11.5.i: question-answer.repository.ts's own running latency copy for the timing-jitter check (campaign.question_response has no SELECT grant) -- internal evidence, never read back by any client. `timingSuspicious` (which this backs) is the field that is published.",
       delivery_gap_flagged_at:
         "11.5.f: set when the real DeliveryCoverageReader answers gap_detected at completion -- internal evidence for later fraud review, never a client-facing field. The verdict itself is returned inline as `complete`'s own `deliveryCoverage` (route-registry.b.ts), not mirrored on WatchSession.",
+      retry_reserve_hold_id:
+        "The live retry reserve hold (owner decision 2026-12-04): server-side bookkeeping for the next top-up, like holdId's own ledger reference -- never shown to a viewer.",
     },
   },
   {
@@ -509,6 +511,8 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
   "ledger.allocation_hold":
     "EM-08 (4.4.e, 20260925195500_allocation_holds.sql): a reward session's in-flight reservation against its allocation, moved only through the four SECURITY DEFINER verbs. Same ledger-internals note as ledger.account above.",
   "ledger.allocation_return": "Same ledger-internals note as ledger.account above.",
+  "ledger.campaign_earning":
+    "Owner decision 2026-12-04: the per-viewer running total best-score top-ups are paid against, under a row lock. Ledger-internal, like ledger.campaign_hold below; apps/api sees only grantTopUp's TopUp result.",
   "ledger.campaign_hold":
     "14.2 (20261020120826): which campaign a session's hold reserves room in, so its budget and daily cap count live holds. Same ledger-internals note as ledger.account above.",
   "ledger.burn":
@@ -660,6 +664,8 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "1.2.d's FakeLedgerClient backing store (platform.ledger_fake_*), shared by api and worker so `LEDGER_MODE=fake` behaves like the real service. It exists only to give the ledger-internal operations (1.2.a, themselves listed in openapi.test.ts's NOT_PUBLISHED) real semantics before 4.1 lands; nothing reads a row of it directly the way a domain contract would, and 4.9.e retires the whole fake once every live route exists.",
   "platform.ledger_fake_hold":
     "Same FakeLedgerClient note as platform.ledger_fake_allocation above.",
+  "platform.ledger_fake_campaign_earning":
+    "Same FakeLedgerClient note as platform.ledger_fake_allocation above: the fake's copy of ledger.campaign_earning.",
   "platform.ledger_fake_grant":
     "Same FakeLedgerClient note as platform.ledger_fake_allocation above.",
   "platform.ledger_fake_burn":
@@ -764,6 +770,10 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
   "campaign.question":
     "question-bank.ts/presented-question.ts define contract schemas for this table's data; neither has a MAPPINGS row yet — a tracked gap in the question-bank module, out of YT-0555's scope (business module only).",
   "campaign.question_answer_key": "Same question-bank note as campaign.question above.",
+  "campaign.question_position_stat":
+    "Aggregate first-attempt counters per question position for the campaign report (reached, attempted, correct, latency). Read only through report.ts's floor-gated questionFunnel, never as rows.",
+  "watch.quiz_attempt":
+    "Owner decision 2026-12-04: one row per quiz attempt (1 = in-content, 2+ = retries). quiz-retry.ts's QuizRetryStatus/QuizRetryResult are what a viewer sees; the rows themselves (question ids, expiry) are server-internal.",
   "campaign.question_response":
     'Per-user checkpoint answers with their server-measured latency (YT-0122). Deliberately has no public contract and never will: `yourtal_app` holds INSERT and NO SELECT on it, so the application cannot read a row back — that missing grant IS the criterion "never exposed per-user to the business". A contract schema would describe a shape no application code can legitimately construct from a read.',
   "campaign.question_option": "Same question-bank note as campaign.question above.",

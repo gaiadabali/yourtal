@@ -9,6 +9,7 @@ import type {
   ReportedCampaign,
   SessionAggregates,
 } from "../persistence/campaign-report.repository";
+import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
 import { COHORT_FLOOR, TEEN_COHORT_FLOOR } from "../cohort-floor";
 import { getCampaignReport } from "./get-campaign-report.use-case";
 
@@ -20,6 +21,8 @@ function fakeRepo(overrides: {
   sessions?: SessionAggregates;
   questions?: QuestionAggregates | null;
   openViewCount?: number;
+  attempts?: AttemptAggregates;
+  positions?: FunnelPositionStat[];
 }): CampaignReportRepository {
   return {
     findOwnedCampaign: () =>
@@ -39,6 +42,20 @@ function fakeRepo(overrides: {
           : overrides.questions,
       ),
     openViewCount: () => Promise.resolve(overrides.openViewCount ?? 0),
+    attemptAggregates: () =>
+      Promise.resolve(
+        overrides.attempts ?? {
+          people: 20,
+          firstAsked: 100,
+          firstCorrect: 62,
+          bestRatioSum: 18.2,
+          attempts: 30,
+          retriedPeople: 10,
+        },
+      ),
+    questionPositionStats: () => Promise.resolve(overrides.positions ?? []),
+    brandAttemptAggregates: () => Promise.resolve([]),
+    businessAudiences: () => Promise.resolve([]),
   };
 }
 
@@ -83,6 +100,11 @@ describe("getCampaignReport", () => {
     expect(report.completionRate).toBe(0.5);
     expect(report.averageWatchTimeSeconds).toBe(25);
     expect(report.questionAccuracy).toBe(0.75);
+    expect(report.firstAttemptAccuracy).toBeCloseTo(0.62);
+    expect(report.bestAttemptAccuracy).toBeCloseTo(0.91);
+    expect(report.attemptsPerPerson).toBe(1.5);
+    expect(report.retriedShare).toBe(0.5);
+    expect(report.questionFunnel).toStrictEqual([]);
     expect(report.pointsSpent).toBe(5_000);
     expect(report.merchantVouchersRedeemed).toBe(3);
     // 11.2.d: below its own floor (0 < COHORT_FLOOR), independent of

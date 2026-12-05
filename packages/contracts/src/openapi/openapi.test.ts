@@ -121,6 +121,18 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   voucherStatusReportRowSchema:
     "13.10: GET .../studio/reports/vouchers, not yet in a route registry, same as the campaign report beside it.",
   voucherStatusReportSchema: "Same as voucherStatusReportRowSchema above.",
+  questionFunnelRowSchema: "A row of CampaignReport.questionFunnel, inlined there.",
+  topUpAttestationSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
+  grantTopUpRequestSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
+  topUpSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
+  questionCountSchema:
+    "The 3-10 rule on Campaign.questionCount for per_question terms, documented there as a cross-field rule.",
+  quizRetryPolicySchema:
+    "The `quiz_retry_policy` region setting's value (F12), read server-side only; never an HTTP shape.",
+  retryEligibilitySchema: "QuizRetryStatus.eligibility, inlined there.",
+  quizRetryAnswerSchema: "One item of QuizRetrySubmit.answers, inlined there.",
+  attemptMetricsSchema:
+    "The retry-aware fields CampaignReport and BrandReport both extend, inlined in each.",
   voucherGiftErrorCodeSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   voucherGiftErrorSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   voucherGiftStateSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
@@ -901,11 +913,11 @@ describe("integer width", () => {
   it("leaves small bounded integers alone", () => {
     // Widening everything would be the lazy fix, and would make every small
     // count field an int64 for no reason. A campaign's questionCount maxes
-    // at 5 (F10, TASKS.md 1.1.f) and stays a plain integer.
+    // at 10 (owner decision 2026-12-04; F10's 5 before) and stays a plain integer.
     const properties = componentSchema("Campaign").properties;
     const questionCount = isRecord(properties) ? properties.questionCount : undefined;
 
-    expect(questionCount).toMatchObject({ type: "integer", maximum: 5 });
+    expect(questionCount).toMatchObject({ type: "integer", maximum: 10 });
     expect(isRecord(questionCount) ? questionCount.format : "missing").toBeUndefined();
   });
 });

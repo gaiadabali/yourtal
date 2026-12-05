@@ -27,3 +27,30 @@ export function questionsAskedFor(durationSeconds: number): number {
     Math.min(MAX_QUESTIONS_ASKED, Math.floor(durationSeconds / SECONDS_PER_QUESTION)),
   );
 }
+
+/**
+ * The author-chosen question count (owner decision 2026-12-04), mirrored for the
+ * same bundle reason as above: `@yourtal/contracts/question/question-count`
+ * pulls in Zod. `question-schedule.test.ts` pins every value to the contract.
+ */
+export const MIN_QUESTIONS = 3;
+export const DEFAULT_QUESTIONS = 5;
+export const MAX_QUESTIONS = 10;
+const BANK_MULTIPLE = 3;
+export const END_QUIZ_BELOW_SECONDS = 180;
+
+export type QuestionPlacement = "in_content" | "end_quiz";
+
+export function questionPlacementFor(durationSeconds: number): QuestionPlacement {
+  return durationSeconds < END_QUIZ_BELOW_SECONDS ? "end_quiz" : "in_content";
+}
+
+/** The approved bank a campaign asking `questionCount` needs. */
+export function requiredBankSizeForCount(questionCount: number): number {
+  return questionCount * BANK_MULTIPLE;
+}
+
+/** What each right answer earns of a reward `R` over `N` questions: `floor(R / N)`. */
+export function perAnswerShare(rewardPoints: number, questionCount: number): number {
+  return questionCount > 0 ? Math.floor(rewardPoints / questionCount) : 0;
+}

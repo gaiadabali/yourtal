@@ -11,6 +11,7 @@ import { CAMPAIGN_REPORT_REPOSITORY } from "./persistence/campaign-report.reposi
 import type { CampaignReportRepository } from "./persistence/campaign-report.repository";
 import { mapReportsErrorToHttpException } from "./to-http-exception";
 import { getCampaignReport } from "./use-cases/get-campaign-report.use-case";
+import { getBrandReport } from "./use-cases/get-brand-report.use-case";
 import { getVoucherStatusReport } from "./use-cases/get-voucher-status-report.use-case";
 import { REPORTS_DB } from "./reports.tokens";
 
@@ -38,6 +39,16 @@ export class ReportsController {
     if (report === null)
       throw new NotFoundException({ code: "not_found", message: "No such business." });
     return report;
+  }
+
+  /** Retry-aware roll-up over this business's own campaigns; the tenant is the only scope. */
+  @Authorize({ kind: "report", action: "view" })
+  @NotValueMoving("A read.")
+  @Get("brand")
+  async brandReport(@Param("tenantId") tenantId: string) {
+    const result = await getBrandReport(this.reports, tenantId);
+    if (result.isErr()) throw mapReportsErrorToHttpException(result.error);
+    return result.value;
   }
 
   @Authorize({ kind: "report", action: "view" })

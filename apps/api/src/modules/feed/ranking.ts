@@ -1,4 +1,4 @@
-import { questionsAskedFor } from "@yourtal/contracts/question/bank";
+import { questionsOwedFor } from "@yourtal/contracts/question/question-count";
 import { ancestorsOf } from "@yourtal/contracts/interest/taxonomy";
 import type { Campaign } from "@yourtal/contracts/campaign";
 import type { Audience } from "@yourtal/contracts/audience/audience";
@@ -203,7 +203,10 @@ export function toFeedItem(
   channel: { handle: string; logoUrl: string | null },
 ): FeedItem {
   const { campaign } = candidate;
-  const asked = Math.min(campaign.questionCount, questionsAskedFor(campaign.durationSeconds));
+  const asked =
+    campaign.scoringRule === "per_question"
+      ? campaign.questionCount
+      : Math.min(campaign.questionCount, questionsOwedFor(campaign));
   return {
     campaignId: campaign.id,
     businessId: campaign.businessId,

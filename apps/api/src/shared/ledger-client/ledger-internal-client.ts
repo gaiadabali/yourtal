@@ -33,6 +33,8 @@ import type {
   Grant,
   GrantActionRequest,
   GrantRewardRequest,
+  GrantTopUpRequest,
+  TopUp,
 } from "@yourtal/contracts/ledger-internal/rewards";
 import type {
   AdvanceHoldbackRequest,
@@ -134,6 +136,12 @@ export interface LedgerInternalClient extends LedgerSettingsOperations {
   // --- earning and spending ---
   grantReward(request: GrantRewardRequest): ResultAsync<Grant, LedgerError>;
   grantAction(request: GrantActionRequest): ResultAsync<Grant, LedgerError>;
+  /**
+   * A scored retry on a `per_question` campaign (owner decision 2026-12-04):
+   * pays only the share above the best score already paid, once per attempt.
+   * A score that does not improve answers `grantId: null, points: 0`.
+   */
+  grantTopUp(request: GrantTopUpRequest): ResultAsync<TopUp, LedgerError>;
   burnForVoucher(request: BurnForVoucherRequest): ResultAsync<Burn, LedgerError>;
   getBurn(sagaId: string): ResultAsync<Burn, LedgerError>;
   reinstateBurn(sagaId: string): ResultAsync<Burn, LedgerError>;

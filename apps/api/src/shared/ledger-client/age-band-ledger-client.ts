@@ -6,6 +6,8 @@ import type {
   Grant,
   GrantActionRequest,
   GrantRewardRequest,
+  GrantTopUpRequest,
+  TopUp,
 } from "@yourtal/contracts/ledger-internal/rewards";
 import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
 import { DrizzleUserProfileRepository } from "../../modules/identity/persistence/drizzle-user-profile.repository";
@@ -36,7 +38,7 @@ function resolveAgeBand(
 /**
  * Sets every grant's ageBand from the user's own DOB, so the ledger applies the
  * teen cap; a caller-supplied value is ignored, since a spoofed "adult" is the
- * attack. Only the two grant methods are overridden; the rest resolve to
+ * attack. Only the three grant methods are overridden; the rest resolve to
  * `inner` through the prototype. No profile refuses rather than defaults.
  */
 export function withAgeBandEnrichment(
@@ -54,6 +56,10 @@ export function withAgeBandEnrichment(
     grantAction: (request: GrantActionRequest): ResultAsync<Grant, LedgerError> =>
       resolveAgeBand(profiles, request.userId).andThen((ageBand) =>
         inner.grantAction({ ...request, ageBand }),
+      ),
+    grantTopUp: (request: GrantTopUpRequest): ResultAsync<TopUp, LedgerError> =>
+      resolveAgeBand(profiles, request.userId).andThen((ageBand) =>
+        inner.grantTopUp({ ...request, ageBand }),
       ),
   });
 

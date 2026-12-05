@@ -21,8 +21,8 @@
     "scoringBaseBonus": "You earn a base reward for watching and answering, plus a bonus for correct answers.",
     "fullReward": "Full reward",
     "firstTimeBonus": "First-time bonus",
-    "scoringPerQuestionEnd": "Up to {max}: {each} for each right answer. Watch the whole video, then answer {count} questions. Missed some? Try again to earn the rest.",
-    "scoringPerQuestionInVideo": "Up to {max}: {each} for each right answer. Watch the whole video and answer {count} questions along the way. Missed some? Try again to earn the rest.",
+    "scoringPerQuestionEnd": "Up to {max}: {each} for each right answer. See the whole ad through, then answer {count} questions. Missed some? Try again to earn the rest.",
+    "scoringPerQuestionInVideo": "Up to {max}: {each} for each right answer. See the whole ad through, then answer {count} questions. Missed some? Try again to earn the rest.",
     "scoringPerQuestionGeneral": "Each right answer earns its share of the reward. Missed some? Try again to earn the rest.",
     "scoringFirstTimeBonus": "+{bonus} if you get them all right first time."
   },

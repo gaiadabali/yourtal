@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import { ChannelAvatar } from "@yourtal/ui/channel-avatar";
 import { CoinMark } from "@yourtal/ui/brand/coin-mark";
 import { cn } from "@yourtal/ui/cn";
+import { HeadphonesIcon, PictureIcon } from "@/features/player/player-icons";
 import { POSTER_SIZES, posterImgProps } from "./poster-srcset";
 import { formatFeedDuration, formatFeedPoints, type FeedLocale } from "./feed-terms";
 import type { BrowseItem } from "./home-data";
@@ -41,6 +43,7 @@ export function VideoCard({
   const [hidden, setHidden] = useState(false);
   const href = `/watch/${item.campaignId}`;
   const feature = size === "feature";
+  const format = adFormatOf(item);
 
   if (hidden) {
     return (
@@ -77,6 +80,16 @@ export function VideoCard({
           <CoinMark size={16} />
           {t("terms.upTo", { points: formatFeedPoints(locale, item.maxRewardPoints) })}
         </span>
+        {format === "video" ? null : (
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-control bg-overlay px-1.5 py-0.5 text-caption font-sans font-medium text-white">
+            {format === "audio" ? (
+              <HeadphonesIcon className="h-3.5 w-3.5" />
+            ) : (
+              <PictureIcon className="h-3.5 w-3.5" />
+            )}
+            {t(`format.${format}`)}
+          </span>
+        )}
         <span className="absolute bottom-2 right-2 rounded-control bg-overlay px-1.5 py-0.5 text-caption font-sans font-medium tabular-nums text-white">
           {formatFeedDuration(t, item.durationSeconds)}
         </span>

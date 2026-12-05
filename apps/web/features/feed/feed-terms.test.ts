@@ -2,7 +2,7 @@ import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import enAU from "@/messages/en-AU/feed.json";
 import idID from "@/messages/id-ID/feed.json";
-import { earnsInFeed, feedTermsLine, formatFeedPoints } from "./feed-terms";
+import { earnsInFeed, feedTermsLine, formatFeedPoints, isShort } from "./feed-terms";
 import type { FeedTermsTranslator } from "./feed-terms";
 
 function translator(locale: "en-AU" | "id-ID"): FeedTermsTranslator {
@@ -50,6 +50,17 @@ describe("feedTermsLine", () => {
     expect(line).not.toContain("up to");
   });
 
+  it("lists a Short's end-quiz questions and the most it can earn", () => {
+    const line = feedTermsLine(translator("en-AU"), "en-AU", {
+      ...LONG,
+      kind: "quick",
+      durationSeconds: 45,
+      questionCount: 2,
+    });
+    expect(line).toContain("2 questions");
+    expect(line).toContain("up to");
+  });
+
   it("speaks Indonesian for an id-ID viewer", () => {
     const line = feedTermsLine(translator("id-ID"), "id-ID", LONG);
     expect(line).toContain("3 pertanyaan");
@@ -58,9 +69,34 @@ describe("feedTermsLine", () => {
 });
 
 describe("earnsInFeed", () => {
-  it("is true only for quick campaigns under a minute (F15)", () => {
-    expect(earnsInFeed({ kind: "quick", durationSeconds: 59 })).toBe(true);
-    expect(earnsInFeed({ kind: "quick", durationSeconds: 60 })).toBe(false);
-    expect(earnsInFeed({ kind: "long_form", durationSeconds: 30 })).toBe(false);
+  const legacy = { kind: "quick", durationSeconds: 59, questionCount: 0 } as const;
+
+  it("is true only for a video Short on legacy terms with no questions", () => {
+    expect(earnsInFeed(legacy)).toBe(true);
+    expect(earnsInFeed({ ...legacy, format: "video" })).toBe(true);
+    expect(earnsInFeed({ ...legacy, durationSeconds: 60 })).toBe(false);
+    expect(earnsInFeed({ ...legacy, kind: "long_form", durationSeconds: 30 })).toBe(false);
+  });
+
+  it("opens the full player for a Short that asks end-quiz questions", () => {
+    expect(earnsInFeed({ ...legacy, questionCount: 3 })).toBe(false);
+  });
+
+  it("never earns in the feed for an image or audio ad", () => {
+    expect(earnsInFeed({ ...legacy, format: "image" })).toBe(false);
+    expect(earnsInFeed({ ...legacy, format: "audio" })).toBe(false);
+  });
+});
+
+describe("isShort", () => {
+  it("accepts a quick video, with or without a format", () => {
+    expect(isShort({ kind: "quick" })).toBe(true);
+    expect(isShort({ kind: "quick", format: "video" })).toBe(true);
+  });
+
+  it("rejects long-form items and any image or audio item", () => {
+    expect(isShort({ kind: "long_form" })).toBe(false);
+    expect(isShort({ kind: "quick", format: "image" })).toBe(false);
+    expect(isShort({ kind: "quick", format: "audio" })).toBe(false);
   });
 });

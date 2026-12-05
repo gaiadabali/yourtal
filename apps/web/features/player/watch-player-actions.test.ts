@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type * as z from "zod";
 
 const { apiFetchMock } = vi.hoisted(() => ({ apiFetchMock: vi.fn() }));
 vi.mock("@/lib/api/api-fetch", () => ({ apiFetch: apiFetchMock }));
@@ -15,6 +16,39 @@ describe("watch-player-actions", () => {
     expect(init.method).toBe("POST");
     expect(init.body).toEqual({ campaignId: "campaign-1" });
     expect(typeof init.headers["idempotency-key"]).toBe("string");
+  });
+
+  it("parses the ad format on start and complete, and still parses a response without one", async () => {
+    apiFetchMock.mockResolvedValue({ ok: true, data: {} });
+    const { startWatchSessionAction, completeWatchSessionAction } =
+      await import("./watch-player-actions");
+    await startWatchSessionAction("campaign-1");
+    const startSchema = apiFetchMock.mock.calls.at(-1)![1] as z.ZodType<{ format?: string }>;
+    await completeWatchSessionAction("session-1");
+    const completeSchema = apiFetchMock.mock.calls.at(-1)![1] as z.ZodType<{ format?: string }>;
+
+    const started = {
+      session: {
+        id: crypto.randomUUID(),
+        nonEarning: false,
+        nonEarningReason: null,
+        questionsAsked: 0,
+      },
+      durationSeconds: 8,
+      alreadyEarned: false,
+      manifestUrl: "https://cdn.example.com/ad.png",
+      questionsExpected: 3,
+      questionPlacement: "end_quiz",
+      unknownFutureField: true,
+    };
+    expect(startSchema.parse({ ...started, format: "image" }).format).toBe("image");
+    expect(startSchema.parse(started).format).toBeUndefined();
+    expect(startSchema.safeParse({ ...started, format: "hologram" }).success).toBe(false);
+
+    const completed = { completed: true, granted: true, pendingPoints: 5 };
+    expect(completeSchema.parse({ ...completed, format: "short" }).format).toBe("short");
+    expect(completeSchema.parse({ ...completed, format: "audio", extra: 1 }).format).toBe("audio");
+    expect(completeSchema.parse(completed).format).toBeUndefined();
   });
 
   it("reports a progress span with fromSeconds/toSeconds/reportedAt", async () => {

@@ -526,12 +526,12 @@ describe("VideoPlayer", () => {
     it("says why before any video plays, drops the earn promise, and waits for the viewer", async () => {
       refuseStart();
       render(<VideoPlayer campaign={campaign} terms={terms} locale="en-AU" />);
-      expect(screen.getByText(/Finish the video to earn your points/)).toBeInTheDocument();
+      expect(screen.getByText(/Finish the ad to earn your points/)).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Play Test Campaign" }));
 
       expect(await screen.findByText("This video won't earn points")).toBeInTheDocument();
       expect(screen.getByText("This campaign has given out all its rewards.")).toBeInTheDocument();
-      expect(screen.queryByText(/Finish the video to earn your points/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Finish the ad to earn your points/)).not.toBeInTheDocument();
       expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
       expect(getWatchSessionActionMock).not.toHaveBeenCalled();
       expect(document.querySelector("video")?.getAttribute("src")).toBeNull();

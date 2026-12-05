@@ -260,6 +260,50 @@
         "budget": "Anggaran total yang mencakup minimal reward satu penonton (tab Anggaran).",
         "questions": "Minimal {needed} pertanyaan; Anda punya {have} (tab Pertanyaan)."
       }
+    },
+    "basket": {
+      "heading": "Paket reward",
+      "intro": "Tambahkan reward lain selain poin. Setiap reward diberikan ke penonton yang memenuhi syaratnya, sampai kuotanya habis.",
+      "loading": "Memuat paket reward…",
+      "loadFailed": "Paket reward gagal dimuat. Coba lagi nanti.",
+      "lineLegend": "Reward {number}",
+      "kindLabel": "Jenis",
+      "kind": {
+        "business_points": "Poin member bisnis Anda",
+        "voucher": "Voucher",
+        "freebie": "Item gratis",
+        "prize": "Hadiah utama",
+        "competition_entry": "Entri kompetisi",
+        "instant_gift": "Hadiah langsung"
+      },
+      "titleLabel": "Nama yang dilihat penonton",
+      "listingLabel": "ID listing Toko",
+      "unitsLabel": "Per penonton",
+      "thresholdLabel": "Jumlah jawaban benar (kosongkan: cukup menonton sampai selesai)",
+      "maxUnitsLabel": "Kuota (kosongkan: tanpa batas)",
+      "validDaysLabel": "Berlaku selama (hari; kosongkan: tanpa batas waktu)",
+      "issued": "{count} sudah diberikan",
+      "removeLine": "Hapus",
+      "addLine": "Tambah reward",
+      "lineLimit": "Satu paket maksimal berisi {max} reward.",
+      "cashHeading": "Reward tunai (mode uji coba)",
+      "cashNote": "Mode uji coba: deposit hanya simulasi dan tidak ada tagihan.",
+      "cashToggle": "Tambahkan dana reward tunai",
+      "depositLabel": "Deposit ({currency})",
+      "perViewerLabel": "Per penonton ({currency})",
+      "deposit": "Deposit",
+      "paid": "Sudah diberikan ke penonton",
+      "refundable": "Dikembalikan di akhir",
+      "viewersLeftLabel": "Sisa penonton yang tercakup",
+      "invalidCash": "Jumlah per penonton harus lebih dari nol dan tidak melebihi deposit.",
+      "invalidLine": "Beri nama reward ini dan isi angka bulat. Voucher juga perlu ID listing Toko.",
+      "refused": {
+        "campaign_not_draft": "Paket hanya bisa diubah selama kampanye masih draf.",
+        "cash_sim_disabled": "Reward tunai tidak aktif di sini.",
+        "cash_currency_mismatch": "Reward tunai kampanye ini harus dalam {currency}."
+      },
+      "save": "Simpan paket",
+      "saved": "Paket tersimpan."
     }
   },
   "questionBank": {

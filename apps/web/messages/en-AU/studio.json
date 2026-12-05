@@ -260,6 +260,50 @@
         "budget": "A total budget that covers at least one viewer's reward (Budget tab).",
         "questions": "At least {needed} questions; you have {have} (Questions tab)."
       }
+    },
+    "basket": {
+      "heading": "Reward basket",
+      "intro": "Add more rewards on top of points. Each one goes to viewers who reach its bar, until its cap runs out.",
+      "loading": "Loading the reward basket…",
+      "loadFailed": "The reward basket couldn't be loaded. Try again later.",
+      "lineLegend": "Reward {number}",
+      "kindLabel": "Type",
+      "kind": {
+        "business_points": "Your loyalty points",
+        "voucher": "Voucher",
+        "freebie": "Freebie",
+        "prize": "Prize",
+        "competition_entry": "Competition entry",
+        "instant_gift": "Instant gift"
+      },
+      "titleLabel": "Name viewers see",
+      "listingLabel": "Store listing ID",
+      "unitsLabel": "Per viewer",
+      "thresholdLabel": "Correct answers needed (blank: finishing is enough)",
+      "maxUnitsLabel": "Cap (blank: no cap)",
+      "validDaysLabel": "Valid for, in days (blank: no expiry)",
+      "issued": "{count} given so far",
+      "removeLine": "Remove",
+      "addLine": "Add a reward",
+      "lineLimit": "A basket holds up to {max} rewards.",
+      "cashHeading": "Cash rewards (test mode)",
+      "cashNote": "Test mode: the deposit is simulated and nothing is charged.",
+      "cashToggle": "Add a cash pool",
+      "depositLabel": "Deposit ({currency})",
+      "perViewerLabel": "Per viewer ({currency})",
+      "deposit": "Deposit",
+      "paid": "Given to viewers",
+      "refundable": "Refundable at the end",
+      "viewersLeftLabel": "Viewers it still covers",
+      "invalidCash": "The per-viewer amount must be above zero and no more than the deposit.",
+      "invalidLine": "Give this reward a name and whole numbers. A voucher also needs its store listing ID.",
+      "refused": {
+        "campaign_not_draft": "The basket can only change while the campaign is a draft.",
+        "cash_sim_disabled": "Cash rewards are switched off here.",
+        "cash_currency_mismatch": "Cash rewards for this campaign must be in {currency}."
+      },
+      "save": "Save basket",
+      "saved": "Basket saved."
     }
   },
   "questionBank": {

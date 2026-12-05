@@ -17,6 +17,7 @@ import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/identity-ch
 import { playerChapters } from "./player-chapters";
 import { PlayIcon } from "./player-icons";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
+import { QuizRetrySection } from "./quiz-retry-section";
 import { SpendAtBrand } from "./spend-at-brand";
 import { TermsCard } from "./terms-card";
 import { UpNextCard } from "./up-next-card";
@@ -85,6 +86,7 @@ export function VideoPlayer({
     answer,
     finish,
     keepPlayed,
+    watchAgain,
   } = useWatchEarnSession(campaign.id);
   const captions = useCaptions(videoRef, campaign.captionsUrl !== null);
   const [nativeHls, setNativeHls] = useState<boolean | null>(null);
@@ -360,6 +362,16 @@ export function VideoPlayer({
       ) : null}
       {phase.kind === "earned" ? (
         <EarnMoment points={phase.points} unlockAt={phase.unlockAt} locale={locale} />
+      ) : null}
+      {phase.kind === "earned" && phase.firstAttempt !== undefined ? (
+        <QuizRetrySection
+          sessionId={phase.sessionId}
+          firstAttempt={phase.firstAttempt}
+          points={phase.points}
+          retry={phase.retry ?? null}
+          onWatchAgain={watchAgain}
+          locale={locale}
+        />
       ) : null}
       {phase.kind === "not_earning" ? (
         <NotEarningMoment

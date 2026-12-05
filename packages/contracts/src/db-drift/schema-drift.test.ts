@@ -272,8 +272,12 @@ const MAPPINGS: readonly Mapping[] = [
         "DERIVED, deliberately. The viewer-facing status comes from `lifecycle_state` through `publicStatusOf` (YT-0101). Storing both would be two copies of one fact, and the copy is what goes stale.",
 
       tags: "13.11 (F84): stored in declared_interests (below), the column the feed already matched on.",
+      format:
+        "docs/16 Y (20261205090000): stored as ad_format (below). Absent means video, the value of every row from before ad formats.",
     },
     columnsWithNoField: {
+      ad_format:
+        "docs/16 Y (20261205090000): published as the optional `format` field.",
       lifecycle_state:
         "The AUTHORING state, which no viewer-facing contract carries — draft, in_review and rejected have no public form. `campaignSchema.status` is derived from it.",
       rejection_reason:

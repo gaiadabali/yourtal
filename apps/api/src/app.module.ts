@@ -15,6 +15,7 @@ import { WatchModule } from "./modules/watch/watch.module";
 import { CheckpointModule } from "./modules/watch/checkpoint/checkpoint.module";
 import { DevModule } from "./modules/dev/dev.module";
 import { WalletModule } from "./modules/wallet/wallet.module";
+import { RewardModule } from "./modules/reward/reward.module";
 import { CheckoutModule } from "./modules/checkout/checkout.module";
 import { MeModule } from "./modules/me/me.module";
 import { DevicesModule } from "./modules/devices/devices.module";
@@ -75,6 +76,7 @@ import { RateLimitModule } from "./shared/rate-limit/rate-limit.module";
     CheckpointModule,
     DevModule,
     WalletModule,
+    RewardModule,
     CheckoutModule,
     MeModule,
     DevicesModule,

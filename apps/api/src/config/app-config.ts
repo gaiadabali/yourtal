@@ -90,6 +90,8 @@ export interface AppConfig {
     /** F125: the name on each app's consent screen. */
     readonly operators: { readonly snapapp: string; readonly ftr: string; readonly god: string };
   };
+  /** docs/16 X5: the simulated reward cash. Optional so hand-built test configs need not name it; absent is off. */
+  readonly rewardCashSim?: { readonly enabled: boolean };
   /** Spambank (spambank/BUILD.md §5.8). Optional so hand-built test configs need not name it. */
   readonly spambank?: SpambankConfig;
 }
@@ -117,6 +119,12 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
   const webOrigin =
     env.PUBLIC_WEB_ORIGIN ??
     (env.APP_ENV === "staging" ? "https://yourtal.gaiada.com" : "http://localhost:3000");
+  // docs/16 X5: cash rewards are a simulation and must never run where real people are.
+  if (env.APP_ENV === "production" && env.REWARD_CASH_SIM_ENABLED === "true") {
+    throw new Error(
+      "REWARD_CASH_SIM_ENABLED is refused on APP_ENV=production: reward cash is a simulation.",
+    );
+  }
   const teenAccounts =
     env.TEEN_ACCOUNTS === undefined ? env.APP_ENV === "staging" : env.TEEN_ACCOUNTS === "true";
 
@@ -185,6 +193,7 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
       },
     },
     spambank: spambankConfigFrom(env, { appEnv: env.APP_ENV, webOrigin }),
+    rewardCashSim: { enabled: env.REWARD_CASH_SIM_ENABLED === "true" },
   };
 }
 

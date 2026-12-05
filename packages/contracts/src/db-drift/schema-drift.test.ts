@@ -774,6 +774,14 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "Aggregate first-attempt counters per question position for the campaign report (reached, attempted, correct, latency). Read only through report.ts's floor-gated questionFunnel, never as rows.",
   "watch.quiz_attempt":
     "Owner decision 2026-12-04: one row per quiz attempt (1 = in-content, 2+ = retries). quiz-retry.ts's QuizRetryStatus/QuizRetryResult are what a viewer sees; the rows themselves (question ids, expiry) are server-internal.",
+  "reward.campaign_basket":
+    "docs/16 X2: one cash pool per campaign. RewardBasket (reward/reward-basket.ts) is a projection: cash_* columns become a nested `cash` view with a derived refundableMinor, and cash_simulated is always true, so there is no 1:1 MAPPINGS row.",
+  "reward.basket_line":
+    "docs/16 X2: RewardBasket.lines items (basketLineViewSchema) carry these columns camelCased, minus campaign_id/region (the parent's), inlined in RewardBasket rather than mapped on their own.",
+  "reward.holding":
+    "docs/16 X6: WalletHolding is a projection (id as holdingId, external_ref/line_no/user_id/region server-internal, businessName joined from the business), and business_points rows are summed into WalletBusinessPoints.",
+  "reward.cash_sim_entry":
+    "docs/16 X5: the simulated cash ledger. Never returned as rows; WalletCash is its sum (available vs held back) for one member.",
   "campaign.question_response":
     'Per-user checkpoint answers with their server-measured latency (YT-0122). Deliberately has no public contract and never will: `yourtal_app` holds INSERT and NO SELECT on it, so the application cannot read a row back — that missing grant IS the criterion "never exposed per-user to the business". A contract schema would describe a shape no application code can legitimately construct from a read.',
   "campaign.question_option": "Same question-bank note as campaign.question above.",

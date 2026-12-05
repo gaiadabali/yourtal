@@ -1,0 +1,87 @@
+import { err, ok, type Result } from "neverthrow";
+import type { Currency } from "@yourtal/contracts/money/currency";
+import type { Region } from "@yourtal/contracts/region";
+import {
+  basketCurrencyFor,
+  cashRefundableMinor,
+  rewardBasketSchema,
+  type RewardBasket,
+  type SetRewardBasket,
+} from "@yourtal/contracts/reward/reward-basket";
+import type { CampaignDraftRepository } from "../studio/persistence/campaign-draft.repository";
+import type { BasketRepository, StoredBasket } from "./persistence/basket.repository";
+
+export type BasketError =
+  | { readonly code: "campaign_not_found" }
+  | { readonly code: "campaign_not_draft" }
+  | { readonly code: "cash_sim_disabled" }
+  | { readonly code: "cash_currency_mismatch"; readonly expected: Currency };
+
+export interface BasketDeps {
+  readonly drafts: CampaignDraftRepository;
+  readonly baskets: BasketRepository;
+  /** docs/16 X5: off, the basket shows and accepts no cash at all. */
+  readonly cashSimEnabled: boolean;
+}
+
+export interface BasketTarget {
+  readonly businessId: string;
+  readonly campaignId: string;
+}
+
+/** The stored basket as the API answers it; an unset basket is an empty one. */
+export function toBasketView(
+  campaignId: string,
+  region: Region,
+  stored: StoredBasket | null,
+  cashSimEnabled: boolean,
+): RewardBasket {
+  const pool = cashSimEnabled ? (stored?.cash ?? null) : null;
+  return rewardBasketSchema.parse({
+    campaignId,
+    region,
+    cashAvailable: cashSimEnabled,
+    cash:
+      pool === null
+        ? null
+        : { ...pool, refundableMinor: cashRefundableMinor(pool), simulated: true },
+    lines: stored?.lines ?? [],
+  });
+}
+
+export async function getBasket(
+  deps: BasketDeps,
+  target: BasketTarget,
+): Promise<Result<RewardBasket, BasketError>> {
+  const draft = await deps.drafts.findById(target.businessId, target.campaignId);
+  if (draft === null) return err({ code: "campaign_not_found" });
+  const stored = await deps.baskets.find(target.campaignId);
+  return ok(toBasketView(target.campaignId, draft.region, stored, deps.cashSimEnabled));
+}
+
+/**
+ * A full replacement while the campaign is a draft: once submitted, viewers
+ * are shown its terms, so the basket is fixed with them. Cash only when the
+ * simulation runs, and only in the region's own currency (F2).
+ */
+export async function setBasket(
+  deps: BasketDeps,
+  target: BasketTarget,
+  body: SetRewardBasket,
+): Promise<Result<RewardBasket, BasketError>> {
+  const draft = await deps.drafts.findById(target.businessId, target.campaignId);
+  if (draft === null) return err({ code: "campaign_not_found" });
+  if (draft.lifecycleState !== "draft") return err({ code: "campaign_not_draft" });
+  if (body.cash !== null) {
+    if (!deps.cashSimEnabled) return err({ code: "cash_sim_disabled" });
+    const expected = basketCurrencyFor(draft.region);
+    if (body.cash.currency !== expected) return err({ code: "cash_currency_mismatch", expected });
+  }
+  const stored = await deps.baskets.replace({
+    campaignId: target.campaignId,
+    region: draft.region,
+    cash: body.cash,
+    lines: body.lines,
+  });
+  return ok(toBasketView(target.campaignId, draft.region, stored, deps.cashSimEnabled));
+}

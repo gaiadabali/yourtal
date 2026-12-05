@@ -24,4 +24,12 @@ describe("checkpointPollDue", () => {
     expect(checkpointPollDue({ ...base, ended: true, asked: 1 })).toBe(false);
     expect(checkpointPollDue({ ...base, ended: true, total: 0 })).toBe(false);
   });
+
+  it("holds an end quiz until the video has ended", () => {
+    const endQuiz = { ...base, total: 3, endQuiz: true };
+    expect(checkpointPollDue(endQuiz)).toBe(false);
+    expect(checkpointPollDue({ ...endQuiz, paused: true })).toBe(false);
+    expect(checkpointPollDue({ ...endQuiz, paused: true, ended: true })).toBe(true);
+    expect(checkpointPollDue({ ...endQuiz, ended: true, asked: 3 })).toBe(false);
+  });
 });

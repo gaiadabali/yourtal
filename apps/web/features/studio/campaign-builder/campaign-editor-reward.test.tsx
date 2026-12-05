@@ -128,6 +128,61 @@ describe("CampaignEditorReward", () => {
   });
 });
 
+describe("CampaignEditorReward question count", () => {
+  it("defaults to 5 questions and shows what each right answer earns", () => {
+    render(<StatefulReward initial={draftWithDuration(30, 100)} />);
+    expect(screen.getByRole("spinbutton", { name: "Questions per viewer" })).toHaveValue(5);
+    expect(screen.getByText("Each right answer earns 20 pts.")).toBeInTheDocument();
+    expect(screen.getByText(/at least 15 questions/)).toBeInTheDocument();
+  });
+
+  it("clamps the picker to 3..10 and re-works the share and the bank size", async () => {
+    render(<StatefulReward initial={draftWithDuration(30, 100)} />);
+    const count = screen.getByRole("spinbutton", { name: "Questions per viewer" });
+    await userEvent.clear(count);
+    await userEvent.type(count, "3");
+    expect(screen.getByText("Each right answer earns 33 pts.")).toBeInTheDocument();
+    expect(screen.getByText(/at least 9 questions/)).toBeInTheDocument();
+    await userEvent.clear(count);
+    await userEvent.type(count, "99");
+    await userEvent.tab();
+    expect(count).toHaveValue(10);
+    expect(screen.getByText(/at least 30 questions/)).toBeInTheDocument();
+  });
+
+  it("says a short video gets an end quiz, and a long one asks along the way", () => {
+    const short = twentySecondDraft();
+    const { unmount } = render(<StatefulReward initial={short} />);
+    expect(screen.getByText(/questions come as a quiz after the video/)).toBeInTheDocument();
+    unmount();
+    render(<StatefulReward initial={draftWithDuration(10, 100)} />);
+    expect(screen.getByText(/questions appear during the video/)).toBeInTheDocument();
+  });
+
+  it("sends the question count with the reward", async () => {
+    vi.mocked(setRewardConfigLive).mockResolvedValue({ ok: true, value: liveDraft() });
+    const allocation = liveAllocation();
+    render(
+      <StatefulReward
+        initial={twentySecondDraft({
+          allocationId: allocation.allocationId,
+          rewardPoints: 20,
+          questionCount: 7,
+        })}
+        live
+        allocations={[allocation]}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Save reward" }));
+    expect(setRewardConfigLive).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(String),
+      "Kopi Kenangan",
+      expect.objectContaining({ questionCount: 7 }),
+    );
+  });
+});
+
 describe("CampaignEditorReward live (B3, B4)", () => {
   it("names each pot of funded points by when it was bought and what is left, once each, never by id", () => {
     const a = liveAllocation({
@@ -214,7 +269,7 @@ describe("CampaignEditorReward live (B3, B4)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save reward" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "A 20-second video can pay at most 1 point to each viewer, reward and accuracy bonus together. Lower them so they add up to 1 or less.",
+      "A 20-second video can pay at most 1 point to each viewer, reward and first-time bonus together. Lower them so they add up to 1 or less.",
     );
   });
 

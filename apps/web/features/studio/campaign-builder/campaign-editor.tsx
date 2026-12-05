@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import type { BillingAllocation } from "@yourtal/contracts/billing";
 import { Button } from "@yourtal/ui/button";
 import type { CampaignDraft, CampaignDraftFormValues } from "./campaign-draft";
-import { draftDurationPending, draftDurationSeconds, draftFormValues } from "./campaign-draft";
+import { draftDurationPending, draftFormValues } from "./campaign-draft";
 import { campaignDraftFormResolver } from "./campaign-draft-form";
 import { isDraftContentEditable } from "./campaign-draft-status";
 import { CampaignEditorBudget } from "./campaign-editor-budget";
@@ -211,7 +211,7 @@ export function CampaignEditor({
               <QuestionBankScreen
                 businessId={draft.businessId}
                 campaignId={draft.id}
-                durationSeconds={draftDurationSeconds(draft)}
+                questionCount={draft.questionCount}
                 initialBank={draft.questionBank}
                 onBankChange={(questionBank) => onPatch({ questionBank })}
                 readOnly={!editable}

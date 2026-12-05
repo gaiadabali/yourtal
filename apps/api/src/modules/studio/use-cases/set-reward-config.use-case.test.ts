@@ -84,6 +84,7 @@ const INPUT: SetRewardConfigInput = {
   accuracyBonusPoints: toPoints(45),
   maxPointsForCampaign: toPoints(160),
   dailyCapPoints: null,
+  questionCount: 5,
 };
 
 /** A drafts stub whose `patchRewardMirror` is the save's second half — its own call is asserted via the CampaignDraft it returns. */
@@ -130,6 +131,19 @@ describe("setRewardConfig (7.3.c/7.3.h)", () => {
     expect(value.rewardValueMinor).toBe(36);
     expect(value.currency).toBe("AUD");
     expect(rewardConfigs.upsertCalls).toHaveLength(1);
+  });
+
+  it("mirrors a per-question rule with the author's question count onto the draft", async () => {
+    const ledger: Pick<LedgerInternalClient, "listAllocations" | "getSettings" | "valuePoints"> = {
+      listAllocations: () => okAsync([ALLOCATION]),
+      getSettings: () => Promise.resolve([CEILING_SETTING]),
+      valuePoints: () => okAsync({ totalMinor: toMinorUnits(36), currency: "AUD" }),
+    };
+    const result = await setRewardConfig(
+      { drafts: draftsStub(), rewardConfigs: rewardConfigsStub(), ledger },
+      { ...INPUT, questionCount: 8 },
+    );
+    expect(result._unsafeUnwrap()).toMatchObject({ scoringRule: "per_question", questionCount: 8 });
   });
 
   /**

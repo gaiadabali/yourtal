@@ -16,9 +16,9 @@ const BUSINESS_ID = "00000000-0000-4000-8000-000000000601";
 function readyDraftWithBank() {
   const draft = createEmptyCampaignDraft(BUSINESS_ID, "Kopi Kenangan");
   draft.title = "Launch video";
-  draft.chapters = [createChapter("Intro", 0), createChapter("Close", 300)]; // 330s -> asks 1, needs 3
+  draft.chapters = [createChapter("Intro", 0), createChapter("Close", 300)]; // default 5 questions -> needs 15
   draft.video = { fileName: "launch.mp4", status: "ready", progressPercent: 100 };
-  draft.questionBank = Array.from({ length: 3 }, (_unused, index) => {
+  draft.questionBank = Array.from({ length: 15 }, (_unused, index) => {
     const question = createEmptyQuestionDraft("true_false", draft.id);
     question.prompt = `Comprehension question ${index}`;
     question.correctAnswer = true;
@@ -47,14 +47,14 @@ describe("submitForReview", () => {
 
   it("refuses a draft whose bank is below the 3x anti-sharing minimum, naming the shortfall", () => {
     const draft = readyDraftWithBank();
-    draft.questionBank = draft.questionBank.slice(0, 1); // only 1, needs 3
+    draft.questionBank = draft.questionBank.slice(0, 1); // only 1, needs 15
     const result = submitForReview(draft);
     expect(result.ok).toBe(false);
     if (!result.ok && result.error.type === "bank_too_small") {
-      expect(result.error.required).toBe(3);
+      expect(result.error.required).toBe(15);
       expect(result.error.actual).toBe(1);
       expect(campaignDraftActionErrorMessage(result.error, getStudioTranslator("en-AU"))).toContain(
-        "at least 3",
+        "at least 15",
       );
     }
   });

@@ -97,6 +97,8 @@ describe("CampaignEntryPreview", () => {
         durationSeconds: 20,
         hlsUrl: "https://media.test/index.m3u8",
         rewardPoints: 2,
+        questionCount: 5,
+        scoringRule: "per_question",
         rewardConfig: {
           allocationId: "alloc-1",
           rewardPointsPerCompletion: 2,

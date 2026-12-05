@@ -319,6 +319,21 @@ describe("buildFeed", () => {
     expect(longItem?.maxRewardPoints).toBe((longItem?.rewardPoints ?? 0) + 4);
   });
 
+  it("per_question campaigns show their own count, even for a short video", () => {
+    const short = candidate({
+      campaign: campaign({
+        kind: "long_form",
+        durationSeconds: 30,
+        questionCount: 5,
+        scoringRule: "per_question",
+      }),
+      rewardConfig: { ...candidate().rewardConfig, accuracyBonusPoints: 4 },
+    });
+    const item = buildFeed([short], baseContext())[0];
+    expect(item?.questionCount).toBe(5);
+    expect(item?.maxRewardPoints).toBe((item?.rewardPoints ?? 0) + 4);
+  });
+
   it("demotes a campaign the viewer said they were not interested in, without removing it", () => {
     const demoted = candidate();
     const other = candidate();

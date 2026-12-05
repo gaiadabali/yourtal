@@ -33,8 +33,8 @@ const READY: CampaignDraft = {
   teaserUrl: "https://media.test/teaser.mp4",
   hlsUrl: "https://media.test/index.m3u8",
   rewardPoints: 2,
-  questionCount: 0,
-  scoringRule: "base_only",
+  questionCount: 3,
+  scoringRule: "per_question",
   publishedAt: null,
   targetDistricts: [],
   rewardConfig: {
@@ -46,7 +46,17 @@ const READY: CampaignDraft = {
   },
 };
 
-function deps(draft: CampaignDraft, bank: readonly BankQuestionRecord[] = []) {
+/** The 9 questions a 3-question campaign needs. */
+const BANK_OF_NINE: readonly BankQuestionRecord[] = Array.from({ length: 9 }, () => ({
+  question: { id: "q" } as unknown as Question,
+  status: "draft" as const,
+  piiScreen: "clear" as const,
+  timesAsked: 0,
+  timesCorrect: 0,
+  retiredReason: null,
+}));
+
+function deps(draft: CampaignDraft, bank: readonly BankQuestionRecord[] = BANK_OF_NINE) {
   const transitions: string[] = [];
   const drafts = {
     findById: () => Promise.resolve(draft),
@@ -101,8 +111,8 @@ describe("submitCampaign readiness (B6, B7)", () => {
     });
   });
 
-  it("refuses a bank too small for the video's length, with the counts", async () => {
-    const { deps: d } = deps({ ...READY, durationSeconds: 90 }, [
+  it("refuses a bank too small for the question count, with the counts", async () => {
+    const { deps: d } = deps(READY, [
       {
         question: { id: "q" } as unknown as Question,
         status: "draft",
@@ -115,7 +125,7 @@ describe("submitCampaign readiness (B6, B7)", () => {
     expect((await submitCampaign(d, "business-1", "campaign-1"))._unsafeUnwrapErr()).toMatchObject({
       type: "campaign_not_ready",
       missing: ["questions"],
-      questionsNeeded: 3,
+      questionsNeeded: 9,
       questionsHave: 1,
     });
   });

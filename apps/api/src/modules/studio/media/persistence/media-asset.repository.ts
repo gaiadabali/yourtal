@@ -1,3 +1,4 @@
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { PosterVariant } from "@yourtal/contracts/campaign/poster-variant";
 import type { MediaAsset, MediaRenditionBytes } from "@yourtal/contracts/studio/media";
 
@@ -13,6 +14,8 @@ export interface CreateMediaAssetInput {
   readonly businessId: string;
   readonly campaignId: string;
   readonly contentType: string;
+  /** Derived from the content type by the service; defaults to video. */
+  readonly format?: AdFormat;
   readonly sizeBytes: number;
   readonly rawObjectKey: string;
   readonly uploadId: string;
@@ -31,7 +34,26 @@ export interface MarkReadyInput {
   readonly renditionBytes: MediaRenditionBytes;
 }
 
+/** An image or audio file that finished processing (docs/16 Y). */
+export interface MarkReadyStaticInput {
+  readonly format: "image" | "audio";
+  readonly mediaUrl: string;
+  readonly bytes: number;
+  readonly posterUrl: string;
+  readonly posterVariants: readonly PosterVariant[];
+  readonly aspect: string | null;
+  readonly width: number | null;
+  readonly height: number | null;
+  /** Audio length; `null` for an image. */
+  readonly durationSeconds: number | null;
+}
+
 export interface MediaAssetRepository {
+  /** The format the campaign was authored as (`video` for a row from before ad formats), or `null` if it is not this business's. */
+  campaignAdFormat(campaignId: string, businessId: string): Promise<AdFormat | null>;
+  markReadyStatic(assetId: string, input: MarkReadyStaticInput): Promise<MediaAssetRecord>;
+  /** Writes the image/audio columns of the campaign; the video columns stay as they are. */
+  writeCampaignStaticMedia(campaignId: string, media: MarkReadyStaticInput): Promise<void>;
   create(input: CreateMediaAssetInput): Promise<MediaAssetRecord>;
   findById(assetId: string): Promise<MediaAssetRecord | null>;
   /** Scoped to the tenant, so one business can never read or complete another's asset by id. */

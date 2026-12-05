@@ -28,7 +28,7 @@ function fakeRepo(overrides: {
     findOwnedCampaign: () =>
       Promise.resolve(
         overrides.campaign === undefined
-          ? { campaignId: CAMPAIGN_ID, audience: "all_ages" as const }
+          ? { campaignId: CAMPAIGN_ID, audience: "all_ages" as const, format: "video" as const }
           : overrides.campaign,
       ),
     sessionAggregates: () =>
@@ -126,6 +126,7 @@ describe("getCampaignReport", () => {
     const report = result._unsafeUnwrap();
     expect(report).toStrictEqual({
       campaignId: CAMPAIGN_ID,
+      format: "video",
       suppressed: true,
       floor: COHORT_FLOOR,
       openViews: null,
@@ -135,7 +136,7 @@ describe("getCampaignReport", () => {
   it("uses the wider teen floor (20) for a teen-audience campaign", async () => {
     const result = await getCampaignReport(
       fakeRepo({
-        campaign: { campaignId: CAMPAIGN_ID, audience: "teen" },
+        campaign: { campaignId: CAMPAIGN_ID, audience: "teen", format: "video" },
         sessions: { rewardedViews: 15, completions: 5, averageWatchTimeSeconds: 10 },
       }),
       fakeLedger(),
@@ -146,6 +147,7 @@ describe("getCampaignReport", () => {
     const report = result._unsafeUnwrap();
     expect(report).toStrictEqual({
       campaignId: CAMPAIGN_ID,
+      format: "video",
       suppressed: true,
       floor: TEEN_COHORT_FLOOR,
       openViews: null,
@@ -155,7 +157,7 @@ describe("getCampaignReport", () => {
   it("12.3.b: suppresses a teen-audience campaign's report at 19 teen viewers, one below the F12 teen floor", async () => {
     const result = await getCampaignReport(
       fakeRepo({
-        campaign: { campaignId: CAMPAIGN_ID, audience: "teen" },
+        campaign: { campaignId: CAMPAIGN_ID, audience: "teen", format: "video" },
         sessions: {
           rewardedViews: TEEN_COHORT_FLOOR - 1,
           completions: 10,
@@ -170,6 +172,7 @@ describe("getCampaignReport", () => {
     const report = result._unsafeUnwrap();
     expect(report).toStrictEqual({
       campaignId: CAMPAIGN_ID,
+      format: "video",
       suppressed: true,
       floor: TEEN_COHORT_FLOOR,
       openViews: null,
@@ -179,7 +182,7 @@ describe("getCampaignReport", () => {
   it("12.3.b: shows a teen-audience campaign's report at exactly 20 teen viewers, the F12 teen floor itself", async () => {
     const result = await getCampaignReport(
       fakeRepo({
-        campaign: { campaignId: CAMPAIGN_ID, audience: "teen" },
+        campaign: { campaignId: CAMPAIGN_ID, audience: "teen", format: "video" },
         sessions: {
           rewardedViews: TEEN_COHORT_FLOOR,
           completions: 10,
@@ -228,6 +231,7 @@ describe("getCampaignReport", () => {
     const report = result._unsafeUnwrap();
     expect(report).toStrictEqual({
       campaignId: CAMPAIGN_ID,
+      format: "video",
       suppressed: true,
       floor: COHORT_FLOOR,
       openViews: COHORT_FLOOR + 5,

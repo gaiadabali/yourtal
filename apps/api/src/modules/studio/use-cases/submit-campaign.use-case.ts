@@ -94,6 +94,23 @@ function checkReadiness(
 }
 
 /**
+ * What the automated screen reads (docs/16 Y). An image's alt text and an audio
+ * ad's transcript are the words of the creative, so they go through the same
+ * screen as the title and synopsis; a human moderator still reviews the file.
+ */
+export function creativeText(
+  draft: Pick<CampaignDraft, "title" | "synopsis" | "adFormat" | "altText" | "transcript">,
+): string {
+  const accessible =
+    draft.adFormat === "image"
+      ? draft.altText
+      : draft.adFormat === "audio"
+        ? draft.transcript
+        : null;
+  return [draft.title, draft.synopsis, accessible ?? ""].filter((part) => part !== "").join("\n");
+}
+
+/**
  * Blocks only on a clear `block`. `review`, and a screen that is down, go on
  * to the human moderator, who reviews every campaign anyway.
  */
@@ -110,7 +127,7 @@ function screenCreative(
       return errAsync<undefined, SubmitCampaignError>({ type: "campaign_not_found", campaignId });
     }
     return ResultAsync.fromSafePromise(
-      deps.moderation.classify(`${draft.title}\n${draft.synopsis}`),
+      deps.moderation.classify(creativeText(draft)),
     ).andThen((verdict) =>
       verdict.isOk() && verdict.value.outcome === "block"
         ? errAsync<undefined, SubmitCampaignError>({

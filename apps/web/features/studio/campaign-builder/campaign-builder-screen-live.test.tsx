@@ -200,12 +200,14 @@ describe("Details save (B8)", () => {
     renderLive([]);
 
     await userEvent.click(screen.getByRole("button", { name: "New campaign" }));
+    await userEvent.click(screen.getByRole("button", { name: "Create campaign" }));
     const synopsis = await screen.findByRole("textbox", { name: "Synopsis" }, { timeout: 10_000 });
 
     expect(create).toHaveBeenCalledWith(
       LIVE_BUSINESS_ID,
       "Snap App",
       expect.objectContaining({ synopsis: "" }),
+      { format: "video", kind: "long_form", durationSeconds: 60 },
     );
     expect(synopsis).toHaveValue("");
     expect(synopsis).toHaveAttribute("placeholder", "Add a synopsis before you submit for review.");

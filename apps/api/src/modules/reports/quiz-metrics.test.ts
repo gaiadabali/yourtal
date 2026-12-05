@@ -100,8 +100,8 @@ describe("rollUpBrand", () => {
   it("leaves out a campaign under its own floor, teen needing 20", () => {
     const report = rollUpBrand(
       [
-        { audience: "all_ages", aggregates: agg({ people: 12, retriedPeople: 0, attempts: 12 }) },
-        { audience: "teen", aggregates: agg({ people: 19 }) },
+        { audience: "all_ages", format: "video", aggregates: agg({ people: 12, retriedPeople: 0, attempts: 12 }) },
+        { audience: "teen", format: "video", aggregates: agg({ people: 19 }) },
       ],
       true,
     );
@@ -112,7 +112,7 @@ describe("rollUpBrand", () => {
 
   it("is suppressed with the teen floor when nothing qualifies and the business has a teen campaign", () => {
     expect(
-      rollUpBrand([{ audience: "all_ages", aggregates: agg({ people: 4 }) }], true),
+      rollUpBrand([{ audience: "all_ages", format: "video", aggregates: agg({ people: 4 }) }], true),
     ).toStrictEqual({
       suppressed: true,
       floor: 20,
@@ -120,11 +120,37 @@ describe("rollUpBrand", () => {
     expect(rollUpBrand([], false)).toStrictEqual({ suppressed: true, floor: 10 });
   });
 
+  it("splits the roll-up by format, each from its own included campaigns", () => {
+    const report = rollUpBrand(
+      [
+        { audience: "all_ages", format: "video", aggregates: agg() },
+        { audience: "all_ages", format: "image", aggregates: agg({ firstCorrect: 38 }) },
+        { audience: "all_ages", format: "image", aggregates: agg({ firstCorrect: 38 }) },
+        { audience: "all_ages", format: "audio", aggregates: agg({ people: 4 }) },
+      ],
+      false,
+    );
+    if (report.suppressed) throw new Error("expected a roll-up");
+    expect(report.campaigns).toBe(3);
+    expect(report.byFormat?.map((row) => [row.format, row.campaigns, row.participants])).toEqual([
+      ["video", 1, 20],
+      ["image", 2, 40],
+    ]);
+    expect(report.byFormat?.[1]?.firstAttemptAccuracy).toBeCloseTo(0.38);
+    // A Short is its own bucket.
+    const withShort = rollUpBrand(
+      [{ audience: "all_ages", format: "short", aggregates: agg() }],
+      false,
+    );
+    if (withShort.suppressed) throw new Error("expected a roll-up");
+    expect(withShort.byFormat?.map((row) => row.format)).toEqual(["short"]);
+  });
+
   it("sums the included campaigns", () => {
     const report = rollUpBrand(
       [
-        { audience: "all_ages", aggregates: agg() },
-        { audience: "all_ages", aggregates: agg({ firstCorrect: 38 }) },
+        { audience: "all_ages", format: "video", aggregates: agg() },
+        { audience: "all_ages", format: "video", aggregates: agg({ firstCorrect: 38 }) },
       ],
       false,
     );

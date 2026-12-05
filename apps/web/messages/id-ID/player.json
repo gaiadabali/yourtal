@@ -82,14 +82,26 @@
     "ariaLabel": "Syarat reward",
     "points": "Hingga {points}",
     "pointsWithBonus": "Hingga {points} dengan bonus akurasi penuh",
-    "questionCount": "{count, plural, one {# pertanyaan} other {# pertanyaan}} di sepanjang video",
+    "questionCount": "{count} pertanyaan setelah iklan selesai",
     "noQuestions": "Tidak ada pertanyaan — cukup tonton sampai selesai",
-    "stoppingEarly": "Berhenti di tengah jalan tidak memberi poin. Tonton sampai selesai untuk mendapatkan poin.",
+    "stoppingEarly": "Berhenti di tengah jalan tidak memberi poin. Ikuti sampai selesai untuk mendapatkan poin.",
     "newAccountHold": "Poin akun baru terbuka setelah maksimal 3 hari",
     "perQuestionPoints": "Hingga {points}: {each} untuk setiap jawaban benar",
-    "questionsAtEnd": "Jawab {count} pertanyaan setelah video selesai",
+    "questionsAtEnd": "Jawab {count} pertanyaan setelah iklan selesai",
     "retryHint": "Ada yang salah? Coba lagi untuk mendapatkan sisanya.",
     "firstTimeBonus": "+{bonus} kalau semuanya benar di percobaan pertama"
+  },
+  "staticAd": {
+    "viewImage": "Lihat {title}",
+    "listenTo": "Dengarkan {title}",
+    "keepViewing": "Lihat {seconds} dtk lagi",
+    "readyToContinue": "Sudah cukup. Lanjut ke pertanyaan.",
+    "continue": "Lanjut",
+    "imageFailed": "Gambar tidak bisa dimuat.",
+    "audioLabel": "Iklan audio: {title}",
+    "listenToEnd": "Dengarkan sampai habis untuk melanjutkan.",
+    "transcript": "Transkrip",
+    "noTranscript": "Transkrip audio ini belum tersedia."
   },
   "quietHours": {
     "message": "Jam tenang sampai jam 7 pagi -- coba lagi besok pagi."

@@ -82,14 +82,26 @@
     "ariaLabel": "Reward terms",
     "points": "Up to {points}",
     "pointsWithBonus": "Up to {points} with a full-accuracy bonus",
-    "questionCount": "{count, plural, one {# question} other {# questions}} along the way",
+    "questionCount": "{count, plural, one {# question} other {# questions}} after the ad",
     "noQuestions": "No questions — just watch the whole thing",
-    "stoppingEarly": "Stopping early earns nothing. Finish the video to earn your points.",
+    "stoppingEarly": "Stopping early earns nothing. Finish the ad to earn your points.",
     "newAccountHold": "New accounts' points unlock after up to 3 days",
     "perQuestionPoints": "Up to {points}: {each} for each right answer",
-    "questionsAtEnd": "Answer {count, plural, one {# question} other {# questions}} after the video",
+    "questionsAtEnd": "Answer {count, plural, one {# question} other {# questions}} after the ad",
     "retryHint": "Missed some? Try again to earn the rest.",
     "firstTimeBonus": "+{bonus} if you get them all right first time"
+  },
+  "staticAd": {
+    "viewImage": "View {title}",
+    "listenTo": "Listen to {title}",
+    "keepViewing": "Keep viewing: {seconds} s",
+    "readyToContinue": "Thanks for viewing. Continue to the questions.",
+    "continue": "Continue",
+    "imageFailed": "This image couldn't load.",
+    "audioLabel": "Audio ad: {title}",
+    "listenToEnd": "Listen to the end to continue.",
+    "transcript": "Transcript",
+    "noTranscript": "No transcript is available for this audio."
   },
   "quietHours": {
     "message": "Quiet hours until 7am -- try again in the morning."

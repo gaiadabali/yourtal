@@ -286,7 +286,7 @@ describe("V12: a video the viewer has already earned", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-    expect(screen.queryByText(/Finish the video to earn your points/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Finish the ad to earn your points/)).not.toBeInTheDocument();
   });
 
   it("says so at the end and shows no failure, without asking the server to claim anything", async () => {

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_QUESTIONS,
-  END_QUIZ_BELOW_SECONDS,
   MAX_QUESTIONS,
   MIN_QUESTIONS,
   endQuizSchedule,
@@ -40,9 +39,17 @@ describe("question count", () => {
     }
   });
 
-  it("asks short content as an end quiz", () => {
-    expect(questionPlacementFor(END_QUIZ_BELOW_SECONDS - 1)).toBe("end_quiz");
-    expect(questionPlacementFor(END_QUIZ_BELOW_SECONDS)).toBe("in_content");
+  it("asks every length, and so every ad format, as an end quiz (owner 2026-12-05)", () => {
+    for (const seconds of [10, 45, 179, 180, 900, 7_200]) {
+      expect(questionPlacementFor(seconds)).toBe("end_quiz");
+      expect(
+        questionPlacementForTerms({
+          scoringRule: "per_question",
+          questionCount: 5,
+          durationSeconds: seconds,
+        }),
+      ).toBe("end_quiz");
+    }
     expect(endQuizSchedule(45, 3)).toEqual([44, 44, 44]);
     expect(endQuizSchedule(45, 0)).toEqual([]);
   });

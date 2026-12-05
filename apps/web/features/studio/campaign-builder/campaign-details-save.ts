@@ -25,6 +25,13 @@ export function detailsPatchFor(draft: CampaignDraft): CampaignDraftDetailsPatch
     captionsUrl: draft.captionsUrl,
     declaredInterests: knownTags(draft.targeting.interests),
     targetDistricts: draft.targeting.districts,
+    // Only the format that needs the text sends it; a video's patch is unchanged.
+    ...(draft.adFormat === "image"
+      ? { altText: draft.altText.trim() === "" ? null : draft.altText }
+      : {}),
+    ...(draft.adFormat === "audio"
+      ? { transcript: draft.transcript.trim() === "" ? null : draft.transcript }
+      : {}),
   };
 }
 

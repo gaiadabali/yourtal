@@ -68,6 +68,10 @@ const LEDGER_AND_VOUCHER_INTERNAL_REASON =
   "ledger-internal/voucher-internal (1.2.a-c): an internal service-to-service operation type, not a public/business-facing HTTP contract -- see this file's comment above NOT_PUBLISHED.";
 
 const NOT_PUBLISHED: Readonly<Record<string, string>> = {
+  reportFormatSchema:
+    "docs/16 Y: a leaf enum (video, short, image, audio) of the campaign and brand reports, which are documented inline.",
+  brandFormatRowSchema:
+    "docs/16 Y: one item of the brand report's byFormat list, documented inline with the brand report.",
   createListingImageUploadUrlRequestSchema:
     "13.3.v: POST /api/{tenantId}/store/listing-images/upload-url's body; StoreModule routes wait for their contract (see route-drift.test.ts's ledger).",
   // --- spambank inbound pipeline (BUILD.md T6) ---

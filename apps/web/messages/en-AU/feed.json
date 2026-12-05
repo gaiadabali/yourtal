@@ -30,6 +30,10 @@
     "finishToEarn": "finish to earn",
     "noQuestions": "no questions"
   },
+  "format": {
+    "image": "Image",
+    "audio": "Audio"
+  },
   "item": {
     "label": "{merchantName}: {title}",
     "play": "Play {title}",

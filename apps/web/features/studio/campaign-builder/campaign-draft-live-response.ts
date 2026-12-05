@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { audienceSchema, campaignKindSchema } from "@yourtal/contracts/campaign";
+import { AD_FORMATS } from "@yourtal/contracts/campaign/ad-format";
 import { regionSchema } from "@yourtal/contracts/region";
 
 /**
@@ -19,6 +20,14 @@ export const apiCampaignDraftSchema = z.object({
   businessId: z.string(),
   region: regionSchema,
   kind: campaignKindSchema,
+  /** Absent from a server that predates ad formats: that is a video. */
+  adFormat: z.enum(AD_FORMATS).default("video"),
+  /** The image's display copy or the audio file; null for video and until processed. */
+  mediaUrl: z.string().nullable().default(null),
+  altText: z.string().nullable().default(null),
+  transcript: z.string().nullable().default(null),
+  imageWidth: z.number().nullable().default(null),
+  imageHeight: z.number().nullable().default(null),
   title: z.string(),
   synopsis: z.string(),
   durationSeconds: z.number(),

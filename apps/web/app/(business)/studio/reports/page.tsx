@@ -7,7 +7,11 @@ import { StudioNoBusiness } from "@/features/studio/studio-no-business";
 import { StudioChrome } from "@/features/studio/studio-chrome";
 import { BoostReportCard } from "@/features/studio/boost/boost-sections";
 import { canViewZone } from "@/features/studio/studio-zone-access";
-import { getCampaignReport, getReportsBundle } from "@/features/studio/reports/reports-data";
+import {
+  getBrandReport,
+  getCampaignReport,
+  getReportsBundle,
+} from "@/features/studio/reports/reports-data";
 import { ReportsScreen } from "@/features/studio/reports/reports-screen";
 
 /**
@@ -63,6 +67,11 @@ export default async function StudioReportsPage(props: PageProps<"/studio/report
         ),
       )
     : undefined;
+  // The roll-up's split by format; a failure leaves the section out rather than failing the page.
+  const brandReport =
+    allowed && campaignsVisible
+      ? await getBrandReport(current.business.id).catch(() => null)
+      : undefined;
   // Real (7.6.a) when a campaign is selected; `undefined` (no panel) when
   // "All campaigns" is selected. A network/server error degrades to `null`
   // (an honest "no report" gap) rather than failing the whole page for one
@@ -91,6 +100,7 @@ export default async function StudioReportsPage(props: PageProps<"/studio/report
             businessQuery={businessQuery}
             campaignReport={campaignReport}
             campaignReports={campaignReports}
+            brandReport={brandReport}
             campaignsVisible={campaignsVisible}
             businessName={current.business.displayName}
             roleLabel={current.myRole ? t(`roles.label.${current.myRole}`) : ""}

@@ -27,7 +27,6 @@ describe("question-schedule's author-count mirror matches the contract", () => {
       real.DEFAULT_QUESTIONS,
       real.MAX_QUESTIONS,
     ]);
-    expect(mine.END_QUIZ_BELOW_SECONDS).toBe(real.END_QUIZ_BELOW_SECONDS);
     for (const seconds of [0, 45, 179, 180, 900]) {
       expect(mine.questionPlacementFor(seconds)).toBe(real.questionPlacementFor(seconds));
     }

@@ -150,13 +150,18 @@ describe("CampaignEditorReward question count", () => {
     expect(screen.getByText(/at least 30 questions/)).toBeInTheDocument();
   });
 
-  it("says a short video gets an end quiz, and a long one asks along the way", () => {
+  it("says the questions come in a quiz after the video, whether it is short or long", () => {
     const short = twentySecondDraft();
     const { unmount } = render(<StatefulReward initial={short} />);
-    expect(screen.getByText(/questions come as a quiz after the video/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/questions come in a quiz after the video finishes/),
+    ).toBeInTheDocument();
     unmount();
     render(<StatefulReward initial={draftWithDuration(10, 100)} />);
-    expect(screen.getByText(/questions appear during the video/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/questions come in a quiz after the video finishes/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/appear during the video/)).not.toBeInTheDocument();
   });
 
   it("sends the question count with the reward", async () => {

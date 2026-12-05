@@ -42,6 +42,12 @@ export interface QuickTooLongError {
   readonly type: "quick_too_long";
 }
 
+/** docs/16 Y: an image or audio campaign broke one of its format's rules (view time, length, Open Viewing, kind). */
+export interface InvalidAdFormatError {
+  readonly type: "invalid_ad_format";
+  readonly reason: "view_time" | "audio_length" | "open_viewing_video_only" | "not_long_form";
+}
+
 /** F116: a target district is not a postcode on the campaign's region's area list. */
 export interface UnknownDistrictError {
   readonly type: "unknown_district";
@@ -54,6 +60,7 @@ export type CreateCampaignDraftError =
   | AudienceMustBeAdultError
   | OpenViewingRequiresAllAgesError
   | QuickTooLongError
+  | InvalidAdFormatError
   | PersistenceFailedError;
 
 export type UpdateCampaignDraftError =
@@ -63,6 +70,7 @@ export type UpdateCampaignDraftError =
   | AudienceMustBeAdultError
   | OpenViewingRequiresAllAgesError
   | QuickTooLongError
+  | InvalidAdFormatError
   | UnknownDistrictError
   | PersistenceFailedError;
 
@@ -184,7 +192,7 @@ export interface CreativeBlockedError {
 /** The draft is missing something review needs (`campaignReadiness`); `missing` names each gap. */
 export interface CampaignNotReadyError {
   readonly type: "campaign_not_ready";
-  readonly missing: readonly ("title" | "synopsis" | "video" | "reward" | "budget" | "questions")[];
+  readonly missing: readonly ("title" | "synopsis" | "video" | "alt_text" | "transcript" | "reward" | "budget" | "questions")[];
   readonly message: string;
   readonly questionsNeeded: number;
   readonly questionsHave: number;

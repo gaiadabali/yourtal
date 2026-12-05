@@ -150,3 +150,17 @@ describe("FeedItem: action rail scrim", () => {
     }
   });
 });
+
+// Shorts now ask their questions after the video, so a Short with questions opens the full player.
+describe("FeedItem: a Short with an end quiz", () => {
+  it("opens the watch page instead of earning inside the feed", () => {
+    renderItem(
+      baseItem({ kind: "quick", durationSeconds: 30, questionCount: 3, openViewing: true }),
+    );
+    expect(screen.getByRole("link", { name: "Watch & earn" })).toHaveAttribute(
+      "href",
+      "/watch/11111111-1111-1111-1111-111111111111",
+    );
+    expect(screen.queryByRole("button", { name: /^Earn/ })).not.toBeInTheDocument();
+  });
+});

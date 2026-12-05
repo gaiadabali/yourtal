@@ -6,15 +6,14 @@ const secret = "test-checkpoint-secret-not-a-real-one";
 const sessionId = "00000000-0000-4000-8000-00000000a001";
 
 describe("questionPlanFor", () => {
-  it("asks the author's frozen count in content for per_question terms of 3 minutes or more", () => {
+  it("asks the author's frozen count at the end for per_question terms of any length", () => {
     const plan = questionPlanFor(
       sessionId,
       { scoringRule: "per_question", questionCount: 7, durationSeconds: 600 },
       secret,
     );
-    expect(plan.placement).toBe("in_content");
-    expect(plan.schedule).toHaveLength(7);
-    expect([...plan.schedule].sort((a, b) => a - b)).toEqual(plan.schedule);
+    expect(plan.placement).toBe("end_quiz");
+    expect(plan.schedule).toEqual(Array.from({ length: 7 }, () => 599));
   });
 
   it("puts every question of short per_question content at the end, so the quiz opens only once covered", () => {

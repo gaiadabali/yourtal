@@ -53,6 +53,7 @@ export class CampaignDraftController {
       {
         businessId: tenantId,
         kind: body.kind,
+        adFormat: body.format,
         title: body.title,
         synopsis: body.synopsis,
         durationSeconds: body.durationSeconds,

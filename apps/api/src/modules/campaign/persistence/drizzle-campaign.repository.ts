@@ -292,10 +292,18 @@ export class DrizzleCampaignRepository implements CampaignRepository {
       tags: storedTagsOf(row.declaredInterests),
       posterUrl: row.posterUrl,
       posterVariants: row.posterVariants,
-      teaserUrl: row.teaserUrl,
-      hlsUrl: row.hlsUrl,
+      // Image and audio have no stream or teaser: the legacy URL fields mirror the media and the poster.
+      teaserUrl: row.adFormat === "video" ? row.teaserUrl : row.posterUrl,
+      hlsUrl: row.adFormat === "video" ? row.hlsUrl : row.mediaUrl,
       captionsUrl: row.captionsUrl,
-      aspect: row.aspect,
+      // An audio clip has no picture shape; its poster is a 16:9 waveform card.
+      aspect: row.aspect ?? (row.adFormat === "audio" ? "16:9" : null),
+      format: row.adFormat,
+      mediaUrl: row.mediaUrl,
+      altText: row.altText,
+      transcript: row.transcript,
+      imageWidth: row.imageWidth,
+      imageHeight: row.imageHeight,
       estimatedBytes: row.estimatedBytes,
       startsAt: row.startsAt.toISOString(),
       endsAt: row.endsAt.toISOString(),
@@ -307,9 +315,13 @@ export class DrizzleCampaignRepository implements CampaignRepository {
         rewardWeight: Number(chapter.rewardWeight),
       })),
       videoSource:
-        videoSource === undefined
-          ? undefined
-          : { kind: videoSource.kind, manifestUrl: videoSource.manifestUrl },
+        row.adFormat !== "video"
+          ? row.mediaUrl === null
+            ? undefined
+            : { kind: "hls", manifestUrl: row.mediaUrl }
+          : videoSource === undefined
+            ? undefined
+            : { kind: videoSource.kind, manifestUrl: videoSource.manifestUrl },
     });
 
     return parsed.success ? parsed.data : null;

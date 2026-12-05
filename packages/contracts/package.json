@@ -6,6 +6,7 @@
   "exports": {
     "./campaign": "./src/campaign/campaign.ts",
     "./campaign/mock": "./src/campaign/campaign.mock.ts",
+    "./campaign/ad-format": "./src/campaign/ad-format.ts",
     "./campaign/chapter": "./src/campaign/campaign-chapter.ts",
     "./campaign/poster-variant": "./src/campaign/poster-variant.ts",
     "./campaign/video-source": "./src/campaign/campaign-video-source.ts",

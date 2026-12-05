@@ -89,6 +89,14 @@ export function ReportsCampaignOverviewTable({
             ? []
             : [
                 {
+                  key: "format",
+                  header: t("reports.overview.formatHeader"),
+                  cell: (campaign: ReportsCampaign) => {
+                    const format = reports[campaign.id]?.format;
+                    return format ? t(`reports.format.${format}`) : "—";
+                  },
+                },
+                {
                   key: "views",
                   header: t("reports.overview.viewsHeader"),
                   cell: (campaign: ReportsCampaign) => figure(campaign, (r) => r.rewardedViews),

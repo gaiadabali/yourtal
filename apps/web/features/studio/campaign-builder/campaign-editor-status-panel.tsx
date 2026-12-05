@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
+import { AUDIO_LIMITS, IMAGE_LIMITS } from "@yourtal/contracts/campaign/ad-format";
 import { Button } from "@yourtal/ui/button";
 import { Card, CardContent } from "@yourtal/ui/card";
 import { submitCampaignDraftLive } from "./campaign-builder-actions";
@@ -164,6 +165,9 @@ export function CampaignEditorStatusPanel({
                   {t(`campaignBuilder.submit.gap.${gap}`, {
                     needed: checklist.questionsNeeded,
                     have: checklist.questionsHave,
+                    format: draft.adFormat,
+                    altMin: IMAGE_LIMITS.altTextMin,
+                    transcriptMin: AUDIO_LIMITS.transcriptMin,
                   })}
                 </li>
               ))}

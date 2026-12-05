@@ -50,6 +50,7 @@ describe("CampaignBuilderScreen", () => {
   it("creates a new draft and opens it directly into the editor", async () => {
     renderScreen();
     await userEvent.click(screen.getByRole("button", { name: "New campaign" }));
+    await userEvent.click(screen.getByRole("button", { name: "Create campaign" }));
     expect(
       await screen.findByRole("textbox", { name: "Campaign title" }, { timeout: 10_000 }),
     ).toHaveValue("");

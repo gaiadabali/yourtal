@@ -7,6 +7,7 @@ import { publicListingSchema } from "../listing/listing";
 import { campaignKindSchema, campaignSchema } from "../campaign/campaign";
 import { interestTagsSchema } from "../interest/interest-tags";
 import { posterVariantsSchema } from "../campaign/poster-variant";
+import { AD_FORMATS } from "../campaign/ad-format";
 import { EMPTY_FEED_FACETS, feedFacetsSchema, feedSurfaceSchema } from "./feed-browse";
 
 /**
@@ -58,6 +59,8 @@ export const feedItemSchema = z.object({
   /** 14.6.b: the same poster at other sizes, for `srcset`. `posterUrl` is the fallback. */
   posterVariants: posterVariantsSchema,
   teaserUrl: z.url(),
+  /** What the creative is (docs/16 Y); absent means `video`. For image and audio, `teaserUrl` is the poster. */
+  format: z.enum(AD_FORMATS).optional(),
   durationSeconds: z.number().int().positive(),
   rewardPoints: pointsSchema,
   /** 11.4.a's honest terms line (F78): quick campaigns earn in the feed (F15). */

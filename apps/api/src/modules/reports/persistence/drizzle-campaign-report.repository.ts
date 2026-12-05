@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { audienceSchema } from "@yourtal/contracts/audience/audience";
+import { reportFormatOf, type AdFormat, type ReportFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { Audience } from "@yourtal/contracts/audience/audience";
 import type { BrandCampaignAggregates } from "../brand-roll-up";
 import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
@@ -26,13 +27,17 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
     businessId: string,
     campaignId: string,
   ): Promise<ReportedCampaign | null> {
-    const result = await this.db.execute<{ audience: string }>(sql`
-      SELECT audience FROM campaign.campaigns
+    const result = await this.db.execute<{ audience: string; ad_format: AdFormat; kind: string }>(sql`
+      SELECT audience, ad_format, kind FROM campaign.campaigns
        WHERE id = ${campaignId} AND business_id = ${businessId}
     `);
     const row = result.rows[0];
     if (row === undefined) return null;
-    return { campaignId, audience: audienceSchema.parse(row.audience) };
+    return {
+      campaignId,
+      audience: audienceSchema.parse(row.audience),
+      format: reportFormatOf(row.ad_format, row.kind === "quick" ? "quick" : "long_form"),
+    };
   }
 
   async sessionAggregates(campaignId: string): Promise<SessionAggregates> {
@@ -92,7 +97,7 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
       await this.attemptRows(
         sql`a.campaign_id IN (SELECT id FROM campaign.campaigns WHERE business_id = ${businessId})`,
       )
-    ).map(({ audience, aggregates }) => ({ audience, aggregates }));
+    ).map(({ audience, format, aggregates }) => ({ audience, format, aggregates }));
   }
 
   async businessAudiences(businessId: string): Promise<Audience[]> {
@@ -131,9 +136,11 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
    */
   private async attemptRows(
     where: ReturnType<typeof sql>,
-  ): Promise<{ audience: Audience; aggregates: AttemptAggregates }[]> {
+  ): Promise<{ audience: Audience; format: ReportFormat; aggregates: AttemptAggregates }[]> {
     const result = await this.db.execute<{
       audience: string;
+      ad_format: AdFormat;
+      kind: string;
       people: string;
       first_asked: string;
       first_correct: string;
@@ -158,7 +165,7 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
          GROUP BY a.campaign_id, a.user_id
         HAVING bool_or(a.attempt_no = 1 AND a.correct IS NOT NULL)
       )
-      SELECT c.audience,
+      SELECT c.audience, c.ad_format, c.kind,
              count(*) AS people,
              sum(p.first_asked) AS first_asked,
              sum(p.first_correct) AS first_correct,
@@ -167,10 +174,11 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
              count(*) FILTER (WHERE p.retries > 0) AS retried_people
         FROM per_person p
         JOIN campaign.campaigns c ON c.id = p.campaign_id
-       GROUP BY p.campaign_id, c.audience
+       GROUP BY p.campaign_id, c.audience, c.ad_format, c.kind
     `);
     return result.rows.map((row) => ({
       audience: audienceSchema.parse(row.audience),
+      format: reportFormatOf(row.ad_format, row.kind === "quick" ? "quick" : "long_form"),
       aggregates: {
         people: Number(row.people),
         firstAsked: Number(row.first_asked),

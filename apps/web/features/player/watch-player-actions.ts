@@ -16,6 +16,7 @@ import {
   type QuizRetryStatus,
   type QuizRetrySubmit,
 } from "@yourtal/contracts/watch/quiz-retry";
+import { AD_FORMATS, REPORT_FORMATS } from "@yourtal/contracts/campaign/ad-format";
 import { apiFetch } from "@/lib/api/api-fetch";
 import type { ApiResult } from "@/lib/api/api-fetch";
 
@@ -46,6 +47,8 @@ const startSchema = z.object({
   /** How many questions this session owes, and when they come; optional so an older API still parses. */
   questionsExpected: z.number().int().min(0).optional(),
   questionPlacement: z.enum(["in_content", "end_quiz"]).optional(),
+  /** What the ad is; for an image or audio, `manifestUrl` is the file itself, not an HLS manifest. Optional so an older API parses. */
+  format: z.enum(AD_FORMATS).optional(),
 });
 export type StartedWatch = z.infer<typeof startSchema>;
 
@@ -116,6 +119,8 @@ const completeSchema = z.object({
     .optional(),
   /** Per-question campaigns: whether and when the questions can be tried again. */
   retry: quizRetryStatusSchema.nullable().optional(),
+  /** The reported format; a Short is `short`. Optional so an older API parses. */
+  format: z.enum(REPORT_FORMATS).optional(),
 });
 export type CompletedWatch = z.infer<typeof completeSchema>;
 

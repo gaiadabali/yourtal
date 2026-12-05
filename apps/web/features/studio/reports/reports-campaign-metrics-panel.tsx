@@ -1,4 +1,5 @@
 import type { CampaignReportResult } from "@yourtal/contracts/report";
+import { Badge } from "@yourtal/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@yourtal/ui/card";
 import { KeyValue } from "@yourtal/ui/key-value";
 import { PointsChip } from "@yourtal/ui/points-chip";
@@ -45,6 +46,12 @@ export function ReportsCampaignMetricsPanel({ report, locale }: ReportsCampaignM
     <Card>
       <CardHeader>
         <CardTitle as="h2">{t("reports.metrics.title")}</CardTitle>
+        {report?.format ? (
+          <p className="flex items-center gap-2 text-body-sm text-fg-muted">
+            {t("reports.metrics.formatLabel")}
+            <Badge variant="outline">{t(`reports.format.${report.format}`)}</Badge>
+          </p>
+        ) : null}
       </CardHeader>
       <CardContent>
         {report === null ? (

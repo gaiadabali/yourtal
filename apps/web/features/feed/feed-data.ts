@@ -6,6 +6,7 @@ import { feedResponseSchema } from "@yourtal/contracts/feed";
 import type { Region } from "@yourtal/contracts/region";
 import type { AgeBand } from "@yourtal/contracts/identity/user-profile";
 import { apiFetch } from "@/lib/api/api-fetch";
+import { isShort } from "./feed-terms";
 import { guardianNoticeFor } from "@/features/guardian/awaiting-guardian-notice";
 import type { GuardianNotice } from "@/features/guardian/awaiting-guardian-notice";
 import { readSessionToken } from "@/lib/api/session-cookies";
@@ -47,7 +48,7 @@ async function getVisitorShortsFeed(
     ok: true,
     data: {
       signedOut: true,
-      items: feed.data.items.filter((item) => item.kind === "quick"),
+      items: feed.data.items.filter(isShort),
       savedIds: [],
       earnedToday: 0,
       autoplay: "always",
@@ -80,7 +81,7 @@ export async function getShortsFeed(
     data: {
       signedOut: false,
       // Filtered here too until 13.12.a's `kind` lands on the API.
-      items: feed.data.items.filter((item) => item.kind === "quick"),
+      items: feed.data.items.filter(isShort),
       savedIds: saves.ok ? saves.data.campaignIds : [],
       earnedToday: today,
       autoplay: autoplay.ok ? autoplay.data.autoplay : "always",

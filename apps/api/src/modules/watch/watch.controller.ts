@@ -25,6 +25,7 @@ import type { WatchSession } from "@yourtal/contracts/watch/session";
 import { describeCompletionRefusal, judgeCompletion } from "@yourtal/contracts/watch/session";
 import { pointsForCompletion } from "@yourtal/contracts/watch/reward-for-completion";
 import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
+import { adFormatOf, reportFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import type { Region } from "@yourtal/contracts/region";
 import type { QuizRetryStatus } from "@yourtal/contracts/watch/quiz-retry";
 import { toPoints } from "@yourtal/contracts/money";
@@ -212,9 +213,12 @@ export class WatchController {
         ? { missing: [...identity.missing] }
         : undefined;
     const plan = questionPlanFor(session.id, terms, this.checkpointSecret);
+    const format = adFormatOf(campaign);
 
     return {
       session,
+      // docs/16 Y: what the player shows. For image and audio, `manifestUrl` is the file itself (no HLS, nothing to sign).
+      format,
       durationSeconds: terms.durationSeconds,
       // The frozen terms' own count and placement, so the player never guesses either.
       questionsExpected: plan.schedule.length,
@@ -224,12 +228,15 @@ export class WatchController {
       ...(identityCheck === undefined ? {} : { identityCheck }),
       // 5.6.a: a per-session manifest URL, signed with the same scheme
       // `/api/internal/hls-auth` verifies for nginx.
-      manifestUrl: mintManifestUrl({
-        secret: this.manifestSigningSecret,
-        hlsUrl: campaign.hlsUrl,
-        sessionId: session.id,
-        durationSeconds: terms.durationSeconds,
-      }),
+      manifestUrl:
+        format === "video"
+          ? mintManifestUrl({
+              secret: this.manifestSigningSecret,
+              hlsUrl: campaign.hlsUrl,
+              sessionId: session.id,
+              durationSeconds: terms.durationSeconds,
+            })
+          : (campaign.mediaUrl ?? campaign.hlsUrl),
     };
   }
 
@@ -510,7 +517,12 @@ export class WatchController {
       paidPoints: granted.value.points,
     });
     await this.sessions.markGranted(session.id);
-    const deliveryCoverageVerdict = await this.delivery.deliveryCoverage(session.id);
+    // docs/16 Y: only a video is delivered as HLS segments, so only a video has a delivery log to cross-check.
+    const rewarded = await this.campaigns.findVisibleById(session.campaignId);
+    const format = adFormatOf(rewarded ?? {});
+    const reportFormat = reportFormatOf(format, rewarded?.kind ?? "long_form");
+    const deliveryCoverageVerdict =
+      format === "video" ? await this.delivery.deliveryCoverage(session.id) : "unknown";
     if (deliveryCoverageVerdict === "gap_detected") {
       // 11.5.f: never gates or delays the grant above (delivery-coverage.ts's
       // own header) — this is evidence recorded AFTER the fact, for whoever
@@ -530,6 +542,7 @@ export class WatchController {
       sessionId: session.id,
       completedAt: now,
       region: profile.region,
+      format: reportFormat,
     });
 
     const retryFields =
@@ -544,6 +557,7 @@ export class WatchController {
     return {
       completed: true,
       granted: true,
+      format: reportFormat,
       pendingPoints: granted.value.points,
       unlockAt: granted.value.unlockAt,
       deliveryCoverage: deliveryCoverageVerdict,

@@ -1,4 +1,5 @@
 import type { Audience } from "@yourtal/contracts/audience/audience";
+import type { ReportFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { BrandCampaignAggregates } from "../brand-roll-up";
 import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
 
@@ -7,6 +8,8 @@ import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
 export interface ReportedCampaign {
   readonly campaignId: string;
   readonly audience: Audience;
+  /** docs/16 Y: video, short, image or audio. */
+  readonly format: ReportFormat;
 }
 
 export interface SessionAggregates {

@@ -5,6 +5,7 @@ import { Button } from "@yourtal/ui/button";
 import { Card, CardContent } from "@yourtal/ui/card";
 import { formatMoneyAmount } from "@yourtal/ui/money-amount";
 import { useRegion } from "@/features/region/use-region";
+import { CampaignFormatBadge } from "./campaign-format-badge";
 import { perAnswerShare } from "@/features/player/question-schedule";
 import type { CampaignDraft } from "./campaign-draft";
 import { draftDurationSeconds, draftEstimatedDataMb, draftQuestionsAsked } from "./campaign-draft";
@@ -87,7 +88,10 @@ export function CampaignEntryPreview({
       <CardContent className="flex flex-col gap-4 p-4">
         <p className="text-xs font-sans text-fg-subtle">{t("campaignBuilder.preview.heading")}</p>
         <header className="flex flex-col gap-1">
-          <p className="text-xs text-fg-subtle">{draft.merchantName}</p>
+          <p className="flex flex-wrap items-center gap-2 text-xs text-fg-subtle">
+            {draft.merchantName}
+            <CampaignFormatBadge adFormat={draft.adFormat} kind={draft.kind} />
+          </p>
           <h2 className="text-lg font-semibold text-fg">
             {draft.title.trim() || t("campaignBuilder.preview.untitled")}
           </h2>
@@ -98,7 +102,11 @@ export function CampaignEntryPreview({
 
         <dl className="grid grid-cols-2 gap-3">
           <PreviewFact
-            label={t("campaignBuilder.preview.duration")}
+            label={t(
+              draft.adFormat === "image"
+                ? "campaignBuilder.preview.viewTime"
+                : "campaignBuilder.preview.duration",
+            )}
             value={durationPending ? pending : formatPreviewDuration(durationSeconds, t)}
           />
           <PreviewFact
@@ -172,8 +180,12 @@ export function CampaignEntryPreview({
           <p className="text-xs font-sans text-fg-muted">{rewardRatioText(ratio, t)}</p>
         </div>
 
-        <Button size="lg" disabled aria-label={t("campaignBuilder.preview.startVideoAriaLabel")}>
-          {t("campaignBuilder.preview.startVideo")}
+        <Button
+          size="lg"
+          disabled
+          aria-label={t(`campaignBuilder.preview.start.${draft.adFormat}AriaLabel`)}
+        >
+          {t(`campaignBuilder.preview.start.${draft.adFormat}`)}
         </Button>
       </CardContent>
     </Card>

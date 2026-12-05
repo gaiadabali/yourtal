@@ -14,16 +14,16 @@ export const MAX_QUESTIONS = 10;
 export const questionCountSchema = z.number().int().min(MIN_QUESTIONS).max(MAX_QUESTIONS);
 export type QuestionCount = z.infer<typeof questionCountSchema>;
 
-/**
- * Under 3 minutes the questions come as an end quiz once the video is fully
- * watched: five checkpoints inside a 30-second short are not workable.
- */
-export const END_QUIZ_BELOW_SECONDS = 180;
-
 export type QuestionPlacement = "in_content" | "end_quiz";
 
-export function questionPlacementFor(durationSeconds: number): QuestionPlacement {
-  return durationSeconds < END_QUIZ_BELOW_SECONDS ? "end_quiz" : "in_content";
+/**
+ * Owner requirement 2026-12-05 (docs/16 Y): for every ad format (video, short,
+ * image, audio) ALL questions come at the end, once the content has finished.
+ * The length no longer matters, so `_durationSeconds` is kept only so existing
+ * callers need no change. (It was 3 minutes in decision W1.)
+ */
+export function questionPlacementFor(_durationSeconds: number): QuestionPlacement {
+  return "end_quiz";
 }
 
 /** The approved bank a campaign asking `questionCount` needs (same 3x rule as before). */
@@ -62,8 +62,8 @@ export function questionsOwedFor(terms: QuestionTerms): number {
 
 /**
  * Where these terms ask their questions. Old terms always used in-content
- * checkpoints (and short ones asked none); only `per_question` terms use an
- * end quiz for short content.
+ * checkpoints (and short ones asked none); `per_question` terms always use an
+ * end quiz.
  */
 export function questionPlacementForTerms(terms: QuestionTerms): QuestionPlacement {
   return terms.scoringRule === "per_question"

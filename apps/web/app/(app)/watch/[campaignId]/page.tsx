@@ -5,7 +5,7 @@ import { isFollowingBusiness } from "@/features/player/follow-actions";
 import { getWatchCampaign } from "@/features/player/get-watch-campaign";
 import { getWatchChannel } from "@/features/player/get-watch-channel";
 import { MoreFromChannel } from "@/features/player/more-from-channel";
-import { VideoPlayer } from "@/features/player/video-player";
+import { WatchPlayer } from "@/features/player/watch-player";
 import { getDisplayLocale } from "@/i18n/get-locale";
 // 12.2.e: gates the player's teen-only watch-time reminder -- same read
 // `app/(app)/me/page.tsx` already runs for its own teen-only section.
@@ -69,7 +69,7 @@ export default async function WatchPage({ params }: WatchPageProps) {
         <h1 className="text-xl font-sans font-semibold text-fg">{campaign.title}</h1>
         <p className="text-sm font-sans text-fg-muted">{campaign.merchantName}</p>
       </header>
-      <VideoPlayer
+      <WatchPlayer
         campaign={campaign}
         terms={terms}
         locale={locale}

@@ -10,6 +10,12 @@ const READY: CampaignDraft = {
   businessId: "business-1",
   region: "AU",
   kind: "long_form",
+  adFormat: "video",
+  mediaUrl: null,
+  altText: null,
+  transcript: null,
+  imageWidth: null,
+  imageHeight: null,
   title: "Two for one",
   synopsis: "Two coffees for one, all week.",
   durationSeconds: 20,
@@ -147,7 +153,29 @@ describe("describeReadiness", () => {
       [question()],
     );
     expect(describeReadiness(readiness)).toBe(
-      "This campaign can't go to review yet. It still needs a video that has finished processing, a saved reward, at least 15 questions (it has 1).",
+      "This campaign can't go to review yet. It still needs a video, image or audio file that has finished processing, a saved reward, at least 15 questions (it has 1).",
     );
+  });
+});
+
+describe("campaignReadiness by ad format", () => {
+  const image = { ...READY, adFormat: "image" as const, mediaUrl: "https://media.test/i.webp", teaserUrl: null, hlsUrl: null, altText: "A flat white on a marble bench" };
+  const audio = { ...READY, adFormat: "audio" as const, mediaUrl: "https://media.test/a.m4a", teaserUrl: null, hlsUrl: null, transcript: "Welcome to our cafe, where every cup is poured by hand." };
+
+  it("needs no stream for an image or audio, but the accessible text", () => {
+    expect(campaignReadiness(image, BANK_OF_NINE).gaps).toEqual([]);
+    expect(campaignReadiness(audio, BANK_OF_NINE).gaps).toEqual([]);
+    expect(campaignReadiness({ ...image, altText: null }, BANK_OF_NINE).gaps).toEqual(["alt_text"]);
+    expect(campaignReadiness({ ...image, altText: "Cat" }, BANK_OF_NINE).gaps).toEqual(["alt_text"]);
+    expect(campaignReadiness({ ...audio, transcript: "  " }, BANK_OF_NINE).gaps).toEqual(["transcript"]);
+  });
+
+  it("asks for the file when it has not been processed yet", () => {
+    expect(campaignReadiness({ ...image, mediaUrl: null }, BANK_OF_NINE).gaps).toEqual(["video"]);
+    expect(describeReadiness(campaignReadiness({ ...audio, mediaUrl: null, transcript: null }, BANK_OF_NINE))).toContain("transcript");
+  });
+
+  it("does not ask a video for alt text or a transcript", () => {
+    expect(campaignReadiness(READY, BANK_OF_NINE).gaps).toEqual([]);
   });
 });

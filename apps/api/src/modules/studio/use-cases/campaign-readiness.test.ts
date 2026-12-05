@@ -104,10 +104,9 @@ describe("campaignReadiness (B6, B7: what review needs)", () => {
   });
 
   it("treats a blank title or a whitespace-only synopsis as missing", () => {
-    expect(campaignReadiness({ ...READY, title: "  ", synopsis: " \n" }, []).gaps).toEqual([
-      "title",
-      "synopsis",
-    ]);
+    expect(
+      campaignReadiness({ ...READY, title: "  ", synopsis: " \n" }, BANK_OF_NINE).gaps,
+    ).toEqual(["title", "synopsis"]);
   });
 
   it("asks for a budget that pays one viewer, when the saved one cannot", () => {
@@ -118,7 +117,7 @@ describe("campaignReadiness (B6, B7: what review needs)", () => {
     expect(campaignReadiness(short, BANK_OF_NINE).gaps).toEqual(["budget"]);
   });
 
-  it("counts an old-rule bank at the video's real length: 3x the questions it asks", () => {
+  it("flags an old-rule mirror to re-save its reward, and counts its bank at the video's length", () => {
     const ninety = {
       ...READY,
       durationSeconds: 90,
@@ -126,11 +125,13 @@ describe("campaignReadiness (B6, B7: what review needs)", () => {
       questionCount: 1,
     };
     expect(campaignReadiness(ninety, [question(), question()])).toMatchObject({
-      gaps: ["questions"],
+      gaps: ["reward", "questions"],
       questionsNeeded: 3,
       questionsHave: 2,
     });
-    expect(campaignReadiness(ninety, [question(), question(), question()]).gaps).toEqual([]);
+    expect(campaignReadiness(ninety, [question(), question(), question()]).gaps).toEqual([
+      "reward",
+    ]);
   });
 
   it("does not count a retired question, or one the PII screen refused", () => {

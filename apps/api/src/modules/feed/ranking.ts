@@ -3,6 +3,7 @@ import { ancestorsOf } from "@yourtal/contracts/interest/taxonomy";
 import type { Campaign } from "@yourtal/contracts/campaign";
 import type { Audience } from "@yourtal/contracts/audience/audience";
 import type { FeedItem, FeedWhyReason } from "@yourtal/contracts/feed";
+import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import { toPoints } from "@yourtal/contracts/money";
 import type { Region } from "@yourtal/contracts/region";
 import { districtTargetMatches } from "@yourtal/contracts/campaign/target-districts";
@@ -216,6 +217,7 @@ export function toFeedItem(
     posterUrl: campaign.posterUrl,
     posterVariants: campaign.posterVariants,
     teaserUrl: campaign.teaserUrl,
+    format: adFormatOf(campaign),
     durationSeconds: campaign.durationSeconds,
     // The funded base, not the campaign row's display number: the terms line must match the hold.
     rewardPoints: toPoints(candidate.rewardConfig.rewardPointsPerCompletion),

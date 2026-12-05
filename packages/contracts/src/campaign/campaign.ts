@@ -8,6 +8,7 @@ import { campaignVideoSourceSchema } from "./campaign-video-source";
 import { interestTagsSchema } from "../interest/interest-tags";
 import { CAMPAIGN_KINDS } from "./campaign-kind";
 import { posterVariantsSchema } from "./poster-variant";
+import { AD_FORMATS } from "./ad-format";
 
 // Re-exported here (rather than added to packages/contracts/package.json's
 // exports map, which 1.3.a is about to restructure into a wildcard) so B and
@@ -102,6 +103,21 @@ export const campaignSchema = z
     openViewing: z.boolean().default(false),
     /** Where the vertical teaser clip starts within the full video. */
     teaserStartSeconds: z.number().int().min(0).default(0),
+    /**
+     * What the creative is (docs/16 Y). Absent means `video`. For `image` and
+     * `audio`, `durationSeconds` is the minimum view time and the audio length,
+     * `hlsUrl` and `videoSource.manifestUrl` mirror `mediaUrl` and `teaserUrl`
+     * mirrors the poster so older readers still parse: they are never played as HLS.
+     */
+    format: z.enum(AD_FORMATS).optional(),
+    /** The image's display copy or the audio file; `null` or absent for video. */
+    mediaUrl: z.url().nullable().optional(),
+    /** An image's alt text (required before review). */
+    altText: z.string().max(250).nullable().optional(),
+    /** An audio clip's transcript (required before review). */
+    transcript: z.string().max(20_000).nullable().optional(),
+    imageWidth: z.number().int().positive().nullable().optional(),
+    imageHeight: z.number().int().positive().nullable().optional(),
   })
   .refine((campaign) => campaign.kind !== "quick" || campaign.durationSeconds <= 60, {
     message: "A quick campaign must be 60 seconds or shorter (docs/17 section 1.1)",

@@ -8,6 +8,11 @@
 export const AD_FORMATS = ["video", "image", "audio"] as const;
 export type AdFormat = (typeof AD_FORMATS)[number];
 
+/** A campaign or feed item with no `format` is a video (every row before ad formats). */
+export function adFormatOf(item: { readonly format?: AdFormat | undefined }): AdFormat {
+  return item.format ?? "video";
+}
+
 export const VIDEO_CONTENT_TYPES = ["video/mp4", "video/quicktime", "video/webm"] as const;
 export const IMAGE_CONTENT_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 /** `audio/x-m4a` and `audio/x-wav` are what some browsers send for .m4a and .wav. */

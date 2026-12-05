@@ -159,9 +159,9 @@ describe("the automated screen reads the whole creative (docs/16 Y)", () => {
     expect(creativeText({ ...READY, adFormat: "audio", transcript: "spoken words" })).toContain(
       "spoken words",
     );
-    expect(creativeText({ ...READY, adFormat: "video", altText: "ignored", transcript: "ignored" })).toBe(
-      "Two for one\nTwo coffees for one, all week.",
-    );
+    expect(
+      creativeText({ ...READY, adFormat: "video", altText: "ignored", transcript: "ignored" }),
+    ).toBe("Two for one\nTwo coffees for one, all week.");
   });
 
   it("blocks an image whose alt text is refused by the screen", async () => {
@@ -185,7 +185,9 @@ describe("the automated screen reads the whole creative (docs/16 Y)", () => {
           }),
       } as never,
     };
-    expect((await submitCampaign(blocking, "business-1", "campaign-1"))._unsafeUnwrapErr()).toMatchObject({
+    expect(
+      (await submitCampaign(blocking, "business-1", "campaign-1"))._unsafeUnwrapErr(),
+    ).toMatchObject({
       type: "creative_blocked",
     });
     expect(transitions).toEqual([]);

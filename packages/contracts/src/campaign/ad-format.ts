@@ -16,10 +16,7 @@ export type AdFormat = (typeof AD_FORMATS)[number];
 export const REPORT_FORMATS = ["video", "short", "image", "audio"] as const;
 export type ReportFormat = (typeof REPORT_FORMATS)[number];
 
-export function reportFormatOf(
-  format: AdFormat,
-  kind: "long_form" | "quick",
-): ReportFormat {
+export function reportFormatOf(format: AdFormat, kind: "long_form" | "quick"): ReportFormat {
   return format === "video" && kind === "quick" ? "short" : format;
 }
 
@@ -127,10 +124,7 @@ export function checkImageFacts(facts: { width: number; height: number }): AdFil
   const { width, height } = facts;
   if (!(width > 0 && height > 0)) return "not_image";
   if (Math.min(width, height) < IMAGE_LIMITS.minShortSidePx) return "image_too_small";
-  if (
-    Math.max(width, height) > IMAGE_LIMITS.maxSidePx ||
-    width * height > IMAGE_LIMITS.maxPixels
-  ) {
+  if (Math.max(width, height) > IMAGE_LIMITS.maxSidePx || width * height > IMAGE_LIMITS.maxPixels) {
     return "image_too_large";
   }
   return null;

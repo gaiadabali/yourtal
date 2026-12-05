@@ -310,12 +310,15 @@ describe("completion is decided by coverage, not by the client", () => {
     expect(methods.sort()).toStrictEqual(
       [
         "complete",
+        // Private helpers for per-question scoring and retries (docs/16 W); not routes.
+        "completedPerQuestion",
         "constructor",
         "decideEarningOutcome",
         "listActive",
         "loadOwnSession",
         "progress",
         "resume",
+        "retryFields",
         "start",
       ].sort(),
     );

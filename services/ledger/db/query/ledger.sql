@@ -293,6 +293,12 @@ FROM ledger.grant WHERE id = $1;
 SELECT id, user_id, action_type, points, campaign_id, region, created_at, unlock_at, idempotency_key
 FROM ledger.grant WHERE user_id = $1 AND action_type = $2 AND external_ref = $3;
 
+-- name: GetGrantByIdempotencyKey :one
+-- A top-up replayed under its key answers the first grant, whatever attempt it names.
+SELECT id, user_id, action_type, points, campaign_id, region, created_at, unlock_at
+FROM ledger.grant WHERE user_id = $1 AND idempotency_key = $2
+ORDER BY created_at LIMIT 1;
+
 -- name: ListUnlockedGrants :many
 -- 4.4.g: grants whose holdback has passed and that are not yet released,
 -- skipping users with a held escrow: their pending stays pending until then.

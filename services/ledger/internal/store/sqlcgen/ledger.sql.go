@@ -617,6 +617,45 @@ func (q *Queries) GetGrantByExternalRef(ctx context.Context, arg GetGrantByExter
 	return i, err
 }
 
+const getGrantByIdempotencyKey = `-- name: GetGrantByIdempotencyKey :one
+SELECT id, user_id, action_type, points, campaign_id, region, created_at, unlock_at
+FROM ledger.grant WHERE user_id = $1 AND idempotency_key = $2
+ORDER BY created_at LIMIT 1
+`
+
+type GetGrantByIdempotencyKeyParams struct {
+	UserID         string
+	IdempotencyKey *string
+}
+
+type GetGrantByIdempotencyKeyRow struct {
+	ID         string
+	UserID     string
+	ActionType string
+	Points     int64
+	CampaignID pgtype.UUID
+	Region     *string
+	CreatedAt  pgtype.Timestamptz
+	UnlockAt   pgtype.Timestamptz
+}
+
+// A top-up replayed under its key answers the first grant, whatever attempt it names.
+func (q *Queries) GetGrantByIdempotencyKey(ctx context.Context, arg GetGrantByIdempotencyKeyParams) (GetGrantByIdempotencyKeyRow, error) {
+	row := q.db.QueryRow(ctx, getGrantByIdempotencyKey, arg.UserID, arg.IdempotencyKey)
+	var i GetGrantByIdempotencyKeyRow
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.ActionType,
+		&i.Points,
+		&i.CampaignID,
+		&i.Region,
+		&i.CreatedAt,
+		&i.UnlockAt,
+	)
+	return i, err
+}
+
 const getHold = `-- name: GetHold :one
 SELECT id, allocation_id, points, state, expires_at FROM ledger.allocation_hold WHERE id = $1
 `

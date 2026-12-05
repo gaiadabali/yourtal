@@ -176,3 +176,43 @@ func TestAPerQuestionFirstGrantAttestsTheFrozenCount(t *testing.T) {
 		t.Errorf("3 asked against terms of 5: %v", err)
 	}
 }
+
+// A replay under the same key answers the first grant even when it names a
+// fresh attempt (the HTTP contract, as the fake ledger keeps it), and pays nothing more.
+func TestATopUpReplayedUnderItsKeyAnswersTheFirstGrant(t *testing.T) {
+	engine, _ := rewardEngine(t)
+	ctx := context.Background()
+	c := perQuestion(t, engine, 100, 0, 5)
+	user := freshUser()
+	session := c.firstGrant(t, engine, user, 20, 5, 1)
+
+	first, err := engine.GrantTopUp(ctx, c.retry(user, session, 5, 3))
+	if err != nil || first.Grant == nil || first.Points != 40 {
+		t.Fatalf("3/5: %+v, %v", first, err)
+	}
+	again := c.retry(user, session, 5, 3)
+	again.IdempotencyKey = "watch-topup:" + first.Grant.GrantID
+	if _, err := engine.GrantTopUp(ctx, again); err != nil {
+		t.Fatalf("a fresh key: %v", err)
+	}
+	replay := c.retry(user, session, 5, 3)
+	replay.IdempotencyKey = again.IdempotencyKey
+	got, err := engine.GrantTopUp(ctx, replay)
+	if err != nil || got.Grant != nil {
+		t.Fatalf("an attempt that does not improve under a key that paid nothing: %+v, %v", got, err)
+	}
+	keyed := c.retry(user, session, 5, 4)
+	paid, err := engine.GrantTopUp(ctx, keyed)
+	if err != nil || paid.Grant == nil || paid.Points != 20 {
+		t.Fatalf("4/5: %+v, %v", paid, err)
+	}
+	sameKey := c.retry(user, session, 5, 4)
+	sameKey.IdempotencyKey = keyed.IdempotencyKey
+	replayed, err := engine.GrantTopUp(ctx, sameKey)
+	if err != nil || replayed.Grant == nil || replayed.Grant.GrantID != paid.Grant.GrantID || replayed.Points != 20 {
+		t.Fatalf("a replay under the same key with a fresh attempt: %+v, %v", replayed, err)
+	}
+	if total := pending(t, engine, user); total != 80 {
+		t.Errorf("paid %d in all, want 80 (1/5 then best 4/5)", total)
+	}
+}

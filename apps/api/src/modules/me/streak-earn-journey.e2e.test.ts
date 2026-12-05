@@ -237,6 +237,7 @@ afterAll(async () => {
     await owner.execute(
       sql`DELETE FROM platform.ledger_fake_allocation WHERE id = ${allocationId}`,
     );
+    await owner.execute(sql`DELETE FROM watch.quiz_attempt WHERE campaign_id = ${campaignId}`);
     await owner.execute(sql`DELETE FROM watch.session WHERE campaign_id = ${campaignId}`);
     await owner.execute(sql`DELETE FROM campaign.terms_version WHERE campaign_id = ${campaignId}`);
     await owner.execute(sql`DELETE FROM campaign.video_source WHERE campaign_id = ${campaignId}`);

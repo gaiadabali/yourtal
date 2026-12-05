@@ -1,6 +1,10 @@
 import { sql } from "drizzle-orm";
 import { audienceSchema } from "@yourtal/contracts/audience/audience";
-import { reportFormatOf, type AdFormat, type ReportFormat } from "@yourtal/contracts/campaign/ad-format";
+import {
+  reportFormatOf,
+  type AdFormat,
+  type ReportFormat,
+} from "@yourtal/contracts/campaign/ad-format";
 import type { Audience } from "@yourtal/contracts/audience/audience";
 import type { BrandCampaignAggregates } from "../brand-roll-up";
 import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
@@ -27,7 +31,11 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
     businessId: string,
     campaignId: string,
   ): Promise<ReportedCampaign | null> {
-    const result = await this.db.execute<{ audience: string; ad_format: AdFormat; kind: string }>(sql`
+    const result = await this.db.execute<{
+      audience: string;
+      ad_format: AdFormat;
+      kind: string;
+    }>(sql`
       SELECT audience, ad_format, kind FROM campaign.campaigns
        WHERE id = ${campaignId} AND business_id = ${businessId}
     `);

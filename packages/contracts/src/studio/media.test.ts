@@ -11,7 +11,13 @@ const campaignId = "00000000-0000-4000-8000-000000000001";
 
 describe("media upload request", () => {
   it("accepts image and audio types as well as video", () => {
-    for (const contentType of ["video/mp4", "image/png", "image/webp", "audio/mpeg", "audio/x-m4a"]) {
+    for (const contentType of [
+      "video/mp4",
+      "image/png",
+      "image/webp",
+      "audio/mpeg",
+      "audio/x-m4a",
+    ]) {
       expect(
         initiateMediaUploadRequestSchema.safeParse({
           campaignId,
@@ -56,9 +62,21 @@ describe("media job and ready callback", () => {
       posterUrl: "https://media.test/posters/x.jpg",
       posterVariants: [],
     };
-    expect(mediaReadyCallbackRequestSchema.safeParse({ ...base, format: "image", width: 800, height: 600 }).success).toBe(true);
-    expect(mediaReadyCallbackRequestSchema.safeParse({ ...base, format: "audio", durationSeconds: 30 }).success).toBe(true);
-    expect(mediaReadyCallbackRequestSchema.safeParse({ ...base, format: "video" }).success).toBe(false);
+    expect(
+      mediaReadyCallbackRequestSchema.safeParse({
+        ...base,
+        format: "image",
+        width: 800,
+        height: 600,
+      }).success,
+    ).toBe(true);
+    expect(
+      mediaReadyCallbackRequestSchema.safeParse({ ...base, format: "audio", durationSeconds: 30 })
+        .success,
+    ).toBe(true);
+    expect(mediaReadyCallbackRequestSchema.safeParse({ ...base, format: "video" }).success).toBe(
+      false,
+    );
     expect(
       mediaReadyCallbackRequestSchema.safeParse({ status: "ready", durationSeconds: 5 }).success,
     ).toBe(false);

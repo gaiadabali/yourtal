@@ -37,7 +37,9 @@ describe("adFormatRefusal", () => {
       type: "invalid_ad_format",
       reason: "not_long_form",
     });
-    expect(adFormatRefusal({ ...base, format: "audio", durationSeconds: 30, openViewing: true })).toEqual({
+    expect(
+      adFormatRefusal({ ...base, format: "audio", durationSeconds: 30, openViewing: true }),
+    ).toEqual({
       type: "invalid_ad_format",
       reason: "open_viewing_video_only",
     });

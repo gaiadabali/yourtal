@@ -192,7 +192,9 @@ export interface CreativeBlockedError {
 /** The draft is missing something review needs (`campaignReadiness`); `missing` names each gap. */
 export interface CampaignNotReadyError {
   readonly type: "campaign_not_ready";
-  readonly missing: readonly ("title" | "synopsis" | "video" | "alt_text" | "transcript" | "reward" | "budget" | "questions")[];
+  readonly missing: readonly (
+    "title" | "synopsis" | "video" | "alt_text" | "transcript" | "reward" | "budget" | "questions"
+  )[];
   readonly message: string;
   readonly questionsNeeded: number;
   readonly questionsHave: number;

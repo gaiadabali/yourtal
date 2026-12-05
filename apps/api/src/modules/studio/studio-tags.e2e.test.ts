@@ -115,6 +115,8 @@ async function takeLive(cookie: string, businessId: string, campaignId: string) 
     headers: { cookie },
     payload: {
       allocationId,
+      // docs/16 W: the author picks how many questions are asked; 4 asked needs the bank of 12 (3x).
+      questionCount: 4,
       rewardPointsPerCompletion: 100,
       accuracyBonusPoints: 0,
       maxPointsForCampaign: 5_000,

@@ -24,7 +24,13 @@ describe("ad format by content type", () => {
   });
 
   it("refuses anything else, including look-alikes", () => {
-    for (const type of ["image/gif", "image/svg+xml", "audio/ogg", "application/pdf", "text/html"]) {
+    for (const type of [
+      "image/gif",
+      "image/svg+xml",
+      "audio/ogg",
+      "application/pdf",
+      "text/html",
+    ]) {
       expect(adFormatForContentType(type)).toBeNull();
       expect(checkUploadRequest(type, 1_000)).toBe("unsupported_type");
     }
@@ -98,6 +104,8 @@ describe("alt text and transcript", () => {
     );
     expect(accessibilityTextProblem("audio", "")).toBe("missing");
     expect(accessibilityTextProblem("audio", "Too short")).toBe("too_short");
-    expect(accessibilityTextProblem("audio", "Welcome to our cafe, where every cup is poured.")).toBeNull();
+    expect(
+      accessibilityTextProblem("audio", "Welcome to our cafe, where every cup is poured."),
+    ).toBeNull();
   });
 });

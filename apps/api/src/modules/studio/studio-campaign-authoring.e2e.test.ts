@@ -166,6 +166,8 @@ describe("7.3.e Check: studio campaign authoring, end to end", () => {
       headers: { cookie },
       payload: {
         allocationId,
+        // docs/16 W: the author picks how many questions are asked; 4 asked needs the bank of 12 (3x).
+        questionCount: 4,
         rewardPointsPerCompletion: 115,
         accuracyBonusPoints: 45,
         maxPointsForCampaign: 160,
@@ -186,6 +188,8 @@ describe("7.3.e Check: studio campaign authoring, end to end", () => {
       headers: { cookie },
       payload: {
         allocationId,
+        // docs/16 W: the author picks how many questions are asked; 4 asked needs the bank of 12 (3x).
+        questionCount: 4,
         rewardPointsPerCompletion: 136,
         accuracyBonusPoints: 45,
         maxPointsForCampaign: 181,
@@ -271,6 +275,8 @@ describe("7.3.e Check: studio campaign authoring, end to end", () => {
       headers: { cookie },
       payload: {
         allocationId,
+        // docs/16 W: the author picks how many questions are asked; 4 asked needs the bank of 12 (3x).
+        questionCount: 4,
         rewardPointsPerCompletion: 5,
         accuracyBonusPoints: 0,
         maxPointsForCampaign: 100,

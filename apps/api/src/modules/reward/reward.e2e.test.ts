@@ -135,7 +135,9 @@ describe("the reward basket", () => {
     const lockTaken = new Promise<void>((resolve) => (locked = resolve));
     // Stands in for a submit: holds the campaign row the way an UPDATE of its state would.
     const submit = db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT id FROM campaign.campaigns WHERE id = ${ctx.campaignId} FOR UPDATE`);
+      await tx.execute(
+        sql`SELECT id FROM campaign.campaigns WHERE id = ${ctx.campaignId} FOR UPDATE`,
+      );
       locked();
       await held;
     });

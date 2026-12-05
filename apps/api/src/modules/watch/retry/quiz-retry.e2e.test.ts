@@ -311,9 +311,7 @@ async function earningFor(userId: string) {
      WHERE user_id = ${userId} AND campaign_id = ${campaignId}
   `);
   const row = rows.rows[0];
-  return row === undefined
-    ? undefined
-    : { paid: Number(row.paid_points), best: row.best_correct };
+  return row === undefined ? undefined : { paid: Number(row.paid_points), best: row.best_correct };
 }
 
 async function topUpGrants(userId: string) {

@@ -25,13 +25,37 @@ describe("prepareStatic", () => {
   beforeAll(() => {
     dir = mkdtempSync(path.join(tmpdir(), "yt-static-job-"));
     ffmpeg(["-f", "lavfi", "-i", "testsrc=s=1600x900:d=1", "-frames:v", "1", file("wide.png")]);
-    ffmpeg(["-f", "lavfi", "-i", "testsrc=s=1080x1350:d=1", "-frames:v", "1", file("portrait.jpg")]);
+    ffmpeg([
+      "-f",
+      "lavfi",
+      "-i",
+      "testsrc=s=1080x1350:d=1",
+      "-frames:v",
+      "1",
+      file("portrait.jpg"),
+    ]);
     ffmpeg(["-f", "lavfi", "-i", "testsrc=s=1200x1200:d=1", "-frames:v", "1", file("square.png")]);
     ffmpeg(["-f", "lavfi", "-i", "testsrc=s=400x400:d=1", "-frames:v", "1", file("small.png")]);
     ffmpeg(["-f", "lavfi", "-i", "testsrc=s=800x800:d=1", "-t", "1", file("anim.gif")]);
     ffmpeg(["-f", "lavfi", "-i", "sine=frequency=440:duration=15", "-ar", "22050", file("ok.mp3")]);
-    ffmpeg(["-f", "lavfi", "-i", "sine=frequency=440:duration=4", "-ar", "8000", file("short.wav")]);
-    ffmpeg(["-f", "lavfi", "-i", "sine=frequency=440:duration=305", "-ar", "8000", file("long.wav")]);
+    ffmpeg([
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=440:duration=4",
+      "-ar",
+      "8000",
+      file("short.wav"),
+    ]);
+    ffmpeg([
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=440:duration=305",
+      "-ar",
+      "8000",
+      file("long.wav"),
+    ]);
     ffmpeg(["-f", "lavfi", "-i", "testsrc=s=320x240:d=12", "-an", file("silent.mp4")]);
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));

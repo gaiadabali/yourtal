@@ -308,16 +308,15 @@ export async function renderTeaser(input: TeaserInput): Promise<void> {
     input.width !== undefined && input.height !== undefined
       ? teaserFillsCanvas(input.width, input.height)
       : input.aspect === "9:16";
-  const filter =
-    fills
-      ? `scale=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)}:force_original_aspect_ratio=increase,` +
-        `crop=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)}`
-      : [
-          `[0:v]scale=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)}:force_original_aspect_ratio=decrease,setsar=1[fg]`,
-          `[0:v]scale=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)}:force_original_aspect_ratio=increase,` +
-            `crop=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)},gblur=sigma=20[bg]`,
-          `[bg][fg]overlay=(W-w)/2:(H-h)/2,format=yuv420p`,
-        ].join(";");
+  const filter = fills
+    ? `scale=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)}:force_original_aspect_ratio=increase,` +
+      `crop=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)}`
+    : [
+        `[0:v]scale=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)}:force_original_aspect_ratio=decrease,setsar=1[fg]`,
+        `[0:v]scale=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)}:force_original_aspect_ratio=increase,` +
+          `crop=${String(TEASER_WIDTH)}:${String(TEASER_HEIGHT)},gblur=sigma=20[bg]`,
+        `[bg][fg]overlay=(W-w)/2:(H-h)/2,format=yuv420p`,
+      ].join(";");
 
   await execFileAsync("ffmpeg", [
     "-hide_banner",

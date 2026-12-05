@@ -9,14 +9,7 @@ import type { BankQuestionRecord } from "../persistence/question-bank.repository
 
 /** What a draft still lacks before a moderator can review it. */
 export type SubmitGap =
-  | "title"
-  | "synopsis"
-  | "video"
-  | "alt_text"
-  | "transcript"
-  | "reward"
-  | "budget"
-  | "questions";
+  "title" | "synopsis" | "video" | "alt_text" | "transcript" | "reward" | "budget" | "questions";
 
 export interface CampaignReadiness {
   readonly gaps: readonly SubmitGap[];

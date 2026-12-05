@@ -22,6 +22,8 @@
       "register",
       "request_password_reset"
     ],
+    "me-AU": [],
+    "me-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -46,10 +48,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "me-AU": [],
-    "me-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -70,8 +72,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -100,6 +100,8 @@
       "register",
       "request_password_reset"
     ],
+    "me-AU": [],
+    "me-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -124,10 +126,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "me-AU": [],
-    "me-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -148,8 +150,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -206,44 +206,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [],
-    "billing-ID": [],
-    "business-AU": [
-      "create",
-      "list_own"
-    ],
-    "business-ID": [],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [
-      "browse",
-      "earn",
-      "resume_session",
-      "watch_open",
-      "watch_rewarded"
-    ],
-    "campaign_view-ID": [
-      "browse"
-    ],
-    "charity-AU": [
-      "apply",
-      "list_mine"
-    ],
-    "charity-ID": [
-      "list_mine"
-    ],
-    "platform_setting-AU": [],
-    "platform_setting-ID": [],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -292,8 +254,48 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [],
+    "billing-ID": [],
+    "business-AU": [
+      "create",
+      "list_own"
+    ],
+    "business-ID": [],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [
+      "browse",
+      "earn",
+      "resume_session",
+      "watch_open",
+      "watch_rewarded"
+    ],
+    "campaign_view-ID": [
+      "browse"
+    ],
+    "charity-AU": [
+      "apply",
+      "list_mine"
+    ],
+    "charity-ID": [
+      "list_mine"
+    ],
+    "platform_setting-AU": [],
+    "platform_setting-ID": [],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -330,8 +332,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -388,44 +388,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [],
-    "billing-ID": [],
-    "business-AU": [],
-    "business-ID": [
-      "create",
-      "list_own"
-    ],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [
-      "browse"
-    ],
-    "campaign_view-ID": [
-      "browse",
-      "earn",
-      "resume_session",
-      "watch_open",
-      "watch_rewarded"
-    ],
-    "charity-AU": [
-      "list_mine"
-    ],
-    "charity-ID": [
-      "apply",
-      "list_mine"
-    ],
-    "platform_setting-AU": [],
-    "platform_setting-ID": [],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -474,8 +436,48 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [],
+    "billing-ID": [],
+    "business-AU": [],
+    "business-ID": [
+      "create",
+      "list_own"
+    ],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [
+      "browse"
+    ],
+    "campaign_view-ID": [
+      "browse",
+      "earn",
+      "resume_session",
+      "watch_open",
+      "watch_rewarded"
+    ],
+    "charity-AU": [
+      "list_mine"
+    ],
+    "charity-ID": [
+      "apply",
+      "list_mine"
+    ],
+    "platform_setting-AU": [],
+    "platform_setting-ID": [],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -512,8 +514,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -569,6 +569,54 @@
       "update_profile",
       "view_profile",
       "view_sign_in_methods"
+    ],
+    "me-AU": [
+      "create_link_code",
+      "delete_account",
+      "export_data",
+      "remove_connected_app",
+      "unlink_app",
+      "update_consent",
+      "update_follows",
+      "update_interests",
+      "update_notifications",
+      "update_saves",
+      "update_settings",
+      "view_connected_apps",
+      "view_consents",
+      "view_continue_watching",
+      "view_follows",
+      "view_interests",
+      "view_linked_apps",
+      "view_notifications",
+      "view_saves",
+      "view_sessions",
+      "view_settings",
+      "view_streak"
+    ],
+    "me-ID": [
+      "create_link_code",
+      "delete_account",
+      "export_data",
+      "remove_connected_app",
+      "unlink_app",
+      "update_consent",
+      "update_follows",
+      "update_interests",
+      "update_notifications",
+      "update_saves",
+      "update_settings",
+      "view_connected_apps",
+      "view_consents",
+      "view_continue_watching",
+      "view_follows",
+      "view_interests",
+      "view_linked_apps",
+      "view_notifications",
+      "view_saves",
+      "view_sessions",
+      "view_settings",
+      "view_streak"
     ],
     "billing-AU": [
       "manage_payouts",
@@ -631,58 +679,18 @@
       "view_credential"
     ],
     "redemption-ID": [],
-    "me-AU": [
-      "create_link_code",
-      "delete_account",
-      "export_data",
-      "remove_connected_app",
-      "unlink_app",
-      "update_consent",
-      "update_follows",
-      "update_interests",
-      "update_notifications",
-      "update_saves",
-      "update_settings",
-      "view_connected_apps",
-      "view_consents",
-      "view_continue_watching",
-      "view_follows",
-      "view_interests",
-      "view_linked_apps",
-      "view_notifications",
-      "view_saves",
-      "view_sessions",
-      "view_settings",
-      "view_streak"
-    ],
-    "me-ID": [
-      "create_link_code",
-      "delete_account",
-      "export_data",
-      "remove_connected_app",
-      "unlink_app",
-      "update_consent",
-      "update_follows",
-      "update_interests",
-      "update_notifications",
-      "update_saves",
-      "update_settings",
-      "view_connected_apps",
-      "view_consents",
-      "view_continue_watching",
-      "view_follows",
-      "view_interests",
-      "view_linked_apps",
-      "view_notifications",
-      "view_saves",
-      "view_sessions",
-      "view_settings",
-      "view_streak"
-    ],
     "report-AU": [
       "view"
     ],
     "report-ID": [],
+    "campaign-AU": [
+      "create",
+      "edit",
+      "edit_questions",
+      "submit_for_review",
+      "view"
+    ],
+    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -735,14 +743,6 @@
       "view"
     ],
     "merchant_location-ID": [],
-    "campaign-AU": [
-      "create",
-      "edit",
-      "edit_questions",
-      "submit_for_review",
-      "view"
-    ],
-    "campaign-ID": [],
     "media_asset-AU": [
       "upload",
       "view"
@@ -801,6 +801,54 @@
       "update_profile",
       "view_profile",
       "view_sign_in_methods"
+    ],
+    "me-AU": [
+      "create_link_code",
+      "delete_account",
+      "export_data",
+      "remove_connected_app",
+      "unlink_app",
+      "update_consent",
+      "update_follows",
+      "update_interests",
+      "update_notifications",
+      "update_saves",
+      "update_settings",
+      "view_connected_apps",
+      "view_consents",
+      "view_continue_watching",
+      "view_follows",
+      "view_interests",
+      "view_linked_apps",
+      "view_notifications",
+      "view_saves",
+      "view_sessions",
+      "view_settings",
+      "view_streak"
+    ],
+    "me-ID": [
+      "create_link_code",
+      "delete_account",
+      "export_data",
+      "remove_connected_app",
+      "unlink_app",
+      "update_consent",
+      "update_follows",
+      "update_interests",
+      "update_notifications",
+      "update_saves",
+      "update_settings",
+      "view_connected_apps",
+      "view_consents",
+      "view_continue_watching",
+      "view_follows",
+      "view_interests",
+      "view_linked_apps",
+      "view_notifications",
+      "view_saves",
+      "view_sessions",
+      "view_settings",
+      "view_streak"
     ],
     "billing-AU": [],
     "billing-ID": [
@@ -863,56 +911,16 @@
       "rotate_credential",
       "view_credential"
     ],
-    "me-AU": [
-      "create_link_code",
-      "delete_account",
-      "export_data",
-      "remove_connected_app",
-      "unlink_app",
-      "update_consent",
-      "update_follows",
-      "update_interests",
-      "update_notifications",
-      "update_saves",
-      "update_settings",
-      "view_connected_apps",
-      "view_consents",
-      "view_continue_watching",
-      "view_follows",
-      "view_interests",
-      "view_linked_apps",
-      "view_notifications",
-      "view_saves",
-      "view_sessions",
-      "view_settings",
-      "view_streak"
-    ],
-    "me-ID": [
-      "create_link_code",
-      "delete_account",
-      "export_data",
-      "remove_connected_app",
-      "unlink_app",
-      "update_consent",
-      "update_follows",
-      "update_interests",
-      "update_notifications",
-      "update_saves",
-      "update_settings",
-      "view_connected_apps",
-      "view_consents",
-      "view_continue_watching",
-      "view_follows",
-      "view_interests",
-      "view_linked_apps",
-      "view_notifications",
-      "view_saves",
-      "view_sessions",
-      "view_settings",
-      "view_streak"
-    ],
     "report-AU": [],
     "report-ID": [
+      "view"
+    ],
+    "campaign-AU": [],
+    "campaign-ID": [
+      "create",
+      "edit",
+      "edit_questions",
+      "submit_for_review",
       "view"
     ],
     "spambank-AU": [
@@ -967,14 +975,6 @@
       "edit",
       "view"
     ],
-    "campaign-AU": [],
-    "campaign-ID": [
-      "create",
-      "edit",
-      "edit_questions",
-      "submit_for_review",
-      "view"
-    ],
     "media_asset-AU": [],
     "media_asset-ID": [
       "upload",
@@ -990,6 +990,8 @@
     "auction-ID": [],
     "session-AU": [],
     "session-ID": [],
+    "me-AU": [],
+    "me-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -1008,10 +1010,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "me-AU": [],
-    "me-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -1032,8 +1034,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -1046,6 +1046,8 @@
     "auction-ID": [],
     "session-AU": [],
     "session-ID": [],
+    "me-AU": [],
+    "me-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -1064,10 +1066,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "me-AU": [],
-    "me-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -1088,8 +1090,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -1130,28 +1130,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [],
-    "billing-ID": [],
-    "business-AU": [],
-    "business-ID": [],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [],
-    "campaign_view-ID": [],
-    "charity-AU": [],
-    "charity-ID": [],
-    "platform_setting-AU": [],
-    "platform_setting-ID": [],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -1200,10 +1178,38 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [],
+    "billing-ID": [],
+    "business-AU": [],
+    "business-ID": [],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [],
+    "campaign_view-ID": [],
+    "charity-AU": [],
+    "charity-ID": [],
+    "platform_setting-AU": [],
+    "platform_setting-ID": [],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
+      "view"
+    ],
+    "campaign-AU": [
+      "view"
+    ],
+    "campaign-ID": [
       "view"
     ],
     "spambank-AU": [
@@ -1256,12 +1262,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [
-      "view"
-    ],
-    "campaign-ID": [
-      "view"
-    ],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -1302,28 +1302,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [],
-    "billing-ID": [],
-    "business-AU": [],
-    "business-ID": [],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [],
-    "campaign_view-ID": [],
-    "charity-AU": [],
-    "charity-ID": [],
-    "platform_setting-AU": [],
-    "platform_setting-ID": [],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -1372,10 +1350,38 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [],
+    "billing-ID": [],
+    "business-AU": [],
+    "business-ID": [],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [],
+    "campaign_view-ID": [],
+    "charity-AU": [],
+    "charity-ID": [],
+    "platform_setting-AU": [],
+    "platform_setting-ID": [],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
+      "view"
+    ],
+    "campaign-AU": [
+      "view"
+    ],
+    "campaign-ID": [
       "view"
     ],
     "spambank-AU": [
@@ -1428,12 +1434,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [
-      "view"
-    ],
-    "campaign-ID": [
-      "view"
-    ],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -1474,28 +1474,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [],
-    "billing-ID": [],
-    "business-AU": [],
-    "business-ID": [],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [],
-    "campaign_view-ID": [],
-    "charity-AU": [],
-    "charity-ID": [],
-    "platform_setting-AU": [],
-    "platform_setting-ID": [],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -1544,8 +1522,36 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [],
+    "billing-ID": [],
+    "business-AU": [],
+    "business-ID": [],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [],
+    "campaign_view-ID": [],
+    "charity-AU": [],
+    "charity-ID": [],
+    "platform_setting-AU": [],
+    "platform_setting-ID": [],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [
+      "view"
+    ],
+    "campaign-ID": [
+      "view"
+    ],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1590,12 +1596,6 @@
     ],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [
-      "view"
-    ],
-    "campaign-ID": [
-      "view"
-    ],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [
@@ -1640,28 +1640,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [],
-    "billing-ID": [],
-    "business-AU": [],
-    "business-ID": [],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [],
-    "campaign_view-ID": [],
-    "charity-AU": [],
-    "charity-ID": [],
-    "platform_setting-AU": [],
-    "platform_setting-ID": [],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -1710,8 +1688,36 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [],
+    "billing-ID": [],
+    "business-AU": [],
+    "business-ID": [],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [],
+    "campaign_view-ID": [],
+    "charity-AU": [],
+    "charity-ID": [],
+    "platform_setting-AU": [],
+    "platform_setting-ID": [],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [
+      "view"
+    ],
+    "campaign-ID": [
+      "view"
+    ],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1756,12 +1762,6 @@
     ],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [
-      "view"
-    ],
-    "campaign-ID": [
-      "view"
-    ],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [
@@ -1806,28 +1806,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [],
-    "billing-ID": [],
-    "business-AU": [],
-    "business-ID": [],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [],
-    "campaign_view-ID": [],
-    "charity-AU": [],
-    "charity-ID": [],
-    "platform_setting-AU": [],
-    "platform_setting-ID": [],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -1876,12 +1854,36 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [],
+    "billing-ID": [],
+    "business-AU": [],
+    "business-ID": [],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [],
+    "campaign_view-ID": [],
+    "charity-AU": [],
+    "charity-ID": [],
+    "platform_setting-AU": [],
+    "platform_setting-ID": [],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1936,8 +1938,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -1978,28 +1978,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [],
-    "billing-ID": [],
-    "business-AU": [],
-    "business-ID": [],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [],
-    "campaign_view-ID": [],
-    "charity-AU": [],
-    "charity-ID": [],
-    "platform_setting-AU": [],
-    "platform_setting-ID": [],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -2048,12 +2026,36 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [],
+    "billing-ID": [],
+    "business-AU": [],
+    "business-ID": [],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [],
+    "campaign_view-ID": [],
+    "charity-AU": [],
+    "charity-ID": [],
+    "platform_setting-AU": [],
+    "platform_setting-ID": [],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2108,8 +2110,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -2150,52 +2150,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [
-      "resolve_dispute",
-      "view",
-      "view_statement",
-      "view_statement_queue"
-    ],
-    "billing-ID": [
-      "resolve_dispute",
-      "view",
-      "view_statement",
-      "view_statement_queue"
-    ],
-    "business-AU": [],
-    "business-ID": [],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [],
-    "campaign_view-ID": [],
-    "charity-AU": [
-      "review",
-      "view_console"
-    ],
-    "charity-ID": [
-      "review",
-      "view_console"
-    ],
-    "platform_setting-AU": [
-      "approve_setting",
-      "propose_setting",
-      "view_setting"
-    ],
-    "platform_setting-ID": [
-      "approve_setting",
-      "propose_setting",
-      "view_setting"
-    ],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -2244,12 +2198,60 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [
+      "resolve_dispute",
+      "view",
+      "view_statement",
+      "view_statement_queue"
+    ],
+    "billing-ID": [
+      "resolve_dispute",
+      "view",
+      "view_statement",
+      "view_statement_queue"
+    ],
+    "business-AU": [],
+    "business-ID": [],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [],
+    "campaign_view-ID": [],
+    "charity-AU": [
+      "review",
+      "view_console"
+    ],
+    "charity-ID": [
+      "review",
+      "view_console"
+    ],
+    "platform_setting-AU": [
+      "approve_setting",
+      "propose_setting",
+      "view_setting"
+    ],
+    "platform_setting-ID": [
+      "approve_setting",
+      "propose_setting",
+      "view_setting"
+    ],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2318,8 +2320,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -2360,52 +2360,6 @@
       "view_profile",
       "view_sign_in_methods"
     ],
-    "billing-AU": [
-      "resolve_dispute",
-      "view",
-      "view_statement",
-      "view_statement_queue"
-    ],
-    "billing-ID": [
-      "resolve_dispute",
-      "view",
-      "view_statement",
-      "view_statement_queue"
-    ],
-    "business-AU": [],
-    "business-ID": [],
-    "kyb_document-AU": [],
-    "kyb_document-ID": [],
-    "team_invitation-AU": [
-      "accept"
-    ],
-    "team_invitation-ID": [
-      "accept"
-    ],
-    "team-AU": [],
-    "team-ID": [],
-    "campaign_view-AU": [],
-    "campaign_view-ID": [],
-    "charity-AU": [
-      "review",
-      "view_console"
-    ],
-    "charity-ID": [
-      "review",
-      "view_console"
-    ],
-    "platform_setting-AU": [
-      "approve_setting",
-      "propose_setting",
-      "view_setting"
-    ],
-    "platform_setting-ID": [
-      "approve_setting",
-      "propose_setting",
-      "view_setting"
-    ],
-    "redemption-AU": [],
-    "redemption-ID": [],
     "me-AU": [
       "create_link_code",
       "delete_account",
@@ -2454,12 +2408,60 @@
       "view_settings",
       "view_streak"
     ],
+    "billing-AU": [
+      "resolve_dispute",
+      "view",
+      "view_statement",
+      "view_statement_queue"
+    ],
+    "billing-ID": [
+      "resolve_dispute",
+      "view",
+      "view_statement",
+      "view_statement_queue"
+    ],
+    "business-AU": [],
+    "business-ID": [],
+    "kyb_document-AU": [],
+    "kyb_document-ID": [],
+    "team_invitation-AU": [
+      "accept"
+    ],
+    "team_invitation-ID": [
+      "accept"
+    ],
+    "team-AU": [],
+    "team-ID": [],
+    "campaign_view-AU": [],
+    "campaign_view-ID": [],
+    "charity-AU": [
+      "review",
+      "view_console"
+    ],
+    "charity-ID": [
+      "review",
+      "view_console"
+    ],
+    "platform_setting-AU": [
+      "approve_setting",
+      "propose_setting",
+      "view_setting"
+    ],
+    "platform_setting-ID": [
+      "approve_setting",
+      "propose_setting",
+      "view_setting"
+    ],
+    "redemption-AU": [],
+    "redemption-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2528,8 +2530,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -2574,6 +2574,54 @@
       "view_profile",
       "view_sign_in_methods"
     ],
+    "me-AU": [
+      "create_link_code",
+      "delete_account",
+      "export_data",
+      "remove_connected_app",
+      "unlink_app",
+      "update_consent",
+      "update_follows",
+      "update_interests",
+      "update_notifications",
+      "update_saves",
+      "update_settings",
+      "view_connected_apps",
+      "view_consents",
+      "view_continue_watching",
+      "view_follows",
+      "view_interests",
+      "view_linked_apps",
+      "view_notifications",
+      "view_saves",
+      "view_sessions",
+      "view_settings",
+      "view_streak"
+    ],
+    "me-ID": [
+      "create_link_code",
+      "delete_account",
+      "export_data",
+      "remove_connected_app",
+      "unlink_app",
+      "update_consent",
+      "update_follows",
+      "update_interests",
+      "update_notifications",
+      "update_saves",
+      "update_settings",
+      "view_connected_apps",
+      "view_consents",
+      "view_continue_watching",
+      "view_follows",
+      "view_interests",
+      "view_linked_apps",
+      "view_notifications",
+      "view_saves",
+      "view_sessions",
+      "view_settings",
+      "view_streak"
+    ],
     "billing-AU": [
       "resolve_dispute",
       "view_statement_queue"
@@ -2630,60 +2678,14 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "me-AU": [
-      "create_link_code",
-      "delete_account",
-      "export_data",
-      "remove_connected_app",
-      "unlink_app",
-      "update_consent",
-      "update_follows",
-      "update_interests",
-      "update_notifications",
-      "update_saves",
-      "update_settings",
-      "view_connected_apps",
-      "view_consents",
-      "view_continue_watching",
-      "view_follows",
-      "view_interests",
-      "view_linked_apps",
-      "view_notifications",
-      "view_saves",
-      "view_sessions",
-      "view_settings",
-      "view_streak"
-    ],
-    "me-ID": [
-      "create_link_code",
-      "delete_account",
-      "export_data",
-      "remove_connected_app",
-      "unlink_app",
-      "update_consent",
-      "update_follows",
-      "update_interests",
-      "update_notifications",
-      "update_saves",
-      "update_settings",
-      "view_connected_apps",
-      "view_consents",
-      "view_continue_watching",
-      "view_follows",
-      "view_interests",
-      "view_linked_apps",
-      "view_notifications",
-      "view_saves",
-      "view_sessions",
-      "view_settings",
-      "view_streak"
-    ],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2734,8 +2736,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -2780,6 +2780,54 @@
       "view_profile",
       "view_sign_in_methods"
     ],
+    "me-AU": [
+      "create_link_code",
+      "delete_account",
+      "export_data",
+      "remove_connected_app",
+      "unlink_app",
+      "update_consent",
+      "update_follows",
+      "update_interests",
+      "update_notifications",
+      "update_saves",
+      "update_settings",
+      "view_connected_apps",
+      "view_consents",
+      "view_continue_watching",
+      "view_follows",
+      "view_interests",
+      "view_linked_apps",
+      "view_notifications",
+      "view_saves",
+      "view_sessions",
+      "view_settings",
+      "view_streak"
+    ],
+    "me-ID": [
+      "create_link_code",
+      "delete_account",
+      "export_data",
+      "remove_connected_app",
+      "unlink_app",
+      "update_consent",
+      "update_follows",
+      "update_interests",
+      "update_notifications",
+      "update_saves",
+      "update_settings",
+      "view_connected_apps",
+      "view_consents",
+      "view_continue_watching",
+      "view_follows",
+      "view_interests",
+      "view_linked_apps",
+      "view_notifications",
+      "view_saves",
+      "view_sessions",
+      "view_settings",
+      "view_streak"
+    ],
     "billing-AU": [
       "resolve_dispute",
       "view_statement_queue"
@@ -2836,60 +2884,14 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "me-AU": [
-      "create_link_code",
-      "delete_account",
-      "export_data",
-      "remove_connected_app",
-      "unlink_app",
-      "update_consent",
-      "update_follows",
-      "update_interests",
-      "update_notifications",
-      "update_saves",
-      "update_settings",
-      "view_connected_apps",
-      "view_consents",
-      "view_continue_watching",
-      "view_follows",
-      "view_interests",
-      "view_linked_apps",
-      "view_notifications",
-      "view_saves",
-      "view_sessions",
-      "view_settings",
-      "view_streak"
-    ],
-    "me-ID": [
-      "create_link_code",
-      "delete_account",
-      "export_data",
-      "remove_connected_app",
-      "unlink_app",
-      "update_consent",
-      "update_follows",
-      "update_interests",
-      "update_notifications",
-      "update_saves",
-      "update_settings",
-      "view_connected_apps",
-      "view_consents",
-      "view_continue_watching",
-      "view_follows",
-      "view_interests",
-      "view_linked_apps",
-      "view_notifications",
-      "view_saves",
-      "view_sessions",
-      "view_settings",
-      "view_streak"
-    ],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2940,8 +2942,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -2954,6 +2954,8 @@
     "auction-ID": [],
     "session-AU": [],
     "session-ID": [],
+    "me-AU": [],
+    "me-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -2980,10 +2982,10 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "me-AU": [],
-    "me-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -3004,8 +3006,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],
@@ -3018,6 +3018,8 @@
     "auction-ID": [],
     "session-AU": [],
     "session-ID": [],
+    "me-AU": [],
+    "me-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -3044,10 +3046,10 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "me-AU": [],
-    "me-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -3068,8 +3070,6 @@
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
     "merchant_location-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "media_asset-AU": [],
     "media_asset-ID": [],
     "moderation_item-AU": [],

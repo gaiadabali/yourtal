@@ -226,7 +226,7 @@ describe("retry-aware report numbers", () => {
       INSERT INTO campaign.question_position_stat
         (campaign_id, position, reached, attempted, correct, timed_out, latency_ms_sum)
       VALUES (${campaignId}, 0, 20, 20, 15, 0, 80000),
-             (${campaignId}, 1, 20, 14, 9, 6, 70000),
+             (${campaignId}, 1, 18, 14, 9, 4, 70000),
              (${campaignId}, 2, 4, 4, 2, 0, 8000)
     `);
 
@@ -247,8 +247,9 @@ describe("retry-aware report numbers", () => {
     expect(body.bestAttemptAccuracy).toBe(1);
     expect(body.attemptsPerPerson).toBe(1.5);
     expect(body.retriedShare).toBe(0.5);
-    // Position 2 is under the floor, so the next-smallest (position 1's answers) goes too.
-    expect(body.questionFunnel.map((row) => row.reached)).toStrictEqual([20, 20, null]);
+    // Position 2 is under the floor, so the next-smallest row (position 1) goes too: the
+    // contract's complementary rule, as quiz-metrics.test.ts pins it.
+    expect(body.questionFunnel.map((row) => row.reached)).toStrictEqual([20, null, null]);
     expect(body.questionFunnel.map((row) => row.attempted)).toStrictEqual([20, null, null]);
     // No person-level field anywhere in the payload.
     expect(JSON.stringify(body)).not.toMatch(/user_?id/i);
@@ -308,7 +309,9 @@ describe("GET /api/:tenantId/studio/reports/brand", () => {
     expect(body.campaigns).toBe(1);
     expect(body.participants).toBe(12);
     expect(body.firstAttemptAccuracy).toBeCloseTo(0.8);
-    expect(Object.keys(body).some((key) => /user|person/i.test(key))).toBe(false);
+    // No person-level field; attemptsPerPerson is an average over the roll-up, not a person.
+    const keys = Object.keys(body).filter((key) => key !== "attemptsPerPerson");
+    expect(keys.some((key) => /user|person/i.test(key))).toBe(false);
   });
 
   it("is suppressed when nothing clears its floor", async () => {

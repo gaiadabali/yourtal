@@ -53,7 +53,8 @@ export class CampaignDraftController {
       {
         businessId: tenantId,
         kind: body.kind,
-        adFormat: body.format,
+        // The DTO defaults it; a caller without the global Zod pipe (the e2e apps) sends none.
+        adFormat: body.format ?? "video",
         title: body.title,
         synopsis: body.synopsis,
         durationSeconds: body.durationSeconds,

@@ -34,7 +34,9 @@ describe("static media judgement (no ffmpeg)", () => {
 
   it("refuses a GIF, a video and a file with audio, whatever type the upload claimed", () => {
     const gif = parseStaticProbe(
-      JSON.stringify({ streams: [{ codec_type: "video", codec_name: "gif", width: 800, height: 800 }] }),
+      JSON.stringify({
+        streams: [{ codec_type: "video", codec_name: "gif", width: 800, height: 800 }],
+      }),
     );
     expect(judgeImageProbe(gif)).toEqual({ ok: false, problem: "not_image" });
     const withAudio = parseStaticProbe(
@@ -88,14 +90,26 @@ describe("static media rendering (real ffmpeg)", () => {
   let dir = "";
   beforeAll(() => {
     dir = mkdtempSync(path.join(tmpdir(), "yt-static-"));
-    ffmpeg(["-f", "lavfi", "-i", "testsrc=s=3000x2000:d=1", "-frames:v", "1", path.join(dir, "big.png")]);
+    ffmpeg([
+      "-f",
+      "lavfi",
+      "-i",
+      "testsrc=s=3000x2000:d=1",
+      "-frames:v",
+      "1",
+      path.join(dir, "big.png"),
+    ]);
     ffmpeg(["-f", "lavfi", "-i", "sine=frequency=440:duration=12", path.join(dir, "tone.wav")]);
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
   it("probes, shrinks an image to at most 2048 px and re-reads it as an accepted picture", async () => {
     const source = path.join(dir, "big.png");
-    expect(judgeImageProbe(await probeStatic(source))).toEqual({ ok: true, width: 3000, height: 2000 });
+    expect(judgeImageProbe(await probeStatic(source))).toEqual({
+      ok: true,
+      width: 3000,
+      height: 2000,
+    });
     const out = path.join(dir, "display.webp");
     await renderImageDisplay(source, out);
     const verdict = judgeImageProbe(await probeStatic(out));
@@ -114,6 +128,10 @@ describe("static media rendering (real ffmpeg)", () => {
     expect(statSync(out).size).toBeLessThan(statSync(source).size);
     const poster = path.join(dir, "poster.png");
     await renderAudioPoster(source, poster);
-    expect(judgeImageProbe(await probeStatic(poster))).toEqual({ ok: true, width: 1280, height: 720 });
+    expect(judgeImageProbe(await probeStatic(poster))).toEqual({
+      ok: true,
+      width: 1280,
+      height: 720,
+    });
   });
 });

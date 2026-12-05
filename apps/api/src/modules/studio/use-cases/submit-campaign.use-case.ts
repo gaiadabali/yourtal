@@ -126,15 +126,14 @@ function screenCreative(
     if (draft === null) {
       return errAsync<undefined, SubmitCampaignError>({ type: "campaign_not_found", campaignId });
     }
-    return ResultAsync.fromSafePromise(
-      deps.moderation.classify(creativeText(draft)),
-    ).andThen((verdict) =>
-      verdict.isOk() && verdict.value.outcome === "block"
-        ? errAsync<undefined, SubmitCampaignError>({
-            type: "creative_blocked",
-            category: verdict.value.category,
-          })
-        : okAsync<undefined, SubmitCampaignError>(undefined),
+    return ResultAsync.fromSafePromise(deps.moderation.classify(creativeText(draft))).andThen(
+      (verdict) =>
+        verdict.isOk() && verdict.value.outcome === "block"
+          ? errAsync<undefined, SubmitCampaignError>({
+              type: "creative_blocked",
+              category: verdict.value.category,
+            })
+          : okAsync<undefined, SubmitCampaignError>(undefined),
     );
   });
 }

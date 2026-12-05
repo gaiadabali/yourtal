@@ -108,6 +108,9 @@ func (e *Engine) GrantTopUp(ctx context.Context, req TopUpRequest) (TopUpResult,
 	if prior, found, err := e.topUpReplay(ctx, req, earning); found || err != nil {
 		return prior, err
 	}
+	if prior, found, err := e.topUpKeyReplay(ctx, req, earning); found || err != nil {
+		return prior, err
+	}
 	delta := QuestionShare(earning.MaxPoints, int(earning.QuestionCount), a.Correct) - earning.PaidPoints
 	if delta <= 0 {
 		return unchanged(earning), nil
@@ -169,6 +172,32 @@ func (e *Engine) topUpReplay(
 	}
 	if prior.IdempotencyKey == nil || *prior.IdempotencyKey != req.IdempotencyKey {
 		return TopUpResult{}, true, fmt.Errorf("%w: %s/%s", ErrAlreadyGranted, ActionWatchScoreTopUp, req.Attempt.AttemptID)
+	}
+	result := unchanged(earning)
+	result.Grant = &GrantResult{GrantID: prior.ID, Points: prior.Points, Region: e.region,
+		GrantedAt: prior.CreatedAt.Time, UnlockAt: prior.UnlockAt.Time}
+	result.Points = prior.Points
+	return result, true, nil
+}
+
+// topUpKeyReplay answers a top-up already paid under this idempotency key, even
+// when the replay names a fresh attempt: the same key always gets the first
+// answer (as the fake ledger does), and a key used for another grant conflicts.
+func (e *Engine) topUpKeyReplay(
+	ctx context.Context, req TopUpRequest, earning sqlcgen.GetCampaignEarningRow,
+) (TopUpResult, bool, error) {
+	prior, err := sqlcgen.New(e.pool).GetGrantByIdempotencyKey(ctx, sqlcgen.GetGrantByIdempotencyKeyParams{
+		UserID: req.UserID, IdempotencyKey: &req.IdempotencyKey,
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return TopUpResult{}, false, nil
+	}
+	if err != nil {
+		return TopUpResult{}, false, fmt.Errorf("reading an earlier top-up by key: %w", err)
+	}
+	if prior.ActionType != string(ActionWatchScoreTopUp) || prior.CampaignID != optionalUUID(req.CampaignID) {
+		return TopUpResult{}, true, fmt.Errorf("%w: %s was used for another grant",
+			ledger.ErrIdempotencyConflict, req.IdempotencyKey)
 	}
 	result := unchanged(earning)
 	result.Grant = &GrantResult{GrantID: prior.ID, Points: prior.Points, Region: e.region,

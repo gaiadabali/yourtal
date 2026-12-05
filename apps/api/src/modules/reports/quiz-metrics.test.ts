@@ -100,7 +100,11 @@ describe("rollUpBrand", () => {
   it("leaves out a campaign under its own floor, teen needing 20", () => {
     const report = rollUpBrand(
       [
-        { audience: "all_ages", format: "video", aggregates: agg({ people: 12, retriedPeople: 0, attempts: 12 }) },
+        {
+          audience: "all_ages",
+          format: "video",
+          aggregates: agg({ people: 12, retriedPeople: 0, attempts: 12 }),
+        },
         { audience: "teen", format: "video", aggregates: agg({ people: 19 }) },
       ],
       true,
@@ -112,7 +116,10 @@ describe("rollUpBrand", () => {
 
   it("is suppressed with the teen floor when nothing qualifies and the business has a teen campaign", () => {
     expect(
-      rollUpBrand([{ audience: "all_ages", format: "video", aggregates: agg({ people: 4 }) }], true),
+      rollUpBrand(
+        [{ audience: "all_ages", format: "video", aggregates: agg({ people: 4 }) }],
+        true,
+      ),
     ).toStrictEqual({
       suppressed: true,
       floor: 20,

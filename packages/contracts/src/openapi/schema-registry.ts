@@ -78,6 +78,7 @@ import { BROWSE_CONTRACT_COMPONENTS } from "./schema-registry-browse";
 import { BOOST_CONTRACT_COMPONENTS } from "./schema-registry-boost";
 import { CHARITY_CONTRACT_COMPONENTS } from "./schema-registry-charity";
 import { REPORT_CONTRACT_COMPONENTS } from "./schema-registry-report";
+import { QUIZ_RETRY_CONTRACT_COMPONENTS } from "./schema-registry-quiz-retry";
 import { STUDIO_CONTRACT_COMPONENTS } from "./schema-registry-studio";
 import { WALLET_GIFT_CONTRACT_COMPONENTS } from "./schema-registry-wallet-gift";
 import { AUCTION_CONTRACT_COMPONENTS } from "./schema-registry-auction";
@@ -311,6 +312,7 @@ export const CONTRACT_COMPONENTS: readonly ContractComponent[] = [
       "A long-form campaign must have at least one chapter.",
       "A quick campaign must have no chapters.",
       "An accuracy bonus requires at least one question to score accuracy against.",
+      "Scoring per question needs 3 to 10 questions.",
       "A long_form campaign must have at least one chapter; a quick campaign has none.",
       "The first chapter must start at second 0.",
       "Chapter start times must be strictly increasing.",
@@ -590,6 +592,7 @@ export const CONTRACT_COMPONENTS: readonly ContractComponent[] = [
   // --- devices, counter, studio developers: see schema-registry-devices.ts (TASKS.md 8.1-8.3). ---
   ...DEVICE_CONTRACT_COMPONENTS,
   ...REPORT_CONTRACT_COMPONENTS,
+  ...QUIZ_RETRY_CONTRACT_COMPONENTS,
 
   // --- studio media pipeline: see schema-registry-studio.ts (TASKS.md 7.2).
   ...STUDIO_CONTRACT_COMPONENTS,

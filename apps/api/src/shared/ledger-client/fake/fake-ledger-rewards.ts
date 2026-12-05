@@ -20,6 +20,7 @@ import { LedgerNotFoundError } from "../ledger-not-found";
 import { availablePoints } from "./fake-ledger-balance";
 import { campaignBudgetRefusal } from "./fake-ledger-campaign-budget";
 import { earnCapRefusal } from "./fake-ledger-earn-caps";
+import { openRunningTotal, perQuestionFirstGrant } from "./fake-ledger-topups";
 import {
   DEFAULT_FAKE_LEDGER_OPTIONS,
   drawReceipt,
@@ -134,9 +135,17 @@ export function grantReward(
         ? await receiptFundedCampaign(tx, request.campaignId)
         : null;
       if (receiptFunded !== null) return err(receiptFunded);
-      return insertGrant(tx, "campaign", request.campaignId, request, (executor) =>
+      // per_question terms (owner decision 2026-12-04): the asked count must
+      // be the frozen count, and the grant opens the running total retries top up.
+      const perQuestion = await perQuestionFirstGrant(tx, request);
+      if (perQuestion.isErr()) return err(perQuestion.error);
+      const granted = await insertGrant(tx, "campaign", request.campaignId, request, (executor) =>
         admitCampaignGrant(executor, request),
       );
+      if (granted.isOk() && perQuestion.value !== null) {
+        await openRunningTotal(tx, request, perQuestion.value);
+      }
+      return granted;
     }),
   );
 }

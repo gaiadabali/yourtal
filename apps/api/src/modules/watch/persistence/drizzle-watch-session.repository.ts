@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, ne } from "drizzle-orm";
 import type { CoverageInterval } from "@yourtal/contracts/watch/coverage";
 import type { ReportRefusal } from "@yourtal/contracts/watch/progress-report";
 import { judgeProgressReport } from "@yourtal/contracts/watch/progress-report";
 import type { WatchSession, WatchSessionState } from "@yourtal/contracts/watch/session";
 import { watchSessionSchema } from "@yourtal/contracts/watch/session";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
+import type { RecordedCoverage } from "../retry/rewatch";
 import { watchCoverage, watchSessions } from "./schema/watch.table";
 
 export interface StartOrResumeInput {
@@ -55,6 +56,8 @@ export interface WatchSessionRepository {
   /** The viewer's unfinished sessions, most recently watched first (Continue watching, 11.4.c). */
   listActiveForUser(userId: string, limit: number): Promise<WatchSession[]>;
   coverageFor(sessionId: string): Promise<CoverageInterval[]>;
+  /** Every span with when it was recorded: a rewatch is told apart from the first watch by time. */
+  coverageRowsFor(sessionId: string): Promise<RecordedCoverage[]>;
   /**
    * Judges and (if accepted) records one progress report, under a
    * per-session row lock — the whole of EW-01's fix in one place: the lock
@@ -78,6 +81,19 @@ export interface WatchSessionRepository {
    * honest attempt.
    */
   hasBeenGranted(userId: string, campaignId: string): Promise<boolean>;
+  /**
+   * A rewatch of a completed, granted session (the retry rewatch gate):
+   * the same judgement as `recordProgress`, but against only the spans
+   * recorded since `since` and the time elapsed since then, so it can
+   * neither reuse the first watch nor claim more than real time allows.
+   */
+  recordRewatchProgress(
+    sessionId: string,
+    report: { fromSeconds: number; toSeconds: number },
+    durationSeconds: number,
+    since: Date,
+    now: Date,
+  ): Promise<ProgressOutcome>;
   /**
    * Transitions `active` -> `completed`. Returns whether THIS call is the
    * one that matched — the idempotency of the reward (EW-10): two
@@ -306,6 +322,61 @@ export class DrizzleWatchSessionRepository implements WatchSessionRepository {
       .where(eq(watchCoverage.sessionId, sessionId))
       .orderBy(asc(watchCoverage.fromSecond));
     return rows;
+  }
+
+  async coverageRowsFor(sessionId: string): Promise<RecordedCoverage[]> {
+    return this.db
+      .select({
+        fromSecond: watchCoverage.fromSecond,
+        toSecond: watchCoverage.toSecond,
+        recordedAt: watchCoverage.recordedAt,
+      })
+      .from(watchCoverage)
+      .where(eq(watchCoverage.sessionId, sessionId))
+      .orderBy(asc(watchCoverage.recordedAt));
+  }
+
+  async recordRewatchProgress(
+    sessionId: string,
+    report: { fromSeconds: number; toSeconds: number },
+    durationSeconds: number,
+    since: Date,
+    now: Date,
+  ): Promise<ProgressOutcome> {
+    return this.db.transaction(async (tx) => {
+      const rows = await tx
+        .select()
+        .from(watchSessions)
+        .where(eq(watchSessions.id, sessionId))
+        .for("update")
+        .limit(1);
+      const session = rows[0];
+      if (session === undefined) return { kind: "missing" };
+      if (session.state !== "completed" || !session.granted) {
+        return { kind: "not_active", state: session.state as WatchSessionState };
+      }
+      const existingCoverage = await tx
+        .select({ fromSecond: watchCoverage.fromSecond, toSecond: watchCoverage.toSecond })
+        .from(watchCoverage)
+        .where(and(eq(watchCoverage.sessionId, sessionId), gt(watchCoverage.recordedAt, since)));
+      const verdict = judgeProgressReport(
+        { sessionId, ...report, reportedAt: now.toISOString() },
+        {
+          startedAtMs: since.getTime(),
+          nowServerMs: now.getTime(),
+          durationSeconds,
+          existingCoverage,
+        },
+      );
+      if (!verdict.accepted) return { kind: "refused", reason: verdict.reason };
+      await tx.insert(watchCoverage).values({
+        sessionId,
+        fromSecond: verdict.interval.fromSecond,
+        toSecond: verdict.interval.toSecond,
+        recordedAt: now,
+      });
+      return { kind: "accepted", coverage: [...existingCoverage, verdict.interval] };
+    });
   }
 
   async recordProgress(

@@ -13,7 +13,6 @@ import {
 import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 import { toPresentedQuestion } from "@yourtal/contracts/question/presented-question";
-import { questionsAskedFor } from "@yourtal/contracts/question/question-bank";
 import {
   CHECKPOINT_ANSWER_TIMER_MS,
   CHECKPOINT_TOKEN_TTL_MS,
@@ -77,18 +76,12 @@ export class CheckpointController {
       throw new BadRequestException("A checkpoint index is a whole number from zero.");
     }
 
-    const { session, durationSeconds, campaignId } = await this.loadActiveOwnSession(
-      request,
-      sessionId,
-    );
-    const schedule = this.checkpoints.schedule(
-      sessionId,
-      durationSeconds,
-      // 5.2.a: ONE count everywhere. `campaign.questionCount` is a
-      // per-campaign authoring field; the schedule always uses F10's
-      // formula over the session's own frozen duration (EW-20).
-      questionsAskedFor(durationSeconds),
-    );
+    const { session, terms, campaignId } = await this.loadActiveOwnSession(request, sessionId);
+    // ONE count everywhere: the frozen terms' (questionsOwedFor: the author's
+    // 3-10 for per_question, F10's formula for grandfathered terms). An end
+    // quiz puts every question at the last second, so the coverage gate
+    // below answers 409 until the whole video has been watched.
+    const { schedule } = this.checkpoints.plan(sessionId, terms);
     if (checkpointIndex >= schedule.length) {
       throw new NotFoundException("No such checkpoint in this session.");
     }
@@ -136,7 +129,7 @@ export class CheckpointController {
       throw new NotFoundException("No question is available for this checkpoint.");
     }
 
-    const issued = await this.checkpoints.issue(sessionId, checkpointIndex, Date.now());
+    const issued = await this.checkpoints.issue(sessionId, checkpointIndex, Date.now(), campaignId);
     return {
       question: toPresentedQuestion(question),
       token: issued.token,
@@ -166,7 +159,7 @@ export class CheckpointController {
       throw new BadRequestException("An answer needs its checkpoint token.");
     }
 
-    const { durationSeconds, campaignId } = await this.loadActiveOwnSession(request, sessionId);
+    const { terms, campaignId } = await this.loadActiveOwnSession(request, sessionId);
     const nowMs = Date.now();
     const redeemed = await this.checkpoints.redeem({
       token: parsed.data.token,
@@ -180,11 +173,7 @@ export class CheckpointController {
       );
     }
 
-    const schedule = this.checkpoints.schedule(
-      sessionId,
-      durationSeconds,
-      questionsAskedFor(durationSeconds),
-    );
+    const { schedule } = this.checkpoints.plan(sessionId, terms);
     const askableBank = await this.bank.askableBank(campaignId);
     const question = this.checkpoints.pickQuestion(
       askableBank,
@@ -207,6 +196,7 @@ export class CheckpointController {
       // "Timeout = answered wrong, never voids" — the SERVER's own clock,
       // never anything the client reports.
       timedOut: latencyMs > CHECKPOINT_ANSWER_TIMER_MS,
+      position: checkpointIndex,
     });
 
     return { answered: true, wasCorrect };
@@ -235,7 +225,7 @@ export class CheckpointController {
     if (terms === null) {
       throw new NotFoundException("This session's terms version no longer exists.");
     }
-    return { session, durationSeconds: terms.durationSeconds, campaignId: session.campaignId };
+    return { session, terms, campaignId: session.campaignId };
   }
 }
 

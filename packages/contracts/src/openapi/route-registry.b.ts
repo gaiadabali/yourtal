@@ -201,8 +201,27 @@ const startWatchSessionResponseSchema: Record<string, unknown> = {
     alreadyEarned: { type: "boolean" },
     manifestUrl: { type: "string" },
     identityCheck: inlineSchema(identityCheckSchema),
+    questionsExpected: {
+      type: "integer",
+      minimum: 0,
+      description:
+        "How many questions this session owes: the frozen terms' count (3-10 for per_question; F10's duration formula for older terms).",
+    },
+    questionPlacement: {
+      type: "string",
+      enum: ["in_content", "end_quiz"],
+      description:
+        "in_content: checkpoints during the video. end_quiz: every question once the video is fully watched (per_question content under 3 minutes).",
+    },
   },
-  required: ["session", "durationSeconds", "alreadyEarned", "manifestUrl"],
+  required: [
+    "session",
+    "durationSeconds",
+    "alreadyEarned",
+    "manifestUrl",
+    "questionsExpected",
+    "questionPlacement",
+  ],
   additionalProperties: false,
 };
 
@@ -215,6 +234,13 @@ const coverageIntervalSchema: Record<string, unknown> = {
   },
   required: ["fromSecond", "toSecond"],
   additionalProperties: false,
+};
+
+const PLACEMENT_PROPERTY: Record<string, unknown> = {
+  type: "string",
+  enum: ["in_content", "end_quiz"],
+  description:
+    "in_content: checkpoints during the video. end_quiz: every question once the video is fully watched (per_question content under 3 minutes).",
 };
 
 const resumeSessionResponseSchema: Record<string, unknown> = {
@@ -240,6 +266,7 @@ const resumeSessionResponseSchema: Record<string, unknown> = {
       minimum: 0,
       description: "How many checkpoint questions this session has answered so far.",
     },
+    questionPlacement: PLACEMENT_PROPERTY,
   },
   required: [
     "session",
@@ -250,6 +277,7 @@ const resumeSessionResponseSchema: Record<string, unknown> = {
     "gaps",
     "questionsExpected",
     "questionsAnswered",
+    "questionPlacement",
   ],
   additionalProperties: false,
 };
@@ -298,6 +326,22 @@ const completeSessionResponseSchema: Record<string, unknown> = {
     reason: { type: "string" },
     missing: inlineSchema(identityCheckSchema.shape.missing),
     deliveryCoverage: { type: "string", enum: ["matches", "gap_detected", "unknown"] },
+    firstAttempt: {
+      type: "object",
+      description:
+        "per_question terms only: the first attempt's score, which the first grant paid its share of.",
+      properties: {
+        asked: { type: "integer", minimum: 0 },
+        correct: { type: "integer", minimum: 0 },
+      },
+      required: ["asked", "correct"],
+      additionalProperties: false,
+    },
+    retry: {
+      ...ref("QuizRetryStatus"),
+      description:
+        "per_question terms only: where retries stand. Completing an already paid per_question session again answers this refreshed (never a second grant), which is how a rewatch is claimed.",
+    },
   },
   required: ["completed", "granted", "pendingPoints"],
   additionalProperties: false,

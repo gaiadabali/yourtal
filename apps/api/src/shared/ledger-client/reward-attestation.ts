@@ -1,5 +1,8 @@
 import { createHmac } from "node:crypto";
-import type { RewardAttestation } from "@yourtal/contracts/ledger-internal/rewards";
+import type {
+  RewardAttestation,
+  TopUpAttestation,
+} from "@yourtal/contracts/ledger-internal/rewards";
 
 /**
  * TASKS.md 4.4.c: apps/api's signature on one completed reward session. The
@@ -44,6 +47,47 @@ export function signRewardAttestation(
     completedAt,
     asked: completion.asked,
     correct: completion.correct,
+    signature: createHmac("sha256", secret).update(canonical).digest("hex"),
+  };
+}
+
+/** One scored retry, as services/ledger's `attest.Attempt` reads it. */
+export interface TopUpAttempt {
+  readonly attemptId: string;
+  readonly sessionId: string;
+  readonly userId: string;
+  readonly campaignId: string;
+  readonly termsVersion: number;
+  readonly submittedAt: Date;
+  readonly asked: number;
+  readonly correct: number;
+}
+
+/**
+ * apps/api's signature on one scored retry (owner decision 2026-12-04). The
+ * same key as a completion, but its own `v2-topup` prefix, so neither can be
+ * replayed as the other (`services/ledger/internal/attest/topup.go`).
+ */
+export function signTopUpAttestation(secret: string, attempt: TopUpAttempt): TopUpAttestation {
+  const submittedAt = attestationTime(attempt.submittedAt);
+  const canonical = [
+    "v2-topup",
+    attempt.attemptId,
+    attempt.sessionId,
+    attempt.userId,
+    attempt.campaignId,
+    String(attempt.termsVersion),
+    submittedAt,
+    String(attempt.asked),
+    String(attempt.correct),
+  ].join("\n");
+  return {
+    attemptId: attempt.attemptId,
+    sessionId: attempt.sessionId,
+    termsVersion: attempt.termsVersion,
+    submittedAt,
+    asked: attempt.asked,
+    correct: attempt.correct,
     signature: createHmac("sha256", secret).update(canonical).digest("hex"),
   };
 }

@@ -6,6 +6,7 @@ import { DrizzleUserProfileRepository } from "../../modules/identity/persistence
 import { testDb } from "../testing/test-db";
 import { withAgeBandEnrichment } from "./age-band-ledger-client";
 import { FakeLedgerClient } from "./fake-ledger-client";
+import { signTopUpAttestation } from "./reward-attestation";
 
 /**
  * 12.1.c: `withAgeBandEnrichment` is the ONE place a grant's `ageBand` is
@@ -71,6 +72,39 @@ describe("withAgeBandEnrichment (12.1.c)", () => {
     });
     expect(result.isErr()).toBe(true);
     expect(result._unsafeUnwrapErr().code).toBe("region_mismatch");
+  });
+
+  it("grantTopUp is enriched too: no profile refuses before the inner client is asked", async () => {
+    const asked: unknown[] = [];
+    const inner = new FakeLedgerClient(db);
+    const spy = Object.create(inner) as FakeLedgerClient;
+    spy.grantTopUp = (request) => {
+      asked.push(request);
+      return inner.grantTopUp(request);
+    };
+    const client = withAgeBandEnrichment(spy, db);
+    const ghost = randomUUID();
+
+    const result = await client.grantTopUp({
+      campaignId: randomUUID(),
+      userId: ghost,
+      region: "AU",
+      trustTier: 3,
+      idempotencyKey: `watch-topup:${randomUUID()}`,
+      ageBand: "adult", // a caller's claim is ignored, never trusted
+      attestation: signTopUpAttestation("test-only-reward-attestation-secret-32", {
+        attemptId: randomUUID(),
+        sessionId: randomUUID(),
+        userId: ghost,
+        campaignId: randomUUID(),
+        termsVersion: 1,
+        submittedAt: new Date(),
+        asked: 5,
+        correct: 5,
+      }),
+    });
+    expect(result._unsafeUnwrapErr().code).toBe("region_mismatch");
+    expect(asked).toEqual([]);
   });
 
   it("a teen crossing AU's real 250-point teen daily cap is refused; the identical sequence succeeds for an adult", async () => {

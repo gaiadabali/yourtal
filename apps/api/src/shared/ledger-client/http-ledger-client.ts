@@ -33,6 +33,8 @@ import type {
   Grant,
   GrantActionRequest,
   GrantRewardRequest,
+  GrantTopUpRequest,
+  TopUp,
 } from "@yourtal/contracts/ledger-internal/rewards";
 import type {
   AdvanceHoldbackRequest,
@@ -259,6 +261,10 @@ export class HttpLedgerClient implements LedgerInternalClient {
 
   grantAction(request: GrantActionRequest): ResultAsync<Grant, LedgerError> {
     return this.post("/v1/actions/grants", request);
+  }
+
+  grantTopUp(request: GrantTopUpRequest): ResultAsync<TopUp, LedgerError> {
+    return this.post("/v1/rewards/topups", request);
   }
 
   burnForVoucher(request: BurnForVoucherRequest): ResultAsync<Burn, LedgerError> {

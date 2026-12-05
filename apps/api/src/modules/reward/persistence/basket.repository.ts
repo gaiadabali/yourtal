@@ -40,8 +40,12 @@ export interface BasketReplacement {
 
 export interface BasketRepository {
   find(campaignId: string): Promise<StoredBasket | null>;
-  /** Replaces the cash terms and every line in one transaction. Paid and issued counters are kept. */
-  replace(input: BasketReplacement): Promise<StoredBasket>;
+  /**
+   * Replaces the cash terms and every line in one transaction, only while the campaign is
+   * still a draft: its row is locked and its state read in that same transaction, so a submit
+   * cannot slip in between the check and the write. Paid and issued counters are kept.
+   */
+  replace(input: BasketReplacement): Promise<StoredBasket | "campaign_not_draft">;
 }
 
 export const BASKET_REPOSITORY = Symbol("BASKET_REPOSITORY");

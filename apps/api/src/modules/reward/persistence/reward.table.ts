@@ -1,7 +1,7 @@
 import { bigint, boolean, integer, pgSchema, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /**
- * Drizzle's view of `20261205090000_reward_basket_wallet.sql` (docs/16 X).
+ * Drizzle's view of `20261205100000_reward_basket_wallet.sql` (docs/16 X).
  * The migration is the source of truth; this file reads it.
  */
 export const rewardPgSchema = pgSchema("reward");

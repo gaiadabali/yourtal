@@ -26,6 +26,7 @@ describe("prepareStatic", () => {
     dir = mkdtempSync(path.join(tmpdir(), "yt-static-job-"));
     ffmpeg(["-f", "lavfi", "-i", "testsrc=s=1600x900:d=1", "-frames:v", "1", file("wide.png")]);
     ffmpeg(["-f", "lavfi", "-i", "testsrc=s=1080x1350:d=1", "-frames:v", "1", file("portrait.jpg")]);
+    ffmpeg(["-f", "lavfi", "-i", "testsrc=s=1200x1200:d=1", "-frames:v", "1", file("square.png")]);
     ffmpeg(["-f", "lavfi", "-i", "testsrc=s=400x400:d=1", "-frames:v", "1", file("small.png")]);
     ffmpeg(["-f", "lavfi", "-i", "testsrc=s=800x800:d=1", "-t", "1", file("anim.gif")]);
     ffmpeg(["-f", "lavfi", "-i", "sine=frequency=440:duration=15", "-ar", "22050", file("ok.mp3")]);
@@ -42,6 +43,8 @@ describe("prepareStatic", () => {
     expect(wide.mediaBytes).toBeGreaterThan(0);
     const portrait = await prepareStatic("image", file("portrait.jpg"), out("portrait"));
     expect(portrait).toMatchObject({ width: 1080, height: 1350, posterAspect: "9:16" });
+    const square = await prepareStatic("image", file("square.png"), out("square"));
+    expect(square).toMatchObject({ width: 1200, height: 1200, posterAspect: "1:1" });
   });
 
   it("refuses a small picture and a GIF with a message the author can act on", async () => {

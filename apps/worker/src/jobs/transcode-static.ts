@@ -27,6 +27,7 @@ import {
   putMediaOutput,
   putPosterLadder,
 } from "@yourtal/media/studio-media";
+import { classifyAspect, type VideoAspect } from "@yourtal/media/video-shape";
 
 /** A refusal the author can act on: its text is safe to show (unlike an ffmpeg failure, which carries a command line). */
 export class StaticFileRefusal extends Error {
@@ -40,7 +41,7 @@ export interface PreparedStatic {
   readonly mediaPath: string;
   readonly mediaBytes: number;
   readonly posters: RenderedPoster[];
-  readonly posterAspect: "16:9" | "9:16";
+  readonly posterAspect: VideoAspect;
   readonly width?: number;
   readonly height?: number;
   readonly durationSeconds?: number;
@@ -70,7 +71,8 @@ export async function prepareStatic(
       mediaPath,
       mediaBytes: statSync(mediaPath).size,
       posters,
-      posterAspect: verdict.width >= verdict.height ? "16:9" : "9:16",
+      // Same buckets as video, so a square image is stored and drawn as 1:1.
+      posterAspect: classifyAspect(verdict.width, verdict.height),
       width: verdict.width,
       height: verdict.height,
     };

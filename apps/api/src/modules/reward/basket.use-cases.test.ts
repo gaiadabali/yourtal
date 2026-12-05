@@ -116,6 +116,19 @@ describe("setBasket", () => {
     expect(store.saved[0]?.region).toBe("AU");
   });
 
+  it("refuses when the campaign was submitted between the draft check and the locked write", async () => {
+    const store: BasketRepository = {
+      find: () => Promise.resolve(null),
+      replace: () => Promise.resolve("campaign_not_draft"),
+    };
+    const result = await setBasket(
+      { drafts: drafts(), baskets: store, cashSimEnabled: true },
+      TARGET,
+      BODY,
+    );
+    expect(result._unsafeUnwrapErr()).toEqual({ code: "campaign_not_draft" });
+  });
+
   it("refuses cash when the simulation is off, and stores nothing", async () => {
     const store = baskets();
     const result = await setBasket(

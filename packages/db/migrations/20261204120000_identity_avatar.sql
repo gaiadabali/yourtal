@@ -7,7 +7,8 @@
 --
 -- `name_key` is the name lower-cased without spaces and is unique across both
 -- regions, so no two members ever share a name. A deleted account's row goes
--- (the avatar DSAR domain), which frees its name.
+-- (the avatar DSAR domain), but its name is retired for ever, never freed
+-- (identity.avatar_retired_name, 20261205110000).
 --
 -- Regenerations: at most 3 in a rolling 24 hours, counted from
 -- `regen_window_started_at`; the app enforces it and the CHECK backs it.

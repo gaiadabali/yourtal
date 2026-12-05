@@ -9,6 +9,7 @@ import { rewardBasketSchema } from "@yourtal/contracts/reward/reward-basket";
 import { walletHoldingsSchema } from "@yourtal/contracts/reward/wallet-holdings";
 import { AppModule } from "../../app.module";
 import { createAppDb } from "../../shared/persistence/drizzle-client";
+import { DrizzleBasketRepository } from "./persistence/drizzle-basket.repository";
 import { sessionFor } from "../../shared/testing/session-for";
 import { seedBusinessMembership } from "../../shared/testing/seed-business-membership";
 
@@ -122,6 +123,34 @@ describe("the reward basket", () => {
     });
     expect(put.statusCode).toBe(409);
     expect(put.json()).toMatchObject({ code: "cash_sim_disabled" });
+  });
+
+  it("writes under the campaign row's lock, so a submit cannot land between check and write", async () => {
+    const ctx = await draft();
+    const repo = new DrizzleBasketRepository(db);
+    let written = false;
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let locked!: () => void;
+    const lockTaken = new Promise<void>((resolve) => (locked = resolve));
+    // Stands in for a submit: holds the campaign row the way an UPDATE of its state would.
+    const submit = db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT id FROM campaign.campaigns WHERE id = ${ctx.campaignId} FOR UPDATE`);
+      locked();
+      await held;
+    });
+    await lockTaken;
+    const replacing = repo
+      .replace({ campaignId: ctx.campaignId, region: "AU", cash: null, lines: [] })
+      .then((result) => {
+        written = true;
+        return result;
+      });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(written).toBe(false);
+    release();
+    await submit;
+    expect(await replacing).toMatchObject({ campaignId: ctx.campaignId, lines: [] });
   });
 
   it("is another business's campaign: not found", async () => {

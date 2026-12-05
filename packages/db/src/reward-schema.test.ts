@@ -4,7 +4,7 @@ import pg from "pg";
 import { APP_URL, OWNER_URL } from "./database-urls";
 
 /**
- * docs/16 X, migration 20261205090000_reward_basket_wallet.sql: the basket's
+ * docs/16 X, migration 20261205100000_reward_basket_wallet.sql: the basket's
  * money rules, the append-only simulated cash ledger, the region wall and the
  * DSAR erase, against real Postgres as the app role. Borrows one seeded
  * campaign for the basket's foreign key and removes its basket afterwards.

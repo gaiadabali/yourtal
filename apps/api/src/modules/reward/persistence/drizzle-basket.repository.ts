@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { isCurrency } from "@yourtal/contracts/money/currency";
 import { basketLineKindSchema } from "@yourtal/contracts/reward/reward-instrument";
 import { regionSchema } from "@yourtal/contracts/region";
@@ -29,7 +29,7 @@ export class DrizzleBasketRepository implements BasketRepository {
     return toDomain(pool, lines);
   }
 
-  async replace(input: BasketReplacement): Promise<StoredBasket> {
+  async replace(input: BasketReplacement): Promise<StoredBasket | "campaign_not_draft"> {
     const cash = {
       cashCurrency: input.cash?.currency ?? null,
       cashDepositMinor: input.cash?.depositMinor ?? 0,
@@ -37,7 +37,12 @@ export class DrizzleBasketRepository implements BasketRepository {
       cashThresholdCorrect: input.cash?.thresholdCorrect ?? null,
       updatedAt: new Date(),
     };
-    await this.db.transaction(async (tx) => {
+    const written = await this.db.transaction(async (tx) => {
+      // The campaign row stays locked until commit, so a submit waits for this write.
+      const state = await tx.execute<{ lifecycle_state: string }>(
+        sql`SELECT lifecycle_state FROM campaign.campaigns WHERE id = ${input.campaignId} FOR UPDATE`,
+      );
+      if (state.rows[0]?.lifecycle_state !== "draft") return false;
       // Paid and refunded counters are not in `set`: a replacement never rewrites them.
       await tx
         .insert(campaignBaskets)
@@ -61,7 +66,9 @@ export class DrizzleBasketRepository implements BasketRepository {
           })),
         );
       }
+      return true;
     });
+    if (!written) return "campaign_not_draft";
     const stored = await this.find(input.campaignId);
     if (stored === null) throw new Error("reward.campaign_basket row missing after replace");
     return stored;

@@ -83,5 +83,7 @@ export async function setBasket(
     cash: body.cash,
     lines: body.lines,
   });
+  // Submitted between the read above and the locked write: refused, nothing written.
+  if (stored === "campaign_not_draft") return err({ code: "campaign_not_draft" });
   return ok(toBasketView(target.campaignId, draft.region, stored, deps.cashSimEnabled));
 }

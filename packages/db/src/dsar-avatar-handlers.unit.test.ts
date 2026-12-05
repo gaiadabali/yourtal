@@ -13,9 +13,9 @@ function fakePool(row: Record<string, string | null> | undefined) {
       if (sql.trim().startsWith("SELECT")) {
         return Promise.resolve({ rows: current === undefined ? [] : [current] });
       }
-      const rowCount = current === undefined ? 0 : 1;
+      const deleted = current === undefined ? 0 : 1;
       current = undefined;
-      return Promise.resolve({ rows: [], rowCount });
+      return Promise.resolve({ rows: [{ deleted }] });
     }),
   };
   return { pool: pool as unknown as pg.Pool, statements };
@@ -38,18 +38,18 @@ describe("contactsOf", () => {
 });
 
 describe("eraseAvatar", () => {
-  it("releases every contact before it deletes the row", async () => {
+  it("releases every contact before it deletes the row and retires the name", async () => {
     const { pool, statements } = fakePool(WITH_CONTACTS);
     const released: AvatarContactToRelease[] = [];
     const release = vi.fn((contact: AvatarContactToRelease) => {
-      expect(statements).not.toContain("DELETE");
+      expect(statements).not.toContain("WITH");
       released.push(contact);
       return Promise.resolve();
     });
 
     await expect(eraseAvatar(pool, release)("user-1")).resolves.toBe(3);
     expect(released.map((contact) => contact.kind)).toEqual(["phone", "po_box"]);
-    expect(statements).toEqual(["SELECT", "DELETE"]);
+    expect(statements).toEqual(["SELECT", "WITH"]);
   });
 
   it("keeps the row when a release fails, so the deletion can be retried", async () => {

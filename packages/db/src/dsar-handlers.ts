@@ -357,7 +357,7 @@ export function postgresHandlers(
     // Spambank (BUILD.md 4.11): the mailbox row goes `erasing` and its name is retired; the worker
     // destroys the mail account.
     spambank: eraseSpambank(pool),
-    // The avatar: contacts released at their provider, then the row goes and the name is freed.
+    // The avatar: contacts released at their provider, then the row goes and its name is retired.
     avatar: eraseAvatar(pool, options.releaseAvatarContact),
     // 1.20: me.*, account-security tokens, org memberships and watch sessions.
     ...meHandlers(pool),

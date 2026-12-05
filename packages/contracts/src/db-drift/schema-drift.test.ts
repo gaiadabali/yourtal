@@ -796,6 +796,8 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "god/TASKS.md 9.1: mirrored by @yourtal/consent's godConsentRecordSchema (god-group-notice.ts), a different package's contract for the same reason identity.consent_record's is.",
   "identity.god_group_consent_status":
     "god/TASKS.md 9.1: the trigger-kept current row of identity.god_group_consent, read back as the same godConsentRecordSchema (decided_at as recordedAt); consent_id is internal bookkeeping.",
+  "identity.avatar_retired_name":
+    "Avatar identity (owner 2026-12-05): names ever given out, so none is reused. Server-internal; never returned.",
   "identity.avatar":
     "Avatar identity: GET /api/avatar/me returns a derived avatarSchema (the email comes from spambank.mailbox, each contact as a state), never the row; the provider references and regeneration window are server-internal.",
   "me.interest":

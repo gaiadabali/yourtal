@@ -117,7 +117,7 @@ const DOMAINS: readonly DataDomain[] = [
   {
     id: "avatar",
     holds:
-      "The member's avatar: its generated name, and the phone number and P.O. Box issued to it. The contacts are released at the provider that issued them and the name is freed",
+      "The member's avatar: its generated name, and the phone number and P.O. Box issued to it. The contacts are released at the provider that issued them; the name is retired for ever (only the name is kept, with no link to the person)",
     service: "avatar",
     owner: "ops",
     onDeletion: "erase",

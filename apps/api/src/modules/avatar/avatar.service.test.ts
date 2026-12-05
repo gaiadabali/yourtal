@@ -174,11 +174,25 @@ describe("AvatarService.regenerate", () => {
     if (again.ok) expect(again.avatar.regenerations.remaining).toBe(2);
   });
 
-  it("frees the old name for someone else", async () => {
+  it("retires the old name for ever: nobody can be given it again", async () => {
     const { service, store } = setup();
     const old = (await service.ensure(ADULT)).name;
     await service.regenerate(ADULT);
-    expect(await store.insert("next-member", "AU", old)).not.toBe("name_taken");
+    expect(await store.insert("next-member", "AU", old)).toBe("name_taken");
+  });
+
+  it("never issues a retired name to a new member", async () => {
+    const store = new MemoryAvatarStore();
+    const firstDraw = generateAvatarName({ random: () => 0 });
+    store.retired.add(firstDraw.toLowerCase().replaceAll(" ", ""));
+    const draws = [0, 0, 1, 1];
+    let at = 0;
+    const service = new AvatarService({
+      store,
+      provider: OFF_PROVIDER,
+      random: (max) => (draws[at++] ?? 2) % max,
+    });
+    expect((await service.ensure(ADULT)).name).not.toBe(firstDraw);
   });
 
   it("keeps issued contacts across a name change", async () => {

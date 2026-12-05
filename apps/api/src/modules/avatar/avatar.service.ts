@@ -112,7 +112,7 @@ export class AvatarService {
     return this.present(person, await this.ensure(person));
   }
 
-  /** Another generated name, at most three times in 24 hours. The old name is freed. */
+  /** Another generated name, at most three times in 24 hours. The old name is retired for ever. */
   async regenerate(person: AvatarPerson): Promise<RegenerateOutcome> {
     for (let round = 0; round < 3; round += 1) {
       const record = await this.ensure(person);

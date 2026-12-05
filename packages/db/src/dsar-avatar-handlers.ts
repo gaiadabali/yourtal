@@ -32,7 +32,7 @@ export function contactsOf(row: AvatarRow): AvatarContactToRelease[] {
 
 /**
  * The `avatar` DSAR domain: the avatar leaves with the account. Its phone number and P.O. Box are
- * released at the provider first, then the row is deleted, which frees the name. A release that
+ * released at the provider first, then the row is deleted and its name retired for ever. A release that
  * fails throws, so the row (and the provider's references) stays for the retry. Without a releaser
  * a row that holds contacts cannot be erased: deleting it would orphan them at the provider.
  * Idempotent: a second run finds no row.
@@ -50,7 +50,14 @@ export function eraseAvatar(pool: pg.Pool, release?: AvatarContactReleaser): Dom
       throw new Error("avatar: contacts were issued but no provider is configured to release them");
     }
     for (const contact of contacts) await release?.(contact);
-    const deleted = await pool.query(`DELETE FROM identity.avatar WHERE user_id = $1`, [subjectId]);
-    return contacts.length + (deleted.rowCount ?? 0);
+    // One statement: the row goes and its name is retired for ever, or neither happens.
+    const { rows } = await pool.query<{ deleted: number }>(
+      `WITH gone AS (DELETE FROM identity.avatar WHERE user_id = $1 RETURNING name_key),
+            retired AS (INSERT INTO identity.avatar_retired_name (name_key)
+                          SELECT name_key FROM gone ON CONFLICT DO NOTHING)
+       SELECT count(*)::int AS deleted FROM gone`,
+      [subjectId],
+    );
+    return contacts.length + (rows[0]?.deleted ?? 0);
   };
 }

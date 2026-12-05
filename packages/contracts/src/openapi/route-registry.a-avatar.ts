@@ -23,7 +23,7 @@ export const AVATAR_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     tags: ["avatar"],
     pathParams: [],
     successStatus: 200,
-    successDescription: "The avatar with its new name. The old name is freed.",
+    successDescription: "The avatar with its new name. The old name is retired for ever.",
     successSchema: inlineSchema(avatarSchema),
     errors: [
       FORBIDDEN,

@@ -7,7 +7,7 @@ import type { AvatarContactToRelease } from "./dsar-avatar-handlers";
 
 /**
  * `identity.avatar` and the `avatar` DSAR domain against real Postgres, as the app role: the
- * table's constraints, and a deletion that releases contacts and frees the name.
+ * table's constraints, and a deletion that releases contacts and retires the name for ever.
  */
 const { Pool } = pg;
 const RUN = Date.now().toString(36);
@@ -47,6 +47,7 @@ beforeAll(() => {
 
 afterAll(async () => {
   await owner.query(`DELETE FROM identity.avatar WHERE user_id = ANY($1)`, [users]);
+  await owner.query(`DELETE FROM identity.avatar_retired_name WHERE name_key LIKE 'zzqq%'`);
   await app.end();
   await owner.end();
 });
@@ -90,7 +91,7 @@ describe("the avatar DSAR domain", () => {
     });
   });
 
-  it("releases the phone and P.O. Box at the provider, then deletes the row and frees the name", async () => {
+  it("releases the phone and P.O. Box at the provider, then deletes the row and retires the name", async () => {
     const userId = await avatar(3, {
       phone: "+61491570111",
       phone_ref: "sim-phone-1",
@@ -110,13 +111,18 @@ describe("the avatar DSAR domain", () => {
     expect(released.map((contact) => contact.providerRef)).toEqual(["sim-phone-1", "sim-pobox-1"]);
     const left = await app.query(`SELECT 1 FROM identity.avatar WHERE user_id = $1`, [userId]);
     expect(left.rowCount).toBe(0);
-    // The name is free again.
-    const reused = `avatar-${RUN}-reuse`;
-    users.push(reused);
-    await app.query(
-      `INSERT INTO identity.avatar (user_id, region, name, name_key) VALUES ($1, 'AU', $2, lower(replace($2, ' ', '')))`,
-      [reused, nameFor(3)],
+    // The name is retired: nobody can take it again.
+    await expect(
+      app.query(
+        `INSERT INTO identity.avatar (user_id, region, name, name_key) VALUES ($1, 'AU', $2, lower(replace($2, ' ', '')))`,
+        [`avatar-${RUN}-reuse`, nameFor(3)],
+      ),
+    ).rejects.toMatchObject({ code: "23505" });
+    const retired = await app.query(
+      `SELECT 1 FROM identity.avatar_retired_name WHERE name_key = lower(replace($1, ' ', ''))`,
+      [nameFor(3)],
     );
+    expect(retired.rowCount).toBe(1);
     expect(await handler(userId)).toBe(0);
   });
 });

@@ -1,4 +1,4 @@
-h1:diN7Jfv33KtMNAH5RUoaLcQOJ3mH0KlZFzapBapJ4v0=
+h1:3rqa1SNGcFZStYA1E0GEkHsprtveYWbz03lmvKLx3wA=
 20260919000001_platform_idempotency.sql h1:a6DOQb78gFNpsPfOSotJz00xW9E/KvU68wz+YFExR/4=
 20260919000002_ledger.sql h1:fzkehY+GATt6eTrratr1+A70mvf1Fxo96TQ0BUQOVD4=
 20260919000003_business.sql h1:j3D1BFG1EciQm2kgCpy4bkHOPywRG1Dih4oG7ASBpKQ=
@@ -156,3 +156,4 @@ h1:diN7Jfv33KtMNAH5RUoaLcQOJ3mH0KlZFzapBapJ4v0=
 20261128130000_god_group_consent.sql h1:orxCk/hTK1n+igzmJQ3QtkSw7fP4yI3wZ9FZ4SgQI0s=
 20261128140000_snapapps_voucher_rename.sql h1:NXwODmof6wqg7o4ec49NyBKYYYJq5jlwpDzRM5lHCv0=
 20261204120000_identity_avatar.sql h1:3JgQKkeVuqW0TL+U+ESJpfQrPFeDLrS/ajup/0JppPo=
+20261205090000_identity_avatar_retired_name.sql h1:LndJWX+jgN/pkgCO71z9tO5XeK1N1j7bUR6iIPqPwcE=

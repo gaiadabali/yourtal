@@ -27,11 +27,11 @@ export interface IssuedContacts {
 
 export interface AvatarStore {
   find(userId: string): Promise<AvatarRecord | null>;
-  /** `name_taken` when another member holds the name; an existing row is returned as is. */
+  /** `name_taken` when another member holds the name or it is retired; an existing row is returned as is. */
   insert(userId: string, region: AvatarRegion, name: string): Promise<AvatarRecord | "name_taken">;
   /**
    * Renames only if the window is still `expected` (a concurrent regeneration answers `stale`),
-   * and only to a free name (`name_taken`).
+   * and only to a name nobody holds and nobody ever held (`name_taken`). The old name is retired.
    */
   rename(
     userId: string,
@@ -90,13 +90,19 @@ export class PgAvatarStore implements AvatarStore {
     region: AvatarRegion,
     name: string,
   ): Promise<AvatarRecord | "name_taken"> {
-    const { rows } = await this.pool.query<Row>(
-      `INSERT INTO identity.avatar (user_id, region, name, name_key) VALUES ($1, $2, $3, $4)
-       ON CONFLICT DO NOTHING RETURNING ${COLUMNS}`,
-      [userId, region, name, avatarNameKey(name)],
-    );
-    if (rows[0] !== undefined) return toRecord(rows[0]);
-    return (await this.find(userId)) ?? "name_taken";
+    try {
+      const { rows } = await this.pool.query<Row>(
+        `INSERT INTO identity.avatar (user_id, region, name, name_key) VALUES ($1, $2, $3, $4)
+         ON CONFLICT DO NOTHING RETURNING ${COLUMNS}`,
+        [userId, region, name, avatarNameKey(name)],
+      );
+      if (rows[0] !== undefined) return toRecord(rows[0]);
+      return (await this.find(userId)) ?? "name_taken";
+    } catch (error) {
+      // A retired name: the table's trigger refuses it as a unique violation.
+      if (isUniqueViolation(error)) return "name_taken";
+      throw error;
+    }
   }
 
   async rename(
@@ -106,11 +112,24 @@ export class PgAvatarStore implements AvatarStore {
     next: RegenWindow,
   ): Promise<"renamed" | "name_taken" | "stale"> {
     try {
-      const { rowCount } = await this.pool.query(
-        `UPDATE identity.avatar
-            SET name = $2, name_key = $3, regen_window_started_at = $4, regen_count = $5, updated_at = now()
-          WHERE user_id = $1 AND regen_count = $6
-            AND regen_window_started_at IS NOT DISTINCT FROM $7`,
+      // One statement: the new name lands and the old one is retired for ever, or neither.
+      const { rows } = await this.pool.query<{ renamed: number }>(
+        `WITH old AS (
+           SELECT name_key FROM identity.avatar
+            WHERE user_id = $1 AND regen_count = $6
+              AND regen_window_started_at IS NOT DISTINCT FROM $7),
+         renamed AS (
+           UPDATE identity.avatar
+              SET name = $2, name_key = $3, regen_window_started_at = $4, regen_count = $5,
+                  updated_at = now()
+            WHERE user_id = $1 AND regen_count = $6
+              AND regen_window_started_at IS NOT DISTINCT FROM $7
+           RETURNING 1),
+         retired AS (
+           INSERT INTO identity.avatar_retired_name (name_key)
+           SELECT name_key FROM old WHERE EXISTS (SELECT 1 FROM renamed)
+           ON CONFLICT DO NOTHING)
+         SELECT count(*)::int AS renamed FROM renamed`,
         [
           userId,
           name,
@@ -121,6 +140,7 @@ export class PgAvatarStore implements AvatarStore {
           expected.startedAt,
         ],
       );
+      const rowCount = rows[0]?.renamed ?? 0;
       return rowCount === 1 ? "renamed" : "stale";
     } catch (error) {
       if (isUniqueViolation(error)) return "name_taken";

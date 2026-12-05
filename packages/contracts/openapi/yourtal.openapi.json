@@ -32295,7 +32295,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "The avatar with its new name. The old name is freed.",
+            "description": "The avatar with its new name. The old name is retired for ever.",
             "content": {
               "application/json": {
                 "schema": {

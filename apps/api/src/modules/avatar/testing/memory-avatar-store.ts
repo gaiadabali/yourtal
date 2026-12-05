@@ -16,9 +16,11 @@ interface MemoryRow extends AvatarRecord {
 export class MemoryAvatarStore implements AvatarStore {
   readonly rows = new Map<string, MemoryRow>();
   readonly emails = new Map<string, string>();
+  readonly retired = new Set<string>();
 
   private keyTaken(name: string, exceptUser?: string): boolean {
     const key = avatarNameKey(name);
+    if (this.retired.has(key)) return true;
     return [...this.rows.values()].some(
       (row) => row.userId !== exceptUser && avatarNameKey(row.name) === key,
     );
@@ -63,6 +65,7 @@ export class MemoryAvatarStore implements AvatarStore {
       return Promise.resolve("stale");
     }
     if (this.keyTaken(name, userId)) return Promise.resolve("name_taken");
+    this.retired.add(avatarNameKey(row.name));
     this.rows.set(userId, {
       ...row,
       name,

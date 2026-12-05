@@ -3912,6 +3912,218 @@
         }
       }
     },
+    "/api/{tenantId}/studio/campaigns/{campaignId}/basket": {
+      "get": {
+        "summary": "A campaign's reward basket: cash pool and non-cash lines",
+        "tags": [
+          "studio",
+          "campaign"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "description": "The campaign whose basket this is, scoped to the tenant's own business.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The basket; an empty one (no cash, no lines) when none was set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardBasket"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No campaign with this id belongs to this business (`campaign_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace a draft campaign's reward basket",
+        "tags": [
+          "studio",
+          "campaign"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "description": "The campaign whose basket this is, scoped to the tenant's own business.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The whole basket. Points stay on PUT .../reward; cash is simulated only.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRewardBasket"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The basket as stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardBasket"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No campaign with this id belongs to this business (`campaign_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`campaign_not_draft`: the basket is fixed once the campaign leaves draft. `cash_sim_disabled`: this deployment does not run the cash simulation, so a cash pool is refused. `cash_currency_mismatch`: cash must be in the campaign region's own currency.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/holdings": {
+      "get": {
+        "summary": "Everything the caller holds, grouped by kind",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Points, simulated cash (null when the simulation is off), the first page of vouchers, business loyalty points, freebies, prizes, competition entries and gifts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletHoldings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The ledger or voucher service refused or could not be reached."
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/businesses": {
       "post": {
         "summary": "Create a business and its founding owner",
@@ -32881,6 +33093,131 @@
         ],
         "additionalProperties": false
       },
+      "BasketCashInput": {
+        "description": "The simulated cash pool: a deposit paid out first come, first served. The currency must be the campaign region's own.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - perViewerMinor is above zero and no more than depositMinor.",
+        "type": "object",
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "depositMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "perViewerMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "thresholdCorrect": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "depositMinor",
+          "perViewerMinor",
+          "thresholdCorrect"
+        ],
+        "additionalProperties": false
+      },
+      "BasketLineInput": {
+        "description": "One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A voucher line names a listing (listingId), and only a voucher line does.",
+        "type": "object",
+        "properties": {
+          "lineNo": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "business_points",
+              "voucher",
+              "freebie",
+              "prize",
+              "competition_entry",
+              "instant_gift"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "unitsPerViewer": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "thresholdCorrect": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxUnits": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "listingId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 365
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lineNo",
+          "kind",
+          "title",
+          "unitsPerViewer",
+          "thresholdCorrect",
+          "maxUnits",
+          "listingId",
+          "validDays"
+        ],
+        "additionalProperties": false
+      },
       "BillingAllocation": {
         "description": "A funded pool of points a business can spend on campaigns. remainingPoints already excludes active holds.",
         "type": "object",
@@ -38438,6 +38775,269 @@
           "ID"
         ]
       },
+      "RewardBasket": {
+        "description": "A campaign's basket: the cash pool with what it has paid and what would be refunded, and every non-cash line with what it has issued.",
+        "type": "object",
+        "properties": {
+          "campaignId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "cashAvailable": {
+            "type": "boolean"
+          },
+          "cash": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "$ref": "#/components/schemas/Currency"
+                  },
+                  "depositMinor": {
+                    "$ref": "#/components/schemas/MinorUnits"
+                  },
+                  "perViewerMinor": {
+                    "$ref": "#/components/schemas/MinorUnits"
+                  },
+                  "thresholdCorrect": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "paidMinor": {
+                    "$ref": "#/components/schemas/MinorUnits"
+                  },
+                  "refundedMinor": {
+                    "$ref": "#/components/schemas/MinorUnits"
+                  },
+                  "refundableMinor": {
+                    "$ref": "#/components/schemas/MinorUnits"
+                  },
+                  "simulated": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "currency",
+                  "depositMinor",
+                  "perViewerMinor",
+                  "thresholdCorrect",
+                  "paidMinor",
+                  "refundedMinor",
+                  "refundableMinor",
+                  "simulated"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "business_points",
+                    "voucher",
+                    "freebie",
+                    "prize",
+                    "competition_entry",
+                    "instant_gift"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "unitsPerViewer": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "format": "int64"
+                },
+                "thresholdCorrect": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxUnits": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "format": "int64"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "listingId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "validDays": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "format": "int64"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "issuedUnits": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "format": "int64"
+                }
+              },
+              "required": [
+                "lineNo",
+                "kind",
+                "title",
+                "unitsPerViewer",
+                "thresholdCorrect",
+                "maxUnits",
+                "listingId",
+                "validDays",
+                "issuedUnits"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "campaignId",
+          "region",
+          "cashAvailable",
+          "cash",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "RewardInstrument": {
+        "description": "One kind of reward: its unit, who funds it, when it lapses, how a member uses it and where its balance lives.",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "points",
+              "cash",
+              "business_points",
+              "voucher",
+              "freebie",
+              "prize",
+              "competition_entry",
+              "instant_gift"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "points",
+              "minor_units",
+              "voucher",
+              "item",
+              "entry"
+            ]
+          },
+          "fundedBy": {
+            "type": "string",
+            "enum": [
+              "points_allocation",
+              "cash_deposit",
+              "business_programme",
+              "voucher_stock",
+              "business_stock",
+              "none"
+            ]
+          },
+          "expiry": {
+            "type": "string",
+            "enum": [
+              "never_by_default",
+              "holdback_only",
+              "programme_rule",
+              "voucher_expiry",
+              "line_days",
+              "at_draw"
+            ]
+          },
+          "redeemPath": {
+            "type": "string",
+            "enum": [
+              "store",
+              "not_redeemable",
+              "business_programme",
+              "counter_code",
+              "business_fulfils",
+              "draw"
+            ]
+          },
+          "store": {
+            "type": "string",
+            "enum": [
+              "ledger",
+              "cash_sim",
+              "voucher_service",
+              "holding"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "unit",
+          "fundedBy",
+          "expiry",
+          "redeemPath",
+          "store"
+        ],
+        "additionalProperties": false
+      },
       "SavedCard": {
         "description": "A saved card as Studio shows it: brand, last four digits and expiry only.",
         "type": "object",
@@ -38530,6 +39130,34 @@
           "startsAt",
           "endsAt",
           "state"
+        ],
+        "additionalProperties": false
+      },
+      "SetRewardBasket": {
+        "description": "A full replacement of a draft campaign's cash pool and non-cash lines.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - Each lineNo is used once.",
+        "type": "object",
+        "properties": {
+          "cash": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BasketCashInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BasketLineInput"
+            }
+          }
+        },
+        "required": [
+          "cash",
+          "lines"
         ],
         "additionalProperties": false
       },
@@ -39351,6 +39979,32 @@
           "admin"
         ]
       },
+      "WalletCash": {
+        "description": "Simulated cash in the wallet. No payout exists; the response leaves it out when the simulation is off.",
+        "type": "object",
+        "properties": {
+          "simulated": {
+            "type": "boolean",
+            "const": true
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "availableMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "pendingMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          }
+        },
+        "required": [
+          "simulated",
+          "currency",
+          "availableMinor",
+          "pendingMinor"
+        ],
+        "additionalProperties": false
+      },
       "WalletGift": {
         "description": "A gift the caller sent or received. A received gift names only the sender's display name; a sent one names nobody.",
         "type": "object",
@@ -39557,6 +40211,210 @@
         "required": [
           "entries",
           "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "WalletHolding": {
+        "description": "One non-cash, non-voucher reward a member holds: a freebie, prize, entry, gift or loyalty points.",
+        "type": "object",
+        "properties": {
+          "holdingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "business_points",
+              "freebie",
+              "prize",
+              "competition_entry",
+              "instant_gift"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "businessId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "businessName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "used",
+              "expired",
+              "void"
+            ]
+          },
+          "earnedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "campaignId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "holdingId",
+          "kind",
+          "title",
+          "businessId",
+          "quantity",
+          "state",
+          "earnedAt",
+          "expiresAt",
+          "campaignId"
+        ],
+        "additionalProperties": false
+      },
+      "WalletHoldings": {
+        "description": "Everything a member holds, grouped by kind: points, simulated cash (or null), vouchers, business loyalty points, freebies, prizes, entries and gifts.",
+        "type": "object",
+        "properties": {
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "points": {
+            "type": "object",
+            "properties": {
+              "availablePoints": {
+                "$ref": "#/components/schemas/Points"
+              },
+              "pendingPoints": {
+                "$ref": "#/components/schemas/Points"
+              }
+            },
+            "required": [
+              "availablePoints",
+              "pendingPoints"
+            ],
+            "additionalProperties": false
+          },
+          "cash": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WalletCash"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vouchers": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WalletVoucher"
+                }
+              },
+              "hasMore": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "items",
+              "hasMore"
+            ],
+            "additionalProperties": false
+          },
+          "businessPoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "businessId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "businessName": {
+                  "type": "string"
+                },
+                "programme": {
+                  "type": "string"
+                },
+                "points": {
+                  "$ref": "#/components/schemas/Points"
+                }
+              },
+              "required": [
+                "businessId",
+                "programme",
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "freebies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletHolding"
+            }
+          },
+          "prizes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletHolding"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletHolding"
+            }
+          },
+          "gifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletHolding"
+            }
+          }
+        },
+        "required": [
+          "region",
+          "points",
+          "cash",
+          "vouchers",
+          "businessPoints",
+          "freebies",
+          "prizes",
+          "entries",
+          "gifts"
         ],
         "additionalProperties": false
       },

@@ -1,0 +1,47 @@
+import type { Currency } from "@yourtal/contracts/money/currency";
+import type { Region } from "@yourtal/contracts/region";
+import type { BasketLineKind } from "@yourtal/contracts/reward/reward-instrument";
+
+export interface StoredCashPool {
+  readonly currency: Currency;
+  readonly depositMinor: number;
+  readonly perViewerMinor: number;
+  readonly thresholdCorrect: number | null;
+  readonly paidMinor: number;
+  readonly refundedMinor: number;
+}
+
+export interface StoredBasketLine {
+  readonly lineNo: number;
+  readonly kind: BasketLineKind;
+  readonly title: string;
+  readonly unitsPerViewer: number;
+  readonly thresholdCorrect: number | null;
+  readonly maxUnits: number | null;
+  readonly issuedUnits: number;
+  readonly listingId: string | null;
+  readonly validDays: number | null;
+}
+
+export interface StoredBasket {
+  readonly campaignId: string;
+  readonly region: Region;
+  /** Null when the basket holds no cash. */
+  readonly cash: StoredCashPool | null;
+  readonly lines: readonly StoredBasketLine[];
+}
+
+export interface BasketReplacement {
+  readonly campaignId: string;
+  readonly region: Region;
+  readonly cash: Omit<StoredCashPool, "paidMinor" | "refundedMinor"> | null;
+  readonly lines: readonly Omit<StoredBasketLine, "issuedUnits">[];
+}
+
+export interface BasketRepository {
+  find(campaignId: string): Promise<StoredBasket | null>;
+  /** Replaces the cash terms and every line in one transaction. Paid and issued counters are kept. */
+  replace(input: BasketReplacement): Promise<StoredBasket>;
+}
+
+export const BASKET_REPOSITORY = Symbol("BASKET_REPOSITORY");

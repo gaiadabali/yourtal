@@ -15,6 +15,7 @@ import { rewardRatioText, rewardRatioView } from "./campaign-reward-risk";
 import { draftRewardUnsaved } from "./campaign-reward-patch";
 import type { RewardConfigSave } from "./use-reward-config-save";
 import { QuestionCountField } from "./question-count-field";
+import { CampaignBasketBuilder } from "./campaign-basket-builder";
 import { fundingOptions } from "./campaign-funding-label";
 import type { CampaignDraft, CampaignDraftFormValues, DraftBonusRule } from "./campaign-draft";
 import {
@@ -232,6 +233,12 @@ export function CampaignEditorReward({
           >
             {t("campaignBuilder.reward.saveReward")}
           </Button>
+
+          <CampaignBasketBuilder
+            businessId={draft.businessId}
+            campaignId={draft.id}
+            {...(disabled === undefined ? {} : { disabled })}
+          />
         </>
       ) : null}
 

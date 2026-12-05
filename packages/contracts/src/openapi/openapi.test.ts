@@ -131,6 +131,13 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "The `quiz_retry_policy` region setting's value (F12), read server-side only; never an HTTP shape.",
   retryEligibilitySchema: "QuizRetryStatus.eligibility, inlined there.",
   quizRetryAnswerSchema: "One item of QuizRetrySubmit.answers, inlined there.",
+  rewardKindSchema: "A leaf enum of RewardInstrument, inlined there.",
+  basketLineKindSchema: "A leaf enum of BasketLineInput, inlined there.",
+  holdingKindSchema: "A leaf enum of WalletHolding, inlined there.",
+  holdingStateSchema: "A leaf enum of WalletHolding, inlined there.",
+  basketCashViewSchema: "RewardBasket.cash, inlined there.",
+  basketLineViewSchema: "One item of RewardBasket.lines, inlined there.",
+  walletBusinessPointsSchema: "One item of WalletHoldings.businessPoints, inlined there.",
   attemptMetricsSchema:
     "The retry-aware fields CampaignReport and BrandReport both extend, inlined in each.",
   voucherGiftErrorCodeSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,

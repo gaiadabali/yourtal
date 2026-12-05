@@ -268,6 +268,11 @@ export const envSchema = z.object({
    */
   PAYSIM_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * docs/16 X5: the simulated cash ledger for reward baskets. Book entries only;
+   * no payment rail exists. Off by default; boot refuses it on APP_ENV=production.
+   */
+  REWARD_CASH_SIM_ENABLED: z.enum(["true", "false"]).default("false"),
+  /**
    * Browser-facing base of the simulation's pages (a Checkout session `url` is
    * `<this>/checkout/<id>`). Unset: this API's own loopback address, see
    * `loadAppConfig`; staging sets its public https origin.

@@ -7,6 +7,8 @@ import {
   verifyCheckpointToken,
 } from "@yourtal/contracts/watch/checkpoint-token";
 import type { Question } from "@yourtal/contracts/question/question";
+import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
+import { questionPlanFor, type QuestionPlan } from "../question-plan";
 import { pickQuestionForCheckpoint } from "../question/question-for-checkpoint";
 import {
   CHECKPOINT_NONCE_REPOSITORY,
@@ -79,6 +81,14 @@ export class CheckpointService {
     return checkpointSchedule({ sessionId, durationSeconds, count, secret: this.secret });
   }
 
+  /** A session's question plan under its frozen terms: count, placement and times. */
+  plan(
+    sessionId: string,
+    terms: Pick<CampaignTerms, "scoringRule" | "questionCount" | "durationSeconds">,
+  ): QuestionPlan {
+    return questionPlanFor(sessionId, terms, this.secret);
+  }
+
   /**
    * Which question one checkpoint asks (5.2.b/c). Exposed here, rather than
    * making the signing secret public, so the controller never touches it
@@ -103,12 +113,14 @@ export class CheckpointService {
     sessionId: string,
     checkpointIndex: number,
     nowMs: number,
+    /** Counts the first issuance per position as "reached" in the campaign's funnel. */
+    campaignId?: string,
   ): Promise<IssuedCheckpoint> {
     const fresh = {
       nonce: newCheckpointNonce(),
       expiresAtMs: nowMs + CHECKPOINT_TOKEN_TTL_MS,
     };
-    const live = await this.issues.issueOnce(sessionId, checkpointIndex, fresh, nowMs);
+    const live = await this.issues.issueOnce(sessionId, checkpointIndex, fresh, nowMs, campaignId);
     const token = issueCheckpointToken(
       { sessionId, checkpointIndex, nonce: live.nonce, expiresAtMs: live.expiresAtMs },
       this.secret,

@@ -99,6 +99,9 @@ function build(opts: { current: WatchSession; resumed: boolean; holdOk: boolean 
     new StubDeliveryCoverageReader(),
     new NoopWatchCompletionHook(),
     { verdictFor: () => Promise.resolve({ mayEarn: true }) },
+    // No per_question terms here: retries never run, attempt 1 is recorded by a stub.
+    {} as never,
+    { afterFirstGrant: vi.fn().mockResolvedValue(undefined) } as never,
   );
   return { controller, sessions, ledger };
 }

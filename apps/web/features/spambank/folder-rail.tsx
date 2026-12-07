@@ -2,14 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Ban, FileText, Folder as FolderIcon, Inbox, Send, Settings, Trash2 } from "lucide-react";
+import {
+  Ban,
+  FileText,
+  Folder as FolderIcon,
+  Inbox,
+  Send,
+  Settings,
+  Tag,
+  Trash2,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Folder, FolderKey } from "@yourtal/mail-engine";
 import { useFolders } from "@yourtal/mail-engine/react";
 import { cn } from "@yourtal/ui/cn";
 import { countLabel } from "./mail-format";
-import { FOLDER_ORDER, MAIL_SETTINGS_HREF, folderHref } from "./mail-routes";
+import { FOLDER_ORDER, MAIL_REACH_HREF, MAIL_SETTINGS_HREF, folderHref } from "./mail-routes";
 import { useMailBase } from "./mail-root";
 
 const FOLDER_ICON: Record<FolderKey, LucideIcon> = {
@@ -47,10 +56,13 @@ export function FolderRailView({
   base,
   folders,
   active,
+  onReach = false,
 }: {
   base: string;
   folders: Folder[];
   active: FolderKey | null;
+  /** The person is on the pay-to-reach screen. */
+  onReach?: boolean;
 }) {
   const t = useTranslations("spambank");
   return (
@@ -91,6 +103,14 @@ export function FolderRailView({
         );
       })}
       <span aria-hidden="true" className="mx-2 my-1 hidden h-px bg-border-subtle md:block" />
+      <Link
+        href={MAIL_REACH_HREF}
+        aria-current={onReach ? "page" : undefined}
+        className={cn(ITEM, onReach ? ITEM_ON : ITEM_OFF)}
+      >
+        <Tag aria-hidden="true" className="size-[18px]" />
+        <span>{t("shell.payToReach")}</span>
+      </Link>
       <Link href={MAIL_SETTINGS_HREF} className={cn(ITEM, ITEM_OFF)}>
         <Settings aria-hidden="true" className="size-[18px]" />
         <span>{t("shell.settings")}</span>
@@ -103,5 +123,12 @@ export function FolderRail() {
   const base = useMailBase();
   const pathname = usePathname();
   const { folders } = useFolders();
-  return <FolderRailView base={base} folders={folders} active={activeFolder(pathname, base)} />;
+  return (
+    <FolderRailView
+      base={base}
+      folders={folders}
+      active={activeFolder(pathname, base)}
+      onReach={pathname === MAIL_REACH_HREF}
+    />
+  );
 }

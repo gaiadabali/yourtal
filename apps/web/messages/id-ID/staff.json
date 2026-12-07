@@ -16,7 +16,8 @@
     "charities": "Lembaga amal",
     "auctions": "Lelang",
     "spambankLeads": "Lead Spambank",
-    "spambankAutoreply": "Balasan otomatis"
+    "spambankAutoreply": "Balasan otomatis",
+    "spambankBlocks": "Blokir kelompok"
   },
   "overview": {
     "title": "Ringkasan",
@@ -743,6 +744,38 @@
       "unavailable": "Belum bisa dikonfirmasi saat ini. Coba lagi beberapa menit lagi.",
       "error": "Belum berhasil. Coba lagi.",
       "sender": "Dikirim oleh Global Omni Data (GOD), perusahaan di balik YourTal."
+    },
+    "blocks": {
+      "title": "Blokir kelompok",
+      "intro": "Pengirim yang diblokir lewat suara anggota SpamBank di wilayah Anda, beserta banding yang diajukan. Mencabut blokir membuat pengirim bisa kembali membayar untuk menjangkau anggota; mempertahankan menjaga blokir tetap berlaku. Tidak ada anggota yang disebut namanya.",
+      "unavailable": "Bayar untuk menjangkau sedang tidak tersedia, jadi belum ada blokir yang bisa ditampilkan. Coba lagi nanti.",
+      "empty": "Belum ada pengirim yang diblokir di wilayah Anda.",
+      "caption": "Pengirim yang diblokir anggota di wilayah Anda, beserta suara, banding, dan keputusan",
+      "columnSender": "Pengirim",
+      "columnStatus": "Status",
+      "columnVotes": "Suara",
+      "columnAppeal": "Banding",
+      "columnDecision": "Keputusan",
+      "status": {
+        "watch": "Dipantau",
+        "blocked": "Diblokir",
+        "appealed": "Ada banding",
+        "lifted": "Dicabut"
+      },
+      "votes": "{count, plural, other {# suara}}",
+      "threshold": "Ambang saat diblokir: {count}",
+      "blockedOn": "Diblokir {date}",
+      "noAppeal": "Tidak ada banding",
+      "appealedOn": "Diajukan {date} oleh {contact}",
+      "decidedOn": "Diputuskan {date}.",
+      "lift": "Cabut blokir",
+      "liftAria": "Cabut blokir untuk {domain}",
+      "liftTitle": "Cabut blokir untuk {domain}?",
+      "liftBody": "Pengirim bisa kembali membayar untuk menjangkau anggota. Alasan Anda dicatat.",
+      "uphold": "Pertahankan blokir",
+      "upholdAria": "Pertahankan blokir untuk {domain}",
+      "upholdTitle": "Pertahankan blokir untuk {domain}?",
+      "upholdBody": "Blokir tetap berlaku. Alasan Anda dicatat."
     }
   }
 }

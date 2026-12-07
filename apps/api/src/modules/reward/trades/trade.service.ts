@@ -267,8 +267,9 @@ export class TradeService {
     event: TradeAuditEvent["event"],
     actor: string,
   ): Promise<void> {
-    await tx.execute(sql`INSERT INTO reward.trade_audit (offer_id, region, event, actor)
-                         VALUES (${offer.id}, ${offer.region}, ${event}, ${actor})`);
+    // clock_timestamp, not now(): two steps in one transaction (accepted, delivered) keep their order.
+    await tx.execute(sql`INSERT INTO reward.trade_audit (offer_id, region, event, actor, created_at)
+                         VALUES (${offer.id}, ${offer.region}, ${event}, ${actor}, clock_timestamp())`);
   }
 
   private async view(offer: OfferRow, userId: string): Promise<TradeOfferView> {

@@ -147,6 +147,10 @@ type GrantRequest struct {
 	// defaulted, so an unknown age can never fall back to the (larger)
 	// adult cap.
 	AgeBand AgeBand
+	// AdFormat is the ad's format (video, short, image or audio; docs/16
+	// AA7), recorded on a campaign grant so the business is billed per
+	// format. Empty for every other grant.
+	AdFormat string
 
 	// def replaces the taxonomy entry, for the contract's grants whose
 	// points are set per request (GrantReward, GrantAction).
@@ -390,6 +394,7 @@ func (e *Engine) issue(
 				TermsVersion:   completionInt(req.completion, func(c *attest.Completion) int { return c.TermsVersion }),
 				Asked:          completionInt(req.completion, func(c *attest.Completion) int { return c.Asked }),
 				Correct:        completionInt(req.completion, func(c *attest.Completion) int { return c.Correct }),
+				AdFormat:       optional(req.AdFormat),
 			})
 			if err != nil {
 				if isUniqueViolation(err) {

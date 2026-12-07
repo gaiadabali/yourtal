@@ -75,6 +75,11 @@ export const grantRewardRequestSchema = z.object({
    * unchanged behaviour for any caller that does not yet compute it.
    */
   timingSuspicious: z.boolean().optional(),
+  /**
+   * docs/16 AA7: the ad's billed format, recorded on the ledger grant so a
+   * business is billed per format. Optional: absent from older callers.
+   */
+  adFormat: z.enum(["video", "short", "image", "audio"]).optional(),
 });
 export type GrantRewardRequest = z.infer<typeof grantRewardRequestSchema>;
 

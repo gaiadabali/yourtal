@@ -478,6 +478,10 @@ export class WatchController {
       correct: session.questionsCorrect,
     });
 
+    // docs/16 AA7: the ledger records the billed format on the grant itself.
+    const rewarded = await this.campaigns.findVisibleById(session.campaignId);
+    const format = adFormatOf(rewarded ?? {});
+    const reportFormat = reportFormatOf(format, rewarded?.kind ?? "long_form");
     const granted = await this.ledger.grantReward({
       campaignId: session.campaignId,
       userId: session.userId,
@@ -491,6 +495,7 @@ export class WatchController {
       // question-answer.repository.ts across this session's answers —
       // never a placeholder `false`.
       timingSuspicious: session.timingSuspicious,
+      adFormat: reportFormat,
     });
 
     if (granted.isErr()) {
@@ -518,9 +523,6 @@ export class WatchController {
     });
     await this.sessions.markGranted(session.id);
     // docs/16 Y: only a video is delivered as HLS segments, so only a video has a delivery log to cross-check.
-    const rewarded = await this.campaigns.findVisibleById(session.campaignId);
-    const format = adFormatOf(rewarded ?? {});
-    const reportFormat = reportFormatOf(format, rewarded?.kind ?? "long_form");
     const deliveryCoverageVerdict =
       format === "video" ? await this.delivery.deliveryCoverage(session.id) : "unknown";
     if (deliveryCoverageVerdict === "gap_detected") {

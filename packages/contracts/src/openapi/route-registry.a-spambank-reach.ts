@@ -137,7 +137,11 @@ export const SPAMBANK_REACH_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     errors: [
       VALIDATION_400,
       FORBIDDEN,
-      { status: 404, description: "No block on that sender in the caller's region.", documented: true },
+      {
+        status: 404,
+        description: "No block on that sender in the caller's region.",
+        documented: true,
+      },
       PDP_UNAVAILABLE,
     ],
   },

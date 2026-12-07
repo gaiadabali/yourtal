@@ -82,8 +82,7 @@ export function resolveAvatarContactsDriver(env: {
   readonly AVATAR_CONTACTS_DRIVER?: string | undefined;
   readonly APP_ENV?: string | undefined;
 }): AvatarContactsDriver {
-  const driver =
-    env.AVATAR_CONTACTS_DRIVER ?? (env.APP_ENV === "production" ? "off" : "simulated");
+  const driver = env.AVATAR_CONTACTS_DRIVER ?? (env.APP_ENV === "production" ? "off" : "simulated");
   if (driver !== "off" && driver !== "simulated") {
     throw new Error(`AVATAR_CONTACTS_DRIVER must be off or simulated, not "${driver}".`);
   }

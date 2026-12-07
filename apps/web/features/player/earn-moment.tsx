@@ -4,6 +4,7 @@ import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/identity-ch
 import type { IdentityCheckStep } from "@yourtal/contracts/identity/earning-check";
 import { IdentityCheckPrompt } from "./identity-check-prompt";
 import { REGION_TIME_ZONE } from "@/features/region/region-time-zone";
+import type { PlayerT } from "./player-format-i18n";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 /** Plain `Intl`, not next-intl's `useFormatter` — this feature keeps zero next-intl calls (6.1.d). */
@@ -55,11 +56,18 @@ export interface NotEarningMomentProps {
   /** 5.9.f: what the server says is still missing; unknown (empty) asks to verify the email. */
   identityCheck?: readonly IdentityCheckStep[];
   locale: SupportedLocale;
+  /** Worded for an image or audio clip; a video uses the base catalogue. */
+  t?: PlayerT;
 }
 
 /** Shown when the session completed but nothing was granted (already earned, an unfunded campaign, or a ledger refusal). */
-export function NotEarningMoment({ reason, identityCheck, locale }: NotEarningMomentProps) {
-  const t = getPlayerTranslator(locale);
+export function NotEarningMoment({
+  reason,
+  identityCheck,
+  locale,
+  t: translate,
+}: NotEarningMomentProps) {
+  const t = translate ?? getPlayerTranslator(locale);
   return (
     <div
       role="status"

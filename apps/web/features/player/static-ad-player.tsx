@@ -7,8 +7,7 @@ import { AudioStage } from "./audio-stage";
 import { CheckpointOverlay, CheckpointStage } from "./checkpoint-overlay";
 import { EarnMoment, NotEarningMoment } from "./earn-moment";
 import { ImageStage } from "./image-stage";
-import { getPlayerExtrasTranslator } from "./player-extras-i18n";
-import { getPlayerTranslator } from "./player-i18n";
+import { getFormatExtrasTranslator, getFormatPlayerTranslator } from "./player-format-i18n";
 import { QuizRetrySection } from "./quiz-retry-section-lazy";
 import { SpendAtBrand } from "./spend-at-brand";
 import { StaticAdOverlays } from "./static-ad-overlays";
@@ -33,12 +32,13 @@ export function StaticAdPlayer({
   vouchers = [],
   isTeen = false,
 }: VideoPlayerProps) {
-  const t = getPlayerTranslator(locale);
-  const tx = getPlayerExtrasTranslator(locale);
+  const format = adFormatOf(campaign);
+  const t = getFormatPlayerTranslator(locale, format);
+  const tx = getFormatExtrasTranslator(locale, format);
   const session = useWatchEarnSession(campaign.id);
   const { phase, questionTimedOut, videoRef, answer, finish, keepPlayed, watchAgain } = session;
   const watchTimeReminder = useWatchTimeReminder(isTeen);
-  const isAudio = adFormatOf(campaign) === "audio";
+  const isAudio = format === "audio";
 
   const hasSource = phase.kind === "watching" || phase.kind === "checkpoint";
   const notEarning =
@@ -64,6 +64,7 @@ export function StaticAdPlayer({
       startLabel={tx(isAudio ? "staticAd.listenTo" : "staticAd.viewImage", {
         title: campaign.title,
       })}
+      format={format}
       locale={locale}
     />
   );
@@ -169,6 +170,7 @@ export function StaticAdPlayer({
           isPlaying
           isBackgrounded={false}
           locale={locale}
+          t={t}
         />
       ) : null}
 
@@ -187,6 +189,7 @@ export function StaticAdPlayer({
           points={phase.points}
           retry={phase.retry ?? null}
           onWatchAgain={watchAgain}
+          format={format}
           locale={locale}
         />
       ) : null}
@@ -195,6 +198,7 @@ export function StaticAdPlayer({
           reason={phase.reason}
           {...(phase.identityCheck === undefined ? {} : { identityCheck: phase.identityCheck })}
           locale={locale}
+          t={t}
         />
       ) : null}
 

@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import type { Campaign } from "@yourtal/contracts/campaign";
+import { adFormatOf, type AdFormat } from "@yourtal/contracts/campaign/ad-format";
 import { VIDEO_BOX_CLASS, videoBoxStyle } from "@/features/player/video-box";
 import type { PlayerChapter } from "@/features/player/player-chapters";
 import type { SupportedLocale } from "@/features/player/player-i18n";
 import { OpenViewPlayer } from "./open-view-player";
+import { OpenViewStaticPlayer } from "./open-view-static-player-lazy";
 import { OpenViewSignupPrompt } from "./open-view-signup-prompt";
 import { buildOpenViewSignupHref } from "./open-view-signup-href";
 import { startOpenViewSession } from "./open-view-session-client";
@@ -20,7 +22,18 @@ export interface OpenViewSessionGateProps {
 
 type GateState =
   | { kind: "starting" }
-  | { kind: "ready"; sessionId: string; campaign: Campaign }
+  | {
+      kind: "ready";
+      sessionId: string;
+      campaign: Campaign;
+      /** What the session says it is playing: this decides the player, not the page's own copy of the campaign. */
+      format: AdFormat;
+      /** An image or audio clip's own file, signed for this session. */
+      src: string;
+      altText: string | null;
+      transcript: string | null;
+      durationSeconds: number;
+    }
   | { kind: "denied"; status: number; message: string | null };
 
 /**
@@ -61,6 +74,11 @@ export function OpenViewSessionGate({
       setState({
         kind: "ready",
         sessionId: result.sessionId,
+        format: result.format ?? adFormatOf(campaign),
+        src: result.manifestUrl,
+        altText: result.altText ?? campaign.altText ?? null,
+        transcript: result.transcript ?? campaign.transcript ?? null,
+        durationSeconds: result.durationSeconds,
         campaign: {
           ...campaign,
           hlsUrl: result.manifestUrl,
@@ -113,6 +131,26 @@ export function OpenViewSessionGate({
           signupCta={copy.signupCta}
         />
       </div>
+    );
+  }
+
+  if (state.format !== "video") {
+    return (
+      <OpenViewStaticPlayer
+        format={state.format}
+        campaignId={campaign.id}
+        title={campaign.title}
+        posterUrl={campaign.posterUrl}
+        src={state.src}
+        altText={state.altText}
+        transcript={state.transcript}
+        durationSeconds={state.durationSeconds}
+        imageWidth={campaign.imageWidth}
+        imageHeight={campaign.imageHeight}
+        sessionId={state.sessionId}
+        copy={copy}
+        locale={locale}
+      />
     );
   }
 

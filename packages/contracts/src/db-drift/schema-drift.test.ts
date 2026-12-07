@@ -659,6 +659,22 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "Spambank T7 (20261128120000_spambank_autoreply.sql): which bounce, complaint or answer to the reply address was already counted, purged after 30 days. Server-internal.",
   "spambank.app_event_outbox":
     "Spambank T1: signed mail events waiting for SnapApp (B8). Leaves YourTal only as a Security Event Token, never as a row.",
+  // SpamBank pay-to-reach (20261207090000_spambank_pay_to_reach.sql). The member and
+  // sender APIs (packages/contracts/src/spambank/reach.ts) return derived views.
+  "spambank.reach_rule":
+    "Pay-to-reach: per-region price bounds, invoice lifetime and blocking thresholds. Returned only inside the member's derived settings view.",
+  "spambank.reach_price":
+    "Pay-to-reach: the member's own price. Returned as part of the derived settings view.",
+  "spambank.reach_invoice":
+    "Pay-to-reach: one invoice per held message. Members and senders see derived views (no mailbox id, no message id).",
+  "spambank.reach_payment":
+    "Pay-to-reach: simulated payment attempts. Server-internal; the pay route returns the invoice's new status.",
+  "spambank.sender_block":
+    "Group blocking: per-region sender state. Members and staff see derived views with floored counts.",
+  "spambank.sender_block_vote":
+    "Group blocking: one vote per member per sender. Only ever counted; never returned.",
+  "spambank.sender_block_event":
+    "Group blocking: append-only audit trail. Staff see derived rows without member identity.",
   "platform.idempotency":
     "The @yourtal/idempotency package's own dedupe store (packages/idempotency/src/postgres-store.ts) — infrastructure, not a domain contract.",
   "platform.region_setting":

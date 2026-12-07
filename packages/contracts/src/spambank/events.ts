@@ -65,6 +65,8 @@ export const SPAMBANK_QUEUES = {
   health: "spambank.health",
   /** T7: the daily DNS blocklist check. */
   blocklist: "spambank.blocklist",
+  /** Pay-to-reach: expire unpaid invoices and move paid messages to the Inbox. */
+  reachSweep: "spambank.reach-sweep",
 } as const;
 
 /** §5.4: the webhook's per-mailbox ingest jobs are debounced to one per 2 seconds. */

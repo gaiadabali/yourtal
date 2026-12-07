@@ -1,0 +1,155 @@
+{
+  "common": {
+    "back": "Kembali ke Dompet",
+    "unavailable": "Fitur ini belum tersedia sekarang.",
+    "failed": "Belum berhasil. Coba lagi sebentar lagi ya.",
+    "loadFailedTitle": "Halaman gagal dimuat",
+    "loadFailedBody": "Periksa koneksimu, lalu coba lagi."
+  },
+  "cash": {
+    "title": "Uang tunai",
+    "intro": "Isi saldo uang tunaimu, atau tarik yang sudah kamu dapat.",
+    "available": "Tersedia",
+    "onHold": "{amount} tertahan",
+    "direction": "Pilih yang ingin kamu lakukan",
+    "topUp": "Isi saldo",
+    "cashOut": "Tarik tunai",
+    "amountLabel": "Jumlah ({currency})",
+    "helpTopUp": "Minimal {min}, maksimal {max} sekali isi.",
+    "helpCashOut": "Minimal {min}. Saldo tersedia {available}.",
+    "submitTopUp": "Isi saldo",
+    "submitCashOut": "Tarik tunai",
+    "requestedTopUp": "Permintaan isi saldo {amount} sudah dikirim.",
+    "requestedCashOut": "Permintaan tarik tunai {amount} sudah dikirim.",
+    "invalidAmount": "Masukkan jumlah yang valid, misalnya {example}.",
+    "requests": "Permintaanmu",
+    "noRequests": "Belum ada permintaan.",
+    "kind": { "top_up": "Isi saldo", "cash_out": "Tarik tunai" },
+    "state": { "pending": "Menunggu", "paid": "Berhasil", "refused": "Ditolak" },
+    "refusal": {
+      "below_minimum_top_up": "Isi saldo minimal {min}.",
+      "below_minimum_cash_out": "Tarik tunai minimal {min}.",
+      "above_maximum": "Sekali isi saldo maksimal {max}.",
+      "insufficient_cash": "Saldo yang tersedia hanya {available}.",
+      "identity_check_required": "Sebelum menarik tunai, kami perlu memastikan ini benar-benar kamu. Verifikasi emailmu atau tambahkan passkey di akunmu, lalu coba lagi.",
+      "cash_sim_disabled": "Uang tunai belum tersedia sekarang."
+    },
+    "goToAccount": "Buka akunmu"
+  },
+  "outlets": {
+    "title": "Outlet mitra",
+    "intro": "Belanjakan uang tunaimu di outlet mitra. Bisnis pemilik outlet menambah nilainya, jadi uangmu lebih berharga.",
+    "worth": "Setiap {base} bernilai hingga {worth} di sini",
+    "none": "Belum ada outlet mitra di areamu.",
+    "spend": "Belanja di sini",
+    "amountLabel": "Jumlah belanja ({currency})",
+    "amountHelp": "Saldo tersedia {available}.",
+    "invalidAmount": "Masukkan jumlah yang valid, misalnya {example}.",
+    "create": "Minta kode",
+    "codeHeading": "Tunjukkan kode ini di {outlet}",
+    "codeNote": "Berlaku {minutes} menit dan hanya muncul sekali, jadi biarkan halaman ini tetap terbuka.",
+    "expiresAt": "Pakai sebelum {time}",
+    "funding": {
+      "yourCash": "Uang tunaimu",
+      "addedBy": "Tambahan dari {outlet}",
+      "counterValue": "Nilai di kasir"
+    },
+    "spends": "Riwayat belanja",
+    "noSpends": "Belum ada belanja.",
+    "state": {
+      "issued": "Menunggu di kasir",
+      "captured": "Sudah dipakai",
+      "expired": "Kedaluwarsa",
+      "cancelled": "Dibatalkan"
+    },
+    "refusal": {
+      "insufficient_cash": "Saldo tunaimu belum cukup.",
+      "cash_sim_disabled": "Uang tunai belum tersedia sekarang."
+    }
+  },
+  "trades": {
+    "title": "Tukar",
+    "intro": "Tawarkan voucher, hadiah, hadiah langsung, atau item gratis ke member lain lewat nama avatarnya. Mereka juga hanya melihat nama avatarmu.",
+    "offerHeading": "Buat tawaran",
+    "itemLabel": "Yang ingin ditawarkan",
+    "itemPlaceholder": "Pilih item",
+    "recipientLabel": "Nama avatar penerima",
+    "recipientHelp": "Contoh: Brave Otter.",
+    "modeLabel": "Caranya",
+    "modeTransfer": "Berikan saja",
+    "modeSell": "Jual dengan harga tunai",
+    "priceLabel": "Harga ({currency})",
+    "invalidPrice": "Masukkan harga yang valid, misalnya {example}.",
+    "send": "Kirim tawaran",
+    "noItems": "Belum ada yang bisa kamu tawarkan.",
+    "sentOk": "Tawaran terkirim ke {avatar}.",
+    "sent": "Terkirim",
+    "received": "Masuk",
+    "noSent": "Kamu belum mengirim tawaran.",
+    "noReceived": "Belum ada tawaran untukmu.",
+    "to": "Untuk {avatar}",
+    "from": "Dari {avatar}",
+    "free": "Gratis",
+    "forPrice": "Seharga {price}",
+    "expires": "Terbuka sampai {date}",
+    "accept": "Terima",
+    "decline": "Tolak",
+    "cancel": "Batalkan tawaran",
+    "acceptLabel": "Terima {title}",
+    "declineLabel": "Tolak {title}",
+    "cancelLabel": "Batalkan tawaran {title}",
+    "state": {
+      "offered": "Terbuka",
+      "accepted": "Diterima",
+      "declined": "Ditolak",
+      "cancelled": "Dibatalkan",
+      "expired": "Kedaluwarsa"
+    },
+    "trail": "Perjalanannya",
+    "event": {
+      "offered": "Ditawarkan",
+      "accepted": "Diterima",
+      "declined": "Ditolak",
+      "cancelled": "Dibatalkan",
+      "expired": "Kedaluwarsa",
+      "delivered": "Terkirim"
+    },
+    "trailLine": "{event} oleh {actor}, {date}",
+    "kind": {
+      "voucher": "Voucher",
+      "prize": "Hadiah utama",
+      "instant_gift": "Hadiah langsung",
+      "freebie": "Item gratis"
+    },
+    "refusal": {
+      "recipient_not_found": "Nama avatar itu tidak ketemu. Periksa ejaannya.",
+      "trade_to_self": "Itu nama avatarmu sendiri.",
+      "item_not_tradeable": "Item itu tidak bisa ditukar.",
+      "item_already_offered": "Item itu sudah ada di tawaran yang masih terbuka.",
+      "price_needs_cash": "Harga membutuhkan uang tunai, dan itu belum tersedia sekarang.",
+      "insufficient_cash": "Saldo tunaimu belum cukup untuk ini.",
+      "not_open": "Tawaran itu sudah tidak terbuka."
+    }
+  },
+  "prizes": {
+    "title": "Brankas hadiah",
+    "intro": "Semua hadiah yang kamu pegang, dan langkah selanjutnya.",
+    "none": "Belum ada hadiah.",
+    "stepsLabel": "Langkah klaim",
+    "current": "(langkah saat ini)",
+    "step": {
+      "to_claim": "Siap diklaim",
+      "with_business": "Di bisnis",
+      "received": "Sudah diterima"
+    },
+    "from": "Dari {business}",
+    "claimBy": "Klaim sebelum {date}",
+    "daysLeft": "{days, plural, =0 {Hari terakhir untuk klaim} other {Sisa # hari untuk klaim}}",
+    "noEnd": "Tanpa batas waktu",
+    "confirm": "Konfirmasi data saya",
+    "confirmHelp": "Bisnis akan berhubungan denganmu lewat avatar. Nama asli dan emailmu tidak pernah terlihat.",
+    "markReceived": "Tandai sudah diterima",
+    "state": { "used": "Selesai", "expired": "Kedaluwarsa", "void": "Dibatalkan" },
+    "actionLabel": "{action}: {title}"
+  }
+}

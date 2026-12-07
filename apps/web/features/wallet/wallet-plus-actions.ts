@@ -4,17 +4,18 @@ import type { z } from "zod";
 import { apiFetch } from "@/lib/api/api-fetch";
 import {
   cashRequestViewSchema,
+  createCashRequestSchema,
   type CashRequestView,
-  type CreateCashRequest,
 } from "@yourtal/contracts/reward/wallet-cash";
 import {
+  createOutletSpendSchema,
   outletSpendViewSchema,
-  type CreateOutletSpend,
   type OutletSpendView,
 } from "@yourtal/contracts/reward/partner-outlet";
 import {
+  createTradeOfferSchema,
   tradeOfferViewSchema,
-  type CreateTradeOffer,
+  type TradeItemKind,
   type TradeOfferView,
 } from "@yourtal/contracts/reward/trade";
 import {
@@ -25,6 +26,12 @@ import {
 
 /** A refusal's `code` (the API's own, e.g. `below_minimum`), or `failed` for anything else. */
 export type WalletPlusResult<T> = { ok: true; value: T } | { ok: false; code: string };
+
+/** Validates a client's plain numbers against the contract before they are sent: a bad body never leaves the server. */
+function checked<T>(schema: z.ZodType<T>, body: unknown): T | null {
+  const parsed = schema.safeParse(body);
+  return parsed.success ? parsed.data : null;
+}
 
 async function post<T>(
   path: string,
@@ -43,24 +50,35 @@ async function post<T>(
 }
 
 const id = encodeURIComponent;
+const INVALID = { ok: false, code: "failed" } as const;
 
-export async function createCashRequestAction(
-  body: CreateCashRequest,
-): Promise<WalletPlusResult<CashRequestView>> {
-  return post("/api/wallet/cash/requests", cashRequestViewSchema, body);
+export async function createCashRequestAction(input: {
+  direction: "top_up" | "cash_out";
+  amountMinor: number;
+}): Promise<WalletPlusResult<CashRequestView>> {
+  const body = checked(createCashRequestSchema, input);
+  return body ? post("/api/wallet/cash/requests", cashRequestViewSchema, body) : INVALID;
 }
 
 export async function createOutletSpendAction(
   outletId: string,
-  body: CreateOutletSpend,
+  input: { amountMinor: number },
 ): Promise<WalletPlusResult<OutletSpendView>> {
-  return post(`/api/wallet/outlets/${id(outletId)}/spends`, outletSpendViewSchema, body);
+  const body = checked(createOutletSpendSchema, input);
+  return body
+    ? post(`/api/wallet/outlets/${id(outletId)}/spends`, outletSpendViewSchema, body)
+    : INVALID;
 }
 
-export async function createTradeOfferAction(
-  body: CreateTradeOffer,
-): Promise<WalletPlusResult<TradeOfferView>> {
-  return post("/api/wallet/trades", tradeOfferViewSchema, body);
+export async function createTradeOfferAction(input: {
+  itemKind: TradeItemKind;
+  itemId: string;
+  recipientAvatarName: string;
+  /** Null for a transfer; a price in minor units for a sale. */
+  priceMinor: number | null;
+}): Promise<WalletPlusResult<TradeOfferView>> {
+  const body = checked(createTradeOfferSchema, input);
+  return body ? post("/api/wallet/trades", tradeOfferViewSchema, body) : INVALID;
 }
 
 export type TradeResponse = "accept" | "decline" | "cancel";

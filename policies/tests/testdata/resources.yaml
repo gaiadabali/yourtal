@@ -259,6 +259,30 @@ resources:
     attr:
       region: "AU"
 
+  competition_id:
+    kind: competition
+    id: comp-1
+    attr:
+      region: "ID"
+
+  competition_au:
+    kind: competition
+    id: comp-2
+    attr:
+      region: "AU"
+
+  tender_id:
+    kind: tender
+    id: tender-1
+    attr:
+      region: "ID"
+
+  tender_au:
+    kind: tender
+    id: tender-2
+    attr:
+      region: "AU"
+
   wallet_teo:
     kind: wallet
     id: wal-teo

@@ -143,6 +143,12 @@ export const RESOURCE_ACTIONS = {
    */
   auction: ["view", "bid", "review", "cancel", "view_card", "update_card"],
 
+  /** docs/16 AA: a business's competition, as members see it. Adults in its region enter once. */
+  competition: ["view", "enter"],
+
+  /** docs/16 AA: a member's tender (a purchase put up for offers). Adults only; the poster accepts. */
+  tender: ["view", "post", "accept"],
+
   /**
    * The merchant redemption network and its credentials. Note the absence of
    * any balance-lookup action: docs/14 section 6 forbids an endpoint that

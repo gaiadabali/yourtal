@@ -140,6 +140,15 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   rewardKindSchema: "A leaf enum of RewardInstrument, inlined there.",
   basketLineKindSchema: "A leaf enum of BasketLineInput, inlined there.",
   holdingKindSchema: "A leaf enum of WalletHolding, inlined there.",
+  competitionJurisdictionSchema:
+    "A leaf enum of CreateCompetition and StudioCompetition, inlined there.",
+  competitionModeSchema: "A leaf enum of StudioCompetition and MemberCompetition, inlined there.",
+  competitionStateSchema: "A leaf enum of StudioCompetition and MemberCompetition, inlined there.",
+  tenderCategorySchema: "A leaf enum of PostTender, MemberTender and OpenTender, inlined there.",
+  tenderStateSchema: "A leaf enum of MemberTender, inlined there.",
+  bidStateSchema: "A leaf enum of TenderOffer and OpenTender, inlined there.",
+  librarySearchQuerySchema:
+    "GET /api/store/library/search's query string, documented as the route's queryParams, not a body.",
   holdingStateSchema: "A leaf enum of WalletHolding, inlined there.",
   basketCashViewSchema: "RewardBasket.cash, inlined there.",
   basketLineViewSchema: "One item of RewardBasket.lines, inlined there.",
@@ -696,33 +705,33 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   mailTokenPayloadSchema:
     "spambank/common.ts's signed JSON inside the mail token â€” an internal credential format, not a request/response shape.",
   mailSessionSchema:
-    "spambank/common.ts's response for POST /api/spambank/me/session and /api/oidc-clients/spambank/session — documented inline (route-registry.a-spambank.ts).",
+    "spambank/common.ts's response for POST /api/spambank/me/session and /api/oidc-clients/spambank/session ï¿½ documented inline (route-registry.a-spambank.ts).",
   mailboxQuotaSchema: "spambank/management.ts's nested object on MailboxStatus.quota.",
   mailboxStatusSchema:
-    "spambank/management.ts's response for GET /api/spambank/me — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's response for GET /api/spambank/me ï¿½ documented inline (route-registry.a-spambank.ts).",
   mailboxSettingsSchema:
     "spambank/management.ts's nested object on the machine status, and the settings a machine route reads.",
   machineMailboxStatusSchema:
-    "spambank/management.ts's response for POST /api/oidc-clients/spambank/status and /settings — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's response for POST /api/oidc-clients/spambank/status and /settings ï¿½ documented inline (route-registry.a-spambank.ts).",
   enableMailboxResultSchema:
-    "spambank/management.ts's response for both enable routes — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's response for both enable routes ï¿½ documented inline (route-registry.a-spambank.ts).",
   appPasswordSummarySchema: "spambank/management.ts's nested item of AppPasswordList.",
   appPasswordListSchema:
-    "spambank/management.ts's response for the app-password list routes — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's response for the app-password list routes ï¿½ documented inline (route-registry.a-spambank.ts).",
   createAppPasswordRequestSchema:
-    "spambank/management.ts's body for POST /api/spambank/me/app-passwords — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's body for POST /api/spambank/me/app-passwords ï¿½ documented inline (route-registry.a-spambank.ts).",
   appPasswordCreatedSchema:
-    "spambank/management.ts's response for both app-password create routes — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's response for both app-password create routes ï¿½ documented inline (route-registry.a-spambank.ts).",
   machineSubRequestSchema:
-    "spambank/management.ts's body for the machine status, enable and session routes — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's body for the machine status, enable and session routes ï¿½ documented inline (route-registry.a-spambank.ts).",
   machineSettingsRequestSchema:
-    "spambank/management.ts's body for POST /api/oidc-clients/spambank/settings — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's body for POST /api/oidc-clients/spambank/settings ï¿½ documented inline (route-registry.a-spambank.ts).",
   machineCreateAppPasswordRequestSchema:
-    "spambank/management.ts's body for POST /api/oidc-clients/spambank/app-passwords — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's body for POST /api/oidc-clients/spambank/app-passwords ï¿½ documented inline (route-registry.a-spambank.ts).",
   appPasswordIdSchema:
     "spambank/management.ts's nested string: the app password id in a path and in the machine revoke body.",
   machineRevokeAppPasswordRequestSchema:
-    "spambank/management.ts's body for POST /api/oidc-clients/spambank/app-passwords/revoke — documented inline (route-registry.a-spambank.ts).",
+    "spambank/management.ts's body for POST /api/oidc-clients/spambank/app-passwords/revoke ï¿½ documented inline (route-registry.a-spambank.ts).",
 
   // --- merchant: Studio Developers (TASKS.md 8.3.a/c) ---
   merchantCredentialStateSchema:

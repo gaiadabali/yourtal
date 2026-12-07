@@ -80,6 +80,7 @@ import { CHARITY_CONTRACT_COMPONENTS } from "./schema-registry-charity";
 import { REPORT_CONTRACT_COMPONENTS } from "./schema-registry-report";
 import { QUIZ_RETRY_CONTRACT_COMPONENTS } from "./schema-registry-quiz-retry";
 import { REWARD_CONTRACT_COMPONENTS } from "./schema-registry-reward";
+import { OFFERS_CONTRACT_COMPONENTS } from "./schema-registry-offers";
 import { STUDIO_CONTRACT_COMPONENTS } from "./schema-registry-studio";
 import { WALLET_GIFT_CONTRACT_COMPONENTS } from "./schema-registry-wallet-gift";
 import { AUCTION_CONTRACT_COMPONENTS } from "./schema-registry-auction";
@@ -595,6 +596,7 @@ export const CONTRACT_COMPONENTS: readonly ContractComponent[] = [
   ...REPORT_CONTRACT_COMPONENTS,
   ...QUIZ_RETRY_CONTRACT_COMPONENTS,
   ...REWARD_CONTRACT_COMPONENTS,
+  ...OFFERS_CONTRACT_COMPONENTS,
 
   // --- studio media pipeline: see schema-registry-studio.ts (TASKS.md 7.2).
   ...STUDIO_CONTRACT_COMPONENTS,

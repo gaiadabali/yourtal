@@ -15,6 +15,8 @@ import * as campaignReport from "../report/campaign-report";
 import * as voucherStatusReport from "../report/voucher-status-report";
 import * as auction from "../auction/auction";
 import * as boost from "../studio/boost";
+import * as competition from "../competition/competition";
+import * as tender from "../tender/tender";
 
 /**
  * Businesses only ever deal with the avatar. Every schema a business (a brand in Studio, a counter
@@ -31,6 +33,8 @@ const BUSINESS_FACING_MODULES: Record<string, Record<string, unknown>> = {
   "report/voucher-status-report": voucherStatusReport,
   "auction/auction": auction,
   "studio/boost": boost,
+  "competition/competition": competition,
+  "tender/tender": tender,
 };
 
 type JsonNode = Record<string, unknown>;

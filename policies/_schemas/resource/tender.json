@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tender",
+  "description": "docs/16 AA. region is the row's own (or, for a list, the caller's).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["region"],
+  "properties": {
+    "region": {
+      "type": "string",
+      "enum": ["ID", "AU"]
+    }
+  }
+}

@@ -15,6 +15,7 @@ export type BasketError =
   | { readonly code: "campaign_not_found" }
   | { readonly code: "campaign_not_draft" }
   | { readonly code: "cash_sim_disabled" }
+  | { readonly code: "deposit_paid" }
   | { readonly code: "cash_currency_mismatch"; readonly expected: Currency };
 
 export interface BasketDeps {
@@ -85,5 +86,6 @@ export async function setBasket(
   });
   // Submitted between the read above and the locked write: refused, nothing written.
   if (stored === "campaign_not_draft") return err({ code: "campaign_not_draft" });
+  if (stored === "deposit_paid") return err({ code: "deposit_paid" });
   return ok(toBasketView(target.campaignId, draft.region, stored, deps.cashSimEnabled));
 }

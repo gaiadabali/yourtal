@@ -26,6 +26,11 @@ import { DrizzleAuthorizationMetaRepository } from "./persistence/drizzle-author
 import { CAPTURE_LOG_REPOSITORY } from "./persistence/capture-log.repository";
 import { DrizzleCaptureLogRepository } from "./persistence/drizzle-capture-log.repository";
 import { CounterController } from "./counter/counter.controller";
+import {
+  COUNTER_OUTLET_SPENDS,
+  CounterOutletSpendController,
+} from "./counter/counter-outlet-spend.controller";
+import { OutletSpends } from "../reward/outlets/outlet-spends";
 import { StudioRedemptionsController } from "./studio-redemptions.controller";
 import { StudioDevelopersController } from "./studio-developers.controller";
 import { DEVELOPER_CREDENTIAL_REPOSITORY } from "./developers/persistence/developer-credential.repository";
@@ -92,6 +97,7 @@ class DevicesQueueShutdown implements OnApplicationShutdown {
     DevicePairingController,
     DeviceUnlockController,
     CounterController,
+    CounterOutletSpendController,
     StudioRedemptionsController,
     StudioDevelopersController,
   ],
@@ -100,6 +106,12 @@ class DevicesQueueShutdown implements OnApplicationShutdown {
       provide: DEVICES_DB,
       useFactory: (config: AppConfig): AppDb => createAppDb(config.databaseUrl),
       inject: [APP_CONFIG],
+    },
+    // docs/16 AA4: partner-outlet cash spends at the counter.
+    {
+      provide: COUNTER_OUTLET_SPENDS,
+      useFactory: (db: AppDb) => new OutletSpends(db),
+      inject: [DEVICES_DB],
     },
     {
       provide: COUNTER_DEVICE_REPOSITORY,

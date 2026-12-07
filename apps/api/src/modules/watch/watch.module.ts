@@ -34,6 +34,9 @@ import { QuizRetryController } from "./retry/quiz-retry.controller";
 import { QuizRetryService } from "./retry/quiz-retry.service";
 import { RetryReserve } from "./retry/retry-reserve";
 import { RetrySubmission } from "./retry/retry-submission";
+import { BasketDeliveryModule } from "../reward/delivery/basket-delivery.module";
+import { BasketDelivery } from "../reward/delivery/basket-delivery.service";
+import { BASKET_DELIVERY } from "./basket-delivery-port";
 // 11.2.b: Open Viewing's anonymous session — its own controller/repository,
 // deliberately never touching WATCH_SESSION_REPOSITORY or the ledger. See
 // open-view-session.controller.ts's own header.
@@ -72,6 +75,8 @@ import {
     WatchCompletionHookModule,
     // F126: the identity check before a session may earn.
     EarningCheckModule,
+    // docs/16 AA1: the reward basket, delivered after each paid score.
+    BasketDeliveryModule,
   ],
   controllers: [WatchController, OpenViewSessionController, QuizRetryController],
   providers: [
@@ -89,6 +94,7 @@ import {
     RetryReserve,
     QuizRetryService,
     RetrySubmission,
+    { provide: BASKET_DELIVERY, useExisting: BasketDelivery },
     {
       provide: WATCH_SESSION_REPOSITORY,
       useFactory: (db: AppDb) => new DrizzleWatchSessionRepository(db),

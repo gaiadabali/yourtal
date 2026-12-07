@@ -1,0 +1,143 @@
+import "@testing-library/jest-dom/vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { CashRequestView, WalletCashDetail } from "@yourtal/contracts/reward/wallet-cash";
+import { createCashRequestAction } from "../wallet-plus-actions";
+import { CashPanel } from "./cash-panel";
+import { WalletExtrasIntl } from "./wallet-extras-test-i18n";
+
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("../wallet-plus-actions", () => ({ createCashRequestAction: vi.fn() }));
+
+const detail: WalletCashDetail = {
+  currency: "AUD",
+  availableMinor: 1_250,
+  pendingMinor: 300,
+  minCashOutMinor: 1_000,
+  minTopUpMinor: 500,
+  maxTopUpMinor: 50_000,
+  requests: [
+    {
+      requestId: "00000000-0000-4000-8000-000000000a01",
+      direction: "top_up",
+      currency: "AUD",
+      amountMinor: 2_000,
+      state: "pending",
+      identityCheck: "not_needed",
+      createdAt: "2026-12-01T00:00:00.000Z",
+      settledAt: null,
+    },
+    {
+      requestId: "00000000-0000-4000-8000-000000000a02",
+      direction: "cash_out",
+      currency: "AUD",
+      amountMinor: 1_000,
+      state: "paid",
+      identityCheck: "passed",
+      createdAt: "2026-12-03T00:00:00.000Z",
+      settledAt: "2026-12-03T00:05:00.000Z",
+    },
+  ],
+  history: [],
+} as unknown as WalletCashDetail;
+
+function mount(
+  initialDirection: "top_up" | "cash_out" = "top_up",
+  locale: "en-AU" | "id-ID" = "en-AU",
+) {
+  return render(
+    <WalletExtrasIntl locale={locale}>
+      <CashPanel detail={detail} initialDirection={initialDirection} />
+    </WalletExtrasIntl>,
+  );
+}
+
+beforeEach(() => {
+  refresh.mockReset();
+  vi.mocked(createCashRequestAction).mockReset();
+});
+
+describe("CashPanel", () => {
+  it("shows the balance, what is on hold and the requests, newest first", () => {
+    mount();
+    expect(screen.getByText("$12.50")).toBeInTheDocument();
+    expect(screen.getByText("$3.00 on hold")).toBeInTheDocument();
+    const rows = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
+    expect(rows[0]).toContain("Cash-out $10.00");
+    expect(rows[0]).toContain("Paid");
+    expect(rows[1]).toContain("Top up $20.00");
+    expect(rows[1]).toContain("Pending");
+  });
+
+  it("converts major units to minor units and asks the API to top up", async () => {
+    vi.mocked(createCashRequestAction).mockResolvedValue({
+      ok: true,
+      value: { ...detail.requests[0]!, amountMinor: 1_500 } as CashRequestView,
+    });
+    const user = userEvent.setup();
+    mount();
+    await user.type(screen.getByLabelText("Amount (AUD)"), "15");
+    await user.click(screen.getByRole("button", { name: "Top up" }));
+    await waitFor(() =>
+      expect(createCashRequestAction).toHaveBeenCalledWith({
+        direction: "top_up",
+        amountMinor: 1_500,
+      }),
+    );
+    expect(await screen.findByText("Top up of $15.00 requested.")).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("states the minimum without calling the API", async () => {
+    const user = userEvent.setup();
+    mount("cash_out");
+    expect(screen.getByText("From $10.00. You have $12.50 available.")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Amount (AUD)"), "4");
+    await user.click(screen.getByRole("button", { name: "Cash out" }));
+    expect(screen.getByText("The least you can cash out is $10.00.")).toBeInTheDocument();
+    expect(createCashRequestAction).not.toHaveBeenCalled();
+  });
+
+  it("refuses more than is available before asking", async () => {
+    const user = userEvent.setup();
+    mount("cash_out");
+    await user.type(screen.getByLabelText("Amount (AUD)"), "20");
+    await user.click(screen.getByRole("button", { name: "Cash out" }));
+    expect(screen.getByText("You only have $12.50 to cash out.")).toBeInTheDocument();
+  });
+
+  it("explains the identity check in plain words and links to the account", async () => {
+    vi.mocked(createCashRequestAction).mockResolvedValue({
+      ok: false,
+      code: "identity_check_required",
+    });
+    const user = userEvent.setup();
+    mount("cash_out");
+    await user.type(screen.getByLabelText("Amount (AUD)"), "10");
+    await user.click(screen.getByRole("button", { name: "Cash out" }));
+    expect(await screen.findByText(/We need to check it's you/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open your account" })).toHaveAttribute("href", "/me");
+  });
+
+  it("says something plain for an unknown failure", async () => {
+    vi.mocked(createCashRequestAction).mockResolvedValue({ ok: false, code: "failed" });
+    const user = userEvent.setup();
+    mount();
+    await user.type(screen.getByLabelText("Amount (AUD)"), "10");
+    await user.click(screen.getByRole("button", { name: "Top up" }));
+    expect(
+      await screen.findByText("That didn't go through. Try again in a moment."),
+    ).toBeInTheDocument();
+  });
+
+  it("never says simulated, demo or test, in either language", () => {
+    const { container, unmount } = mount();
+    expect(container.textContent).not.toMatch(/simulat|demo|test mode/i);
+    unmount();
+    const id = mount("top_up", "id-ID");
+    expect(id.container.textContent).not.toMatch(/simulasi|uji coba|demo/i);
+    expect(screen.getByRole("button", { name: "Isi saldo" })).toBeInTheDocument();
+  });
+});

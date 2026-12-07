@@ -1,6 +1,7 @@
 "use server";
 
 import { apiFetch, type ApiError } from "@/lib/api/api-fetch";
+import { cashPoolLedgerSchema, type CashPoolLedger } from "@yourtal/contracts/reward/cash-pool";
 import {
   rewardBasketSchema,
   type RewardBasket,
@@ -40,5 +41,30 @@ export async function setRewardBasketLive(
     method: "PUT",
     body,
   });
+  return result.ok ? { ok: true, value: result.data } : refusal(result.error);
+}
+
+/** `GET .../basket/cash-ledger` (docs/16 AA2): deposit state and the reconciliation rows. */
+export async function getCashPoolLedgerLive(
+  businessId: string,
+  campaignId: string,
+): Promise<CampaignBuilderActionResult<CashPoolLedger>> {
+  const result = await apiFetch(
+    `${basketUrl(businessId, campaignId)}/cash-ledger`,
+    cashPoolLedgerSchema,
+  );
+  return result.ok ? { ok: true, value: result.data } : refusal(result.error);
+}
+
+/** `POST .../basket/deposit`: pays the deposit through the simulated rail and returns the new ledger. */
+export async function payBasketDepositLive(
+  businessId: string,
+  campaignId: string,
+): Promise<CampaignBuilderActionResult<CashPoolLedger>> {
+  const result = await apiFetch(
+    `${basketUrl(businessId, campaignId)}/deposit`,
+    cashPoolLedgerSchema,
+    { method: "POST", headers: { "idempotency-key": crypto.randomUUID() } },
+  );
   return result.ok ? { ok: true, value: result.data } : refusal(result.error);
 }

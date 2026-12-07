@@ -1,0 +1,155 @@
+{
+  "common": {
+    "back": "Back to wallet",
+    "unavailable": "This isn't available right now.",
+    "failed": "That didn't go through. Try again in a moment.",
+    "loadFailedTitle": "This page didn't load",
+    "loadFailedBody": "Check your connection and try again."
+  },
+  "cash": {
+    "title": "Cash",
+    "intro": "Top up your cash, or cash out what you've earned.",
+    "available": "Available",
+    "onHold": "{amount} on hold",
+    "direction": "What would you like to do?",
+    "topUp": "Top up",
+    "cashOut": "Cash out",
+    "amountLabel": "Amount ({currency})",
+    "helpTopUp": "From {min} up to {max} at a time.",
+    "helpCashOut": "From {min}. You have {available} available.",
+    "submitTopUp": "Top up",
+    "submitCashOut": "Cash out",
+    "requestedTopUp": "Top up of {amount} requested.",
+    "requestedCashOut": "Cash-out of {amount} requested.",
+    "invalidAmount": "Enter an amount, like {example}.",
+    "requests": "Your requests",
+    "noRequests": "No requests yet.",
+    "kind": { "top_up": "Top up", "cash_out": "Cash-out" },
+    "state": { "pending": "Pending", "paid": "Paid", "refused": "Declined" },
+    "refusal": {
+      "below_minimum_top_up": "The least you can top up is {min}.",
+      "below_minimum_cash_out": "The least you can cash out is {min}.",
+      "above_maximum": "The most you can top up at once is {max}.",
+      "insufficient_cash": "You only have {available} to cash out.",
+      "identity_check_required": "We need to check it's you before you cash out. Verify your email or add a passkey in your account, then try again.",
+      "cash_sim_disabled": "Cash isn't available right now."
+    },
+    "goToAccount": "Open your account"
+  },
+  "outlets": {
+    "title": "Partner outlets",
+    "intro": "Spend your cash at a partner outlet. The business that owns it adds to your cash, so it goes further.",
+    "worth": "Every {base} is worth up to {worth} here",
+    "none": "No partner outlets in your area yet.",
+    "spend": "Spend here",
+    "amountLabel": "Amount to spend ({currency})",
+    "amountHelp": "You have {available} available.",
+    "invalidAmount": "Enter an amount, like {example}.",
+    "create": "Get my code",
+    "codeHeading": "Show this code at {outlet}",
+    "codeNote": "Good for {minutes} minutes. It's shown once, so keep this page open.",
+    "expiresAt": "Use before {time}",
+    "funding": {
+      "yourCash": "Your cash",
+      "addedBy": "Added by {outlet}",
+      "counterValue": "Value at the counter"
+    },
+    "spends": "Your spends",
+    "noSpends": "No spends yet.",
+    "state": {
+      "issued": "Waiting at the counter",
+      "captured": "Used",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "refusal": {
+      "insufficient_cash": "You don't have that much cash available.",
+      "cash_sim_disabled": "Cash isn't available right now."
+    }
+  },
+  "trades": {
+    "title": "Trades",
+    "intro": "Offer a voucher, prize, instant gift or freebie to another member by their avatar name. They only see yours.",
+    "offerHeading": "Offer something",
+    "itemLabel": "What to offer",
+    "itemPlaceholder": "Choose an item",
+    "recipientLabel": "Their avatar name",
+    "recipientHelp": "For example, Brave Otter.",
+    "modeLabel": "How",
+    "modeTransfer": "Give it",
+    "modeSell": "Sell it for cash",
+    "priceLabel": "Price ({currency})",
+    "invalidPrice": "Enter a price, like {example}.",
+    "send": "Send offer",
+    "noItems": "You have nothing to offer right now.",
+    "sentOk": "Offer sent to {avatar}.",
+    "sent": "Sent",
+    "received": "Received",
+    "noSent": "You haven't sent any offers.",
+    "noReceived": "No offers for you right now.",
+    "to": "To {avatar}",
+    "from": "From {avatar}",
+    "free": "Free",
+    "forPrice": "For {price}",
+    "expires": "Open until {date}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "cancel": "Cancel offer",
+    "acceptLabel": "Accept {title}",
+    "declineLabel": "Decline {title}",
+    "cancelLabel": "Cancel offer of {title}",
+    "state": {
+      "offered": "Open",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "trail": "What happened",
+    "event": {
+      "offered": "Offered",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "delivered": "Delivered"
+    },
+    "trailLine": "{event} by {actor}, {date}",
+    "kind": {
+      "voucher": "Voucher",
+      "prize": "Prize",
+      "instant_gift": "Instant gift",
+      "freebie": "Freebie"
+    },
+    "refusal": {
+      "recipient_not_found": "We couldn't find that avatar name. Check the spelling.",
+      "trade_to_self": "That's your own avatar name.",
+      "item_not_tradeable": "That item can't be traded.",
+      "item_already_offered": "That item is already in an open offer.",
+      "price_needs_cash": "A price needs cash, which isn't available right now.",
+      "insufficient_cash": "You don't have enough cash for that.",
+      "not_open": "That offer isn't open any more."
+    }
+  },
+  "prizes": {
+    "title": "Prize vault",
+    "intro": "Every prize you hold, and what to do next.",
+    "none": "No prizes yet.",
+    "stepsLabel": "Claim steps",
+    "current": "(current step)",
+    "step": {
+      "to_claim": "To claim",
+      "with_business": "With the business",
+      "received": "Received"
+    },
+    "from": "From {business}",
+    "claimBy": "Claim by {date}",
+    "daysLeft": "{days, plural, =0 {Last day to claim} one {# day left to claim} other {# days left to claim}}",
+    "noEnd": "No end date",
+    "confirm": "Confirm my details",
+    "confirmHelp": "The business will deal with you through your avatar. It never sees your real name or email.",
+    "markReceived": "Mark as received",
+    "state": { "used": "Done", "expired": "Expired", "void": "Cancelled" },
+    "actionLabel": "{action}: {title}"
+  }
+}

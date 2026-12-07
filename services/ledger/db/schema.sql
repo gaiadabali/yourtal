@@ -66,7 +66,8 @@ CREATE TABLE ledger.grant (
   session_id    text,
   terms_version integer,
   asked         integer,
-  correct       integer
+  correct       integer,
+  ad_format     text
 );
 
 CREATE TABLE ledger.point_purchase (

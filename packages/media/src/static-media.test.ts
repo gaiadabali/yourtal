@@ -81,8 +81,8 @@ describe("static media judgement (no ffmpeg)", () => {
 
   it("keeps the files under the prefixes the public proxy already serves", () => {
     const id = "00000000-0000-4000-8000-0000000000aa";
-    expect(adImageObjectKey(id)).toBe(`posters/${id}.display.webp`);
-    expect(adAudioObjectKey(id)).toBe(`teasers/${id}.m4a`);
+    expect(adImageObjectKey(id)).toBe(`hls/${id}/image.webp`);
+    expect(adAudioObjectKey(id)).toBe(`hls/${id}/audio.m4a`);
   });
 });
 

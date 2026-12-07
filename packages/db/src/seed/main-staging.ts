@@ -15,6 +15,7 @@ import { alignDemoCampaignTerms } from "./demo-campaign-terms";
 import { repairDemoListingCopy, repairDemoListingImages } from "./demo-listing-images";
 import { retireLeakedFixtures } from "./retire-leaked-fixtures";
 import { ensureDemoInvoiceIssuer } from "./demo-invoice-issuer";
+import { ensureDemoPartnerOutlets } from "./demo-partner-outlets";
 import { ensureDemoReceiptFunders } from "./demo-receipt-funders";
 import { ensureSnapAppScansListing } from "./demo-snapapp-scans";
 import { SNAP_APP_ASSET_ID, captionSnapAppMedia, repairSnapAppMedia } from "./snap-app-media";
@@ -333,6 +334,8 @@ async function main(): Promise<void> {
     await ensureDemoInvoiceIssuer(pool, console.log);
     // Whose package pays SnapApp's receipts; production waits for finance to name the business.
     await ensureDemoReceiptFunders(pool, console.log);
+    // Partner outlets where cash is worth up to double; production gets none.
+    await ensureDemoPartnerOutlets(pool, console.log);
     const demoMediaVouchersSeeded = demoMediaVoucherResults.filter(
       (r: DemoMediaVoucherResult) => r.status === "seeded",
     ).length;

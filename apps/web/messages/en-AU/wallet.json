@@ -202,8 +202,7 @@
     "intro": "Points, vouchers and every other reward you've earned, in one place.",
     "points": "YourTal points",
     "onHold": "{amount} on hold",
-    "cash": "Cash rewards",
-    "cashTest": "Test balance",
+    "cash": "Cash",
     "vouchers": "Vouchers",
     "voucherCount": "{count} in your wallet",
     "voucherCountMore": "More than {count} in your wallet",
@@ -222,13 +221,56 @@
       "void": "Cancelled"
     },
     "empty": {
-      "cash": "No cash rewards yet.",
       "vouchers": "No vouchers yet.",
       "businessPoints": "No loyalty points from businesses yet.",
       "freebies": "No freebies yet.",
       "prizes": "No prizes yet.",
       "entries": "No competition entries yet.",
       "gifts": "No instant gifts yet."
+    },
+    "topUp": "Top up",
+    "cashOut": "Cash out",
+    "seePointsHistory": "See points history",
+    "history": {
+      "summary": "History",
+      "empty": "Nothing yet.",
+      "event": {
+        "earned": "Earned",
+        "sent": "Sent",
+        "sentWith": "Sent to {avatar}",
+        "received": "Received",
+        "receivedWith": "Received from {avatar}",
+        "claim_started": "Claim started",
+        "claimed": "Claimed",
+        "used": "Used",
+        "expired": "Expired"
+      },
+      "cash": {
+        "earn": "Earned",
+        "earnLabel": "Earned from {label}",
+        "reverse": "Taken back",
+        "top_up": "Top up",
+        "cash_out": "Cash-out",
+        "cash_out_return": "Cash-out returned",
+        "outlet_spend": "Spent at a partner outlet",
+        "outlet_spendLabel": "Spent at {label}",
+        "trade_in": "Sold in a trade",
+        "trade_out": "Bought in a trade"
+      }
+    },
+    "more": {
+      "outlets": {
+        "title": "Partner outlets",
+        "body": "Spend your cash at partner outlets. They add to it, so it goes further."
+      },
+      "trades": {
+        "title": "Trades",
+        "body": "Offer a voucher, prize or gift to another member, or answer an offer sent to you."
+      },
+      "prizeVault": {
+        "title": "Prize vault",
+        "body": "Claim your prizes and see where each one is up to."
+      }
     }
   }
 }

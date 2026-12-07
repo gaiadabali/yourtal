@@ -29,7 +29,9 @@ export class DrizzleBasketRepository implements BasketRepository {
     return toDomain(pool, lines);
   }
 
-  async replace(input: BasketReplacement): Promise<StoredBasket | "campaign_not_draft"> {
+  async replace(
+    input: BasketReplacement,
+  ): Promise<StoredBasket | "campaign_not_draft" | "deposit_paid"> {
     const cash = {
       cashCurrency: input.cash?.currency ?? null,
       cashDepositMinor: input.cash?.depositMinor ?? 0,
@@ -42,7 +44,27 @@ export class DrizzleBasketRepository implements BasketRepository {
       const state = await tx.execute<{ lifecycle_state: string }>(
         sql`SELECT lifecycle_state FROM campaign.campaigns WHERE id = ${input.campaignId} FOR UPDATE`,
       );
-      if (state.rows[0]?.lifecycle_state !== "draft") return false;
+      if (state.rows[0]?.lifecycle_state !== "draft") return "campaign_not_draft" as const;
+      // docs/16 AA2: a paid deposit fixes the cash terms; lines may still change.
+      const paid = await tx.execute<{
+        cash_currency: string | null;
+        cash_deposit_minor: string;
+        cash_per_viewer_minor: string;
+        cash_threshold_correct: number | null;
+      }>(
+        sql`SELECT cash_currency, cash_deposit_minor, cash_per_viewer_minor, cash_threshold_correct
+              FROM reward.campaign_basket WHERE campaign_id = ${input.campaignId} AND deposit_paid_at IS NOT NULL`,
+      );
+      const locked = paid.rows[0];
+      if (
+        locked !== undefined &&
+        (locked.cash_currency !== cash.cashCurrency ||
+          Number(locked.cash_deposit_minor) !== cash.cashDepositMinor ||
+          Number(locked.cash_per_viewer_minor) !== cash.cashPerViewerMinor ||
+          locked.cash_threshold_correct !== cash.cashThresholdCorrect)
+      ) {
+        return "deposit_paid" as const;
+      }
       // Paid and refunded counters are not in `set`: a replacement never rewrites them.
       await tx
         .insert(campaignBaskets)
@@ -68,7 +90,7 @@ export class DrizzleBasketRepository implements BasketRepository {
       }
       return true;
     });
-    if (!written) return "campaign_not_draft";
+    if (written !== true) return written;
     const stored = await this.find(input.campaignId);
     if (stored === null) throw new Error("reward.campaign_basket row missing after replace");
     return stored;

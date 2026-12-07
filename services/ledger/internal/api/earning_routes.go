@@ -44,7 +44,9 @@ func (a *API) grantReward(w http.ResponseWriter, r *http.Request) {
 		// zero value) from any caller that does not yet compute it, same as
 		// before this field existed.
 		TimingSuspicious bool `json:"timingSuspicious,omitempty"`
-		Attestation      struct {
+		// docs/16 AA7: the ad's billed format, recorded on the grant.
+		AdFormat    string `json:"adFormat,omitempty"`
+		Attestation struct {
 			SessionID    string `json:"sessionId"`
 			TermsVersion int    `json:"termsVersion"`
 			CompletedAt  string `json:"completedAt"`
@@ -74,7 +76,7 @@ func (a *API) grantReward(w http.ResponseWriter, r *http.Request) {
 	granted, err := engine.GrantReward(r.Context(), reward.RewardRequest{
 		CampaignID: body.CampaignID, UserID: body.UserID, Points: body.Points, TrustTier: body.TrustTier,
 		IdempotencyKey: body.IdempotencyKey, HoldID: body.HoldID, AgeBand: ageBand,
-		TimingSuspicious: body.TimingSuspicious,
+		TimingSuspicious: body.TimingSuspicious, AdFormat: body.AdFormat,
 		Completion: attest.Completion{
 			SessionID: body.Attestation.SessionID, UserID: body.UserID, CampaignID: body.CampaignID,
 			TermsVersion: body.Attestation.TermsVersion, CompletedAt: completedAt,

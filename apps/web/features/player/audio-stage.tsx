@@ -17,6 +17,8 @@ export interface AudioStageProps {
   transcript: string | null | undefined;
   /** Native controls only while the session is `watching`; they would show through a question. */
   controls: boolean;
+  /** The "listen to the end" line: not for a session with nothing to continue to. Default true. */
+  showListenHint?: boolean;
   onEnded: () => void;
   /** Called before a failed clip reloads, so seconds already heard are kept. */
   onBeforeRetry: () => void;
@@ -37,6 +39,7 @@ export function AudioStage({
   coverUrl,
   transcript,
   controls,
+  showListenHint = true,
   onEnded,
   onBeforeRetry,
   locale,
@@ -87,7 +90,7 @@ export function AudioStage({
           </div>
         ) : null}
       </div>
-      {controls ? (
+      {controls && showListenHint ? (
         <p className="text-sm font-sans text-fg-muted">{tx("staticAd.listenToEnd")}</p>
       ) : null}
       <details className="rounded-lg border border-border bg-surface-raised p-4">

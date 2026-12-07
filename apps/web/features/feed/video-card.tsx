@@ -25,6 +25,13 @@ export interface VideoCardProps {
   priority?: boolean;
 }
 
+/** The card says what the brand made: a video, an image or an audio clip. */
+const BRAND_LABEL = {
+  video: "item.brandVideo",
+  image: "item.brandImage",
+  audio: "item.brandAudio",
+} as const;
+
 /**
  * 13.13.a/e: a long-video card laid out the way YouTube does it: a 16:9
  * poster with the duration, then channel, title and terms underneath. The
@@ -146,7 +153,7 @@ export function VideoCard({
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption font-sans text-fg-muted">
             {/* 12.4.d/#9 and 13.23.f (F90): "Sponsored" when boosted, else "Brand video". */}
             <span className="rounded-pill border border-border-control px-1.5 font-medium">
-              {item.boosted ? t("item.sponsored") : t("item.brandVideo")}
+              {item.boosted ? t("item.sponsored") : t(BRAND_LABEL[format])}
             </span>
             <span>{categoryLabel(item.contentCategory)}</span>
             {item.questionCount > 0 ? (

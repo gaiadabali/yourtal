@@ -1,10 +1,12 @@
 import type { Campaign } from "@yourtal/contracts/campaign";
+import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import { Card, CardContent } from "@yourtal/ui/card";
 import {
   describeQuestionCount,
   describeScoringRule,
 } from "@/features/campaign/campaign-scoring-copy";
 import { buildOpenViewSignupHref } from "@/features/open-view/open-view-signup-href";
+import { formatKey } from "./public-format-keys";
 import { getPublicTranslator } from "./public-i18n";
 import { PublicFact } from "./public-fact";
 import { PublicCtaLink } from "./public-cta-link";
@@ -58,7 +60,9 @@ export function PublicCampaignContent({
     <Card>
       <CardContent className="flex flex-col gap-6 p-6">
         <header className="flex flex-col gap-1">
-          <p className="text-xs uppercase tracking-wide text-fg-subtle">{t("campaign.eyebrow")}</p>
+          <p className="text-xs uppercase tracking-wide text-fg-subtle">
+            {t(formatKey("campaign.eyebrow", adFormatOf(campaign)))}
+          </p>
           <a href={merchantHref} className="text-xs text-fg-subtle hover:underline">
             {campaign.merchantName}
           </a>
@@ -99,6 +103,7 @@ function PublicCampaignLiveFacts({
 }: PublicCampaignLiveFactsProps) {
   const t = getPublicTranslator(locale.intlLocale);
   const facts = computeCampaignRewardFacts(campaign, accuracyBonusPoints, locale);
+  const format = adFormatOf(campaign);
   // 11.2.b: F8's own rule — only an opted-in, all_ages campaign ever plays
   // logged out. Every other live campaign shows its terms honestly but
   // offers no anonymous path, only a sign-in prompt.
@@ -141,11 +146,11 @@ function PublicCampaignLiveFacts({
         <p className="text-sm font-medium text-fg">{t("campaign.ctaHeading")}</p>
         <p className="text-sm text-fg-muted">
           {facts.accuracyBonusLabel === null
-            ? t("campaign.ctaBody", {
+            ? t(formatKey("campaign.ctaBody", format), {
                 duration: facts.durationLabel,
                 reward: facts.baseRewardLabel,
               })
-            : t("campaign.ctaBodyWithBonus", {
+            : t(formatKey("campaign.ctaBodyWithBonus", format), {
                 duration: facts.durationLabel,
                 reward: facts.baseRewardLabel,
                 bonus: facts.accuracyBonusLabel,
@@ -167,10 +172,12 @@ function PublicCampaignLiveFacts({
             href={watchHref}
             className="text-sm text-fg-muted underline decoration-dotted underline-offset-2 hover:text-fg"
           >
-            {t("campaign.watchAnonymouslyCta")}
+            {t(formatKey("campaign.watchAnonymouslyCta", format))}
           </a>
         ) : (
-          <p className="text-sm text-fg-subtle">{t("campaign.signInToWatchNote")}</p>
+          <p className="text-sm text-fg-subtle">
+            {t(formatKey("campaign.signInToWatchNote", format))}
+          </p>
         )}
       </div>
     </>

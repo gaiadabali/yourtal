@@ -13,6 +13,7 @@ import {
 import { HISTORY_FILTERS, type HistoryFilter } from "@/features/wallet/wallet-history";
 import { WalletScreen } from "@/features/wallet/wallet-screen";
 import { getWalletHoldings } from "@/features/wallet/wallet-holdings-data";
+import { getWalletActivity } from "@/features/wallet/wallet-plus-data";
 import {
   GuardianNoticePanel,
   guardianNoticeFor,
@@ -59,11 +60,12 @@ export default async function WalletPage(props: PageProps<"/wallet">) {
     );
   }
   const available = balanceResult.data.availablePoints;
-  const [nextReward, affordable, gifts, holdingsResult] = await Promise.all([
+  const [nextReward, affordable, gifts, holdingsResult, activityResult] = await Promise.all([
     nextRewardInReach(available),
     listAffordableRewards(available),
     listWalletGifts(),
     getWalletHoldings(),
+    getWalletActivity(),
   ]);
 
   return (
@@ -76,6 +78,7 @@ export default async function WalletPage(props: PageProps<"/wallet">) {
       affordable={affordable}
       gifts={gifts}
       holdings={holdingsResult.ok ? holdingsResult.data : null}
+      activity={activityResult.ok ? activityResult.data : null}
       tenderSection={
         <Suspense fallback={null}>
           <TenderVouchersSection />

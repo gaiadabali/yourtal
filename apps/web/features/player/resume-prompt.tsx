@@ -10,17 +10,25 @@ import {
 } from "@yourtal/ui/dialog";
 import { Button } from "@yourtal/ui/button";
 import { formatClock } from "./format-clock";
+import type { PlayerT } from "./player-format-i18n";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 export interface ResumePromptProps {
   positionSeconds: number;
   onChoose: (choice: "resume" | "restart") => void;
   locale: SupportedLocale;
+  /** Worded for an image or audio clip; a video uses the base catalogue. */
+  t?: PlayerT;
 }
 
 /** Shown when a prior watch position exists (localStorage, resume-position.ts). Offers resume vs. start over — never auto-resumes. */
-export function ResumePrompt({ positionSeconds, onChoose, locale }: ResumePromptProps) {
-  const t = getPlayerTranslator(locale);
+export function ResumePrompt({
+  positionSeconds,
+  onChoose,
+  locale,
+  t: translate,
+}: ResumePromptProps) {
+  const t = translate ?? getPlayerTranslator(locale);
   const time = formatClock(positionSeconds);
   return (
     <Dialog

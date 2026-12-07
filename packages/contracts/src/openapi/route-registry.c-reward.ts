@@ -37,6 +37,254 @@ const WALLET_UNAVAILABLE: RouteErrorResponse = {
   documented: false,
 };
 
+/** docs/16 AA: cash, outlets, trades, the prize vault, and the pool's deposit and refund. */
+const CASH_OFF: RouteErrorResponse = {
+  status: 409,
+  description:
+    "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). " +
+    "Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+  documented: true,
+};
+
+const WALLET_NOT_FOUND: RouteErrorResponse = {
+  status: 404,
+  description: "No such item, offer, outlet or wallet for the caller.",
+  documented: true,
+};
+
+const TRADE_REFUSED: RouteErrorResponse = {
+  status: 409,
+  description:
+    "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, " +
+    "`price_needs_cash`, `insufficient_cash` or `not_open`.",
+  documented: true,
+};
+
+const POOL_REFUSED: RouteErrorResponse = {
+  status: 409,
+  description: "`cash_sim_disabled` or `deposit_already_paid`.",
+  documented: true,
+};
+
+const SPEND_GONE: RouteErrorResponse = {
+  status: 410,
+  description: "`spend_expired`: the code is past its 15 minutes.",
+  documented: true,
+};
+
+const COUNTER_UNAUTHORIZED: RouteErrorResponse = {
+  status: 401,
+  description: "No device credential presented, or it is unknown or revoked.",
+  documented: true,
+};
+
+const UUID_PARAM = (name: string, description: string): RoutePathParam => ({
+  name,
+  description,
+  schema: { type: "string", format: "uuid" },
+});
+
+const WALLET_COMPLETE_ROUTES: readonly RouteDefinition[] = [
+  {
+    method: "get",
+    path: "/api/{tenantId}/studio/campaigns/{campaignId}/basket/cash-ledger",
+    summary: "A campaign's cash pool: deposit, payouts, refund and reconciliation rows",
+    tags: ["studio", "campaign"],
+    pathParams: [TENANT_ID_PARAM, CAMPAIGN_ID_PARAM],
+    successStatus: 200,
+    successDescription: "The pool and its rows. Simulated: no payment moves.",
+    successSchema: ref("CashPoolLedger"),
+    errors: [BASKET_NOT_FOUND, POOL_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
+    path: "/api/{tenantId}/studio/campaigns/{campaignId}/basket/deposit",
+    summary: "Pay the cash pool's deposit through the simulated rail",
+    tags: ["studio", "campaign"],
+    pathParams: [TENANT_ID_PARAM, CAMPAIGN_ID_PARAM],
+    successStatus: 200,
+    successDescription: "The pool with its deposit paid; the cash terms are fixed from here.",
+    successSchema: ref("CashPoolLedger"),
+    errors: [BASKET_NOT_FOUND, POOL_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "get",
+    path: "/api/wallet/cash",
+    summary: "The caller's cash: balance, limits, requests and history",
+    tags: ["wallet"],
+    pathParams: [],
+    successStatus: 200,
+    successDescription: "Cash in the region's currency.",
+    successSchema: ref("WalletCashDetail"),
+    errors: [WALLET_NOT_FOUND, CASH_OFF, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
+    path: "/api/wallet/cash/requests",
+    summary: "Top up cash, or cash out (simulated rail)",
+    tags: ["wallet"],
+    pathParams: [],
+    requestBody: { description: "Direction and amount.", schema: ref("CreateCashRequest") },
+    successStatus: 201,
+    successDescription: "The request, pending until the rail settles it.",
+    successSchema: ref("CashRequestView"),
+    errors: [VALIDATION_400, WALLET_NOT_FOUND, CASH_OFF, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "get",
+    path: "/api/wallet/activity",
+    summary: "The history behind every holding",
+    tags: ["wallet"],
+    pathParams: [],
+    successStatus: 200,
+    successDescription: "Cash lines and item events, newest first.",
+    successSchema: ref("WalletActivity"),
+    errors: [FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "get",
+    path: "/api/wallet/outlets",
+    summary: "Partner outlets in the caller's region",
+    tags: ["wallet"],
+    pathParams: [],
+    successStatus: 200,
+    successDescription: "Each outlet with its uplift rate and what its business has left to fund.",
+    successSchema: ref("PartnerOutletList"),
+    errors: [WALLET_NOT_FOUND, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
+    path: "/api/wallet/outlets/{outletId}/spends",
+    summary: "Make a one-time counter code to spend cash at a partner outlet",
+    tags: ["wallet"],
+    pathParams: [UUID_PARAM("outletId", "The partner outlet.")],
+    requestBody: { description: "The cash to spend.", schema: ref("CreateOutletSpend") },
+    successStatus: 201,
+    successDescription: "The code (shown once) and the funding lines.",
+    successSchema: ref("OutletSpendView"),
+    errors: [VALIDATION_400, WALLET_NOT_FOUND, CASH_OFF, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "get",
+    path: "/api/wallet/outlet-spends",
+    summary: "The caller's partner-outlet spends",
+    tags: ["wallet"],
+    pathParams: [],
+    successStatus: 200,
+    successDescription: "Newest first, without codes.",
+    successSchema: {
+      type: "object",
+      properties: { spends: { type: "array", items: ref("OutletSpendView") } },
+      required: ["spends"],
+    },
+    errors: [FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "get",
+    path: "/api/wallet/trades",
+    summary: "The caller's trade offers, sent and received",
+    tags: ["wallet"],
+    pathParams: [],
+    successStatus: 200,
+    successDescription: "Each offer with its audit trail; the other side by avatar only.",
+    successSchema: ref("TradeOfferList"),
+    errors: [FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
+    path: "/api/wallet/trades",
+    summary: "Offer an item to another member by avatar name",
+    tags: ["wallet"],
+    pathParams: [],
+    requestBody: {
+      description: "The item, the avatar and an optional cash price.",
+      schema: ref("CreateTradeOffer"),
+    },
+    successStatus: 201,
+    successDescription: "The open offer.",
+    successSchema: ref("TradeOfferView"),
+    errors: [VALIDATION_400, TRADE_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
+    path: "/api/wallet/trades/{offerId}/{action}",
+    summary: "Accept or decline a received offer, or cancel a sent one",
+    tags: ["wallet"],
+    pathParams: [
+      UUID_PARAM("offerId", "The offer."),
+      {
+        name: "action",
+        description: "accept, decline or cancel.",
+        schema: { type: "string", enum: ["accept", "decline", "cancel"] },
+      },
+    ],
+    successStatus: 200,
+    successDescription: "The offer as resolved; on accept the item (and any price) has moved.",
+    successSchema: ref("TradeOfferView"),
+    errors: [WALLET_NOT_FOUND, TRADE_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "get",
+    path: "/api/wallet/prizes",
+    summary: "The prize vault",
+    tags: ["wallet"],
+    pathParams: [],
+    successStatus: 200,
+    successDescription: "Every prize with its claim step and claim-by date.",
+    successSchema: ref("PrizeVault"),
+    errors: [FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
+    path: "/api/wallet/prizes/{holdingId}/claim",
+    summary: "Take the next step in claiming a prize",
+    tags: ["wallet"],
+    pathParams: [UUID_PARAM("holdingId", "The prize.")],
+    requestBody: { description: "The step.", schema: ref("PrizeClaimAction") },
+    successStatus: 200,
+    successDescription: "The prize at its new step.",
+    successSchema: ref("VaultPrize"),
+    errors: [
+      VALIDATION_400,
+      WALLET_NOT_FOUND,
+      { status: 409, description: "`step_not_allowed`.", documented: true },
+      FORBIDDEN,
+      PDP_UNAVAILABLE,
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/counter/outlet-spends/lookup",
+    summary: "Preview a member's partner-outlet spend code (no money moves)",
+    tags: ["counter"],
+    pathParams: [],
+    requestBody: { description: "The code the member shows.", schema: ref("CounterOutletSpend") },
+    successStatus: 200,
+    successDescription: "The outlet, the state and the funding lines.",
+    successSchema: ref("CounterOutletSpendResult"),
+    errors: [VALIDATION_400, COUNTER_UNAUTHORIZED, WALLET_NOT_FOUND, SPEND_GONE, FORBIDDEN],
+  },
+  {
+    method: "post",
+    path: "/api/counter/outlet-spends/capture",
+    summary: "Capture a partner-outlet spend: member cash off, business uplift drawn",
+    tags: ["counter"],
+    pathParams: [],
+    requestBody: { description: "The code the member shows.", schema: ref("CounterOutletSpend") },
+    successStatus: 200,
+    successDescription: "The captured spend; a replay answers the same.",
+    successSchema: ref("CounterOutletSpendResult"),
+    errors: [
+      VALIDATION_400,
+      COUNTER_UNAUTHORIZED,
+      WALLET_NOT_FOUND,
+      SPEND_GONE,
+      { status: 409, description: "`insufficient_cash` or `spend_not_open`.", documented: true },
+      FORBIDDEN,
+    ],
+  },
+];
+
 export const REWARD_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
   {
     method: "get",
@@ -77,4 +325,5 @@ export const REWARD_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     successSchema: ref("WalletHoldings"),
     errors: [FORBIDDEN, PDP_UNAVAILABLE, WALLET_UNAVAILABLE],
   },
+  ...WALLET_COMPLETE_ROUTES,
 ];

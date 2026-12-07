@@ -44,8 +44,9 @@ export interface BasketRepository {
    * Replaces the cash terms and every line in one transaction, only while the campaign is
    * still a draft: its row is locked and its state read in that same transaction, so a submit
    * cannot slip in between the check and the write. Paid and issued counters are kept.
+   * Once the deposit is paid the cash terms are fixed (`deposit_paid`); lines may still change.
    */
-  replace(input: BasketReplacement): Promise<StoredBasket | "campaign_not_draft">;
+  replace(input: BasketReplacement): Promise<StoredBasket | "campaign_not_draft" | "deposit_paid">;
 }
 
 export const BASKET_REPOSITORY = Symbol("BASKET_REPOSITORY");

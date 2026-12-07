@@ -1,4 +1,5 @@
 import type { Campaign } from "@yourtal/contracts/campaign";
+import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
 import { Badge } from "@yourtal/ui/badge";
 import { Button } from "@yourtal/ui/button";
@@ -23,6 +24,13 @@ export interface CampaignEntryCardProps {
   /** YT-0405: required, not defaulted — see `store-balance-notice.tsx`'s report for why. */
   locale: SupportedLocale;
 }
+
+/** What the one primary action says: start a video, view an image, listen to an audio clip. */
+const START_LABEL = {
+  video: "entry.startVideo",
+  image: "entry.startImage",
+  audio: "entry.startAudio",
+} as const;
 
 /**
  * The campaign entry card (YT-0411) — "the product's honesty claim"
@@ -116,7 +124,7 @@ export function CampaignEntryCard({
               in-flight ticket and may not exist on disk yet, and this is a
               real full navigation into a heavy player route we should not
               prefetch speculatively from the entry card. */}
-          <a href={watchHref}>{t("entry.startVideo")}</a>
+          <a href={watchHref}>{t(START_LABEL[adFormatOf(campaign)])}</a>
         </Button>
       </CardContent>
     </Card>

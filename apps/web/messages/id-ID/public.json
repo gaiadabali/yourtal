@@ -40,7 +40,23 @@
     "signInToWatchCta": "Masuk untuk menonton",
     "signInToWatchNote": "Video ini hanya tersedia untuk pengguna yang sudah masuk.",
     "honestyNote": "Ketentuan yang ditampilkan di halaman ini adalah ketentuan yang akan dihormati — durasi, reward, dan aturan penilaian tidak berubah setelah kamu mulai menonton.",
-    "notLiveNotice": "Campaign ini sedang tidak aktif."
+    "notLiveNotice": "Campaign ini sedang tidak aktif.",
+    "byFormat": {
+      "image": {
+        "ctaBody": "Lihat gambar {duration} ini dan dapatkan {reward} setelah kamu mendaftar.",
+        "ctaBodyWithBonus": "Lihat gambar {duration} ini dan dapatkan {reward}, ditambah bonus akurasi hingga {bonus}, setelah kamu mendaftar.",
+        "watchAnonymouslyCta": "Lihat tanpa mendaftar",
+        "signInToWatchNote": "Gambar ini hanya tersedia untuk pengguna yang sudah masuk.",
+        "eyebrow": "Gambar bersponsor"
+      },
+      "audio": {
+        "ctaBody": "Dengarkan audio {duration} ini dan dapatkan {reward} setelah kamu mendaftar.",
+        "ctaBodyWithBonus": "Dengarkan audio {duration} ini dan dapatkan {reward}, ditambah bonus akurasi hingga {bonus}, setelah kamu mendaftar.",
+        "watchAnonymouslyCta": "Dengarkan tanpa mendaftar",
+        "signInToWatchNote": "Audio ini hanya tersedia untuk pengguna yang sudah masuk.",
+        "eyebrow": "Audio bersponsor"
+      }
+    }
   },
   "feed": {
     "landmarkLabel": "Untukmu",
@@ -52,7 +68,11 @@
     "emptyHeading": "Belum ada video untuk ditonton",
     "emptyBody": "Cek lagi nanti — video baru dari bisnis lokal ditambahkan secara berkala.",
     "playLabel": "Putar video",
-    "pauseLabel": "Jeda video"
+    "pauseLabel": "Jeda video",
+    "format": {
+      "image": "Gambar",
+      "audio": "Audio"
+    }
   },
   "openView": {
     "breadcrumbLabel": "Tonton",
@@ -73,7 +93,39 @@
     "concurrentSessionHeading": "Hanya satu video tanpa akun dalam satu waktu",
     "concurrentSessionBody": "Kamu masih punya video lain yang terbuka tanpa akun. Masuk untuk menonton lebih dari satu sekaligus.",
     "startFailedHeading": "Video ini belum bisa diputar sekarang",
-    "startFailedBody": "Terjadi kesalahan saat memulai tontonan tanpa akun. Masuk untuk menonton, atau coba lagi sebentar lagi."
+    "startFailedBody": "Terjadi kesalahan saat memulai tontonan tanpa akun. Masuk untuk menonton, atau coba lagi sebentar lagi.",
+    "byFormat": {
+      "image": {
+        "breadcrumbLabel": "Lihat",
+        "eyebrow": "Melihat tanpa akun",
+        "foregoneRewardNotice": "Pengguna yang masuk mendapat {reward} dari gambar ini. Kamu melihatnya tanpa akun, jadi kali ini belum dapat poin.",
+        "foregoneRewardNoticeWithBonus": "Pengguna yang masuk mendapat {reward}, ditambah bonus akurasi hingga {bonus}, dari gambar ini. Kamu melihatnya tanpa akun, jadi kali ini belum dapat poin.",
+        "signupLinkLabel": "Daftar untuk dapat poin dari iklan berikutnya",
+        "finishedHeading": "Terima kasih sudah melihat",
+        "finishedBody": "Kalau kamu sudah masuk, kamu akan mendapat {reward} dari sini setelah pertanyaannya dijawab. Daftar sekarang, dan kamu langsung kembali ke sini.",
+        "finishedBodyWithBonus": "Kalau kamu sudah masuk, kamu akan mendapat {reward}, ditambah bonus akurasi hingga {bonus}, setelah pertanyaannya dijawab. Daftar sekarang, dan kamu langsung kembali ke sini.",
+        "startingLabel": "Membuka gambarmu...",
+        "concurrentSessionHeading": "Tanpa akun, hanya bisa satu iklan sekali waktu",
+        "concurrentSessionBody": "Kamu sudah membuka iklan lain tanpa akun. Masuk untuk melihat lebih dari satu sekaligus.",
+        "startFailedHeading": "Gambar ini belum bisa dibuka sekarang",
+        "startFailedBody": "Ada kendala saat membukanya tanpa akun. Masuk untuk melihatnya, atau coba lagi sebentar lagi."
+      },
+      "audio": {
+        "breadcrumbLabel": "Dengarkan",
+        "eyebrow": "Mendengarkan tanpa akun",
+        "foregoneRewardNotice": "Pengguna yang masuk mendapat {reward} dari audio ini. Kamu mendengarkannya tanpa akun, jadi kali ini belum dapat poin.",
+        "foregoneRewardNoticeWithBonus": "Pengguna yang masuk mendapat {reward}, ditambah bonus akurasi hingga {bonus}, dari audio ini. Kamu mendengarkannya tanpa akun, jadi kali ini belum dapat poin.",
+        "signupLinkLabel": "Daftar untuk dapat poin dari iklan berikutnya",
+        "finishedHeading": "Kamu sudah mendengarkan sampai habis",
+        "finishedBody": "Kalau kamu sudah masuk, kamu akan mendapat {reward} dari sini setelah pertanyaannya dijawab. Daftar sekarang, dan kamu langsung kembali ke sini.",
+        "finishedBodyWithBonus": "Kalau kamu sudah masuk, kamu akan mendapat {reward}, ditambah bonus akurasi hingga {bonus}, setelah pertanyaannya dijawab. Daftar sekarang, dan kamu langsung kembali ke sini.",
+        "startingLabel": "Membuka audiomu...",
+        "concurrentSessionHeading": "Tanpa akun, hanya bisa satu iklan sekali waktu",
+        "concurrentSessionBody": "Kamu sudah membuka iklan lain tanpa akun. Masuk untuk mendengarkan lebih dari satu sekaligus.",
+        "startFailedHeading": "Audio ini belum bisa dibuka sekarang",
+        "startFailedBody": "Ada kendala saat membukanya tanpa akun. Masuk untuk mendengarkan, atau coba lagi sebentar lagi."
+      }
+    }
   },
   "offer": {
     "eyebrow": "Voucher",

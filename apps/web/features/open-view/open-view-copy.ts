@@ -1,4 +1,6 @@
 import type { Campaign } from "@yourtal/contracts/campaign";
+import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
+import { formatKey } from "@/features/public/public-format-keys";
 import { computeCampaignRewardFacts } from "@/features/public/public-reward-facts";
 import { getPublicTranslator } from "@/features/public/public-i18n";
 import { getPlayerTranslator } from "@/features/player/player-i18n";
@@ -58,29 +60,32 @@ export function computeOpenViewCopy(
   const t = getPublicTranslator(locale.intlLocale);
   const tPlayer = getPlayerTranslator(locale.intlLocale);
   const facts = computeCampaignRewardFacts(campaign, accuracyBonusPoints, locale);
+  // An image or an audio clip is never called a video: these keys have a `byFormat` twin.
+  const format = adFormatOf(campaign);
+  const k = (key: string) => formatKey(key, format);
 
   const foregoneRewardNotice =
     facts.accuracyBonusLabel === null
-      ? t("openView.foregoneRewardNotice", { reward: facts.baseRewardLabel })
-      : t("openView.foregoneRewardNoticeWithBonus", {
+      ? t(k("openView.foregoneRewardNotice"), { reward: facts.baseRewardLabel })
+      : t(k("openView.foregoneRewardNoticeWithBonus"), {
           reward: facts.baseRewardLabel,
           bonus: facts.accuracyBonusLabel,
         });
 
   const finishedBody =
     facts.accuracyBonusLabel === null
-      ? t("openView.finishedBody", { reward: facts.baseRewardLabel })
-      : t("openView.finishedBodyWithBonus", {
+      ? t(k("openView.finishedBody"), { reward: facts.baseRewardLabel })
+      : t(k("openView.finishedBodyWithBonus"), {
           reward: facts.baseRewardLabel,
           bonus: facts.accuracyBonusLabel,
         });
 
   return {
-    breadcrumbLabel: t("openView.breadcrumbLabel"),
-    eyebrow: t("openView.eyebrow"),
+    breadcrumbLabel: t(k("openView.breadcrumbLabel")),
+    eyebrow: t(k("openView.eyebrow")),
     foregoneRewardNotice,
-    signupLinkLabel: t("openView.signupLinkLabel"),
-    finishedHeading: t("openView.finishedHeading"),
+    signupLinkLabel: t(k("openView.signupLinkLabel")),
+    finishedHeading: t(k("openView.finishedHeading")),
     finishedBody,
     signupCta: t("openView.signupCta"),
     chapterWatchedStatus: t("openView.chapterWatchedStatus"),
@@ -91,12 +96,12 @@ export function computeOpenViewCopy(
     playingStatus: tPlayer("status.playing"),
     pausedStatus: tPlayer("status.paused"),
     chaptersAriaLabel: tPlayer("chapters.ariaLabel"),
-    startingLabel: t("openView.startingLabel"),
+    startingLabel: t(k("openView.startingLabel")),
     dailyLimitHeading: t("openView.dailyLimitHeading"),
     dailyLimitBody: t("openView.dailyLimitBody"),
-    concurrentSessionHeading: t("openView.concurrentSessionHeading"),
-    concurrentSessionBody: t("openView.concurrentSessionBody"),
-    startFailedHeading: t("openView.startFailedHeading"),
-    startFailedBody: t("openView.startFailedBody"),
+    concurrentSessionHeading: t(k("openView.concurrentSessionHeading")),
+    concurrentSessionBody: t(k("openView.concurrentSessionBody")),
+    startFailedHeading: t(k("openView.startFailedHeading")),
+    startFailedBody: t(k("openView.startFailedBody")),
   };
 }

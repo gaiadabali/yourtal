@@ -141,6 +141,7 @@ func (e *Engine) campaignGrant(ctx context.Context, req RewardRequest) (GrantReq
 		IdempotencyKey: req.IdempotencyKey, def: &def, completion: &c,
 		TimingSuspicious: req.TimingSuspicious,
 		AgeBand:          req.AgeBand,
+		AdFormat:         req.AdFormat,
 	}
 	if terms.ScoringRule == scoringPerQuestion {
 		grant.earning = &campaignEarning{

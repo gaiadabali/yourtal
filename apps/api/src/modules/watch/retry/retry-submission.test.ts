@@ -49,6 +49,7 @@ let bank: Question[];
 let session: WatchSession;
 let retries: QuizRetryService;
 let submission: RetrySubmission;
+let delivered: { correct: number; asked: number }[];
 
 beforeEach(async () => {
   attempts = new InMemoryQuizAttempts();
@@ -91,7 +92,14 @@ beforeEach(async () => {
     "test-only-reward-attestation-secret-32",
     retries,
     reserve,
+    {
+      deliverSafely: (request) => {
+        delivered.push({ correct: request.correct, asked: request.asked });
+        return Promise.resolve(null);
+      },
+    },
   );
+  delivered = [];
   // The first grant paid share(2 of 5) = 40 of 100 and opened the running total.
   ledger.open(userId, campaignId, { max: 100, questionCount: 5, paid: 40, best: 2 });
   await submission.afterFirstGrant({ session, terms, region: "AU", completedAt, paidPoints: 40 });
@@ -229,6 +237,17 @@ describe("a retry", () => {
     const again = await retries.start(session, terms, "AU", later(61));
     expect(again).toEqual(first);
     expect(first.questions).toHaveLength(5);
+  });
+});
+
+describe("the reward basket (docs/16 AA1)", () => {
+  it("is delivered for attempt 1 and again for each scored retry, with that retry's score", async () => {
+    expect(delivered).toEqual([{ asked: 5, correct: 2 }]);
+    await retry(4, later(60));
+    expect(delivered).toEqual([
+      { asked: 5, correct: 2 },
+      { asked: 5, correct: 4 },
+    ]);
   });
 });
 

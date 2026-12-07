@@ -1,4 +1,4 @@
-h1:+J9oswCWPGf1jywlp7C/Jem4xNa5fFJ6esL4uoWGEA4=
+h1:hC326YEOLNZAbGu3Z9Voqu063vj9rxDu4F9WX/p8gZk=
 20260919000001_platform_idempotency.sql h1:a6DOQb78gFNpsPfOSotJz00xW9E/KvU68wz+YFExR/4=
 20260919000002_ledger.sql h1:fzkehY+GATt6eTrratr1+A70mvf1Fxo96TQ0BUQOVD4=
 20260919000003_business.sql h1:j3D1BFG1EciQm2kgCpy4bkHOPywRG1Dih4oG7ASBpKQ=
@@ -163,6 +163,6 @@ h1:+J9oswCWPGf1jywlp7C/Jem4xNa5fFJ6esL4uoWGEA4=
 20261205110000_identity_avatar_retired_name.sql h1:gMW39Q+AMDrYVcGDz25NTZxRPcKyN+vG2gNSDn2Qt8Q=
 20261207130000_profile_levels.sql h1:tHJAjH6xZ2KqGULyxtTuN/524EAXWLhnzNQ0rdlhs2U=
 20261207140000_participation_channels.sql h1:kLyiobp2PI7aK7VMpGx2THYjUXFHPgJG5S+dPSBZwuw=
-20261207150000_competitions.sql h1:4k5h3CHXPEuQS1MltZwyFO8fG1YiqiCEoAblQBq1ev8=
-20261207151000_tender.sql h1:1qT7niEiAhD+iJzaKm5aCl8DevT3bqJyMzYz0z4Rky8=
-20261207152000_library_search_trgm.sql h1:FJRklkDx/vPJfWDFY4SlbnLETI+2Lwo3BUlmqMuaPpo=
+20261207150000_reward_basket_delivery.sql h1:d14H2NC1cVmO90WJCNn8xl+zNmfXQliW5BxZ0WW3mz8=
+20261207160000_reward_wallet_cash_outlets_trades.sql h1:x90hYSpZZkj76XTA8/pCR4bzTQsmD0hKUcUaI+uIyK0=
+20261207170000_ledger_grant_ad_format.sql h1:LXB1dQSfA8iFYx+O2YlN9Z6mA3jlNdVLf2sX59jkKh4=

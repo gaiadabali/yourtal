@@ -106,13 +106,14 @@ FROM ledger.allocation WHERE id = $1;
 INSERT INTO ledger.grant
   (id, user_id, action_type, taxonomy_ver, points, allocation_id, transfer_id,
    device_id, ip_address, external_ref, campaign_id, region, unlock_at, idempotency_key,
-   session_id, terms_version, asked, correct)
+   session_id, terms_version, asked, correct, ad_format)
 VALUES (sqlc.arg(id), sqlc.arg(user_id), sqlc.arg(action_type), sqlc.arg(taxonomy_ver), sqlc.arg(points),
         sqlc.arg(allocation_id), sqlc.arg(transfer_id), sqlc.narg(device_id), sqlc.narg(ip_address),
         sqlc.arg(external_ref), sqlc.narg(campaign_id), sqlc.narg(region),
         -- NULL holdback: no unlock time, the grant waits in pending (legacy callers).
         now() + make_interval(hours => sqlc.narg(holdback_hours)::int), sqlc.narg(idempotency_key),
-        sqlc.narg(session_id), sqlc.narg(terms_version)::int, sqlc.narg(asked)::int, sqlc.narg(correct)::int)
+        sqlc.narg(session_id), sqlc.narg(terms_version)::int, sqlc.narg(asked)::int, sqlc.narg(correct)::int,
+        sqlc.narg(ad_format)::text)
 RETURNING created_at, unlock_at;
 
 -- Velocity counts run inside the grant's transaction on the database's

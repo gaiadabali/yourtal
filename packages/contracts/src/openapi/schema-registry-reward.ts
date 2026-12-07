@@ -1,3 +1,24 @@
+import { cashPoolLedgerSchema } from "../reward/cash-pool";
+import {
+  counterOutletSpendResultSchema,
+  counterOutletSpendSchema,
+  createOutletSpendSchema,
+  outletSpendViewSchema,
+  partnerOutletListSchema,
+  partnerOutletSchema,
+} from "../reward/partner-outlet";
+import { prizeClaimActionSchema, prizeVaultSchema, vaultPrizeSchema } from "../reward/prize-vault";
+import {
+  createTradeOfferSchema,
+  tradeOfferListSchema,
+  tradeOfferViewSchema,
+} from "../reward/trade";
+import { walletActivitySchema } from "../reward/wallet-activity";
+import {
+  cashRequestViewSchema,
+  createCashRequestSchema,
+  walletCashDetailSchema,
+} from "../reward/wallet-cash";
 import { rewardInstrumentSchema } from "../reward/reward-instrument";
 import {
   basketCashInputSchema,
@@ -67,6 +88,119 @@ export const REWARD_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: walletHoldingsSchema,
     description:
       "Everything a member holds, grouped by kind: points, simulated cash (or null), vouchers, business loyalty points, freebies, prizes, entries and gifts.",
+    crossFieldRules: [],
+  },
+  {
+    id: "CashPoolLedger",
+    schema: cashPoolLedgerSchema,
+    description:
+      "A campaign's cash pool over its life (docs/16 AA2): deposit state, payouts, refund, what is still held, and one reconciliation row per movement. Simulated: no payment moves.",
+    crossFieldRules: [],
+  },
+  {
+    id: "CreateCashRequest",
+    schema: createCashRequestSchema,
+    description:
+      "A cash top-up or cash-out request (docs/16 AA3), through the simulated rail only.",
+    crossFieldRules: [],
+  },
+  {
+    id: "CashRequestView",
+    schema: cashRequestViewSchema,
+    description:
+      "One top-up or cash-out request: pending until the simulated rail settles it, then paid.",
+    crossFieldRules: [],
+  },
+  {
+    id: "WalletCashDetail",
+    schema: walletCashDetailSchema,
+    description:
+      "The member's cash: balance, limits, requests and the signed history of every cash movement.",
+    crossFieldRules: [],
+  },
+  {
+    id: "PartnerOutlet",
+    schema: partnerOutletSchema,
+    description:
+      "A partner outlet where cash is worth up to double (docs/16 AA4); the uplift is funded by the outlet's business from its own budget.",
+    crossFieldRules: [],
+  },
+  {
+    id: "PartnerOutletList",
+    schema: partnerOutletListSchema,
+    description: "The partner outlets in the member's region.",
+    crossFieldRules: [],
+  },
+  {
+    id: "CreateOutletSpend",
+    schema: createOutletSpendSchema,
+    description: "Cash to spend at a partner outlet's counter.",
+    crossFieldRules: [],
+  },
+  {
+    id: "OutletSpendView",
+    schema: outletSpendViewSchema,
+    description:
+      "A spend at a partner outlet, with the member's cash and the business's uplift as separate funding lines. The code is shown once, at creation.",
+    crossFieldRules: [],
+  },
+  {
+    id: "CounterOutletSpend",
+    schema: counterOutletSpendSchema,
+    description: "The one-time code a member shows at the partner outlet's counter.",
+    crossFieldRules: [],
+  },
+  {
+    id: "CounterOutletSpendResult",
+    schema: counterOutletSpendResultSchema,
+    description:
+      "What the counter sees for a spend code: the outlet, its state and the funding lines.",
+    crossFieldRules: [],
+  },
+  {
+    id: "CreateTradeOffer",
+    schema: createTradeOfferSchema,
+    description:
+      "Offer a voucher, prize, instant gift or freebie to another member by avatar name, as a transfer or for a cash price (docs/16 AA5).",
+    crossFieldRules: [],
+  },
+  {
+    id: "TradeOfferView",
+    schema: tradeOfferViewSchema,
+    description: "One trade offer, naming the other member by avatar only.",
+    crossFieldRules: [],
+  },
+  {
+    id: "TradeOfferList",
+    schema: tradeOfferListSchema,
+    description: "The member's sent and received trade offers, each with its audit trail.",
+    crossFieldRules: [],
+  },
+  {
+    id: "PrizeClaimAction",
+    schema: prizeClaimActionSchema,
+    description:
+      "A member's step in claiming a prize: confirm the avatar details, or mark it received.",
+    crossFieldRules: [],
+  },
+  {
+    id: "VaultPrize",
+    schema: vaultPrizeSchema,
+    description:
+      "One prize in the vault, with its claim step, claim-by date and days left (docs/16 AA6).",
+    crossFieldRules: [],
+  },
+  {
+    id: "PrizeVault",
+    schema: prizeVaultSchema,
+    description: "Every prize the member holds.",
+    crossFieldRules: [],
+  },
+  {
+    id: "WalletActivity",
+    schema: walletActivitySchema,
+    description:
+      "The history behind every holding, newest first: signed cash lines and item events (earned, sent, received, claimed, used, lapsed).",
     crossFieldRules: [],
   },
 ];

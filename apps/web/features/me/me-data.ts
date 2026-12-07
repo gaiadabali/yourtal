@@ -6,6 +6,8 @@ import { apiFetch } from "@/lib/api/api-fetch";
 import type { ApiResult } from "@/lib/api/api-fetch";
 import { meResponseSchema } from "@/lib/api/me-schema";
 import type { MeResponse } from "@/lib/api/me-schema";
+import { myProfileSchema } from "@yourtal/contracts/profile/api";
+import type { MyProfile } from "@yourtal/contracts/profile/api";
 import { signInMethodsSchema } from "@yourtal/contracts/identity/sign-in-methods";
 import type { SignInMethods } from "@yourtal/contracts/identity/sign-in-methods";
 import { connectedAppsResponseSchema } from "@yourtal/contracts/me/connected-app";
@@ -78,4 +80,9 @@ export function getViewerArea(): Promise<ApiResult<ViewerAreaResponse>> {
 /** The account's passkeys and whether an authenticator app is on. */
 export function getSignInMethods(): Promise<ApiResult<SignInMethods>> {
   return apiFetch("/api/auth/sign-in-methods", signInMethodsSchema);
+}
+
+/** The member's levelled profile (`GET /api/me/profile`): level, uplift, and the three sources. */
+export function getMyLevels(): Promise<ApiResult<MyProfile>> {
+  return apiFetch("/api/me/profile", myProfileSchema);
 }

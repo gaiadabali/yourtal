@@ -1,0 +1,90 @@
+{
+  "channels": {
+    "online": "Online",
+    "text_reply": "Text reply",
+    "print_code": "Print code",
+    "direct_mail": "Direct mail",
+    "event_scan": "Event scan",
+    "sampling": "Sampling",
+    "broadcast_response": "TV or radio"
+  },
+  "kinds": {
+    "one_use": "One use per code",
+    "per_member": "One shared code, once per member"
+  },
+  "studio": {
+    "channelLegend": "How people take part",
+    "channelLabel": "Participation channel",
+    "channelHelp": "Online is the normal in-app watch. Every other way uses a code that people enter in the app to show they took part."
+  },
+  "codes": {
+    "heading": "Participation codes",
+    "intro": "Make codes for this campaign. A member enters a code in the app, then takes the quiz and earns the reward.",
+    "channelLabel": "Channel",
+    "kindLabel": "Code type",
+    "countLabel": "How many codes",
+    "countHelp": "Up to {max, number} in one batch.",
+    "countSharedHelp": "A shared code is a single code, so one is made.",
+    "countInvalid": "Enter a whole number from 1 to {max, number}.",
+    "labelLabel": "Label (optional)",
+    "labelHelp": "Only for you, such as the print run or the event name.",
+    "generate": "Make codes",
+    "created": "Batch made. Export it to get the codes.",
+    "listHeading": "Batches",
+    "listCaption": "Code batches for this campaign",
+    "empty": "No codes yet.",
+    "noLabel": "No label",
+    "col": {
+      "label": "Label",
+      "channel": "Channel",
+      "kind": "Type",
+      "count": "Codes",
+      "verified": "Entered",
+      "completed": "Completed",
+      "voided": "Voided",
+      "export": "Export"
+    },
+    "export": "Export CSV",
+    "exportLabel": "Export CSV for {label}",
+    "exported": "Exported",
+    "exportWarning": "This file can be downloaded once. Save it somewhere safe, because the codes can't be shown again.",
+    "exportConfirm": "Download now",
+    "exportCancel": "Cancel",
+    "error": {
+      "already_exported": "This batch was already exported.",
+      "generic": "That didn't work. Try again in a moment."
+    },
+    "loadError": "The batches couldn't be loaded."
+  },
+  "redeem": {
+    "heading": "Enter a code",
+    "intro": "Got a code from a TV or radio ad, a print ad, a letter, a text or an event? Enter it to take part and earn points.",
+    "codeLabel": "Your code",
+    "codeHelp": "It looks like ABCDE-23456. The dash is optional.",
+    "submit": "Check code",
+    "error": {
+      "malformed": "A code has 10 letters and numbers. Check yours and try again.",
+      "invalid_code": "We can't find that code. Check it and try again.",
+      "code_used": "That code has already been used.",
+      "already_redeemed": "You've already taken part with this code.",
+      "campaign_not_running": "This campaign isn't running right now.",
+      "wrong_region": "That code isn't available in your region.",
+      "not_for_teens": "This campaign isn't available on teen accounts.",
+      "signed_out": "Sign in again to enter a code.",
+      "generic": "That didn't work. Try again in a moment."
+    },
+    "success": {
+      "title": "Code accepted",
+      "body": "You took part through {channel}. Answer the quiz to earn your points.",
+      "cta": "Take the quiz",
+      "completed": "You've already finished this one. Your points are in your wallet.",
+      "voided": "The business cancelled this entry, so there are no points for it."
+    },
+    "another": "Enter another code",
+    "me": {
+      "heading": "Have a code?",
+      "body": "Enter a code from an ad, a letter, a text or an event to take part and earn points.",
+      "cta": "Enter a code"
+    }
+  }
+}

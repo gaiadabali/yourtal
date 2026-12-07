@@ -49,7 +49,7 @@ export function MeGodGroupSection({ initialStatus }: MeGodGroupSectionProps) {
   }
 
   return (
-    <Section title={t("heading")} description={t("intro")}>
+    <Section title={t("heading")} description={t("intro")} id="me-god-group">
       <Text size="body-sm" role="status">
         {line}
       </Text>

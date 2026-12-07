@@ -1,0 +1,140 @@
+{
+  "levels": {
+    "heading": "Profilmu",
+    "intro": "Makin banyak yang kamu bagikan, makin pas kampanye untukmu dan makin besar poin yang kamu dapat dari hadiah kampanye. Bisnis hanya melihat kelompok orang, tidak pernah kamu secara pribadi.",
+    "currentLevel": "Level {level} dari 4",
+    "progressLabel": "Kemajuan level profil",
+    "currentUplift": "Levelmu memberi +{percent, number}% poin pada hadiah kampanye.",
+    "noUplift": "Levelmu belum memberi poin tambahan.",
+    "upliftBadge": "+{percent, number}% poin pada hadiah kampanye",
+    "stepsLabel": "Keempat level",
+    "stepDone": "Selesai",
+    "stepNext": "Berikutnya",
+    "stepLater": "Nanti",
+    "step": {
+      "1": {
+        "title": "Minat dan wilayah",
+        "body": "Pilih minat dan wilayahmu di bagian-bagian halaman ini."
+      },
+      "2": {
+        "title": "Pekerjaanmu",
+        "body": "Pilih kelompok besar yang paling cocok dengan pekerjaanmu."
+      },
+      "3": {
+        "title": "Pengeluaran",
+        "body": "Kategori dari struk yang kamu pindai di SnapApps, misalnya belanja harian atau perjalanan."
+      },
+      "4": {
+        "title": "Minat dari kotak masuk",
+        "body": "Jenis pengirim di kotak masuk Spambank-mu, misalnya promo perjalanan. Isi pesannya tidak pernah dipakai."
+      }
+    },
+    "sources": {
+      "heading": "Yang kamu bagikan",
+      "intro": "Semuanya mati sampai kamu menyalakannya. Bisnis hanya melihat kelompok orang, tidak pernah kamu secara pribadi. Kalau dimatikan, data dari sumber itu dihapus."
+    },
+    "source": {
+      "occupation": {
+        "title": "Pekerjaan",
+        "switch": "Pakai kelompok pekerjaanku",
+        "body": "Dipakai: kelompok pekerjaan yang kamu pilih di bawah, atau yang dikirim Free Tax Returns kalau akunmu sudah ditautkan. Tidak dipakai: nama perusahaan, jabatan, atau gaji."
+      },
+      "spending": {
+        "title": "Pengeluaran",
+        "switch": "Pakai kategori pengeluaranku",
+        "body": "Dipakai: kategori pengeluaran dari struk yang kamu pindai di SnapApps (beberapa teratas). Tidak dipakai: nama toko, barang, atau jumlahnya."
+      },
+      "inbox": {
+        "title": "Minat dari kotak masuk",
+        "switch": "Pakai minat dari kotak masukku",
+        "body": "Dipakai: jenis pengirim di kotak masuk Spambank-mu, misalnya promo perjalanan. Tidak dipakai: isi pesan, nama pengirim, atau siapa yang kamu balas."
+      },
+      "offNote": "Kalau dimatikan, data dari sumber ini dihapus.",
+      "held": "Yang tersimpan: {list}",
+      "waiting": "Menyala. Menunggu kategori pertama masuk."
+    },
+    "occupation": {
+      "label": "Kelompok pekerjaanmu",
+      "none": "Tidak ingin menyebutkan",
+      "help": "Kamu yang memilih, dan kelompoknya sengaja dibuat umum.",
+      "turnOnFirst": "Nyalakan dulu untuk memilih kelompok."
+    },
+    "saved": "Tersimpan.",
+    "godRequired": {
+      "title": "Setujui pemberitahuan GOD dulu",
+      "body": "Pilihan ini baru bisa dipakai setelah kamu menyetujui Pemberitahuan Privasi Grup GOD di bagian bawah halaman ini.",
+      "cta": "Lihat pemberitahuan"
+    },
+    "teen": {
+      "title": "Profil hanya untuk dewasa",
+      "body": "Akun remaja tidak pernah dibuatkan profil. Kamu tetap bisa mendapat poin dari kampanye tanpa membagikan apa pun soal pekerjaan, pengeluaran, atau kotak masuk."
+    },
+    "error": {
+      "god_consent_required": "Setujui pemberitahuan GOD dulu, lalu coba lagi.",
+      "teen_not_profiled": "Akun remaja tidak pernah dibuatkan profil.",
+      "generic": "Belum tersimpan. Coba lagi sebentar lagi."
+    }
+  },
+  "studio": {
+    "heading": "Pilih dari profil yang lebih dalam",
+    "intro": "Jangkau anggota yang memilih berbagi lebih banyak. Kamu memilih kelompok, tanpa pernah melihat siapa saja di dalamnya. Kosongkan kedua daftar untuk menjangkau semua orang.",
+    "occupationsLegend": "Kelompok pekerjaan",
+    "spendLegend": "Kategori pengeluaran",
+    "estimate": {
+      "label": "Perkiraan jangkauan",
+      "reach": "Sekitar {count, number} anggota",
+      "belowFloor": "Kurang dari {floor, number} anggota. Itu terlalu sedikit untuk ditampilkan atau dijangkau, jadi perluas pilihanmu.",
+      "loading": "Memperbarui perkiraan",
+      "unavailable": "Perkiraan belum tersedia saat ini."
+    }
+  },
+  "codes": {
+    "occupation": {
+      "managers": "Manajer",
+      "professionals": "Profesional",
+      "technicians_trades": "Teknisi dan pertukangan",
+      "community_personal_service": "Layanan masyarakat dan perorangan",
+      "clerical_admin": "Administrasi dan perkantoran",
+      "sales": "Penjualan",
+      "machinery_operators_drivers": "Operator mesin dan pengemudi",
+      "labourers": "Pekerja lapangan",
+      "self_employed": "Wiraswasta",
+      "student": "Pelajar atau mahasiswa",
+      "retired": "Pensiunan",
+      "home_duties": "Mengurus rumah tangga",
+      "looking_for_work": "Sedang mencari kerja"
+    },
+    "spend": {
+      "groceries": "Belanja harian",
+      "dining_out": "Makan di luar",
+      "takeaway_delivery": "Bawa pulang dan pesan antar",
+      "fuel_transport": "BBM dan transportasi",
+      "household_utilities": "Tagihan rumah tangga",
+      "clothing_fashion": "Pakaian dan fesyen",
+      "electronics": "Elektronik",
+      "home_garden": "Rumah dan taman",
+      "travel": "Perjalanan",
+      "entertainment": "Hiburan",
+      "kids_family": "Anak dan keluarga",
+      "pets": "Hewan peliharaan",
+      "education": "Pendidikan",
+      "personal_care": "Perawatan diri",
+      "sport_fitness": "Olahraga dan kebugaran",
+      "auto": "Mobil dan kendaraan"
+    },
+    "inbox": {
+      "retail_offers": "Promo belanja",
+      "travel_deals": "Promo perjalanan",
+      "food_delivery": "Pesan antar makanan",
+      "tech_gadgets": "Teknologi dan gadget",
+      "entertainment_events": "Hiburan dan acara",
+      "sport": "Olahraga",
+      "fashion": "Fesyen",
+      "home_living": "Rumah dan perabot",
+      "auto": "Mobil dan kendaraan",
+      "education_courses": "Pendidikan dan kursus",
+      "parenting": "Pengasuhan anak",
+      "pets": "Hewan peliharaan"
+    }
+  }
+}

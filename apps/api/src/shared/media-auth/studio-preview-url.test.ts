@@ -31,7 +31,7 @@ describe("signStudioPreview (docs/16 AA7)", () => {
   it("maps a response object and keeps items without mediaUrl as they are", () => {
     const item = { id: ASSET, mediaUrl: `http://h/yourtal-media/hls/${ASSET}/audio.m4a` };
     expect(withSignedPreview(SECRET, item, ASSET).mediaUrl?.startsWith("/media/hls/")).toBe(true);
-    const bare = { id: ASSET };
+    const bare: { id: string; mediaUrl?: string | null } = { id: ASSET };
     expect(withSignedPreview(SECRET, bare, ASSET)).toBe(bare);
   });
 });

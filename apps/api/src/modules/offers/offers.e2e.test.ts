@@ -269,7 +269,7 @@ describe("the tender", () => {
         budgetMaxMinor: 15000,
       },
     });
-    expect(posted.statusCode).toBe(201);
+    expect(posted.statusCode, posted.body).toBe(201);
     const tender = memberTenderSchema.parse(posted.json());
     const openDays = (Date.parse(tender.closesAt) - Date.parse(tender.createdAt)) / (24 * HOUR);
     expect(openDays).toBeCloseTo(3, 3);

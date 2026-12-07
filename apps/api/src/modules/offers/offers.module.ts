@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { APP_CONFIG } from "../../config/app-config.module";
 import type { AppConfig } from "../../config/app-config";
+import { IdentityModule } from "../identity/identity.module";
 import { AvatarModule } from "../avatar/avatar.module";
 import { AvatarService } from "../avatar/avatar.service";
 import { CompetitionService } from "./competition/competition.service";
@@ -25,7 +26,7 @@ import { TenderStore } from "./tender/tender.store";
  * `COMPETITIONS_STAGING_MODE` (refused in production) runs competitions without a permit.
  */
 @Module({
-  imports: [AvatarModule],
+  imports: [AvatarModule, IdentityModule],
   controllers: [
     StudioCompetitionController,
     MemberCompetitionController,

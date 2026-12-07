@@ -132,5 +132,6 @@ export const redeemResultSchema = z.object({
   campaignId: z.uuid(),
   channel: z.enum(PARTICIPATION_CHANNELS),
   state: z.enum(REDEMPTION_STATES),
-  sessionId: z.uuid(),
+  /** Null until the member opens the campaign: starting it attaches the session. */
+  sessionId: z.uuid().nullable(),
 });

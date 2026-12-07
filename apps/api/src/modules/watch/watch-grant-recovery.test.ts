@@ -9,6 +9,7 @@ import type { WatchSessionRepository } from "./persistence/drizzle-watch-session
 import { StubDeliveryCoverageReader } from "./delivery-coverage";
 import { NoopWatchCompletionHook } from "./watch-completion-hook";
 import { WatchController } from "./watch.controller";
+import { watchExtrasStubs } from "./testing-extras";
 
 /**
  * 10.7.f: two ways a finished watch could leave no points, both fixed in
@@ -102,6 +103,7 @@ function build(opts: { current: WatchSession; resumed: boolean; holdOk: boolean 
     // No per_question terms here: retries never run, attempt 1 is recorded by a stub.
     {} as never,
     { afterFirstGrant: vi.fn().mockResolvedValue(undefined) } as never,
+    ...watchExtrasStubs(),
   );
   return { controller, sessions, ledger };
 }

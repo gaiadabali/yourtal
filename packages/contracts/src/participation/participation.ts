@@ -81,6 +81,6 @@ export interface RedeemResult {
   readonly campaignId: string;
   readonly channel: ParticipationChannel;
   readonly state: RedemptionState;
-  /** The watch session the quiz and reward run on: open `/watch/{campaignId}?session=`. */
-  readonly sessionId: string;
+  /** Null until the member opens the campaign (`/watch/{campaignId}`): starting it attaches the session. */
+  readonly sessionId: string | null;
 }

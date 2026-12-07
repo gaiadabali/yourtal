@@ -70,6 +70,34 @@ func TestGrantRewardPaysTheTermsOncePerCampaignAndReplays(t *testing.T) {
 	}
 }
 
+// docs/16 AA7: a campaign grant records the ad's billed format.
+func TestACampaignGrantRecordsTheAdFormat(t *testing.T) {
+	engine, _ := rewardEngine(t)
+	ctx := context.Background()
+	campaign := newLiveCampaign(t, engine, 100, 0, 1_000_000)
+	req := campaign.reward(freshUser(), 100, 0, 0, 3)
+	req.AdFormat = "audio"
+	granted, err := engine.GrantReward(ctx, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var format *string
+	if err := ownerPool(t).QueryRow(ctx, `SELECT ad_format FROM ledger.grant WHERE id = $1`, granted.GrantID).Scan(&format); err != nil {
+		t.Fatal(err)
+	}
+	if format == nil || *format != "audio" {
+		t.Fatalf("ad_format = %v, want audio", format)
+	}
+	// Without a format (older callers) the column stays empty.
+	plain, err := engine.GrantReward(ctx, campaign.reward(freshUser(), 100, 0, 0, 3))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ownerPool(t).QueryRow(ctx, `SELECT ad_format FROM ledger.grant WHERE id = $1`, plain.GrantID).Scan(&format); err != nil || format != nil {
+		t.Fatalf("no format: %v, %v", format, err)
+	}
+}
+
 // EM-05/EM-16/EW-05: the caller never sets the amount; the terms do.
 func TestTheTermsNotTheCallerSetTheAmount(t *testing.T) {
 	engine, _ := rewardEngine(t)

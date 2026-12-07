@@ -680,7 +680,7 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "Spambank T7 (20261128120000_spambank_autoreply.sql): which bounce, complaint or answer to the reply address was already counted, purged after 30 days. Server-internal.",
   "spambank.app_event_outbox":
     "Spambank T1: signed mail events waiting for SnapApp (B8). Leaves YourTal only as a Security Event Token, never as a row.",
-  // SpamBank pay-to-reach (20261207150000_spambank_pay_to_reach.sql). The member and
+  // SpamBank pay-to-reach (20261207180000_spambank_pay_to_reach.sql). The member and
   // sender APIs (packages/contracts/src/spambank/reach.ts) return derived views.
   "spambank.reach_rule":
     "Pay-to-reach: per-region price bounds, invoice lifetime and blocking thresholds. Returned only inside the member's derived settings view.",
@@ -822,6 +822,21 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "docs/16 X6: WalletHolding is a projection (id as holdingId, external_ref/line_no/user_id/region server-internal, businessName joined from the business), and business_points rows are summed into WalletBusinessPoints.",
   "reward.cash_sim_entry":
     "docs/16 X5: the simulated cash ledger. Never returned as rows; WalletCash is its sum (available vs held back) for one member.",
+  "reward.cash_pool_event":
+    "docs/16 AA2: one row per pool movement (deposit, payout, refund). CashPoolLedger.events is a projection (id/external_ref/region server-internal, rail_ref as railRef).",
+  "reward.voucher_issue":
+    "docs/16 AA1: server-internal bookkeeping for a basket voucher's reserve/activate saga; the voucher itself is read from the voucher service.",
+  "reward.holding_event":
+    "docs/16 AA3: WalletActivity's item lines are a projection of these rows (user_id/region/holding_id/external_ref server-internal).",
+  "reward.cash_request":
+    "docs/16 AA3: CashRequestView is a projection (rail, rail_ref, settles_at, user_id and region server-internal).",
+  "reward.partner_outlet":
+    "docs/16 AA4: PartnerOutlet is a projection; the uplift budget and spend become one derived upliftBudgetLeftMinor.",
+  "reward.outlet_spend":
+    "docs/16 AA4: OutletSpendView is a projection; cash and uplift become the funding lines, and code_hash is never returned.",
+  "reward.trade_offer":
+    "docs/16 AA5: TradeOfferView is a per-viewer projection: user ids become direction plus the counterpart's avatar name, which is never a column here.",
+  "reward.trade_audit": "docs/16 AA5: TradeOfferList.offers[].audit items, inlined there.",
   "campaign.question_response":
     'Per-user checkpoint answers with their server-measured latency (YT-0122). Deliberately has no public contract and never will: `yourtal_app` holds INSERT and NO SELECT on it, so the application cannot read a row back — that missing grant IS the criterion "never exposed per-user to the business". A contract schema would describe a shape no application code can legitimately construct from a read.',
   "campaign.question_option": "Same question-bank note as campaign.question above.",

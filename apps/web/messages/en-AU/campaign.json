@@ -24,7 +24,9 @@
     "scoringPerQuestionEnd": "Up to {max}: {each} for each right answer. See the whole ad through, then answer {count} questions. Missed some? Try again to earn the rest.",
     "scoringPerQuestionInVideo": "Up to {max}: {each} for each right answer. See the whole ad through, then answer {count} questions. Missed some? Try again to earn the rest.",
     "scoringPerQuestionGeneral": "Each right answer earns its share of the reward. Missed some? Try again to earn the rest.",
-    "scoringFirstTimeBonus": "+{bonus} if you get them all right first time."
+    "scoringFirstTimeBonus": "+{bonus} if you get them all right first time.",
+    "startImage": "View image",
+    "startAudio": "Listen now"
   },
   "campaign": {
     "emptyFiltered": "No {filterLabel} campaigns right now",

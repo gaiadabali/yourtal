@@ -160,13 +160,14 @@ describe("pay-to-reach through the auto-reply job", () => {
         now: w.now,
       }),
     ).toBe("paid");
-    const credit = await pool.query<{ amount_minor: string }>(
-      `SELECT c.amount_minor FROM reward.cash_sim_entry c
+    const credit = await pool.query<{ amount_minor: string; label: string | null }>(
+      `SELECT c.amount_minor, c.label FROM reward.cash_sim_entry c
          JOIN spambank.reach_invoice i ON c.external_ref = 'spambank-reach:' || i.id::text
         WHERE i.mailbox_id = $1`,
       [w.box.id],
     );
     expect(credit.rows.map((r) => r.amount_minor)).toEqual([invoice?.amount_minor]);
+    expect(credit.rows[0]?.label).toBe(`SpamBank: ${w.domain}`);
 
     const released = await releasePaid(
       pool,

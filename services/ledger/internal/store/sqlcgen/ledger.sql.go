@@ -1130,13 +1130,14 @@ const insertGrant = `-- name: InsertGrant :one
 INSERT INTO ledger.grant
   (id, user_id, action_type, taxonomy_ver, points, allocation_id, transfer_id,
    device_id, ip_address, external_ref, campaign_id, region, unlock_at, idempotency_key,
-   session_id, terms_version, asked, correct)
+   session_id, terms_version, asked, correct, ad_format)
 VALUES ($1, $2, $3, $4, $5,
         $6, $7, $8, $9,
         $10, $11, $12,
         -- NULL holdback: no unlock time, the grant waits in pending (legacy callers).
         now() + make_interval(hours => $13::int), $14,
-        $15, $16::int, $17::int, $18::int)
+        $15, $16::int, $17::int, $18::int,
+        $19::text)
 RETURNING created_at, unlock_at
 `
 
@@ -1159,6 +1160,7 @@ type InsertGrantParams struct {
 	TermsVersion   *int32
 	Asked          *int32
 	Correct        *int32
+	AdFormat       *string
 }
 
 type InsertGrantRow struct {
@@ -1187,6 +1189,7 @@ func (q *Queries) InsertGrant(ctx context.Context, arg InsertGrantParams) (Inser
 		arg.TermsVersion,
 		arg.Asked,
 		arg.Correct,
+		arg.AdFormat,
 	)
 	var i InsertGrantRow
 	err := row.Scan(&i.CreatedAt, &i.UnlockAt)

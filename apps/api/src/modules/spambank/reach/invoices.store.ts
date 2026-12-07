@@ -7,7 +7,7 @@ import type {
   SenderInvoice,
 } from "@yourtal/contracts/spambank/reach";
 import type { MailboxRow, Queryable } from "../ingest/db";
-import { newInvoiceRef, payable, walletCreditRef } from "./rules";
+import { newInvoiceRef, payable, walletCreditLabel, walletCreditRef } from "./rules";
 import type { PriceRule } from "./rules";
 import type { ReachPaymentProvider } from "./simulated-payments";
 
@@ -369,11 +369,19 @@ async function payInTransaction(db: PoolClient, input: PayInput): Promise<PayOut
   // The wallet contract (docs in reach/README.md): one simulated cash line per paid invoice.
   await db.query(
     `INSERT INTO reward.cash_sim_entry
-       (user_id, region, currency, amount_minor, kind, campaign_id, external_ref, created_at, available_at)
-     SELECT m.user_id, m.region, $2, $3, 'earn', NULL, $4, $5, $5
+       (user_id, region, currency, amount_minor, kind, campaign_id, external_ref, created_at, available_at,
+        label)
+     SELECT m.user_id, m.region, $2, $3, 'earn', NULL, $4, $5, $5, $6
        FROM spambank.mailbox m WHERE m.id = $1
      ON CONFLICT (external_ref) DO NOTHING`,
-    [invoice.mailbox_id, invoice.currency, amountMinor, walletCreditRef(invoice.id), input.now],
+    [
+      invoice.mailbox_id,
+      invoice.currency,
+      amountMinor,
+      walletCreditRef(invoice.id),
+      input.now,
+      walletCreditLabel(input.orgDomain),
+    ],
   );
   return "paid";
 }

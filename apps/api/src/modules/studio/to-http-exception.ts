@@ -243,16 +243,12 @@ export function mapStudioErrorToHttpException(error: StudioDomainError): HttpExc
   }
 }
 
-function adFormatReasonText(
-  reason: "view_time" | "audio_length" | "open_viewing_video_only" | "not_long_form",
-): string {
+function adFormatReasonText(reason: "view_time" | "audio_length" | "not_long_form"): string {
   switch (reason) {
     case "view_time":
       return "An image must stay in view for 5 to 60 seconds before the questions.";
     case "audio_length":
       return "An audio ad is 10 seconds to 5 minutes long.";
-    case "open_viewing_video_only":
-      return "Open Viewing is only for video ads.";
     case "not_long_form":
       return "An image or audio ad is a regular campaign, not a Short.";
   }

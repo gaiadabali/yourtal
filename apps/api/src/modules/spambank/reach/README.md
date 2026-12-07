@@ -11,7 +11,7 @@ real email channel: one mailbox per avatar, and everything here hangs off that m
   (`spambank.reach_payment.provider` CHECK = `'simulated'`).
 - **The member's credit.** A paid invoice becomes a line in the simulated cash ledger (`reward.cash_sim_entry`),
   the same ledger the reward basket uses. Members see it only while `REWARD_CASH_SIM_ENABLED=true`, which is
-  also refused in production. Nothing can be cashed out.
+  also refused in production. The wallet's cash-out runs on the simulated rail only: nothing real leaves.
 - **Prices.** The seeded defaults and bounds (`spambank.reach_rule`) are placeholders for the owner to
   confirm: AU A$1.00 (A$0.10 to A$100), ID Rp10.000 (Rp1.000 to Rp1.000.000), 7-day invoices.
 - **The group-block numbers.** Threshold 25 members, privacy floor 10, 20 votes per member per day: seeded,
@@ -62,6 +62,7 @@ A paid invoice writes exactly one row, in the same transaction as the payment:
 | `campaign_id`                   | `NULL` (not from a campaign)                                         |
 | `external_ref`                  | `spambank-reach:<invoice uuid>`, unique: a retry never credits twice |
 | `created_at`, `available_at`    | the payment time (no holdback)                                       |
+| `label`                         | `SpamBank: <sender domain>` (the wallet history line, max 120 chars) |
 
 The wallet (`GET /api/wallet/holdings`) already sums these rows into its simulated cash balance. A wallet
 that wants to label the source reads the `spambank-reach:` prefix. Erasure goes through the existing

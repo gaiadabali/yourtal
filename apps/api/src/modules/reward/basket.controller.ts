@@ -76,6 +76,11 @@ export function toHttp(error: BasketError): HttpException {
         code: error.code,
         message: "Cash rewards are not available here.",
       });
+    case "deposit_paid":
+      return new ConflictException({
+        code: error.code,
+        message: "The deposit is paid, so the cash terms are fixed.",
+      });
     case "cash_currency_mismatch":
       return new ConflictException({
         code: error.code,
@@ -84,7 +89,7 @@ export function toHttp(error: BasketError): HttpException {
   }
 }
 
-function campaignIdOf(request: { params: unknown }): string {
+export function campaignIdOf(request: { params: unknown }): string {
   const params = request.params;
   if (typeof params !== "object" || params === null) return "";
   const value: unknown = Reflect.get(params, "campaignId");

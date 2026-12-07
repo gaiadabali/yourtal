@@ -338,7 +338,39 @@
         "cash_currency_mismatch": "Cash rewards for this campaign must be in {currency}."
       },
       "save": "Save basket",
-      "saved": "Basket saved."
+      "saved": "Basket saved.",
+      "ledger": {
+        "heading": "Deposit and reconciliation",
+        "loading": "Loading the deposit...",
+        "loadFailed": "The deposit couldn't be loaded. Try again later.",
+        "status": "Deposit status",
+        "unpaid": "Unpaid",
+        "paid": "Paid",
+        "simulated": "Simulated payment: nothing is charged.",
+        "unpaidNote": "Viewers are paid from the cash pool only once the deposit is paid.",
+        "pay": "Pay deposit",
+        "payFailed": "The deposit couldn't be paid. Try again.",
+        "rows": {
+          "deposit": "Deposit",
+          "payouts": "Paid out to viewers",
+          "refund": "Refunded to you",
+          "held": "Still held"
+        },
+        "refundPending": "After the campaign ends",
+        "reconciled": "Reconciled",
+        "notReconciled": "Doesn't add up",
+        "reconciledNote": "Deposit = paid out + refunded + still held.",
+        "refundNote": "Whatever isn't paid out is refunded to you when the campaign ends.",
+        "settledNote": "The campaign has ended and the unspent cash was refunded to you.",
+        "events": "Every movement",
+        "event": {
+          "deposit": "Deposit",
+          "payout": "Payout",
+          "refund": "Refund"
+        },
+        "reference": "ref {ref}",
+        "eventsCapped": "Showing the latest {shown} of {total}. The totals above include all of them."
+      }
     },
     "format": {
       "legend": "Ad format",

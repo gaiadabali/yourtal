@@ -258,7 +258,7 @@
   "reach": {
     "heading": "Bayar untuk menjangkau",
     "intro": "Tentukan harga yang dibayar pengirim massal supaya emailnya sampai ke kotak masukmu. Sebelum dibayar, email mereka menunggu di folder Promosi.",
-    "simulatedNote": "Masih simulasi: perolehan ini belum nyata dan tidak bisa dicairkan.",
+    "simulatedNote": "Masih simulasi: perolehan ini belum nyata.",
     "noMailboxTitle": "Aktifkan SpamBank dulu",
     "noMailboxBody": "Bayar untuk menjangkau bekerja lewat kotak masuk SpamBank-mu. Aktifkan dulu, lalu kembali ke sini.",
     "noMailboxCta": "Aktifkan SpamBank",

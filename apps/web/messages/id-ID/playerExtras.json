@@ -38,5 +38,79 @@
       "refused": "Skor yang lebih tinggi belum bisa ditambahkan kali ini.",
       "done": "Lanjut"
     }
+  },
+  "byFormat": {
+    "image": {
+      "errors": {
+        "startFailed": "Gambar ini tidak bisa dibuka. Periksa koneksimu, lalu coba lagi.",
+        "notFullyWatched": "Gambar ini perlu tampil {minutes, plural, =0 {} other {# menit}}{minutes, plural, =0 {{seconds, plural, other {# detik}}} other {{seconds, plural, =0 {} other { # detik}}}} lagi sebelum bisa memberi poin. Buka lagi untuk melanjutkan.",
+        "questionsUnanswered": "Kamu sudah melihat gambarnya, tapi belum semua pertanyaan dijawab, jadi belum bisa mendapat poin. Buka lagi untuk menjawab sisanya."
+      },
+      "earn": {
+        "notEarningGeneric": "Tampilan ini tidak menghasilkan poin.",
+        "alreadyEarnedNotice": "Kamu sudah mendapat poin dari gambar ini. Boleh dilihat lagi, tetapi tidak menambah poin."
+      },
+      "checkpoint": {
+        "timedOut": "Waktu untuk pertanyaan habis, jadi dihitung tidak dijawab. Kamu tetap mendapat reward setelah menjawab sisanya.",
+        "timedOutBonus": "Waktu untuk pertanyaan habis, jadi dihitung tidak dijawab. Kamu tetap mendapat reward setelah menjawab sisanya, tetapi tanpa bonus akurasi."
+      },
+      "accrual": {
+        "pendingUntilFinish": "Kamu belum mendapat poin sampai gambar ini dilihat selama waktu yang ditentukan dan pertanyaannya dijawab. Setelah itu kamu mendapat {points}."
+      },
+      "refusal": {
+        "title": "Gambar ini tidak memberi poin",
+        "noPoints": "Kamu tetap bisa melihatnya, tetapi tampilan ini tidak akan memberi poin.",
+        "watchAnyway": "Lihat tanpa poin",
+        "reasons": {
+          "alreadyEarned": "Kamu sudah mendapatkan poin dari gambar ini.",
+          "generic": "Gambar ini sedang tidak memberi poin."
+        }
+      },
+      "resume": {
+        "title": "Lanjutkan melihat?",
+        "description": "Terakhir kali kamu melihatnya selama {time}."
+      },
+      "quizRetry": {
+        "rewatch": "Lihat gambarnya sekali lagi untuk membuka kesempatan berikutnya.",
+        "watchAgain": "Lihat lagi",
+        "disabled": "Gambar ini tidak menyediakan percobaan ulang."
+      }
+    },
+    "audio": {
+      "errors": {
+        "startFailed": "Audio ini gagal dimulai. Periksa koneksimu, lalu coba lagi.",
+        "notFullyWatched": "Kamu belum mendengarkan {minutes, plural, =0 {} other {# menit}}{minutes, plural, =0 {{seconds, plural, other {# detik}}} other {{seconds, plural, =0 {} other { # detik}}}} dari audio ini, jadi belum bisa mendapat poin. Tekan putar untuk mendengar bagian yang terlewat.",
+        "questionsUnanswered": "Kamu sudah mendengarkan audionya sampai habis, tapi belum semua pertanyaan dijawab, jadi belum bisa mendapat poin. Tekan putar untuk menjawab sisanya."
+      },
+      "earn": {
+        "notEarningGeneric": "Audio ini tidak menghasilkan poin.",
+        "alreadyEarnedNotice": "Kamu sudah mendapat poin dari audio ini. Boleh didengarkan lagi, tetapi tidak menambah poin."
+      },
+      "checkpoint": {
+        "timedOut": "Waktu untuk pertanyaan habis, jadi dihitung tidak dijawab. Kamu tetap mendapat reward setelah menjawab sisanya.",
+        "timedOutBonus": "Waktu untuk pertanyaan habis, jadi dihitung tidak dijawab. Kamu tetap mendapat reward setelah menjawab sisanya, tetapi tanpa bonus akurasi."
+      },
+      "accrual": {
+        "pendingUntilFinish": "Kamu belum mendapat poin sampai mendengarkan audionya sampai habis dan menjawab pertanyaannya. Setelah itu kamu mendapat {points}."
+      },
+      "refusal": {
+        "title": "Audio ini tidak memberi poin",
+        "noPoints": "Kamu tetap bisa mendengarkannya, tetapi tidak akan mendapat poin kali ini.",
+        "watchAnyway": "Dengarkan tanpa poin",
+        "reasons": {
+          "alreadyEarned": "Kamu sudah mendapatkan poin dari audio ini.",
+          "generic": "Audio ini sedang tidak memberi poin."
+        }
+      },
+      "resume": {
+        "title": "Lanjutkan mendengarkan?",
+        "description": "Terakhir kali kamu mendengarkan sampai {time}."
+      },
+      "quizRetry": {
+        "rewatch": "Dengarkan audionya sekali lagi untuk membuka kesempatan berikutnya.",
+        "watchAgain": "Dengarkan lagi",
+        "disabled": "Audio ini tidak menyediakan percobaan ulang."
+      }
+    }
   }
 }

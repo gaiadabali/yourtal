@@ -8,7 +8,7 @@ import {
 /**
  * Pay-to-reach rules with no I/O: price bounds, the invoice and payment state machines, the floored
  * counts members see, invoice references and the signed pay link. The database repeats the state machine
- * as a trigger (20261207150000_spambank_pay_to_reach.sql), so neither half can be skipped.
+ * as a trigger (20261207180000_spambank_pay_to_reach.sql), so neither half can be skipped.
  */
 
 export interface PriceRule {
@@ -131,6 +131,11 @@ export function formatPrice(currency: "AUD" | "IDR", amountMinor: number): strin
     return `A$${dollars.toLocaleString("en-AU")}.${cents}`;
   }
   return `Rp${amountMinor.toLocaleString("id-ID")}`;
+}
+
+/** The wallet history line for a paid invoice (`reward.cash_sim_entry.label`, at most 120 characters). */
+export function walletCreditLabel(orgDomain: string): string {
+  return `SpamBank: ${orgDomain}`.slice(0, 120);
 }
 
 /** The wallet line's external reference: one credit per invoice, ever (reward.cash_sim_entry is unique on it). */

@@ -51,17 +51,33 @@ export function PublicFeedTeaser({
       }
       renderItem={(item, state) => (
         <div className="relative h-full w-full">
-          <VerticalFeedVideo
-            mounted={state.mounted}
-            active={state.active}
-            src={item.teaser}
-            poster={item.poster}
-            posterAlt={item.title}
-            label={item.title}
-            playLabel={`${playLabel} — ${item.title}`}
-            pauseLabel={`${pauseLabel} — ${item.title}`}
-            loop
-          />
+          {item.format === "video" ? (
+            <VerticalFeedVideo
+              mounted={state.mounted}
+              active={state.active}
+              src={item.teaser}
+              poster={item.poster}
+              posterAlt={item.title}
+              label={item.title}
+              playLabel={`${playLabel} — ${item.title}`}
+              pauseLabel={`${pauseLabel} — ${item.title}`}
+              loop
+            />
+          ) : (
+            // An image or audio ad has no clip to loop: the card is its still, and the
+            // campaign page plays the real thing.
+            <img
+              src={item.poster}
+              alt={item.title}
+              className="absolute inset-0 h-full w-full object-cover"
+              decoding="async"
+            />
+          )}
+          {item.formatLabel !== null ? (
+            <span className="pointer-events-none absolute right-3 top-3 rounded-pill bg-black/60 px-2.5 py-1 text-label font-sans font-semibold text-white">
+              {item.formatLabel}
+            </span>
+          ) : null}
           <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center gap-2">
             <ChannelAvatar decorative name={item.merchantName} size="sm" />
             <span className="line-clamp-1 text-body-sm font-sans font-semibold text-white [text-shadow:0_1px_2px_rgb(0_0_0_/_0.6)]">

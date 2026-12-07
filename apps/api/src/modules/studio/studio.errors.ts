@@ -45,7 +45,7 @@ export interface QuickTooLongError {
 /** docs/16 Y: an image or audio campaign broke one of its format's rules (view time, length, Open Viewing, kind). */
 export interface InvalidAdFormatError {
   readonly type: "invalid_ad_format";
-  readonly reason: "view_time" | "audio_length" | "open_viewing_video_only" | "not_long_form";
+  readonly reason: "view_time" | "audio_length" | "not_long_form";
 }
 
 /** F116: a target district is not a postcode on the campaign's region's area list. */

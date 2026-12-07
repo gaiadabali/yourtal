@@ -112,3 +112,21 @@ export function formatRelativeToNow(iso: string, nowMs: number, locale: Supporte
   }
   return relativeFormatter.format(Math.round(diffMs / MS_PER_DAY), "day");
 }
+
+const TIME_FORMATTERS: Record<SupportedLocale, Intl.DateTimeFormat> = {
+  "en-AU": new Intl.DateTimeFormat("en-AU", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: ZONES["en-AU"],
+  }),
+  "id-ID": new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: ZONES["id-ID"],
+  }),
+};
+
+/** The clock time of an instant in the region's zone, e.g. "3:45 pm", for a code that lapses within the hour. */
+export function formatClockTime(iso: string, locale: SupportedLocale): string {
+  return TIME_FORMATTERS[locale].format(new Date(iso));
+}

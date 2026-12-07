@@ -11,9 +11,10 @@ import {
 const AU = { userId: "u-1", region: "AU" as const, avatarName: "Brave Otter" };
 
 describe("resolveAvatarContactsDriver", () => {
-  it("is off unless asked", () => {
-    expect(resolveAvatarContactsDriver({})).toBe("off");
-    expect(resolveAvatarContactsDriver({ AVATAR_CONTACTS_DRIVER: "simulated" })).toBe("simulated");
+  it("simulates by default outside production, and can be switched off", () => {
+    expect(resolveAvatarContactsDriver({})).toBe("simulated");
+    expect(resolveAvatarContactsDriver({ APP_ENV: "staging" })).toBe("simulated");
+    expect(resolveAvatarContactsDriver({ AVATAR_CONTACTS_DRIVER: "off" })).toBe("off");
   });
 
   it("refuses an unknown driver, and the simulation in production", () => {

@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
 import type { Region } from "@yourtal/contracts/region";
 import type { WatchSession } from "@yourtal/contracts/watch/session";
@@ -8,6 +8,7 @@ import type { LedgerInternalClient } from "../../../shared/ledger-client/ledger-
 import { signTopUpAttestation } from "../../../shared/ledger-client/reward-attestation";
 import { EARNING_IDENTITY_CHECK } from "../../auth/earning-check/earning-identity-check";
 import type { EarningIdentityCheck } from "../../auth/earning-check/earning-identity-check";
+import { BASKET_DELIVERY, type BasketDeliveryPort } from "../basket-delivery-port";
 import { describeLedgerRefusal } from "../ledger-refusal";
 import { QUESTION_BANK_REPOSITORY } from "../question/question-bank.repository";
 import type { QuestionBankRepository } from "../question/question-bank.repository";
@@ -51,6 +52,7 @@ export class RetrySubmission {
     @Inject(REWARD_ATTESTATION_SECRET) private readonly attestationSecret: string,
     private readonly retries: QuizRetryService,
     private readonly reserve: RetryReserve,
+    @Optional() @Inject(BASKET_DELIVERY) private readonly basket?: BasketDeliveryPort,
   ) {}
 
   /**
@@ -75,6 +77,15 @@ export class RetrySubmission {
       startedAt: new Date(session.startedAt),
       submittedAt: input.completedAt,
       paidPoints: input.paidPoints,
+    });
+    // docs/16 AA1: the basket's cash and items for attempt 1's score.
+    await this.basket?.deliverSafely({
+      userId: session.userId,
+      region: input.region,
+      campaignId: session.campaignId,
+      scoringRule: terms.scoringRule,
+      asked: session.questionsAsked,
+      correct: session.questionsCorrect,
     });
     if (terms.scoringRule !== "per_question") return;
     if ((await this.attempts.reserveHoldFor(session.id)) !== null) return;
@@ -183,6 +194,16 @@ export class RetrySubmission {
       return none;
     }
 
+    // docs/16 AA1: a better score tops up basket cash and issues lines it now clears,
+    // whatever the points top-up below answers (non-cash keeps going).
+    await this.basket?.deliverSafely({
+      userId: session.userId,
+      region: payee.region,
+      campaignId: session.campaignId,
+      scoringRule: terms.scoringRule,
+      asked: attempt.asked,
+      correct,
+    });
     const holdId = await this.attempts.reserveHoldFor(session.id);
     const toppedUp = await this.ledger.grantTopUp({
       campaignId: session.campaignId,

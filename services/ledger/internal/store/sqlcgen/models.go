@@ -214,6 +214,7 @@ type LedgerGrant struct {
 	TermsVersion   *int32
 	Asked          *int32
 	Correct        *int32
+	AdFormat       *string
 }
 
 type LedgerGrantRelease struct {

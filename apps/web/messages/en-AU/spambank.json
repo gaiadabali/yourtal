@@ -258,7 +258,7 @@
   "reach": {
     "heading": "Pay to reach",
     "intro": "Set the price a bulk sender pays for its message to reach your Inbox. Until it is paid, the message waits in Junk.",
-    "simulatedNote": "Simulated for now: these earnings are not real and cannot be withdrawn.",
+    "simulatedNote": "Simulated for now: these earnings are not real yet.",
     "noMailboxTitle": "Switch on SpamBank first",
     "noMailboxBody": "Pay to reach works through your SpamBank inbox. Switch it on, then come back here.",
     "noMailboxCta": "Switch on SpamBank",

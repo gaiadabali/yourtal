@@ -43,7 +43,9 @@
     "progress": "{watched} of {total} watched",
     "sponsored": "Sponsored",
     "brandVideo": "Brand video",
-    "signUpToEarn": "Sign up to earn"
+    "signUpToEarn": "Sign up to earn",
+    "brandImage": "Brand image",
+    "brandAudio": "Brand audio"
   },
   "earn": {
     "starting": "Starting…",

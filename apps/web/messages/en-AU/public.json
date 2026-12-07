@@ -40,7 +40,23 @@
     "signInToWatchCta": "Sign in to watch",
     "signInToWatchNote": "This video is only available to signed-in viewers.",
     "honestyNote": "The terms shown on this page are the terms honoured — duration, reward and the scoring rule never change once you start watching.",
-    "notLiveNotice": "This campaign is not currently live."
+    "notLiveNotice": "This campaign is not currently live.",
+    "byFormat": {
+      "image": {
+        "ctaBody": "View this {duration} image and earn {reward} once you sign up.",
+        "ctaBodyWithBonus": "View this {duration} image and earn {reward}, plus an accuracy bonus of up to {bonus}, once you sign up.",
+        "watchAnonymouslyCta": "View without signing up",
+        "signInToWatchNote": "This image is only available to signed-in viewers.",
+        "eyebrow": "Sponsored image"
+      },
+      "audio": {
+        "ctaBody": "Listen to this {duration} audio and earn {reward} once you sign up.",
+        "ctaBodyWithBonus": "Listen to this {duration} audio and earn {reward}, plus an accuracy bonus of up to {bonus}, once you sign up.",
+        "watchAnonymouslyCta": "Listen without signing up",
+        "signInToWatchNote": "This audio is only available to signed-in listeners.",
+        "eyebrow": "Sponsored audio"
+      }
+    }
   },
   "feed": {
     "landmarkLabel": "For you",
@@ -52,7 +68,11 @@
     "emptyHeading": "Nothing to watch yet",
     "emptyBody": "Check back soon — new videos from local businesses are added regularly.",
     "playLabel": "Play video",
-    "pauseLabel": "Pause video"
+    "pauseLabel": "Pause video",
+    "format": {
+      "image": "Image",
+      "audio": "Audio"
+    }
   },
   "openView": {
     "breadcrumbLabel": "Watch",
@@ -73,7 +93,39 @@
     "concurrentSessionHeading": "Only one video without an account at a time",
     "concurrentSessionBody": "You already have another video open without an account. Sign in to watch more than one at once.",
     "startFailedHeading": "This video isn't available right now",
-    "startFailedBody": "Something went wrong starting anonymous playback. Sign in to watch, or try again shortly."
+    "startFailedBody": "Something went wrong starting anonymous playback. Sign in to watch, or try again shortly.",
+    "byFormat": {
+      "image": {
+        "breadcrumbLabel": "View",
+        "eyebrow": "Viewing without an account",
+        "foregoneRewardNotice": "Signed-in viewers earn {reward} for this image. You're viewing without an account, so you won't earn anything this time.",
+        "foregoneRewardNoticeWithBonus": "Signed-in viewers earn {reward}, plus an accuracy bonus of up to {bonus}, for this image. You're viewing without an account, so you won't earn anything this time.",
+        "signupLinkLabel": "Sign up to earn on your next ad",
+        "finishedHeading": "Thanks for viewing",
+        "finishedBody": "If you'd been signed in, you'd have earned {reward} here, once the questions are answered. Sign up now and we'll bring you right back here.",
+        "finishedBodyWithBonus": "If you'd been signed in, you'd have earned {reward}, plus an accuracy bonus of up to {bonus}, once the questions are answered. Sign up now and we'll bring you right back here.",
+        "startingLabel": "Opening your image...",
+        "concurrentSessionHeading": "Only one ad without an account at a time",
+        "concurrentSessionBody": "You already have another ad open without an account. Sign in to view more than one at once.",
+        "startFailedHeading": "This image isn't available right now",
+        "startFailedBody": "Something went wrong opening it without an account. Sign in to view it, or try again shortly."
+      },
+      "audio": {
+        "breadcrumbLabel": "Listen",
+        "eyebrow": "Listening without an account",
+        "foregoneRewardNotice": "Signed-in listeners earn {reward} for this audio. You're listening without an account, so you won't earn anything this time.",
+        "foregoneRewardNoticeWithBonus": "Signed-in listeners earn {reward}, plus an accuracy bonus of up to {bonus}, for this audio. You're listening without an account, so you won't earn anything this time.",
+        "signupLinkLabel": "Sign up to earn on your next ad",
+        "finishedHeading": "You listened to the whole clip",
+        "finishedBody": "If you'd been signed in, you'd have earned {reward} here, once the questions are answered. Sign up now and we'll bring you right back here.",
+        "finishedBodyWithBonus": "If you'd been signed in, you'd have earned {reward}, plus an accuracy bonus of up to {bonus}, once the questions are answered. Sign up now and we'll bring you right back here.",
+        "startingLabel": "Opening your audio...",
+        "concurrentSessionHeading": "Only one ad without an account at a time",
+        "concurrentSessionBody": "You already have another ad open without an account. Sign in to listen to more than one at once.",
+        "startFailedHeading": "This audio isn't available right now",
+        "startFailedBody": "Something went wrong opening it without an account. Sign in to listen, or try again shortly."
+      }
+    }
   },
   "offer": {
     "eyebrow": "Voucher",

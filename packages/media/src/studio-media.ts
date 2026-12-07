@@ -68,15 +68,17 @@ export function sidecarCaptionsObjectKey(assetId: string): string {
   return `${CAPTIONS_PREFIX}/${assetId}.sidecar.vtt`;
 }
 /**
- * Image and audio ads reuse the two public prefixes nginx and the bucket policy
- * already serve (docs/16 Y), so there is no infra change: the image's display copy
- * sits beside the poster, the audio file beside the teasers.
+ * Image and audio ad files sit under the asset's `hls/` folder (docs/16 AA7),
+ * so nginx serves them only on a session-signed `/media/hls/...` URL, exactly
+ * like a video's segments, never from a public prefix. Files processed before
+ * this change stay where they were (`posters/<id>.display.webp`,
+ * `teasers/<id>.m4a`) and still play from their stored URL.
  */
 export function adImageObjectKey(assetId: string): string {
-  return `${POSTER_PREFIX}/${assetId}.display.webp`;
+  return hlsObjectKey(assetId, "image.webp");
 }
 export function adAudioObjectKey(assetId: string): string {
-  return `${TEASER_PREFIX}/${assetId}.m4a`;
+  return hlsObjectKey(assetId, "audio.m4a");
 }
 /** The HLS asset id nginx and `hls-token.ts` route on is the media asset id itself. */
 export function hlsAssetObjectKey(assetId: string, file: string): string {

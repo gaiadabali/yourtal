@@ -242,7 +242,10 @@ export function createPresignClient(): S3Client {
  * public site are not the same origin.
  */
 export function publicMediaUrl(baseUrl: string, prefix: string, file: string): string {
-  const base = baseUrl.replace(/\/+$/, "");
+  // A loop, not /\/+$/: that regex is quadratic on a long run of slashes.
+  let end = baseUrl.length;
+  while (end > 0 && baseUrl.charCodeAt(end - 1) === 47) end--;
+  const base = baseUrl.slice(0, end);
   return `${base}/media/${prefix}/${file}`;
 }
 

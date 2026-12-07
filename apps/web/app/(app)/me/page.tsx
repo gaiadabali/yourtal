@@ -37,7 +37,7 @@ import { LazyMeMailSection } from "@/features/spambank/me-mail-lazy";
 import { getMailboxStatus } from "@/features/spambank/spambank-data";
 import { MeGodGroupSection } from "@/features/me/me-god-group-lazy";
 import { getGodConsentStatus } from "@/features/god-notice/god-notice-data";
-import { AvatarCard } from "@/features/avatar/avatar-card";
+import { AvatarCard } from "@/features/avatar/avatar-card-lazy";
 import { getAvatar } from "@/features/avatar/avatar-data";
 
 /**

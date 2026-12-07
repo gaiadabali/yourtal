@@ -43,6 +43,17 @@ export const TEEN_CONSENT_NOT_ALLOWED: readonly ProcessingPurpose[] = [
   "marketing_communications",
   "market_research_panel",
   "sister_app_profile_sharing",
+  // Teens are never profiled (owner rule): no level beyond 1, not even through a guardian.
+  "profile_occupation",
+  "profile_spending",
+  "profile_inbox_interests",
+];
+
+/** The levelled-profile purposes, agreed under the GOD Group Privacy Notice's version. */
+export const PROFILE_LEVEL_PURPOSES: readonly ProcessingPurpose[] = [
+  "profile_occupation",
+  "profile_spending",
+  "profile_inbox_interests",
 ];
 
 /**
@@ -226,7 +237,7 @@ export const GUARDIAN_ONLY_FOR_TEENS: readonly ProcessingPurpose[] = ["god_group
  * YourTal's own per-jurisdiction policy.
  */
 function currentVersionIdFor(purpose: ProcessingPurpose, jurisdiction: string): string | undefined {
-  if (purpose === "god_group_insights") {
+  if (purpose === "god_group_insights" || PROFILE_LEVEL_PURPOSES.includes(purpose)) {
     return godPolicyVersionId(GOD_GROUP_NOTICE.id, GOD_GROUP_NOTICE.version);
   }
   return currentPolicyVersion(jurisdiction)?.id;

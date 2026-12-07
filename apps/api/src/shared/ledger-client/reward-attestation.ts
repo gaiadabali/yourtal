@@ -19,6 +19,8 @@ export interface RewardCompletion {
   readonly completedAt: Date;
   readonly asked: number;
   readonly correct: number;
+  /** The profile-level uplift frozen on the session; 0 (or absent) signs the original v1 string. */
+  readonly upliftBps?: number;
 }
 
 /** `2026-09-26T10:00:00Z`: the form Go's time.RFC3339 prints for a UTC instant. */
@@ -31,8 +33,9 @@ export function signRewardAttestation(
   completion: RewardCompletion,
 ): RewardAttestation {
   const completedAt = attestationTime(completion.completedAt);
-  const canonical = [
-    "v1",
+  const upliftBps = completion.upliftBps ?? 0;
+  const fields = [
+    upliftBps > 0 ? "v3-uplift" : "v1",
     completion.sessionId,
     completion.userId,
     completion.campaignId,
@@ -40,13 +43,16 @@ export function signRewardAttestation(
     completedAt,
     String(completion.asked),
     String(completion.correct),
-  ].join("\n");
+  ];
+  if (upliftBps > 0) fields.push(String(upliftBps));
+  const canonical = fields.join("\n");
   return {
     sessionId: completion.sessionId,
     termsVersion: completion.termsVersion,
     completedAt,
     asked: completion.asked,
     correct: completion.correct,
+    ...(upliftBps > 0 ? { upliftBps } : {}),
     signature: createHmac("sha256", secret).update(canonical).digest("hex"),
   };
 }

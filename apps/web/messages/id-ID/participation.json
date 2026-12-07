@@ -1,0 +1,90 @@
+{
+  "channels": {
+    "online": "Online",
+    "text_reply": "Balasan SMS",
+    "print_code": "Kode cetak",
+    "direct_mail": "Surat langsung",
+    "event_scan": "Pindai di acara",
+    "sampling": "Sampling",
+    "broadcast_response": "TV atau radio"
+  },
+  "kinds": {
+    "one_use": "Sekali pakai per kode",
+    "per_member": "Satu kode bersama, sekali per anggota"
+  },
+  "studio": {
+    "channelLegend": "Cara orang ikut serta",
+    "channelLabel": "Saluran partisipasi",
+    "channelHelp": "Online berarti menonton langsung di aplikasi. Cara lainnya memakai kode yang dimasukkan orang di aplikasi sebagai bukti mereka ikut serta."
+  },
+  "codes": {
+    "heading": "Kode partisipasi",
+    "intro": "Buat kode untuk kampanye ini. Anggota memasukkan kode di aplikasi, lalu mengerjakan kuis dan mendapat hadiahnya.",
+    "channelLabel": "Saluran",
+    "kindLabel": "Jenis kode",
+    "countLabel": "Jumlah kode",
+    "countHelp": "Maksimal {max, number} dalam satu kelompok.",
+    "countSharedHelp": "Kode bersama hanya satu, jadi dibuat satu.",
+    "countInvalid": "Masukkan bilangan bulat dari 1 sampai {max, number}.",
+    "labelLabel": "Label (opsional)",
+    "labelHelp": "Hanya untuk catatanmu, misalnya nama cetakan atau acara.",
+    "generate": "Buat kode",
+    "created": "Kelompok kode sudah dibuat. Ekspor untuk mendapatkan kodenya.",
+    "listHeading": "Kelompok kode",
+    "listCaption": "Kelompok kode untuk kampanye ini",
+    "empty": "Belum ada kode.",
+    "noLabel": "Tanpa label",
+    "col": {
+      "label": "Label",
+      "channel": "Saluran",
+      "kind": "Jenis",
+      "count": "Kode",
+      "verified": "Dimasukkan",
+      "completed": "Selesai",
+      "voided": "Dibatalkan",
+      "export": "Ekspor"
+    },
+    "export": "Ekspor CSV",
+    "exportLabel": "Ekspor CSV untuk {label}",
+    "exported": "Sudah diekspor",
+    "exportWarning": "File ini hanya bisa diunduh sekali. Simpan di tempat aman, karena kodenya tidak bisa ditampilkan lagi.",
+    "exportConfirm": "Unduh sekarang",
+    "exportCancel": "Batal",
+    "error": {
+      "already_exported": "Kelompok ini sudah diekspor.",
+      "generic": "Belum berhasil. Coba lagi sebentar lagi."
+    },
+    "loadError": "Kelompok kode tidak dapat dimuat."
+  },
+  "redeem": {
+    "heading": "Masukkan kode",
+    "intro": "Dapat kode dari iklan TV atau radio, iklan cetak, surat, pesan teks, atau acara? Masukkan di sini untuk ikut serta dan mendapat poin.",
+    "codeLabel": "Kodemu",
+    "codeHelp": "Bentuknya seperti ABCDE-23456. Tanda hubung boleh dilewati.",
+    "submit": "Cek kode",
+    "error": {
+      "malformed": "Kode terdiri dari 10 huruf dan angka. Periksa kodemu, lalu coba lagi.",
+      "invalid_code": "Kode itu tidak ditemukan. Periksa lagi, lalu coba lagi.",
+      "code_used": "Kode itu sudah dipakai.",
+      "already_redeemed": "Kamu sudah ikut serta dengan kode ini.",
+      "campaign_not_running": "Kampanye ini sedang tidak berjalan.",
+      "wrong_region": "Kode itu tidak tersedia di wilayahmu.",
+      "not_for_teens": "Kampanye ini tidak tersedia untuk akun remaja.",
+      "signed_out": "Masuk lagi untuk memasukkan kode.",
+      "generic": "Belum berhasil. Coba lagi sebentar lagi."
+    },
+    "success": {
+      "title": "Kode diterima",
+      "body": "Kamu ikut serta lewat {channel}. Jawab kuisnya untuk mendapat poinmu.",
+      "cta": "Kerjakan kuis",
+      "completed": "Yang ini sudah kamu selesaikan. Poinmu ada di dompetmu.",
+      "voided": "Bisnis membatalkan keikutsertaan ini, jadi tidak ada poin untuknya."
+    },
+    "another": "Masukkan kode lain",
+    "me": {
+      "heading": "Punya kode?",
+      "body": "Masukkan kode dari iklan, surat, pesan teks, atau acara untuk ikut serta dan mendapat poin.",
+      "cta": "Masukkan kode"
+    }
+  }
+}

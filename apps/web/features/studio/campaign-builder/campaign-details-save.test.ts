@@ -14,6 +14,21 @@ describe("detailsPatchFor", () => {
     });
   });
 
+  it("carries the profile picks and the participation channel", () => {
+    const draft = liveDraft();
+    draft.targetOccupations = ["sales"];
+    draft.targetSpendCategories = ["travel", "groceries"];
+    draft.participationChannel = "print_code";
+    expect(detailsPatchFor(draft)).toMatchObject({
+      targetOccupations: ["sales"],
+      targetSpendCategories: ["travel", "groceries"],
+      participationChannel: "print_code",
+    });
+    expect(detailsSaveKey(draft)).not.toBe(
+      detailsSaveKey({ ...draft, participationChannel: "online" }),
+    );
+  });
+
   it("sends no length: it is the server's, set when the video has been processed", () => {
     const draft = liveDraft();
     draft.chapters = [{ id: "c1", title: "Intro", startSeconds: 300 }];

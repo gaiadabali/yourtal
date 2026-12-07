@@ -26,6 +26,7 @@ type CampaignReport struct {
 	RetriedShare NullableFloat32 `json:"retriedShare"`
 	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Format *string `json:"format,omitempty"`
+	Channel *string `json:"channel,omitempty"`
 	Suppressed bool `json:"suppressed"`
 	RewardedViews int64 `json:"rewardedViews"`
 	Completions int64 `json:"completions"`
@@ -232,6 +233,38 @@ func (o *CampaignReport) HasFormat() bool {
 // SetFormat gets a reference to the given string and assigns it to the Format field.
 func (o *CampaignReport) SetFormat(v string) {
 	o.Format = &v
+}
+
+// GetChannel returns the Channel field value if set, zero value otherwise.
+func (o *CampaignReport) GetChannel() string {
+	if o == nil || IsNil(o.Channel) {
+		var ret string
+		return ret
+	}
+	return *o.Channel
+}
+
+// GetChannelOk returns a tuple with the Channel field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CampaignReport) GetChannelOk() (*string, bool) {
+	if o == nil || IsNil(o.Channel) {
+		return nil, false
+	}
+	return o.Channel, true
+}
+
+// HasChannel returns a boolean if a field has been set.
+func (o *CampaignReport) HasChannel() bool {
+	if o != nil && !IsNil(o.Channel) {
+		return true
+	}
+
+	return false
+}
+
+// SetChannel gets a reference to the given string and assigns it to the Channel field.
+func (o *CampaignReport) SetChannel(v string) {
+	o.Channel = &v
 }
 
 // GetSuppressed returns the Suppressed field value
@@ -500,6 +533,9 @@ func (o CampaignReport) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Format) {
 		toSerialize["format"] = o.Format
 	}
+	if !IsNil(o.Channel) {
+		toSerialize["channel"] = o.Channel
+	}
 	toSerialize["suppressed"] = o.Suppressed
 	toSerialize["rewardedViews"] = o.RewardedViews
 	toSerialize["completions"] = o.Completions
@@ -573,6 +609,7 @@ func (o *CampaignReport) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "retriedShare")
 		delete(additionalProperties, "campaignId")
 		delete(additionalProperties, "format")
+		delete(additionalProperties, "channel")
 		delete(additionalProperties, "suppressed")
 		delete(additionalProperties, "rewardedViews")
 		delete(additionalProperties, "completions")

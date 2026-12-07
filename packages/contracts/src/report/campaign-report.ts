@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { pointsSchema } from "../money/money";
 import { REPORT_FORMATS } from "../campaign/ad-format";
+import { PARTICIPATION_CHANNELS } from "../participation/participation";
 
 /**
  * docs/16 Y: the format dimension, on every report. A Short is reported apart
@@ -29,6 +30,8 @@ export const reportFormatSchema = z.enum(REPORT_FORMATS);
 export const campaignReportSuppressedSchema = z.object({
   campaignId: z.uuid(),
   format: reportFormatSchema.optional(),
+  /** Owner 2026-12-07: the channel participation came through (`online` or a code channel). */
+  channel: z.enum(PARTICIPATION_CHANNELS).optional(),
   suppressed: z.literal(true),
   /** The floor this campaign's audience needed to clear (10, or 20 for `teen`). */
   floor: z.number().int().positive(),
@@ -78,6 +81,7 @@ export type AttemptMetrics = z.infer<typeof attemptMetricsSchema>;
 export const campaignReportSchema = attemptMetricsSchema.extend({
   campaignId: z.uuid(),
   format: reportFormatSchema.optional(),
+  channel: z.enum(PARTICIPATION_CHANNELS).optional(),
   suppressed: z.literal(false),
   /** Sessions on this campaign's own reward track -- never summed with open (anonymous) views. */
   rewardedViews: z.number().int().min(0),

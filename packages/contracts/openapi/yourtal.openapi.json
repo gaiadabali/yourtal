@@ -4124,32 +4124,21 @@
         }
       }
     },
-    "/api/{tenantId}/studio/competitions": {
+    "/api/me/profile": {
       "get": {
-        "summary": "A business's competitions and whether it may run them",
+        "summary": "The caller's profile level, sources and pay uplift",
         "tags": [
-          "studio",
-          "competition"
+          "me",
+          "profile"
         ],
-        "parameters": [
-          {
-            "name": "tenantId",
-            "in": "path",
-            "required": true,
-            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
-            "description": "Newest first, with each draw and winning avatar.",
+            "description": "Level 1-4, each source's switch, the occupation and the uplift.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StudioCompetitionList"
+                  "$ref": "#/components/schemas/MyProfile"
                 }
               }
             }
@@ -4175,43 +4164,34 @@
             }
           }
         }
-      },
-      "post": {
-        "summary": "Create a competition",
+      }
+    },
+    "/api/me/profile/occupation": {
+      "put": {
+        "summary": "Set or clear the caller's occupation",
         "tags": [
-          "studio",
-          "competition"
+          "me",
+          "profile"
         ],
-        "parameters": [
-          {
-            "name": "tenantId",
-            "in": "path",
-            "required": true,
-            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "required": true,
-          "description": "The competition.",
+          "description": "A known occupation code, or null to clear it.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateCompetition"
+                "$ref": "#/components/schemas/SetOccupation"
               }
             }
           }
         },
         "responses": {
-          "201": {
-            "description": "Created, with the seed commitment fixed before anyone enters.",
+          "200": {
+            "description": "The profile after the change.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StudioCompetition"
+                  "$ref": "#/components/schemas/MyProfile"
                 }
               }
             }
@@ -4220,17 +4200,7 @@
             "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
           },
           "403": {
-            "description": "Not allowed (PDP), or `competitions_not_permitted`: this business has no permit for the jurisdiction and this deployment runs no staging simulation.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`competition_not_found`: no such competition here.",
+            "description": "`teen_not_profiled`: teen accounts are never profiled. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4240,7 +4210,7 @@
             }
           },
           "409": {
-            "description": "`competition_closed`, `competition_not_open_yet`, `competition_already_entered`, `competition_not_closed`, `competition_already_drawn` or `competition_jurisdiction_region`.",
+            "description": "`god_consent_required`: the member has not joined the GOD group notice. `source_off`: the occupation source is switched off.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4248,9 +4218,6 @@
                 }
               }
             }
-          },
-          "429": {
-            "description": "Too many requests, or `tender_limit_reached` (open tenders, posts a day, bids a day)."
           },
           "503": {
             "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
@@ -4265,12 +4232,178 @@
         }
       }
     },
-    "/api/{tenantId}/studio/competitions/{competitionId}/entries": {
+    "/api/me/profile/sources/{source}": {
+      "put": {
+        "summary": "Switch one profile source on or off (records consent; off erases its data)",
+        "tags": [
+          "me",
+          "profile"
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "description": "The profile source to switch: occupation, spending or inbox.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "occupation",
+                "spending",
+                "inbox"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Whether the source is switched on.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The profile after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "`teen_not_profiled`: teen accounts are never profiled. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such campaign, batch, redemption or source for this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`god_consent_required`: the member has not joined the GOD group notice. `source_off`: the occupation source is switched off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/partners/profile/attributes": {
+      "post": {
+        "summary": "A sister app sends profile codes for a linked member (occupation, spending, inbox)",
+        "tags": [
+          "partners"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Signed with `Authorization: Partner <id>:<hex hmac-sha256 of the raw body>`. Replaces that source's codes; a repeated intakeRef is answered as a duplicate.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerProfileAttributes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`stored` when the member is in GOD and the source is on; `consent_required` otherwise.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerProfileResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "401": {
+            "description": "No valid partner signature presented (partners/partner-auth.ts).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`not_a_profile_source`: this partner sends no profile data. `teen_not_allowed`: the member is a teen and is never profiled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`unknown_link` or `unknown_member`: no member matches the link id or subject.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`link_revoked`: the member ended this link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/audience-estimate": {
       "get": {
-        "summary": "A competition's entries, as avatars",
+        "summary": "How many consenting adults a profile-targeted campaign would reach",
         "tags": [
           "studio",
-          "competition"
+          "campaign"
         ],
         "parameters": [
           {
@@ -4284,26 +4417,46 @@
             }
           },
           {
-            "name": "competitionId",
-            "in": "path",
-            "required": true,
-            "description": "The competition.",
+            "name": "occupations",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated occupation codes; empty or absent means no filter.",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
+            }
+          },
+          {
+            "name": "spend",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated spending category codes; empty or absent means no filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "districts",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated district codes; empty or absent means no filter.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "In draw order. Avatar name and really issued handles only.",
+            "description": "The reach, or null with belowFloor when under the privacy floor.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BusinessCompetitionEntryList"
+                  "$ref": "#/components/schemas/AudienceEstimate"
                 }
               }
             }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
           },
           "403": {
             "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
@@ -4316,7 +4469,7 @@
             }
           },
           "404": {
-            "description": "`competition_not_found`: no such competition here.",
+            "description": "No such business.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4338,12 +4491,12 @@
         }
       }
     },
-    "/api/{tenantId}/studio/competitions/{competitionId}/draw": {
-      "post": {
-        "summary": "Draw a closed competition's winner",
+    "/api/{tenantId}/studio/campaigns/{campaignId}/participation-codes": {
+      "get": {
+        "summary": "A campaign's participation code batches with redemption counts",
         "tags": [
           "studio",
-          "competition"
+          "campaign"
         ],
         "parameters": [
           {
@@ -4357,10 +4510,10 @@
             }
           },
           {
-            "name": "competitionId",
+            "name": "campaignId",
             "in": "path",
             "required": true,
-            "description": "The competition.",
+            "description": "The campaign the codes open, scoped to the tenant's own business.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -4369,364 +4522,21 @@
         ],
         "responses": {
           "200": {
-            "description": "Drawn: the seed is revealed, the prize is in the winner's wallet and the winner is told.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StudioCompetition"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed (PDP), or `competitions_not_permitted`: this business has no permit for the jurisdiction and this deployment runs no staging simulation.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`competition_not_found`: no such competition here.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`competition_closed`, `competition_not_open_yet`, `competition_already_entered`, `competition_not_closed`, `competition_already_drawn` or `competition_jurisdiction_region`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/competitions": {
-      "get": {
-        "summary": "Competitions open to the caller",
-        "tags": [
-          "competition"
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Open ones first, then those closed in the last 30 days.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberCompetitionList"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/competitions/mine": {
-      "get": {
-        "summary": "The caller's own entries",
-        "tags": [
-          "competition"
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Newest entry first.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberCompetitionList"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/competitions/{competitionId}": {
-      "get": {
-        "summary": "One competition",
-        "tags": [
-          "competition"
-        ],
-        "parameters": [
-          {
-            "name": "competitionId",
-            "in": "path",
-            "required": true,
-            "description": "The competition.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The competition, the caller's entry and, once drawn, the result.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberCompetition"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`competition_not_found`: no such competition here.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/competitions/{competitionId}/entry-form": {
-      "get": {
-        "summary": "The entry form, filled from the caller's avatar",
-        "tags": [
-          "competition"
-        ],
-        "parameters": [
-          {
-            "name": "competitionId",
-            "in": "path",
-            "required": true,
-            "description": "The competition.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Nothing in it is typed by the member.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompetitionEntryForm"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`competition_not_found`: no such competition here.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/competitions/{competitionId}/entries": {
-      "post": {
-        "summary": "Enter with the avatar, once",
-        "tags": [
-          "competition"
-        ],
-        "parameters": [
-          {
-            "name": "competitionId",
-            "in": "path",
-            "required": true,
-            "description": "The competition.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Entered; the entry is also in the wallet until the draw.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberCompetition"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`competition_not_found`: no such competition here.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`competition_closed`, `competition_not_open_yet`, `competition_already_entered`, `competition_not_closed`, `competition_already_drawn` or `competition_jurisdiction_region`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests, or `tender_limit_reached` (open tenders, posts a day, bids a day)."
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/competitions": {
-      "get": {
-        "summary": "Every competition, for GOD's audit",
-        "tags": [
-          "staff",
-          "competition"
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The newest 200.",
+            "description": "Every batch, newest first.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "competitions": {
+                    "batches": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/StudioCompetition"
+                        "$ref": "#/components/schemas/CodeBatch"
                       }
                     }
                   },
                   "required": [
-                    "competitions"
+                    "batches"
                   ]
                 }
               }
@@ -4742,255 +4552,8 @@
               }
             }
           },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/competitions/{competitionId}/audit": {
-      "get": {
-        "summary": "One competition's audit trail",
-        "tags": [
-          "staff",
-          "competition"
-        ],
-        "parameters": [
-          {
-            "name": "competitionId",
-            "in": "path",
-            "required": true,
-            "description": "The competition.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The competition, its draw and every recorded step.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompetitionAudit"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "404": {
-            "description": "`competition_not_found`: no such competition here.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/competitions/permits": {
-      "put": {
-        "summary": "Record or revoke a business's competition permit",
-        "tags": [
-          "staff",
-          "competition"
-        ],
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "description": "One business, one jurisdiction.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetCompetitionPermit"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The permit as stored.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompetitionPermit"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`competition_not_found`: no such competition here.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`competition_closed`, `competition_not_open_yet`, `competition_already_entered`, `competition_not_closed`, `competition_already_drawn` or `competition_jurisdiction_region`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/store/library/search": {
-      "get": {
-        "summary": "Coupons that fit what the caller is about to buy",
-        "tags": [
-          "store"
-        ],
-        "parameters": [
-          {
-            "name": "q",
-            "in": "query",
-            "required": true,
-            "description": "What they are about to buy, 2 to 120 characters.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "district",
-            "in": "query",
-            "required": false,
-            "description": "Their area; ranks coupons there higher.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "region",
-            "in": "query",
-            "required": false,
-            "description": "Required when signed out; ignored otherwise unless it differs.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "AU",
-                "ID"
-              ]
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "1 to 30, default 20.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 30
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Ranked by relevance, then area, then points price; worth shown first.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LibrarySearchResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`invalid_query`, or `region_required` for a signed-out caller with no region.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests, or `tender_limit_reached` (open tenders, posts a day, bids a day)."
-          }
-        }
-      }
-    },
-    "/api/tenders": {
-      "get": {
-        "summary": "The caller's tenders and their offers",
-        "tags": [
-          "tender"
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Newest first.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberTenderList"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "description": "No such campaign, batch, redemption or source for this caller.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5012,258 +4575,10 @@
         }
       },
       "post": {
-        "summary": "Put a purchase up for offers",
-        "tags": [
-          "tender"
-        ],
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "description": "The purchase.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PostTender"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Open for offers until closesAt.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberTender"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests, or `tender_limit_reached` (open tenders, posts a day, bids a day)."
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/tenders/awards": {
-      "get": {
-        "summary": "Simulated vouchers won through tenders",
-        "tags": [
-          "tender",
-          "wallet"
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Newest first.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TenderAwardList"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/tenders/{tenderId}": {
-      "get": {
-        "summary": "One of the caller's tenders",
-        "tags": [
-          "tender"
-        ],
-        "parameters": [
-          {
-            "name": "tenderId",
-            "in": "path",
-            "required": true,
-            "description": "The tender.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "With its offers, lowest price first.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberTender"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`tender_not_found` or `tender_bid_not_found`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/tenders/{tenderId}/accept": {
-      "post": {
-        "summary": "Accept one offer",
-        "tags": [
-          "tender"
-        ],
-        "parameters": [
-          {
-            "name": "tenderId",
-            "in": "path",
-            "required": true,
-            "description": "The tender.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "description": "The offer.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AcceptOffer"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Accepted: the voucher (simulated) is in the wallet and the other bidders are told.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberTender"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
-          },
-          "403": {
-            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`tender_not_found` or `tender_bid_not_found`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`tender_closed`, `tender_bid_exists` or `tender_bid_expired`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/{tenantId}/studio/tenders": {
-      "get": {
-        "summary": "Open tenders a counter business may bid on",
+        "summary": "Make a batch of one-use codes, or one shared per-member code",
         "tags": [
           "studio",
-          "tender"
+          "campaign"
         ],
         "parameters": [
           {
@@ -5277,28 +4592,53 @@
             }
           },
           {
-            "name": "category",
-            "in": "query",
-            "required": false,
-            "description": "Only this category.",
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "description": "The campaign the codes open, scoped to the tenant's own business.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "description": "Kind, channel, count (1 for per_member) and a label.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCodeBatch"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {
-            "description": "Open ones first, then ones this business bid on in the last 30 days.",
+          "201": {
+            "description": "The new batch.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OpenTenderList"
+                  "$ref": "#/components/schemas/CodeBatch"
                 }
               }
             }
           },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
           "403": {
-            "description": "Not allowed (PDP), or `tender_not_a_counter_business`: only businesses with a counter bid.",
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such campaign, batch, redemption or source for this caller.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5320,12 +4660,12 @@
         }
       }
     },
-    "/api/{tenantId}/studio/tenders/{tenderId}/bids": {
+    "/api/{tenantId}/studio/campaigns/{campaignId}/participation-codes/{batchId}/export": {
       "post": {
-        "summary": "Make this business's one offer on a tender",
+        "summary": "Export a batch's plain codes as CSV, once",
         "tags": [
           "studio",
-          "tender"
+          "campaign"
         ],
         "parameters": [
           {
@@ -5339,43 +4679,39 @@
             }
           },
           {
-            "name": "tenderId",
+            "name": "campaignId",
             "in": "path",
             "required": true,
-            "description": "The tender.",
+            "description": "The campaign the codes open, scoped to the tenant's own business.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "description": "A code batch of this campaign.",
             "schema": {
               "type": "string",
               "format": "uuid"
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "description": "The offer.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PlaceTenderBid"
-              }
-            }
-          }
-        },
         "responses": {
-          "201": {
-            "description": "The tender with this business's offer on it.",
+          "200": {
+            "description": "CSV with the header `code,channel,kind,label`.",
             "content": {
-              "application/json": {
+              "text/csv": {
                 "schema": {
-                  "$ref": "#/components/schemas/OpenTender"
+                  "type": "string"
                 }
               }
             }
           },
-          "400": {
-            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
-          },
           "403": {
-            "description": "Not allowed (PDP), or `tender_not_a_counter_business`: only businesses with a counter bid.",
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5385,7 +4721,7 @@
             }
           },
           "404": {
-            "description": "`tender_not_found` or `tender_bid_not_found`.",
+            "description": "No such campaign, batch, redemption or source for this caller.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5395,7 +4731,7 @@
             }
           },
           "409": {
-            "description": "`tender_closed`, `tender_bid_exists` or `tender_bid_expired`.",
+            "description": "`already_exported`: plain codes leave the system once; make a new batch.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5404,8 +4740,183 @@
               }
             }
           },
-          "429": {
-            "description": "Too many requests, or `tender_limit_reached` (open tenders, posts a day, bids a day)."
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/campaigns/{campaignId}/participation-redemptions/{redemptionId}/void": {
+      "post": {
+        "summary": "Void a redemption that has not been rewarded",
+        "tags": [
+          "studio",
+          "campaign"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "description": "The campaign the codes open, scoped to the tenant's own business.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "redemptionId",
+            "in": "path",
+            "required": true,
+            "description": "A member's redemption of one of this campaign's codes.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The redemption is voided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "const": "voided"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such campaign, batch, redemption or source for this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`already_completed`: this participation was already rewarded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/participation/redeem": {
+      "post": {
+        "summary": "A member enters a code from print, mail, a text, an event, sampling or broadcast",
+        "tags": [
+          "participation"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The code as printed; spaces, dashes and case are ignored.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemCode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A verified redemption; opening the campaign then starts its session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedeemResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "`not_for_teens`: the campaign is not open to teen accounts. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`invalid_code`: the code matches no campaign in the member's region.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`code_used` (a one-use code someone redeemed), `already_redeemed` (this member already took part with it) or `campaign_not_running`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "503": {
             "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
@@ -34477,21 +33988,6 @@
   },
   "components": {
     "schemas": {
-      "AcceptOffer": {
-        "description": "The offer a member accepts on their tender.",
-        "type": "object",
-        "properties": {
-          "bidId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "bidId"
-        ],
-        "additionalProperties": false
-      },
       "AgeBand": {
         "description": "Computed from date of birth when a profile is read, never stored (1.4.a). Under-13 never reaches here — that age has no account at all (1.4.b) — so this is a closed teen/adult union.",
         "type": "string",
@@ -34760,6 +34256,40 @@
           "adult",
           "parents"
         ]
+      },
+      "AudienceEstimate": {
+        "description": "How many consenting adults a targeting would reach; null with belowFloor when under the privacy floor.",
+        "type": "object",
+        "properties": {
+          "reach": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "belowFloor": {
+            "type": "boolean"
+          },
+          "floor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "reach",
+          "belowFloor",
+          "floor"
+        ],
+        "additionalProperties": false
       },
       "AuState": {
         "description": "TASKS.md 7.1.a: an Australian state or territory, for an AU business's address.",
@@ -35949,77 +35479,6 @@
         ],
         "additionalProperties": false
       },
-      "BusinessCompetitionEntry": {
-        "description": "One entry as the business sees it: the avatar's name and really issued handles, never the person.",
-        "type": "object",
-        "properties": {
-          "entryId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "avatarName": {
-            "type": "string",
-            "pattern": "^[A-Z][a-z]{2,11} [A-Z][a-z]{2,11}( [1-9][0-9])?$"
-          },
-          "avatarEmail": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "avatarPhone": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "avatarPoBox": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "contactVia": {
-            "type": "string",
-            "enum": [
-              "avatar_contacts",
-              "avatar_email"
-            ]
-          },
-          "enteredAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          }
-        },
-        "required": [
-          "entryId",
-          "avatarName",
-          "avatarEmail",
-          "avatarPhone",
-          "avatarPoBox",
-          "contactVia",
-          "enteredAt"
-        ],
-        "additionalProperties": false
-      },
-      "BusinessCompetitionEntryList": {
-        "description": "A competition's entries, as avatars.",
-        "type": "object",
-        "properties": {
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BusinessCompetitionEntry"
-            }
-          }
-        },
-        "required": [
-          "entries"
-        ],
-        "additionalProperties": false
-      },
       "BusinessHandle": {
         "description": "A business's url-safe public handle — lowercase letters, digits and single hyphens.",
         "type": "string",
@@ -36527,6 +35986,18 @@
               "audio"
             ]
           },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "online",
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
+            ]
+          },
           "suppressed": {
             "type": "boolean",
             "const": false
@@ -36712,6 +36183,18 @@
               "short",
               "image",
               "audio"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "online",
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
             ]
           },
           "suppressed": {
@@ -37474,394 +36957,87 @@
         ],
         "additionalProperties": false
       },
-      "CompetitionAudit": {
-        "description": "GOD's audit view of one competition: the competition, its draw and every recorded step.",
+      "CodeBatch": {
+        "description": "A batch of participation codes with its redemption counts.",
         "type": "object",
         "properties": {
-          "competition": {
-            "$ref": "#/components/schemas/StudioCompetition"
-          },
-          "businessId": {
+          "id": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "rows": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompetitionAuditRow"
-            }
-          }
-        },
-        "required": [
-          "competition",
-          "businessId",
-          "rows"
-        ],
-        "additionalProperties": false
-      },
-      "CompetitionAuditRow": {
-        "description": "One step of a competition's audit trail. Actor refs are ids, never names or contacts.",
-        "type": "object",
-        "properties": {
-          "action": {
+          "channel": {
             "type": "string",
             "enum": [
-              "created",
-              "entered",
-              "drawn",
-              "winner_notified",
-              "prize_issued",
-              "cancelled"
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
             ]
           },
-          "actorKind": {
+          "kind": {
             "type": "string",
             "enum": [
-              "business_user",
-              "member",
-              "system",
-              "staff"
+              "one_use",
+              "per_member"
             ]
           },
-          "actorRef": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          }
-        },
-        "required": [
-          "action",
-          "actorKind",
-          "actorRef",
-          "detail",
-          "at"
-        ],
-        "additionalProperties": false
-      },
-      "CompetitionDraw": {
-        "description": "A recorded draw: the revealed seed, the digest of the ordered entries and the winner's index. Anyone can recompute it.",
-        "type": "object",
-        "properties": {
-          "algorithm": {
-            "type": "string"
-          },
-          "seed": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
-          },
-          "entriesDigest": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
-          },
-          "entryCount": {
+          "count": {
             "type": "integer",
-            "minimum": 0,
+            "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "format": "int64"
           },
-          "winnerIndex": {
-            "anyOf": [
-              {
+          "label": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "exported": {
+            "type": "boolean"
+          },
+          "redemptions": {
+            "type": "object",
+            "properties": {
+              "verified": {
                 "type": "integer",
-                "minimum": 0,
+                "minimum": -9007199254740991,
                 "maximum": 9007199254740991,
                 "format": "int64"
               },
-              {
-                "type": "null"
+              "completed": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              "voided": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
               }
-            ]
-          },
-          "drawnAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            "required": [
+              "verified",
+              "completed",
+              "voided"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
-          "algorithm",
-          "seed",
-          "entriesDigest",
-          "entryCount",
-          "winnerIndex",
-          "drawnAt"
-        ],
-        "additionalProperties": false
-      },
-      "CompetitionEntryForm": {
-        "description": "The entry form, filled from the member's avatar; phone and P.O. Box show only as issued.",
-        "type": "object",
-        "properties": {
-          "competitionId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "avatarName": {
-            "type": "string",
-            "pattern": "^[A-Z][a-z]{2,11} [A-Z][a-z]{2,11}( [1-9][0-9])?$"
-          },
-          "email": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "type": "string",
-                    "const": "issued"
-                  },
-                  "value": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  },
-                  "simulated": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "state",
-                  "value",
-                  "simulated"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "type": "string",
-                    "const": "not_issued"
-                  }
-                },
-                "required": [
-                  "state"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "type": "string",
-                    "const": "not_allowed"
-                  }
-                },
-                "required": [
-                  "state"
-                ],
-                "additionalProperties": false
-              }
-            ]
-          },
-          "phone": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "type": "string",
-                    "const": "issued"
-                  },
-                  "value": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  },
-                  "simulated": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "state",
-                  "value",
-                  "simulated"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "type": "string",
-                    "const": "not_issued"
-                  }
-                },
-                "required": [
-                  "state"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "type": "string",
-                    "const": "not_allowed"
-                  }
-                },
-                "required": [
-                  "state"
-                ],
-                "additionalProperties": false
-              }
-            ]
-          },
-          "poBox": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "type": "string",
-                    "const": "issued"
-                  },
-                  "value": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  },
-                  "simulated": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "state",
-                  "value",
-                  "simulated"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "type": "string",
-                    "const": "not_issued"
-                  }
-                },
-                "required": [
-                  "state"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "type": "string",
-                    "const": "not_allowed"
-                  }
-                },
-                "required": [
-                  "state"
-                ],
-                "additionalProperties": false
-              }
-            ]
-          },
-          "contactVia": {
-            "type": "string",
-            "enum": [
-              "avatar_contacts",
-              "avatar_email"
-            ]
-          },
-          "canEnter": {
-            "type": "boolean"
-          },
-          "blockedReason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "closed",
-                  "not_open_yet",
-                  "already_entered",
-                  "not_permitted"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "competitionId",
-          "avatarName",
-          "email",
-          "phone",
-          "poBox",
-          "contactVia",
-          "canEnter",
-          "blockedReason"
-        ],
-        "additionalProperties": false
-      },
-      "CompetitionPermit": {
-        "description": "A business's competition permit for one jurisdiction, as stored.",
-        "type": "object",
-        "properties": {
-          "businessId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "region": {
-            "$ref": "#/components/schemas/Region"
-          },
-          "jurisdiction": {
-            "type": "string",
-            "enum": [
-              "NSW",
-              "VIC",
-              "QLD",
-              "WA",
-              "SA",
-              "TAS",
-              "ACT",
-              "NT",
-              "ID"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "granted",
-              "revoked"
-            ]
-          },
-          "permitRef": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "setAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          }
-        },
-        "required": [
-          "businessId",
-          "region",
-          "jurisdiction",
-          "status",
-          "permitRef",
-          "setAt"
+          "id",
+          "channel",
+          "kind",
+          "count",
+          "label",
+          "createdAt",
+          "exported",
+          "redemptions"
         ],
         "additionalProperties": false
       },
@@ -37902,6 +37078,15 @@
           "parts"
         ],
         "additionalProperties": false
+      },
+      "ConsentedSource": {
+        "description": "A profile source a member switches on: occupation, spending or inbox.",
+        "type": "string",
+        "enum": [
+          "occupation",
+          "spending",
+          "inbox"
+        ]
       },
       "ContinueWatchingResponse": {
         "description": "GET /api/watch/sessions: the caller's unfinished sessions on campaigns still in the catalogue, most recently watched first.",
@@ -38209,70 +37394,44 @@
         ],
         "additionalProperties": false
       },
-      "CreateCompetition": {
-        "description": "A business's new competition: prize, open and close, terms, and the jurisdiction whose permit it runs under.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - closesAt is after opensAt.\n  - A competition runs for at most a year.",
+      "CreateCodeBatch": {
+        "description": "A new batch of participation codes for an off-line channel.",
         "type": "object",
         "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 80
-          },
-          "prizeTitle": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "prizeDescription": {
-            "default": "",
-            "type": "string",
-            "maxLength": 500
-          },
-          "prizeValidDays": {
-            "default": 30,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 365
-          },
-          "terms": {
-            "type": "string",
-            "minLength": 20,
-            "maxLength": 5000
-          },
-          "opensAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "closesAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "jurisdiction": {
+          "channel": {
             "type": "string",
             "enum": [
-              "NSW",
-              "VIC",
-              "QLD",
-              "WA",
-              "SA",
-              "TAS",
-              "ACT",
-              "NT",
-              "ID"
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
             ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "one_use",
+              "per_member"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+          },
+          "label": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [
-          "title",
-          "prizeTitle",
-          "prizeDescription",
-          "prizeValidDays",
-          "terms",
-          "opensAt",
-          "closesAt",
-          "jurisdiction"
+          "channel",
+          "kind",
+          "count",
+          "label"
         ],
         "additionalProperties": false
       },
@@ -38779,6 +37938,24 @@
         "maximum": 10000000000,
         "format": "int64"
       },
+      "InboxCode": {
+        "description": "An inbox interest code SpamBank sends.",
+        "type": "string",
+        "enum": [
+          "retail_offers",
+          "travel_deals",
+          "food_delivery",
+          "tech_gadgets",
+          "entertainment_events",
+          "sport",
+          "fashion",
+          "home_living",
+          "auto",
+          "education_courses",
+          "parenting",
+          "pets"
+        ]
+      },
       "InitiateMediaUploadRequest": {
         "description": "Starts a presigned multipart upload of a campaign's video, to the object store's raw/ prefix.",
         "type": "object",
@@ -39186,95 +38363,6 @@
           "director_identity",
           "proof_of_address"
         ]
-      },
-      "LibraryMatch": {
-        "description": "One coupon matching a purchase-intent search: worth first, then points price, area and relevance.",
-        "type": "object",
-        "properties": {
-          "listingId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "title": {
-            "type": "string"
-          },
-          "merchantName": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "imageUrl": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "currency": {
-            "$ref": "#/components/schemas/Currency"
-          },
-          "faceValueMinor": {
-            "$ref": "#/components/schemas/MinorUnits"
-          },
-          "pricePoints": {
-            "$ref": "#/components/schemas/Points"
-          },
-          "inYourArea": {
-            "type": "boolean"
-          },
-          "relevance": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1
-          },
-          "matchedBy": {
-            "type": "string",
-            "enum": [
-              "words",
-              "spelling",
-              "category"
-            ]
-          }
-        },
-        "required": [
-          "listingId",
-          "title",
-          "merchantName",
-          "category",
-          "imageUrl",
-          "currency",
-          "faceValueMinor",
-          "pricePoints",
-          "inYourArea",
-          "relevance",
-          "matchedBy"
-        ],
-        "additionalProperties": false
-      },
-      "LibrarySearchResult": {
-        "description": "Coupons that fit what the member is about to buy, ranked by relevance, area and points price.",
-        "type": "object",
-        "properties": {
-          "region": {
-            "$ref": "#/components/schemas/Region"
-          },
-          "query": {
-            "type": "string"
-          },
-          "matches": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LibraryMatch"
-            }
-          }
-        },
-        "required": [
-          "region",
-          "query",
-          "matches"
-        ],
-        "additionalProperties": false
       },
       "Listing": {
         "description": "A store listing: what it costs in points, what it settles at, and its stock.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - stockRemaining cannot exceed stockTotal.\n  - settlementValueMinor (what the merchant is paid) cannot exceed faceValueMinor (docs/09 section 3).\n  - A sold_out listing must have zero stockRemaining.\n  - minimumSpendMinor is set if and only if the policy is minimum_spend.\n  - location ids must be unique within a listing.",
@@ -39859,243 +38947,6 @@
         ],
         "additionalProperties": false
       },
-      "MemberCompetition": {
-        "description": "A competition as a member sees it, with whether they entered and, once drawn, whether they won.",
-        "type": "object",
-        "properties": {
-          "competitionId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "businessName": {
-            "type": "string"
-          },
-          "region": {
-            "$ref": "#/components/schemas/Region"
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "staging_simulation",
-              "permitted"
-            ]
-          },
-          "title": {
-            "type": "string"
-          },
-          "prizeTitle": {
-            "type": "string"
-          },
-          "prizeDescription": {
-            "type": "string"
-          },
-          "terms": {
-            "type": "string"
-          },
-          "opensAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "closesAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "open",
-              "drawn",
-              "cancelled"
-            ]
-          },
-          "seedCommitment": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
-          },
-          "entered": {
-            "type": "boolean"
-          },
-          "enteredAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "won": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "draw": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CompetitionDraw"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "competitionId",
-          "businessName",
-          "region",
-          "mode",
-          "title",
-          "prizeTitle",
-          "prizeDescription",
-          "terms",
-          "opensAt",
-          "closesAt",
-          "state",
-          "seedCommitment",
-          "entered",
-          "enteredAt",
-          "won",
-          "draw"
-        ],
-        "additionalProperties": false
-      },
-      "MemberCompetitionList": {
-        "description": "Competitions open to the member, or the member's own entries.",
-        "type": "object",
-        "properties": {
-          "competitions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MemberCompetition"
-            }
-          }
-        },
-        "required": [
-          "competitions"
-        ],
-        "additionalProperties": false
-      },
-      "MemberTender": {
-        "description": "A member's tender with its offers (lowest price first) and, once accepted, the voucher.",
-        "type": "object",
-        "properties": {
-          "tenderId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "region": {
-            "$ref": "#/components/schemas/Region"
-          },
-          "title": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "food_drink",
-              "health_beauty",
-              "fashion",
-              "sport_outdoors",
-              "home_garden",
-              "electronics",
-              "travel",
-              "services",
-              "other"
-            ]
-          },
-          "currency": {
-            "$ref": "#/components/schemas/Currency"
-          },
-          "budgetMinMinor": {
-            "$ref": "#/components/schemas/MinorUnits"
-          },
-          "budgetMaxMinor": {
-            "$ref": "#/components/schemas/MinorUnits"
-          },
-          "district": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "closesAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "open",
-              "accepted",
-              "expired",
-              "withdrawn"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "offers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TenderOffer"
-            }
-          },
-          "award": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TenderAward"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "tenderId",
-          "region",
-          "title",
-          "category",
-          "currency",
-          "budgetMinMinor",
-          "budgetMaxMinor",
-          "district",
-          "closesAt",
-          "state",
-          "createdAt",
-          "offers",
-          "award"
-        ],
-        "additionalProperties": false
-      },
-      "MemberTenderList": {
-        "description": "The member's own tenders.",
-        "type": "object",
-        "properties": {
-          "tenders": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MemberTender"
-            }
-          }
-        },
-        "required": [
-          "tenders"
-        ],
-        "additionalProperties": false
-      },
       "MerchantDeveloperCredential": {
         "description": "Studio -> Developers' merchant HMAC credential (8.3.a), wrapping the voucher service's own credential one-to-one. `secret` is present only on issue/rotate, never a later read.",
         "type": "object",
@@ -40197,140 +39048,118 @@
         ],
         "additionalProperties": false
       },
-      "OpenTender": {
-        "description": "A tender as a bidding business sees it: the purchase and its own offer, never who posted it.",
+      "MyProfile": {
+        "description": "The member's profile level (1-4), each source's switch, the occupation and the pay uplift the level earns.",
         "type": "object",
         "properties": {
-          "tenderId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          "eligible": {
+            "type": "boolean"
           },
-          "title": {
-            "type": "string"
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
           },
-          "category": {
-            "type": "string",
-            "enum": [
-              "food_drink",
-              "health_beauty",
-              "fashion",
-              "sport_outdoors",
-              "home_garden",
-              "electronics",
-              "travel",
-              "services",
-              "other"
-            ]
-          },
-          "currency": {
-            "$ref": "#/components/schemas/Currency"
-          },
-          "budgetMinMinor": {
-            "$ref": "#/components/schemas/MinorUnits"
-          },
-          "budgetMaxMinor": {
-            "$ref": "#/components/schemas/MinorUnits"
-          },
-          "district": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "closesAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "offerCount": {
+          "upliftBps": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
             "format": "int64"
           },
-          "myBid": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "bidId": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "priceMinor": {
-                    "$ref": "#/components/schemas/MinorUnits"
-                  },
-                  "note": {
-                    "type": "string"
-                  },
-                  "validUntil": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                  },
-                  "state": {
-                    "type": "string",
-                    "enum": [
-                      "active",
-                      "won",
-                      "lost",
-                      "withdrawn",
-                      "expired"
-                    ]
-                  },
-                  "commissionMinor": {
-                    "$ref": "#/components/schemas/MinorUnits"
-                  }
-                },
-                "required": [
-                  "bidId",
-                  "priceMinor",
-                  "note",
-                  "validUntil",
-                  "state",
-                  "commissionMinor"
-                ],
-                "additionalProperties": false
+          "levelUpliftBps": {
+            "type": "object",
+            "properties": {
+              "2": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
               },
-              {
-                "type": "null"
+              "3": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              "4": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
               }
-            ]
+            },
+            "required": [
+              "2",
+              "3",
+              "4"
+            ],
+            "additionalProperties": false
           },
-          "open": {
+          "hasInterestsOrDistrict": {
             "type": "boolean"
-          }
-        },
-        "required": [
-          "tenderId",
-          "title",
-          "category",
-          "currency",
-          "budgetMinMinor",
-          "budgetMaxMinor",
-          "district",
-          "closesAt",
-          "offerCount",
-          "myBid",
-          "open"
-        ],
-        "additionalProperties": false
-      },
-      "OpenTenderList": {
-        "description": "Open tenders in the business's region, and ones it bid on recently.",
-        "type": "object",
-        "properties": {
-          "tenders": {
+          },
+          "inGod": {
+            "type": "boolean"
+          },
+          "sources": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/OpenTender"
+              "type": "object",
+              "properties": {
+                "source": {
+                  "$ref": "#/components/schemas/ConsentedSource"
+                },
+                "level": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": 2
+                    },
+                    {
+                      "type": "number",
+                      "const": 3
+                    },
+                    {
+                      "type": "number",
+                      "const": 4
+                    }
+                  ]
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "codes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "from": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "source",
+                "level",
+                "enabled",
+                "codes",
+                "from"
+              ],
+              "additionalProperties": false
             }
           }
         },
         "required": [
-          "tenders"
+          "eligible",
+          "level",
+          "upliftBps",
+          "levelUpliftBps",
+          "hasInterestsOrDistrict",
+          "inGod",
+          "sources"
         ],
         "additionalProperties": false
       },
@@ -40355,6 +39184,78 @@
           "single_use_forfeit",
           "minimum_spend"
         ]
+      },
+      "PartnerProfileAttributes": {
+        "description": "A sister app's profile codes for one linked member. Replaces that source's codes; intakeRef makes a resend a duplicate.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - Exactly one of linkId and subject is given.",
+        "type": "object",
+        "properties": {
+          "linkId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "intakeRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "occupation",
+              "spend_category",
+              "inbox_interest"
+            ]
+          },
+          "codes": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40
+            }
+          }
+        },
+        "required": [
+          "intakeRef",
+          "kind",
+          "codes"
+        ],
+        "additionalProperties": false
+      },
+      "PartnerProfileResult": {
+        "description": "Whether the codes were stored, or the member's consent is needed first, and whether this was a resend.",
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "stored",
+              "consent_required"
+            ]
+          },
+          "codeCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "outcome",
+          "codeCount",
+          "duplicate"
+        ],
+        "additionalProperties": false
       },
       "PayoutAccount": {
         "description": "Where a brand or charity is paid. available is false outside Australia (F104). Only the bank's last four digits ever leave the server.",
@@ -40431,35 +39332,6 @@
         },
         "required": [
           "amountMinor"
-        ],
-        "additionalProperties": false
-      },
-      "PlaceTenderBid": {
-        "description": "A business's one offer on a tender: price, a short note and how long it stands.",
-        "type": "object",
-        "properties": {
-          "priceMinor": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "format": "int64"
-          },
-          "note": {
-            "default": "",
-            "type": "string",
-            "maxLength": 280
-          },
-          "validDays": {
-            "default": 14,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 90
-          }
-        },
-        "required": [
-          "priceMinor",
-          "note",
-          "validDays"
         ],
         "additionalProperties": false
       },
@@ -40566,62 +39438,6 @@
         "required": [
           "url",
           "width"
-        ],
-        "additionalProperties": false
-      },
-      "PostTender": {
-        "description": "A purchase a member puts up for offers. Open 3 days unless set otherwise, at most 14.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - budgetMaxMinor is at least budgetMinMinor.",
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 80
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "food_drink",
-              "health_beauty",
-              "fashion",
-              "sport_outdoors",
-              "home_garden",
-              "electronics",
-              "travel",
-              "services",
-              "other"
-            ]
-          },
-          "budgetMinMinor": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "format": "int64"
-          },
-          "budgetMaxMinor": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "format": "int64"
-          },
-          "district": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "closesInDays": {
-            "default": 3,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 14
-          }
-        },
-        "required": [
-          "title",
-          "category",
-          "budgetMinMinor",
-          "budgetMaxMinor",
-          "closesInDays"
         ],
         "additionalProperties": false
       },
@@ -40864,6 +39680,64 @@
             "additionalProperties": false
           }
         ]
+      },
+      "ProfileTargets": {
+        "description": "The occupations and spending categories a campaign hand-picks.",
+        "type": "object",
+        "properties": {
+          "targetOccupations": {
+            "maxItems": 13,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "managers",
+                "professionals",
+                "technicians_trades",
+                "community_personal_service",
+                "clerical_admin",
+                "sales",
+                "machinery_operators_drivers",
+                "labourers",
+                "self_employed",
+                "student",
+                "retired",
+                "home_duties",
+                "looking_for_work"
+              ]
+            }
+          },
+          "targetSpendCategories": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "groceries",
+                "dining_out",
+                "takeaway_delivery",
+                "fuel_transport",
+                "household_utilities",
+                "clothing_fashion",
+                "electronics",
+                "home_garden",
+                "travel",
+                "entertainment",
+                "kids_family",
+                "pets",
+                "education",
+                "personal_care",
+                "sport_fitness",
+                "auto"
+              ]
+            }
+          }
+        },
+        "required": [
+          "targetOccupations",
+          "targetSpendCategories"
+        ],
+        "additionalProperties": false
       },
       "ProvedDay": {
         "description": "One day's Merkle root over that day's ledger entries and voucher chain heads (4.6.h) -- recomputable by anyone from their own copy of that day's data, without a blockchain.",
@@ -41973,6 +40847,77 @@
         ],
         "additionalProperties": false
       },
+      "RedeemCode": {
+        "description": "A code a member enters; spaces, dashes and case are ignored.",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "RedeemResult": {
+        "description": "A member's redemption: verified until the session completes it, or voided by the business.",
+        "type": "object",
+        "properties": {
+          "redemptionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "campaignId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "online",
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "completed",
+              "voided"
+            ]
+          },
+          "sessionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "redemptionId",
+          "campaignId",
+          "channel",
+          "state",
+          "sessionId"
+        ],
+        "additionalProperties": false
+      },
       "Region": {
         "description": "AU or ID — the region a user account belongs to, chosen once at registration. Determines locale, currency, and tax/regulatory setup; Australia is the real market, Indonesia is the proving ground.",
         "type": "string",
@@ -42339,46 +41284,38 @@
         ],
         "additionalProperties": false
       },
-      "SetCompetitionPermit": {
-        "description": "An admin records or revokes a business's competition permit for one jurisdiction.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A granted permit needs its permit number (permitRef).",
+      "SetOccupation": {
+        "description": "Set the member's own occupation, or null to clear it.",
         "type": "object",
         "properties": {
-          "businessId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "jurisdiction": {
-            "type": "string",
-            "enum": [
-              "NSW",
-              "VIC",
-              "QLD",
-              "WA",
-              "SA",
-              "TAS",
-              "ACT",
-              "NT",
-              "ID"
+          "occupation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "managers",
+                  "professionals",
+                  "technicians_trades",
+                  "community_personal_service",
+                  "clerical_admin",
+                  "sales",
+                  "machinery_operators_drivers",
+                  "labourers",
+                  "self_employed",
+                  "student",
+                  "retired",
+                  "home_duties",
+                  "looking_for_work"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "granted",
-              "revoked"
-            ]
-          },
-          "permitRef": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
           }
         },
         "required": [
-          "businessId",
-          "jurisdiction",
-          "status"
+          "occupation"
         ],
         "additionalProperties": false
       },
@@ -42407,6 +41344,19 @@
         "required": [
           "cash",
           "lines"
+        ],
+        "additionalProperties": false
+      },
+      "SetSource": {
+        "description": "Switch one profile source on or off; off erases that source's data.",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
         ],
         "additionalProperties": false
       },
@@ -42872,183 +41822,6 @@
         ],
         "additionalProperties": false
       },
-      "StudioCompetition": {
-        "description": "A competition as the business that runs it sees it, with its draw and winning avatar.",
-        "type": "object",
-        "properties": {
-          "competitionId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "region": {
-            "$ref": "#/components/schemas/Region"
-          },
-          "jurisdiction": {
-            "type": "string",
-            "enum": [
-              "NSW",
-              "VIC",
-              "QLD",
-              "WA",
-              "SA",
-              "TAS",
-              "ACT",
-              "NT",
-              "ID"
-            ]
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "staging_simulation",
-              "permitted"
-            ]
-          },
-          "title": {
-            "type": "string"
-          },
-          "prizeTitle": {
-            "type": "string"
-          },
-          "prizeDescription": {
-            "type": "string"
-          },
-          "prizeValidDays": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "format": "int64"
-          },
-          "terms": {
-            "type": "string"
-          },
-          "opensAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "closesAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "open",
-              "drawn",
-              "cancelled"
-            ]
-          },
-          "seedCommitment": {
-            "type": "string"
-          },
-          "entryCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "format": "int64"
-          },
-          "draw": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CompetitionDraw"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "winner": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/BusinessCompetitionEntry"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "competitionId",
-          "region",
-          "jurisdiction",
-          "mode",
-          "title",
-          "prizeTitle",
-          "prizeDescription",
-          "prizeValidDays",
-          "terms",
-          "opensAt",
-          "closesAt",
-          "state",
-          "seedCommitment",
-          "entryCount",
-          "draw",
-          "winner"
-        ],
-        "additionalProperties": false
-      },
-      "StudioCompetitionList": {
-        "description": "A business's competitions, and whether and how it may run them here.",
-        "type": "object",
-        "properties": {
-          "competitions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StudioCompetition"
-            }
-          },
-          "availability": {
-            "type": "object",
-            "properties": {
-              "mode": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "enum": [
-                      "staging_simulation",
-                      "permitted"
-                    ]
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "permittedJurisdictions": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "NSW",
-                    "VIC",
-                    "QLD",
-                    "WA",
-                    "SA",
-                    "TAS",
-                    "ACT",
-                    "NT",
-                    "ID"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "mode",
-              "permittedJurisdictions"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "competitions",
-          "availability"
-        ],
-        "additionalProperties": false
-      },
       "StudioPayouts": {
         "description": "Studio's payouts panel: the account, whether a payout failed or waits for the account, and each approved statement's payout.",
         "type": "object",
@@ -43216,121 +41989,6 @@
           "joinedAt",
           "displayName",
           "email"
-        ],
-        "additionalProperties": false
-      },
-      "TenderAward": {
-        "description": "The simulated voucher an accepted offer becomes, at the offer's price. No payment moves.",
-        "type": "object",
-        "properties": {
-          "awardId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "title": {
-            "type": "string"
-          },
-          "businessName": {
-            "type": "string"
-          },
-          "currency": {
-            "$ref": "#/components/schemas/Currency"
-          },
-          "faceValueMinor": {
-            "$ref": "#/components/schemas/MinorUnits"
-          },
-          "code": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "ready",
-              "used",
-              "expired"
-            ]
-          },
-          "simulated": {
-            "type": "boolean",
-            "const": true
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          }
-        },
-        "required": [
-          "awardId",
-          "title",
-          "businessName",
-          "currency",
-          "faceValueMinor",
-          "code",
-          "state",
-          "simulated",
-          "expiresAt"
-        ],
-        "additionalProperties": false
-      },
-      "TenderAwardList": {
-        "description": "The simulated vouchers a member won through tenders.",
-        "type": "object",
-        "properties": {
-          "awards": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TenderAward"
-            }
-          }
-        },
-        "required": [
-          "awards"
-        ],
-        "additionalProperties": false
-      },
-      "TenderOffer": {
-        "description": "One offer on a member's tender: the bidding business's name and its offer only.",
-        "type": "object",
-        "properties": {
-          "bidId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "businessName": {
-            "type": "string"
-          },
-          "priceMinor": {
-            "$ref": "#/components/schemas/MinorUnits"
-          },
-          "note": {
-            "type": "string"
-          },
-          "validUntil": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "active",
-              "won",
-              "lost",
-              "withdrawn",
-              "expired"
-            ]
-          }
-        },
-        "required": [
-          "bidId",
-          "businessName",
-          "priceMinor",
-          "note",
-          "validUntil",
-          "state"
         ],
         "additionalProperties": false
       },

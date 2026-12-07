@@ -50,7 +50,9 @@ func (a *API) grantReward(w http.ResponseWriter, r *http.Request) {
 			CompletedAt  string `json:"completedAt"`
 			Asked        int    `json:"asked"`
 			Correct      int    `json:"correct"`
-			Signature    string `json:"signature"`
+			// Owner 2026-12-07: the profile-level uplift; absent is 0.
+			UpliftBps int    `json:"upliftBps,omitempty"`
+			Signature string `json:"signature"`
 		} `json:"attestation"`
 	}
 	if !a.decode(w, r, &body) {
@@ -77,6 +79,7 @@ func (a *API) grantReward(w http.ResponseWriter, r *http.Request) {
 			SessionID: body.Attestation.SessionID, UserID: body.UserID, CampaignID: body.CampaignID,
 			TermsVersion: body.Attestation.TermsVersion, CompletedAt: completedAt,
 			Asked: body.Attestation.Asked, Correct: body.Attestation.Correct,
+			UpliftBps: body.Attestation.UpliftBps,
 		},
 		Signature: body.Attestation.Signature,
 	})

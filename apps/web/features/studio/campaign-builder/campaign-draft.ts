@@ -82,6 +82,11 @@ export interface CampaignDraft {
   /** The author's first-time-bonus choice. The server mirrors every draft as `per_question`; this stays the two-way switch the editor shows. */
   scoringRule: DraftBonusRule;
   targeting: CampaignTargeting;
+  /** Deeper-profile targeting (profile levels): empty lists include everyone. Codes are the closed lists in `@yourtal/contracts/profile/levels`. */
+  targetOccupations: string[];
+  targetSpendCategories: string[];
+  /** How people take part: `online` is the in-app watch, anything else is proved by a code. */
+  participationChannel: string;
   budget: CampaignBudget;
   questionBank: QuestionDraft[];
   status: CampaignDraftStatus;

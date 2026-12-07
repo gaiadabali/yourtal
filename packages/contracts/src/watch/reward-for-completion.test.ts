@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { pointsForCompletion, questionShare, topUpPoints } from "./reward-for-completion";
+import {
+  applyUplift,
+  pointsForCompletion,
+  questionShare,
+  topUpPoints,
+} from "./reward-for-completion";
 import type { ScoringRule } from "./reward-for-completion";
 import vectors from "./reward-vectors.json" with { type: "json" };
 
@@ -117,6 +122,15 @@ describe("the vectors services/ledger also runs", () => {
       };
       expect(pointsForCompletion(terms, vector.asked, vector.correct), JSON.stringify(vector)).toBe(
         vector.points,
+      );
+    }
+  });
+
+  it("uplift", () => {
+    expect(vectors.uplift.length).toBeGreaterThan(0);
+    for (const vector of vectors.uplift) {
+      expect(applyUplift(vector.points, vector.upliftBps), JSON.stringify(vector)).toBe(
+        vector.uplifted,
       );
     }
   });

@@ -27,6 +27,7 @@ describe("proxy (1.7.c)", () => {
     "/wallet",
     "/wallet/voucher",
     "/me",
+    "/redeem",
     "/mail",
     "/mail/message/abc",
     "/competitions",

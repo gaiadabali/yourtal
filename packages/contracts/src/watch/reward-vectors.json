@@ -3014,5 +3014,72 @@
       "correct": 10,
       "points": 0
     }
+  ],
+  "uplift": [
+    {
+      "points": 100,
+      "upliftBps": 0,
+      "uplifted": 100
+    },
+    {
+      "points": 100,
+      "upliftBps": 1000,
+      "uplifted": 110
+    },
+    {
+      "points": 100,
+      "upliftBps": 2000,
+      "uplifted": 120
+    },
+    {
+      "points": 100,
+      "upliftBps": 3000,
+      "uplifted": 130
+    },
+    {
+      "points": 130,
+      "upliftBps": 1000,
+      "uplifted": 143
+    },
+    {
+      "points": 33,
+      "upliftBps": 1000,
+      "uplifted": 36
+    },
+    {
+      "points": 9,
+      "upliftBps": 1000,
+      "uplifted": 9
+    },
+    {
+      "points": 10,
+      "upliftBps": 1000,
+      "uplifted": 11
+    },
+    {
+      "points": 1,
+      "upliftBps": 3000,
+      "uplifted": 1
+    },
+    {
+      "points": 0,
+      "upliftBps": 3000,
+      "uplifted": 0
+    },
+    {
+      "points": 250,
+      "upliftBps": 2000,
+      "uplifted": 300
+    },
+    {
+      "points": 999,
+      "upliftBps": 3000,
+      "uplifted": 1298
+    },
+    {
+      "points": 1234567,
+      "upliftBps": 10000,
+      "uplifted": 2469134
+    }
   ]
 }

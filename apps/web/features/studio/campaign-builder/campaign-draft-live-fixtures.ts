@@ -41,6 +41,9 @@ export function liveApiDraft(overrides: Partial<ApiCampaignDraft> = {}): ApiCamp
     scoringRule: null,
     publishedAt: null,
     targetDistricts: [],
+    targetOccupations: [],
+    targetSpendCategories: [],
+    participationChannel: "online",
     rewardConfig: null,
     ...overrides,
   };

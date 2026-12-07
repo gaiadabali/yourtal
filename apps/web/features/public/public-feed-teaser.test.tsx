@@ -16,6 +16,8 @@ const ITEMS: PublicFeedTeaserViewItem[] = [
     poster: "https://cdn.example.com/poster-1.jpg",
     teaser: "https://cdn.example.com/teaser-1.mp4",
     termsLabel: "18 min · 3 questions · up to 112 pts · ~120 MB · finish to earn",
+    format: "video",
+    formatLabel: null,
   },
   {
     id: "campaign-2",
@@ -25,6 +27,8 @@ const ITEMS: PublicFeedTeaserViewItem[] = [
     poster: "https://cdn.example.com/poster-2.jpg",
     teaser: "https://cdn.example.com/teaser-2.mp4",
     termsLabel: "45 sec · No questions · up to 20 pts · ~8 MB · finish to earn",
+    format: "video",
+    formatLabel: null,
   },
 ];
 
@@ -79,6 +83,25 @@ describe("PublicFeedTeaser (11.1.b)", () => {
     const region = screen.getByRole("region", { name: "For you" });
     const cardOne = within(region).getByText("Behind the roast").closest("[data-vf-index]");
     expect(cardOne?.querySelector("a[href='/au/c/campaign-1']")).toBeTruthy();
+  });
+
+  it("shows an image or audio ad as its still with a format chip, not a video", () => {
+    const first = ITEMS[0] as PublicFeedTeaserViewItem;
+    const { container } = render(
+      <PublicFeedTeaser
+        items={[{ ...first, format: "audio", formatLabel: "Audio" }]}
+        landmarkLabel="For you"
+        endHeading="You're all caught up"
+        playLabel="Play video"
+        pauseLabel="Pause video"
+        signUpHref="/register"
+        signUpCta="Sign up to earn"
+      />,
+    );
+    expect(screen.getByText("Audio")).toBeInTheDocument();
+    expect(container.querySelector("video")).toBeNull();
+    expect(screen.queryByRole("button", { name: /play video/i })).toBeNull();
+    expect(container.querySelector("img[src='https://cdn.example.com/poster-1.jpg']")).toBeTruthy();
   });
 
   it("renders the end-of-feed panel", () => {

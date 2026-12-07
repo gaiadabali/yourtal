@@ -11,8 +11,20 @@
  * one request off the Next.js server entirely.
  */
 
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
+
 export type StartOpenViewSessionResult =
-  | { ok: true; sessionId: string; manifestUrl: string; durationSeconds: number }
+  | {
+      ok: true;
+      sessionId: string;
+      /** A video's signed HLS manifest; for an image or audio clip, the file itself, signed for this session. */
+      manifestUrl: string;
+      durationSeconds: number;
+      /** Absent from a session that predates image and audio: a video. */
+      format?: AdFormat;
+      altText?: string | null;
+      transcript?: string | null;
+    }
   | { ok: false; status: number; message: string | null };
 
 export async function startOpenViewSession(
@@ -42,12 +54,18 @@ export async function startOpenViewSession(
       sessionId: string;
       manifestUrl: string;
       durationSeconds: number;
+      format?: AdFormat;
+      altText?: string | null;
+      transcript?: string | null;
     };
     return {
       ok: true,
       sessionId: body.sessionId,
       manifestUrl: body.manifestUrl,
       durationSeconds: body.durationSeconds,
+      ...(body.format === undefined ? {} : { format: body.format }),
+      ...(body.altText === undefined ? {} : { altText: body.altText }),
+      ...(body.transcript === undefined ? {} : { transcript: body.transcript }),
     };
   } catch {
     return { ok: false, status: 0, message: null };

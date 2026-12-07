@@ -58,7 +58,7 @@ export class RedeemController {
     @Inject(PARTICIPATION_CODE_KEY) private readonly key: Buffer,
   ) {}
 
-  @Authorize({ kind: "campaign_view", action: "earn" })
+  @Authorize({ kind: "me", action: "redeem_code" })
   @Idempotent({ retentionMs: RETENTION_MS })
   @RateLimit({ routeId: "participation.redeem", identity: { max: 20, windowSeconds: 600 } })
   @Post("redeem")

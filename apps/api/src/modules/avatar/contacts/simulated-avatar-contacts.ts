@@ -73,12 +73,17 @@ export function createSimulatedAvatarContacts(): AvatarContactProvider & {
   };
 }
 
-/** Production never hands members demo contacts. */
+/**
+ * Owner decision 2026-12-07 (docs/16 AA8): every avatar has one phone and one P.O. Box, both
+ * simulated until a vendor is contracted, so the simulation is the default outside production.
+ * Production never hands members demo contacts: unset there means off.
+ */
 export function resolveAvatarContactsDriver(env: {
   readonly AVATAR_CONTACTS_DRIVER?: string | undefined;
   readonly APP_ENV?: string | undefined;
 }): AvatarContactsDriver {
-  const driver = env.AVATAR_CONTACTS_DRIVER ?? "off";
+  const driver =
+    env.AVATAR_CONTACTS_DRIVER ?? (env.APP_ENV === "production" ? "off" : "simulated");
   if (driver !== "off" && driver !== "simulated") {
     throw new Error(`AVATAR_CONTACTS_DRIVER must be off or simulated, not "${driver}".`);
   }

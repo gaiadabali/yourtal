@@ -69,3 +69,16 @@ export function topUpPoints(
       questionShare(rewardPoints, questionCount, priorBestCorrect),
   );
 }
+
+/**
+ * The profile-level uplift (owner 2026-12-07): `points + floor(points × bps / 10000)`,
+ * in exact integer arithmetic, frozen on the session at its start. 0 bps pays
+ * the points unchanged. services/ledger's `ApplyUplift` computes the same
+ * number from the attested bps and refuses a grant that disagrees; both run
+ * the `uplift` vectors in `reward-vectors.json`.
+ */
+export function applyUplift(points: number, upliftBps: number): number {
+  if (points <= 0 || upliftBps <= 0) return points;
+  const product = points * upliftBps;
+  return points + (product - (product % 10_000)) / 10_000;
+}

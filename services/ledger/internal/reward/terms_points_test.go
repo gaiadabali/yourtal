@@ -57,16 +57,26 @@ func TestTermsPointsMatchTheSharedVectors(t *testing.T) {
 			Correct          int   `json:"correct"`
 			Points           int64 `json:"points"`
 		} `json:"topUp"`
+		Uplift []struct {
+			Points    int64 `json:"points"`
+			UpliftBps int   `json:"upliftBps"`
+			Uplifted  int64 `json:"uplifted"`
+		} `json:"uplift"`
 	}
 	if err := json.Unmarshal(raw, &vectors); err != nil {
 		t.Fatalf("parsing the shared vectors: %v", err)
 	}
-	if len(vectors.Completion) == 0 || len(vectors.TopUp) == 0 {
+	if len(vectors.Completion) == 0 || len(vectors.TopUp) == 0 || len(vectors.Uplift) == 0 {
 		t.Fatal("the shared vectors are empty")
 	}
 	for _, v := range vectors.Completion {
 		if got := reward.TermsPoints(v.RewardPoints, v.AccuracyBonusPoints, v.Rule, v.Asked, v.Correct); got != v.Points {
 			t.Errorf("%+v: got %d", v, got)
+		}
+	}
+	for _, v := range vectors.Uplift {
+		if got := reward.ApplyUplift(v.Points, v.UpliftBps); got != v.Uplifted {
+			t.Errorf("uplift %+v: got %d", v, got)
 		}
 	}
 	for _, v := range vectors.TopUp {

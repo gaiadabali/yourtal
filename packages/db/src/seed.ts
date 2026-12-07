@@ -10,6 +10,7 @@ import { seedStore } from "./seed/store";
 import { seedWatch } from "./seed/watch";
 import { backfillDemoTags } from "./seed/demo-tags";
 import { ensureDemoInvoiceIssuer } from "./seed/demo-invoice-issuer";
+import { ensureDemoPartnerOutlets } from "./seed/demo-partner-outlets";
 import { ensureDemoReceiptFunders } from "./seed/demo-receipt-funders";
 import { ensureSnapAppScansListing } from "./seed/demo-snapapp-scans";
 
@@ -148,6 +149,8 @@ async function main(): Promise<void> {
     await ensureDemoInvoiceIssuer(pool, console.log);
     // Whose package pays SnapApp's receipts; production waits for finance to name the business.
     await ensureDemoReceiptFunders(pool, console.log);
+    // Partner outlets where cash is worth up to double; production gets none.
+    await ensureDemoPartnerOutlets(pool, console.log);
     // The SnapApp scans voucher needs the dev ledger and voucher services; without them it is skipped.
     try {
       await ensureSnapAppScansListing(

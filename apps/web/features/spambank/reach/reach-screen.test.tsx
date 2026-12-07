@@ -104,9 +104,10 @@ describe("Pay to reach: member screen", () => {
     expect(screen.getByText("Default price")).toBeInTheDocument();
     expect(screen.getByTestId("reach-earnings")).toHaveTextContent("$3.50");
     expect(screen.getByTestId("reach-earnings")).toHaveTextContent("2 paid messages");
-    expect(screen.getAllByText(
-        "Simulated for now: these earnings are not real and cannot be withdrawn.",
-      ).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("Simulated for now: these earnings are not real and cannot be withdrawn.")
+        .length,
+    ).toBeGreaterThan(0);
     const table = screen.getAllByRole("table", { hidden: true })[0]!;
     expect(table).toHaveTextContent("brightbrews.com.au");
     expect(table).toHaveTextContent("Moved to your inbox");

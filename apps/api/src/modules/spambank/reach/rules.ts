@@ -69,7 +69,8 @@ export function payable(
 ): "payable" | "expired" | "paid" | "void" {
   if (invoice.status === "paid") return "paid";
   if (invoice.status === "void") return "void";
-  if (invoice.status === "expired" || invoice.expiresAt.getTime() <= now.getTime()) return "expired";
+  if (invoice.status === "expired" || invoice.expiresAt.getTime() <= now.getTime())
+    return "expired";
   return "payable";
 }
 
@@ -80,7 +81,10 @@ export function flooredCount(count: number, floor: number): number | null {
 }
 
 /** Whether `votes` distinct members reach the rule's threshold (never below the privacy floor). */
-export function reachesThreshold(votes: number, rule: Pick<PriceRule, "blockThreshold" | "privacyFloor">): boolean {
+export function reachesThreshold(
+  votes: number,
+  rule: Pick<PriceRule, "blockThreshold" | "privacyFloor">,
+): boolean {
   return votes >= Math.max(rule.blockThreshold, rule.privacyFloor, PRIVACY_FLOOR_MIN);
 }
 
@@ -101,7 +105,10 @@ const SIG_LENGTH = 22;
  * prefix so one link can never stand in for the other. Only a domain that got a notice can open its page.
  */
 export function reachSig(key: string, domain: string): string {
-  return createHmac("sha256", key).update(`reach-pay:v1:${domain}`).digest("base64url").slice(0, SIG_LENGTH);
+  return createHmac("sha256", key)
+    .update(`reach-pay:v1:${domain}`)
+    .digest("base64url")
+    .slice(0, SIG_LENGTH);
 }
 
 export function verifyReachSig(key: string, domain: string, sig: string): boolean {

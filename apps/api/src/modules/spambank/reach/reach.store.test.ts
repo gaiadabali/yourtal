@@ -60,8 +60,13 @@ beforeAll(async () => {
 afterAll(async () => {
   const users = boxes.map((b) => b.user_id);
   await owner.query("DELETE FROM reward.cash_sim_entry WHERE user_id = ANY($1::text[])", [users]);
-  await deleteMailboxes(pool, boxes.map((b) => b.id));
-  await owner.query("DELETE FROM spambank.sender_block_event WHERE org_domain LIKE $1", [`%.${SUFFIX}`]);
+  await deleteMailboxes(
+    pool,
+    boxes.map((b) => b.id),
+  );
+  await owner.query("DELETE FROM spambank.sender_block_event WHERE org_domain LIKE $1", [
+    `%.${SUFFIX}`,
+  ]);
   await owner.query("DELETE FROM spambank.sender_block WHERE org_domain LIKE $1", [`%.${SUFFIX}`]);
   await owner.query("DELETE FROM spambank.lead WHERE org_domain LIKE $1", [`%.${SUFFIX}`]);
   await owner.end();
@@ -88,7 +93,10 @@ describe("rules and prices", () => {
     const rule = await loadRule(pool, "AU");
     const box = boxes[1];
     if (box === undefined) throw new Error("fixture");
-    expect(await memberPrice(pool, box.id, rule)).toEqual({ amountMinor: rule.defaultMinor, isDefault: true });
+    expect(await memberPrice(pool, box.id, rule)).toEqual({
+      amountMinor: rule.defaultMinor,
+      isDefault: true,
+    });
     await setMemberPrice(pool, box, rule, 250, new Date());
     expect(await memberPrice(pool, box.id, rule)).toEqual({ amountMinor: 250, isDefault: false });
   });
@@ -104,8 +112,18 @@ describe("rules and prices", () => {
 describe("invoices and the simulated payment", () => {
   it("issues one invoice per message, at the member's price", async () => {
     const now = new Date();
-    const first = await issueInvoice(pool, { mailbox: member(), emailId: "m-1", orgDomain: domain("shop"), now });
-    const again = await issueInvoice(pool, { mailbox: member(), emailId: "m-1", orgDomain: domain("shop"), now });
+    const first = await issueInvoice(pool, {
+      mailbox: member(),
+      emailId: "m-1",
+      orgDomain: domain("shop"),
+      now,
+    });
+    const again = await issueInvoice(pool, {
+      mailbox: member(),
+      emailId: "m-1",
+      orgDomain: domain("shop"),
+      now,
+    });
     expect(first.created).toBe(true);
     expect(again.created).toBe(false);
     expect(again.ref).toBe(first.ref);
@@ -115,7 +133,12 @@ describe("invoices and the simulated payment", () => {
 
   it("pays once, credits the wallet once, and answers a retry with already_paid", async () => {
     const now = new Date();
-    const invoice = await issueInvoice(pool, { mailbox: member(), emailId: "m-2", orgDomain: domain("shop"), now });
+    const invoice = await issueInvoice(pool, {
+      mailbox: member(),
+      emailId: "m-2",
+      orgDomain: domain("shop"),
+      now,
+    });
     const pay = { orgDomain: domain("shop"), ref: invoice.ref, provider, now };
     expect(await payInvoice(pool, { ...pay, idempotencyKey: key(1) })).toBe("paid");
     expect(await payInvoice(pool, { ...pay, idempotencyKey: key(1) })).toBe("already_paid");
@@ -125,7 +148,9 @@ describe("invoices and the simulated payment", () => {
       "SELECT amount_minor, kind, currency FROM reward.cash_sim_entry WHERE external_ref = $1",
       [`spambank-reach:${invoice.id}`],
     );
-    expect(credits.rows).toEqual([{ amount_minor: String(invoice.amountMinor), kind: "earn", currency: "AUD" }]);
+    expect(credits.rows).toEqual([
+      { amount_minor: String(invoice.amountMinor), kind: "earn", currency: "AUD" },
+    ]);
     const earnings = await memberEarnings(pool, member().id);
     expect(earnings.paidInvoices).toBeGreaterThanOrEqual(1);
     expect((await pendingReleases(pool)).map((r) => r.invoiceId)).toContain(invoice.id);
@@ -152,7 +177,10 @@ describe("invoices and the simulated payment", () => {
   });
 
   it("leaves the invoice open when the charge fails", async () => {
-    const failing = new SimulatedReachPaymentProvider("dev", () => ({ ok: false, code: "declined" }));
+    const failing = new SimulatedReachPaymentProvider("dev", () => ({
+      ok: false,
+      code: "declined",
+    }));
     const invoice = await issueInvoice(pool, {
       mailbox: member(),
       emailId: "m-4",
@@ -160,7 +188,9 @@ describe("invoices and the simulated payment", () => {
       now: new Date(),
     });
     const pay = { orgDomain: domain("shop"), ref: invoice.ref, now: new Date() };
-    expect(await payInvoice(pool, { ...pay, idempotencyKey: key(4), provider: failing })).toBe("failed");
+    expect(await payInvoice(pool, { ...pay, idempotencyKey: key(4), provider: failing })).toBe(
+      "failed",
+    );
     expect(await payInvoice(pool, { ...pay, idempotencyKey: key(5), provider })).toBe("paid");
   });
 
@@ -199,7 +229,10 @@ describe("invoices and the simulated payment", () => {
       now: new Date(),
     });
     await expect(
-      pool.query("UPDATE spambank.reach_invoice SET status = 'open', paid_at = NULL WHERE id = $1", [invoice.id]),
+      pool.query(
+        "UPDATE spambank.reach_invoice SET status = 'open', paid_at = NULL WHERE id = $1",
+        [invoice.id],
+      ),
     ).rejects.toThrow();
   });
 });
@@ -236,7 +269,9 @@ describe("group blocking", () => {
     const rule = await loadRule(pool, "AU");
     for (let i = 0; i < rule.votesPerDay; i += 1) {
       await sighting(box, domain(`cap${String(i)}`));
-      expect(await castVote(pool, box, domain(`cap${String(i)}`), new Date())).toMatchObject({ ok: true });
+      expect(await castVote(pool, box, domain(`cap${String(i)}`), new Date())).toMatchObject({
+        ok: true,
+      });
     }
     await sighting(box, domain("capx"));
     expect(await castVote(pool, box, domain("capx"), new Date())).toEqual({
@@ -268,12 +303,23 @@ describe("group blocking", () => {
     );
     expect(voided.rows[0]).toEqual({ status: "void", void_reason: "sender_blocked" });
     expect(
-      await payInvoice(pool, { orgDomain: spammer, ref: open.ref, idempotencyKey: key(8), provider, now: new Date() }),
+      await payInvoice(pool, {
+        orgDomain: spammer,
+        ref: open.ref,
+        idempotencyKey: key(8),
+        provider,
+        now: new Date(),
+      }),
     ).toBe("void");
 
-    expect(await fileAppeal(pool, spammer, { contactEmail: "legal@spammy.test", reason: "x".repeat(25) }, new Date())).toBe(
-      "filed",
-    );
+    expect(
+      await fileAppeal(
+        pool,
+        spammer,
+        { contactEmail: "legal@spammy.test", reason: "x".repeat(25) },
+        new Date(),
+      ),
+    ).toBe("filed");
     expect(await senderBlockState(pool, spammer)).toEqual({ blocked: true, appealOpen: true });
     expect(
       await decideBlock(pool, {
@@ -302,6 +348,9 @@ describe("group blocking", () => {
     const idBox = boxes[27];
     if (idBox === undefined) throw new Error("fixture");
     await sighting(idBox, shared);
-    expect(await castVote(pool, idBox, shared, new Date())).toMatchObject({ ok: true, status: "watch" });
+    expect(await castVote(pool, idBox, shared, new Date())).toMatchObject({
+      ok: true,
+      status: "watch",
+    });
   });
 });

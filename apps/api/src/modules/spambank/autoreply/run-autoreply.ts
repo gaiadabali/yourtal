@@ -123,7 +123,7 @@ export async function runAutoreply(
   let email: ReturnType<typeof parseEmail>;
   let original: Original;
   let folder: ReturnType<typeof folderOf>;
-  let junkId: string | null = null;
+  let junkId: string | null;
   try {
     const accountId = await jmapAccountId(client);
     const responses = await call(client, [
@@ -177,10 +177,15 @@ export async function runAutoreply(
     try {
       if (await isShutOut(deps.pool, mailbox.region, check.orgDomain)) {
         await moveMessage(client, mailbox.junk_mailbox_id, emailId, "spam");
-        return decide(deps, mailboxId, emailId, "sender_blocked");
+        return await decide(deps, mailboxId, emailId, "sender_blocked");
       }
       if (!(await isOptedOut(deps.pool, check.orgDomain))) {
-        invoice = await issueInvoice(deps.pool, { mailbox, emailId, orgDomain: check.orgDomain, now });
+        invoice = await issueInvoice(deps.pool, {
+          mailbox,
+          emailId,
+          orgDomain: check.orgDomain,
+          now,
+        });
         if (folder === "inbox" && junkId !== null) {
           await moveMessage(client, mailbox.junk_mailbox_id, emailId, "junk");
         }
@@ -242,7 +247,8 @@ export async function runAutoreply(
       const problems = noticeGuardrails(message.raw, {
         memberAddress: `${mailbox.local_part}@${mailbox.domain}`,
       });
-      if (problems.length > 0) throw new Error(`pay-to-reach notice refused: ${problems.join(", ")}`);
+      if (problems.length > 0)
+        throw new Error(`pay-to-reach notice refused: ${problems.join(", ")}`);
     }
   }
   const db = await deps.pool.connect();

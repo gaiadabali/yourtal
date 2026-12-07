@@ -245,7 +245,11 @@ export async function senderInvoices(db: Queryable, orgDomain: string): Promise<
 }
 
 /** Blocked, or under appeal (still blocked), in this region. */
-export async function isShutOut(db: Queryable, region: Region, orgDomain: string): Promise<boolean> {
+export async function isShutOut(
+  db: Queryable,
+  region: Region,
+  orgDomain: string,
+): Promise<boolean> {
   const { rows } = await db.query<{ status: string }>(
     "SELECT status FROM spambank.sender_block WHERE region = $1 AND org_domain = $2",
     [region, orgDomain],
@@ -330,7 +334,15 @@ async function payInTransaction(db: PoolClient, input: PayInput): Promise<PayOut
   await db.query(
     `INSERT INTO spambank.reach_payment (id, invoice_id, provider, status, currency, amount_minor, idempotency_key, created_at)
      VALUES ($1, $2, $3, 'pending', $4, $5, $6, $7)`,
-    [paymentId, invoice.id, input.provider.name, invoice.currency, amountMinor, input.idempotencyKey, input.now],
+    [
+      paymentId,
+      invoice.id,
+      input.provider.name,
+      invoice.currency,
+      amountMinor,
+      input.idempotencyKey,
+      input.now,
+    ],
   );
   const charge = await input.provider.charge({
     paymentId,

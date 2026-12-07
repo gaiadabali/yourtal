@@ -52,7 +52,9 @@ function fresh(): { domain: string; now: Date } {
   n += 1;
   const domain = `ptr${RUN}f${String(n)}.com.au`;
   domains.push(domain);
-  const now = new Date(Date.UTC(2093, 0, 1, 12) + (Number.parseInt(RUN.slice(-3), 36) % 200) * 864e6 + n * 864e5);
+  const now = new Date(
+    Date.UTC(2093, 0, 1, 12) + (Number.parseInt(RUN.slice(-3), 36) % 200) * 864e6 + n * 864e5,
+  );
   days.push(now.toISOString().slice(0, 10));
   return { domain, now };
 }
@@ -143,7 +145,9 @@ describe("pay-to-reach through the auto-reply job", () => {
     expect(w.mailer.sent).toHaveLength(1);
     const raw = w.mailer.sent[0]?.raw ?? "";
     expect(raw).toContain(`Subject: Price to open your message (${invoice?.ref ?? ""})`);
-    expect(raw.replace(/=\r\n/g, "")).toContain(`/spambank/pay/${w.domain}/${reachSig(KEY, w.domain)}`);
+    expect(raw.replace(/=\r\n/g, "")).toContain(
+      `/spambank/pay/${w.domain}/${reachSig(KEY, w.domain)}`,
+    );
     expect(raw).not.toContain(w.box.address);
 
     const provider = new SimulatedReachPaymentProvider("dev");
@@ -164,7 +168,12 @@ describe("pay-to-reach through the auto-reply job", () => {
     );
     expect(credit.rows.map((r) => r.amount_minor)).toEqual([invoice?.amount_minor]);
 
-    const released = await releasePaid(pool, w.driver, () => w.now, () => undefined);
+    const released = await releasePaid(
+      pool,
+      w.driver,
+      () => w.now,
+      () => undefined,
+    );
     expect(released.released).toBeGreaterThanOrEqual(1);
     expect(folders(w.script.emails[w.id])).toEqual(["inbox"]);
     const after = await pool.query<{ released_at: Date | null }>(
@@ -187,7 +196,10 @@ describe("pay-to-reach through the auto-reply job", () => {
     });
     expect(folders(w.script.emails[w.id])).toEqual(["spam"]);
     expect(w.mailer.sent).toHaveLength(0);
-    const { rows } = await pool.query("SELECT 1 FROM spambank.reach_invoice WHERE mailbox_id = $1", [w.box.id]);
+    const { rows } = await pool.query(
+      "SELECT 1 FROM spambank.reach_invoice WHERE mailbox_id = $1",
+      [w.box.id],
+    );
     expect(rows).toHaveLength(0);
   });
 
@@ -199,9 +211,10 @@ describe("pay-to-reach through the auto-reply job", () => {
       decision: "would_send",
     });
     expect(w.mailer.sent).toHaveLength(0);
-    const { rows } = await pool.query("SELECT status FROM spambank.reach_invoice WHERE mailbox_id = $1", [
-      w.box.id,
-    ]);
+    const { rows } = await pool.query(
+      "SELECT status FROM spambank.reach_invoice WHERE mailbox_id = $1",
+      [w.box.id],
+    );
     expect(rows).toEqual([{ status: "open" }]);
   });
 });

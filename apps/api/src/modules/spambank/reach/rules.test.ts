@@ -52,7 +52,9 @@ describe("pay-to-reach rules", () => {
 
   it("treats an open invoice past its expiry as expired", () => {
     const now = new Date("2026-12-07T00:00:00Z");
-    expect(payable({ status: "open", expiresAt: new Date("2026-12-08T00:00:00Z") }, now)).toBe("payable");
+    expect(payable({ status: "open", expiresAt: new Date("2026-12-08T00:00:00Z") }, now)).toBe(
+      "payable",
+    );
     expect(payable({ status: "open", expiresAt: now }, now)).toBe("expired");
     expect(payable({ status: "paid", expiresAt: now }, now)).toBe("paid");
     expect(payable({ status: "void", expiresAt: now }, now)).toBe("void");

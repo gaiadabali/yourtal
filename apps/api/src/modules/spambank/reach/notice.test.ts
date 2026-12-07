@@ -57,9 +57,9 @@ describe("pay-to-reach notice", () => {
 
   it("refuses a notice that drops a guardrail or names the member", () => {
     const { raw } = buildNoticeMessage(input);
-    expect(noticeGuardrails(raw.replace(/^List-Unsubscribe-Post.*$/m, ""), { memberAddress: MEMBER })).toContain(
-      "no RFC 8058 header",
-    );
+    expect(
+      noticeGuardrails(raw.replace(/^List-Unsubscribe-Post.*$/m, ""), { memberAddress: MEMBER }),
+    ).toContain("no RFC 8058 header");
     expect(noticeGuardrails(`${raw}\r\n${MEMBER}`, { memberAddress: MEMBER })).toContain(
       "names the member's address",
     );

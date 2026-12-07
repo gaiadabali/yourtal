@@ -202,17 +202,24 @@ describe("SPAMBANK_PAY_TO_REACH", () => {
 
   it("runs simulated outside production, with a key to sign the pay links", () => {
     expect(
-      spambank({ APP_ENV: "staging", SPAMBANK_PAY_TO_REACH: "simulated", SPAMBANK_OPTOUT_KEY: key("o") })
-        .payToReach,
+      spambank({
+        APP_ENV: "dev",
+        SPAMBANK_PAY_TO_REACH: "simulated",
+        SPAMBANK_OPTOUT_KEY: key("o"),
+      }).payToReach,
     ).toBe("simulated");
-    expect(() => spambank({ APP_ENV: "staging", SPAMBANK_PAY_TO_REACH: "simulated" })).toThrow(
+    expect(() => spambank({ APP_ENV: "dev", SPAMBANK_PAY_TO_REACH: "simulated" })).toThrow(
       /SPAMBANK_OPTOUT_KEY/,
     );
   });
 
   it("refuses the simulated payments in production", () => {
     expect(() =>
-      spambank({ APP_ENV: "production", SPAMBANK_PAY_TO_REACH: "simulated", SPAMBANK_OPTOUT_KEY: key("o") }),
+      spambank({
+        APP_ENV: "production",
+        SPAMBANK_PAY_TO_REACH: "simulated",
+        SPAMBANK_OPTOUT_KEY: key("o"),
+      }),
     ).toThrow(/refused on APP_ENV=production/);
   });
 

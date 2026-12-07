@@ -61,7 +61,10 @@ function send(reply: FastifyReply, status: number, body: unknown): FastifyReply 
   return reply.code(status).header("cache-control", "no-store").send(body);
 }
 
-export async function mountSpambankReach(fastify: FastifyInstance, ctx: ReachContext): Promise<void> {
+export async function mountSpambankReach(
+  fastify: FastifyInstance,
+  ctx: ReachContext,
+): Promise<void> {
   const reads = new Window(120, 60_000);
   const writes = new Window(20, 60_000);
   const appeals = new Window(3, 24 * 3_600_000);
@@ -136,7 +139,8 @@ export async function mountSpambankReach(fastify: FastifyInstance, ctx: ReachCon
         return send(reply, 429, { code: "rate_limited", message: "Too many requests." });
       }
       const body = senderPayRequestSchema.safeParse(request.body);
-      if (!body.success) return send(reply, 400, { code: "invalid_request", message: "ref and idempotencyKey." });
+      if (!body.success)
+        return send(reply, 400, { code: "invalid_request", message: "ref and idempotencyKey." });
       const outcome = await payInvoice(ctx.pool, {
         orgDomain: domain,
         ref: body.data.ref,
@@ -153,11 +157,17 @@ export async function mountSpambankReach(fastify: FastifyInstance, ctx: ReachCon
       const domain = guard(request, reply, writes);
       if (domain === null) return reply;
       if (!appeals.allow(`domain:${domain}`, now().getTime())) {
-        return send(reply, 429, { code: "rate_limited", message: "Appeals are limited to three a day." });
+        return send(reply, 429, {
+          code: "rate_limited",
+          message: "Appeals are limited to three a day.",
+        });
       }
       const body = senderAppealRequestSchema.safeParse(request.body);
       if (!body.success) {
-        return send(reply, 400, { code: "invalid_request", message: "A contact email and a reason of 20+ characters." });
+        return send(reply, 400, {
+          code: "invalid_request",
+          message: "A contact email and a reason of 20+ characters.",
+        });
       }
       const result = await fileAppeal(ctx.pool, domain, body.data, now());
       return send(reply, result === "filed" ? 202 : 409, {

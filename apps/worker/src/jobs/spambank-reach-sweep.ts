@@ -15,7 +15,8 @@ export const job = defineJob({
   async handle(_queued, { config }) {
     const pool = spambankPool(config);
     const now = (): Date => new Date();
-    const expired = loadSpambankConfig().payToReach === "simulated" ? await expireDue(pool, now()) : 0;
+    const expired =
+      loadSpambankConfig().payToReach === "simulated" ? await expireDue(pool, now()) : 0;
     const result = await releasePaid(pool, spambankDriver(), now);
     if (expired + result.released + result.failed > 0) {
       console.error(

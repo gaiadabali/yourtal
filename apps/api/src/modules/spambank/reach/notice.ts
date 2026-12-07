@@ -135,17 +135,22 @@ export function noticeGuardrails(
   forbidden: { readonly memberAddress: string },
 ): string[] {
   const problems: string[] = [];
-  const decoded = raw.replace(/=\r\n/g, "").replace(/=([0-9A-F]{2})/g, (_m, hex: string) =>
-    String.fromCharCode(Number.parseInt(hex, 16)),
-  );
-  if (!/^List-Unsubscribe: <https:\/\//m.test(raw) && !/^List-Unsubscribe: <http:\/\/localhost/m.test(raw))
+  const decoded = raw
+    .replace(/=\r\n/g, "")
+    .replace(/=([0-9A-F]{2})/g, (_m, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
+  if (
+    !/^List-Unsubscribe: <https:\/\//m.test(raw) &&
+    !/^List-Unsubscribe: <http:\/\/localhost/m.test(raw)
+  )
     problems.push("no one-click unsubscribe");
-  if (!/^List-Unsubscribe-Post: List-Unsubscribe=One-Click$/m.test(raw)) problems.push("no RFC 8058 header");
+  if (!/^List-Unsubscribe-Post: List-Unsubscribe=One-Click$/m.test(raw))
+    problems.push("no RFC 8058 header");
   if (!/^Auto-Submitted: auto-replied$/m.test(raw)) problems.push("not marked automatic");
   if (!decoded.includes(NOTHING_OWED_LINE)) problems.push("does not say nothing is owed");
   if (!decoded.includes("GOD (Global Omni Data)")) problems.push("no sender identity");
   if (!/Contact: \S+@\S+/.test(decoded)) problems.push("no contact address");
-  if (/<img|https?:\/\/[^\s]*\.(png|gif|jpg)/i.test(decoded)) problems.push("carries an image or pixel");
+  if (/<img|https?:\/\/[^\s]*\.(png|gif|jpg)/i.test(decoded))
+    problems.push("carries an image or pixel");
   if (decoded.toLowerCase().includes(forbidden.memberAddress.toLowerCase()))
     problems.push("names the member's address");
   return problems;

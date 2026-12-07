@@ -53,15 +53,15 @@ Real: the invoice records, the notice email (it goes out through the existing au
 
 A paid invoice writes exactly one row, in the same transaction as the payment:
 
-| Column | Value |
-|---|---|
-| `reward.cash_sim_entry.user_id` | the mailbox owner's YourTal user id |
-| `region` / `currency` | the mailbox's region and its currency (AU/AUD, ID/IDR) |
-| `amount_minor` | the invoice amount, integer minor units (> 0) |
-| `kind` | `earn` |
-| `campaign_id` | `NULL` (not from a campaign) |
-| `external_ref` | `spambank-reach:<invoice uuid>`, unique: a retry never credits twice |
-| `created_at`, `available_at` | the payment time (no holdback) |
+| Column                          | Value                                                                |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `reward.cash_sim_entry.user_id` | the mailbox owner's YourTal user id                                  |
+| `region` / `currency`           | the mailbox's region and its currency (AU/AUD, ID/IDR)               |
+| `amount_minor`                  | the invoice amount, integer minor units (> 0)                        |
+| `kind`                          | `earn`                                                               |
+| `campaign_id`                   | `NULL` (not from a campaign)                                         |
+| `external_ref`                  | `spambank-reach:<invoice uuid>`, unique: a retry never credits twice |
+| `created_at`, `available_at`    | the payment time (no holdback)                                       |
 
 The wallet (`GET /api/wallet/holdings`) already sums these rows into its simulated cash balance. A wallet
 that wants to label the source reads the `spambank-reach:` prefix. Erasure goes through the existing

@@ -19,7 +19,9 @@ export async function folders(
   storedJunkId: string | null,
 ): Promise<{ accountId: string; folders: MailboxFolders }> {
   const accountId = await jmapAccountId(client);
-  const responses = await call(client, [["Mailbox/get", { accountId, properties: ["role", "name"] }, "m"]]);
+  const responses = await call(client, [
+    ["Mailbox/get", { accountId, properties: ["role", "name"] }, "m"],
+  ]);
   return {
     accountId,
     folders: mailboxFolders(parseMailboxes(resultOf(responses, "m")["list"]), storedJunkId),

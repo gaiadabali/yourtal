@@ -16,7 +16,10 @@ import { mountSpambankOptout } from "./modules/spambank/autoreply/mount-optout";
 import type { OptoutContext } from "./modules/spambank/autoreply/mount-optout";
 import { mountSpambankReach } from "./modules/spambank/reach/mount-reach";
 import type { ReachContext } from "./modules/spambank/reach/mount-reach";
-import { SPAMBANK_OPTOUT_CONTEXT, SPAMBANK_REACH_CONTEXT } from "./modules/spambank/spambank.tokens";
+import {
+  SPAMBANK_OPTOUT_CONTEXT,
+  SPAMBANK_REACH_CONTEXT,
+} from "./modules/spambank/spambank.tokens";
 import { SPAMBANK_PROXY_CONTEXT } from "./modules/spambank/proxy/spambank-mail.module";
 import type { ProxyContext } from "./modules/spambank/proxy/proxy-context";
 import { TRUSTED_PROXIES } from "./shared/http/trusted-proxies";

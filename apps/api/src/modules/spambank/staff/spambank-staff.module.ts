@@ -11,7 +11,11 @@ import { SpambankBlocksStaffController } from "../reach/reach-staff.controller";
  */
 @Module({
   imports: [SpambankModule],
-  controllers: [SpambankLeadsController, SpambankAutoreplyController, SpambankBlocksStaffController],
+  controllers: [
+    SpambankLeadsController,
+    SpambankAutoreplyController,
+    SpambankBlocksStaffController,
+  ],
 })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS module classes carry only decorator metadata
 export class SpambankStaffModule {}

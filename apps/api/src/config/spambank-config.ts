@@ -213,7 +213,9 @@ export function spambankConfigFrom(
     );
   }
   if (env.SPAMBANK_PAY_TO_REACH === "simulated" && env.SPAMBANK_OPTOUT_KEY === undefined) {
-    throw new Error("SPAMBANK_PAY_TO_REACH=simulated needs SPAMBANK_OPTOUT_KEY (it signs the pay links).");
+    throw new Error(
+      "SPAMBANK_PAY_TO_REACH=simulated needs SPAMBANK_OPTOUT_KEY (it signs the pay links).",
+    );
   }
   const refusal = liveRefusal(env, context.appEnv);
   if (refusal !== null) throw new Error(refusal);

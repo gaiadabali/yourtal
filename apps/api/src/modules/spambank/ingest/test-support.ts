@@ -239,7 +239,10 @@ function methodResult(
       return { accountId: "A1", state: "m0", list: script.mailboxes, notFound: [] };
     case "Email/set": {
       // Moves only (pay-to-reach): `update: { id: { mailboxIds } }` replaces the message's folders.
-      const update = (args["update"] ?? {}) as Record<string, { mailboxIds?: Record<string, boolean> }>;
+      const update = (args["update"] ?? {}) as Record<
+        string,
+        { mailboxIds?: Record<string, boolean> }
+      >;
       const updated: Record<string, null> = {};
       for (const [id, patch] of Object.entries(update)) {
         const email = script.emails[id];

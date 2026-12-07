@@ -30,7 +30,8 @@ import {
 import { checkPrice } from "./rules";
 
 /** Registrable-domain shape (the opt-out link's rule): lower case, at least one dot. */
-const DOMAIN = /^(?=.{3,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
+const DOMAIN =
+  /^(?=.{3,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
 
 export function canonicalSenderDomain(raw: string): string {
   const domain = raw.trim().toLowerCase();
@@ -164,7 +165,10 @@ export class SpambankReachService {
       now: new Date(),
     });
     if (result === "not_found") {
-      throw new NotFoundException({ code: "not_found", message: "No block on that sender in your region." });
+      throw new NotFoundException({
+        code: "not_found",
+        message: "No block on that sender in your region.",
+      });
     }
   }
 }

@@ -108,7 +108,8 @@ export async function castVote(
       [mailbox.region, orgDomain],
     );
     const status = locked.rows[0]?.status ?? "watch";
-    if (status === "blocked" || status === "appealed") return { ok: false, refusal: "already_blocked" };
+    if (status === "blocked" || status === "appealed")
+      return { ok: false, refusal: "already_blocked" };
 
     const already = await db.query(
       "SELECT 1 FROM spambank.sender_block_vote WHERE region = $1 AND org_domain = $2 AND mailbox_id = $3",
@@ -341,10 +342,10 @@ export async function decideBlock(
     );
     if ((updated.rowCount ?? 0) === 0) return "not_found";
     if (input.outcome === "lift") {
-      await db.query("DELETE FROM spambank.sender_block_vote WHERE region = $1 AND org_domain = $2", [
-        input.region,
-        input.orgDomain,
-      ]);
+      await db.query(
+        "DELETE FROM spambank.sender_block_vote WHERE region = $1 AND org_domain = $2",
+        [input.region, input.orgDomain],
+      );
     }
     await event(db, {
       region: input.region,

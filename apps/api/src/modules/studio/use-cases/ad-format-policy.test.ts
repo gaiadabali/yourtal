@@ -32,16 +32,13 @@ describe("adFormatRefusal", () => {
     }
   });
 
-  it("refuses an image or audio Short, and Open Viewing on either", () => {
+  it("refuses an image or audio Short, and allows Open Viewing on either", () => {
     expect(adFormatRefusal({ ...base, format: "image", kind: "quick" })).toEqual({
       type: "invalid_ad_format",
       reason: "not_long_form",
     });
     expect(
       adFormatRefusal({ ...base, format: "audio", durationSeconds: 30, openViewing: true }),
-    ).toEqual({
-      type: "invalid_ad_format",
-      reason: "open_viewing_video_only",
-    });
+    ).toBeNull();
   });
 });

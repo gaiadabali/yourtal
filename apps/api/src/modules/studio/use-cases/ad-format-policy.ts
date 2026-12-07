@@ -5,8 +5,8 @@ import type { InvalidAdFormatError } from "../studio.errors";
 /**
  * docs/16 Y: the rules a campaign's format adds. An image's `durationSeconds` is
  * the minimum time it stays in view, an audio ad's is its length (the real one
- * replaces it when the file is processed), neither is a Short, and neither can be
- * watched logged out (Open Viewing plays a signed HLS stream).
+ * replaces it when the file is processed) and neither is a Short. Both can be
+ * Open Viewing: the file is signed per session like a video (docs/16 AA7).
  */
 export function adFormatRefusal(input: {
   readonly format: AdFormat;
@@ -16,7 +16,6 @@ export function adFormatRefusal(input: {
 }): InvalidAdFormatError | null {
   if (input.format === "video") return null;
   if (input.kind !== "long_form") return { type: "invalid_ad_format", reason: "not_long_form" };
-  if (input.openViewing) return { type: "invalid_ad_format", reason: "open_viewing_video_only" };
   if (input.format === "image") {
     const ok =
       input.durationSeconds >= IMAGE_LIMITS.minViewSeconds &&

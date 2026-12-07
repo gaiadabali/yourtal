@@ -48,7 +48,7 @@ import { WATCH_SESSION_REPOSITORY } from "./persistence/drizzle-watch-session.re
 import type { WatchSessionRepository } from "./persistence/drizzle-watch-session.repository";
 import { REWARD_ATTESTATION_SECRET } from "./reward-attestation-secret";
 import { CHECKPOINT_SECRET } from "./checkpoint/checkpoint.service";
-import { mintManifestUrl } from "./media/mint-manifest-url";
+import { playbackUrl } from "./media/mint-manifest-url";
 import { MANIFEST_SIGNING_SECRET } from "./media/manifest-signing-secret";
 import { DELIVERY_COVERAGE_READER } from "./delivery-coverage";
 import { describeLedgerRefusal } from "./ledger-refusal";
@@ -217,7 +217,7 @@ export class WatchController {
 
     return {
       session,
-      // docs/16 Y: what the player shows. For image and audio, `manifestUrl` is the file itself (no HLS, nothing to sign).
+      // docs/16 Y/AA7: what the player shows. Image and audio files are signed per session like a video.
       format,
       durationSeconds: terms.durationSeconds,
       // The frozen terms' own count and placement, so the player never guesses either.
@@ -228,15 +228,14 @@ export class WatchController {
       ...(identityCheck === undefined ? {} : { identityCheck }),
       // 5.6.a: a per-session manifest URL, signed with the same scheme
       // `/api/internal/hls-auth` verifies for nginx.
-      manifestUrl:
-        format === "video"
-          ? mintManifestUrl({
-              secret: this.manifestSigningSecret,
-              hlsUrl: campaign.hlsUrl,
-              sessionId: session.id,
-              durationSeconds: terms.durationSeconds,
-            })
-          : (campaign.mediaUrl ?? campaign.hlsUrl),
+      manifestUrl: playbackUrl({
+        secret: this.manifestSigningSecret,
+        format,
+        hlsUrl: campaign.hlsUrl,
+        mediaUrl: campaign.mediaUrl ?? null,
+        sessionId: session.id,
+        durationSeconds: terms.durationSeconds,
+      }),
     };
   }
 

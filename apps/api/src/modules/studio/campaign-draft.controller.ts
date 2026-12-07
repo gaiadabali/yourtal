@@ -24,6 +24,9 @@ import { submitCampaign } from "./use-cases/submit-campaign.use-case";
 import { mapStudioErrorToHttpException } from "./to-http-exception";
 import { MODERATION_DRIVER } from "./moderation-driver";
 import type { ModerationDriver } from "@yourtal/drivers/moderation";
+import { APP_CONFIG } from "../../config/app-config.module";
+import type { AppConfig } from "../../config/app-config";
+import { withSignedPreview } from "../../shared/media-auth/studio-preview-url";
 
 /**
  * TASKS.md 7.3.a/7.3.d: draft CRUD and submission. Every route asks the PDP
@@ -42,7 +45,13 @@ export class CampaignDraftController {
     @Inject(CAMPAIGN_PUBLISHED_PUBLISHER) private readonly publisher: CampaignPublishedPublisher,
     @Inject(MODERATION_DRIVER) private readonly moderation: ModerationDriver,
     @Inject(QUESTION_BANK_REPOSITORY) private readonly bank: QuestionBankRepository,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
+
+  /** docs/16 AA7: an image or audio preview is a signed URL, like the watch player's. */
+  private signed<T extends { readonly id: string; readonly mediaUrl?: string | null }>(draft: T): T {
+    return withSignedPreview(this.config.hlsSigningSecret, draft, draft.id);
+  }
 
   @Idempotent({ retentionMs: ONBOARDING_RETENTION_MS })
   @Authorize({ kind: "campaign", action: "create" })
@@ -75,7 +84,7 @@ export class CampaignDraftController {
   async list(@Param("tenantId") tenantId: string) {
     const result = await listCampaignDrafts(this.drafts, tenantId);
     if (result.isErr()) throw mapStudioErrorToHttpException(result.error);
-    return result.value;
+    return result.value.map((draft) => this.signed(draft));
   }
 
   @Authorize({
@@ -87,7 +96,7 @@ export class CampaignDraftController {
   async get(@Param("tenantId") tenantId: string, @Param("campaignId") campaignId: string) {
     const result = await getCampaignDraft(this.drafts, tenantId, campaignId);
     if (result.isErr()) throw mapStudioErrorToHttpException(result.error);
-    return result.value;
+    return this.signed(result.value);
   }
 
   @NotValueMoving(
@@ -106,7 +115,7 @@ export class CampaignDraftController {
   ) {
     const result = await updateCampaignDraft(this.drafts, tenantId, campaignId, body);
     if (result.isErr()) throw mapStudioErrorToHttpException(result.error);
-    return result.value;
+    return this.signed(result.value);
   }
 
   @NotValueMoving(

@@ -26,13 +26,17 @@ import { APP_CONFIG } from "../../../config/app-config.module";
 import type { AppConfig } from "../../../config/app-config";
 import { CompleteMediaUploadDto } from "./dto/complete-media-upload.dto";
 import { InitiateMediaUploadDto } from "./dto/initiate-media-upload.dto";
+import { withSignedPreview } from "../../../shared/media-auth/studio-preview-url";
 import { MediaService } from "./media.service";
 import { studioMediaServiceSecret } from "./media-service-config";
 import type { MediaServiceError } from "./media.service";
 
 @Controller("api/:tenantId/studio/media")
 export class MediaController {
-  constructor(private readonly media: MediaService) {}
+  constructor(
+    private readonly media: MediaService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
 
   @NotValueMoving(
     "Starts a new multipart upload against a fresh id; a duplicate call abandons the first " +
@@ -90,7 +94,8 @@ export class MediaController {
   async get(@Param("tenantId") tenantId: string, @Param("assetId") assetId: string) {
     const asset = await this.media.get(tenantId, assetId);
     if (asset === null) throw new NotFoundException("No such media asset.");
-    return asset;
+    // docs/16 AA7: an image or audio file is only served on a signed URL.
+    return withSignedPreview(this.config.hlsSigningSecret, asset, asset.id);
   }
 }
 

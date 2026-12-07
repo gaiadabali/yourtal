@@ -3276,12 +3276,27 @@
                     },
                     "manifestUrl": {
                       "type": "string"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": [
+                        "video",
+                        "image",
+                        "audio"
+                      ]
+                    },
+                    "altText": {
+                      "type": "string"
+                    },
+                    "transcript": {
+                      "type": "string"
                     }
                   },
                   "required": [
                     "sessionId",
                     "durationSeconds",
-                    "manifestUrl"
+                    "manifestUrl",
+                    "format"
                   ],
                   "additionalProperties": false
                 }

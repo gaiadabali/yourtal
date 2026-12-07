@@ -18,7 +18,8 @@ import { REGION_SETTINGS_READER } from "../../../shared/settings/region-settings
 import type { RegionSettingsReader } from "../../../shared/settings/region-settings-reader";
 import { CAMPAIGN_REPOSITORY } from "../../campaign/persistence/campaign.repository";
 import type { CampaignRepository } from "../../campaign/persistence/campaign.repository";
-import { mintManifestUrl } from "../media/mint-manifest-url";
+import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
+import { playbackUrl } from "../media/mint-manifest-url";
 import { MANIFEST_SIGNING_SECRET } from "../media/manifest-signing-secret";
 import { hashRequestIp } from "./ip-hash";
 import { readOpenViewingLimits } from "./open-viewing-limits";
@@ -117,12 +118,19 @@ export class OpenViewSessionController {
         ipHash,
       }));
 
+    // docs/16 AA7: image and audio play logged out too, signed per session like a video.
+    const format = adFormatOf(campaign);
     return {
       sessionId: session.id,
       durationSeconds: campaign.durationSeconds,
-      manifestUrl: mintManifestUrl({
+      format,
+      ...(campaign.altText == null ? {} : { altText: campaign.altText }),
+      ...(campaign.transcript == null ? {} : { transcript: campaign.transcript }),
+      manifestUrl: playbackUrl({
         secret: this.manifestSigningSecret,
+        format,
         hlsUrl: campaign.hlsUrl,
+        mediaUrl: campaign.mediaUrl ?? null,
         sessionId: session.id,
         durationSeconds: campaign.durationSeconds,
       }),

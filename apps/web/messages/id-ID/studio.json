@@ -337,7 +337,39 @@
         "cash_currency_mismatch": "Reward tunai kampanye ini harus dalam {currency}."
       },
       "save": "Simpan paket",
-      "saved": "Paket tersimpan."
+      "saved": "Paket tersimpan.",
+      "ledger": {
+        "heading": "Deposit dan rekonsiliasi",
+        "loading": "Memuat deposit...",
+        "loadFailed": "Deposit gagal dimuat. Coba lagi nanti.",
+        "status": "Status deposit",
+        "unpaid": "Belum dibayar",
+        "paid": "Sudah dibayar",
+        "simulated": "Pembayaran simulasi: tidak ada tagihan.",
+        "unpaidNote": "Penonton baru dibayar dari dana reward tunai setelah deposit dibayar.",
+        "pay": "Bayar deposit",
+        "payFailed": "Deposit belum berhasil dibayar. Coba lagi.",
+        "rows": {
+          "deposit": "Deposit",
+          "payouts": "Dibayarkan ke penonton",
+          "refund": "Dikembalikan ke Anda",
+          "held": "Masih ditahan"
+        },
+        "refundPending": "Setelah kampanye berakhir",
+        "reconciled": "Cocok",
+        "notReconciled": "Tidak cocok",
+        "reconciledNote": "Deposit = dibayarkan + dikembalikan + masih ditahan.",
+        "refundNote": "Sisa yang tidak dibayarkan dikembalikan ke Anda saat kampanye berakhir.",
+        "settledNote": "Kampanye sudah berakhir dan sisa dana sudah dikembalikan ke Anda.",
+        "events": "Semua pergerakan dana",
+        "event": {
+          "deposit": "Deposit",
+          "payout": "Pembayaran",
+          "refund": "Pengembalian"
+        },
+        "reference": "ref {ref}",
+        "eventsCapped": "Menampilkan {shown} terbaru dari {total}. Total di atas sudah mencakup semuanya."
+      }
     },
     "format": {
       "legend": "Format iklan",

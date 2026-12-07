@@ -5,12 +5,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RewardBasket } from "@yourtal/contracts/reward/reward-basket";
 import { RegionProvider } from "@/features/region/region-context";
 import { StudioIntlProvider } from "../studio-test-i18n";
-import { getRewardBasketLive, setRewardBasketLive } from "./campaign-basket-actions";
+import {
+  getCashPoolLedgerLive,
+  getRewardBasketLive,
+  setRewardBasketLive,
+} from "./campaign-basket-actions";
 import { CampaignBasketBuilder } from "./campaign-basket-builder";
 
 vi.mock("./campaign-basket-actions", () => ({
   getRewardBasketLive: vi.fn(),
   setRewardBasketLive: vi.fn(),
+  getCashPoolLedgerLive: vi.fn(),
+  payBasketDepositLive: vi.fn(),
 }));
 
 const BUSINESS = "00000000-0000-4000-8000-000000000601";
@@ -40,6 +46,9 @@ function mount() {
 beforeEach(() => {
   vi.mocked(getRewardBasketLive).mockReset();
   vi.mocked(setRewardBasketLive).mockReset();
+  vi.mocked(getCashPoolLedgerLive).mockReset();
+  // The deposit panel has its own test; here it just fails quietly so its totals do not repeat the pool's.
+  vi.mocked(getCashPoolLedgerLive).mockResolvedValue({ ok: false, message: "unavailable" });
 });
 
 describe("CampaignBasketBuilder", () => {

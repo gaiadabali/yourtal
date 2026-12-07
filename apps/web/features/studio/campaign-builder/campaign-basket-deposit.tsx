@@ -1,0 +1,166 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import type { CashPoolLedger } from "@yourtal/contracts/reward/cash-pool";
+import { Button } from "@yourtal/ui/button";
+import { MoneyAmount } from "@yourtal/ui/money-amount";
+import { StatusBadge } from "@yourtal/ui/status-badge";
+import { getCashPoolLedgerLive, payBasketDepositLive } from "./campaign-basket-actions";
+
+export interface CampaignBasketDepositProps {
+  businessId: string;
+  campaignId: string;
+  disabled?: boolean;
+}
+
+/** A long campaign pays out per viewer; the list shows the latest only, the totals above are exact. */
+const MAX_EVENTS = 20;
+
+type State =
+  | { status: "loading" | "loadFailed" }
+  | { status: "ready"; ledger: CashPoolLedger; payState: "idle" | "paying" | "failed" };
+
+/**
+ * docs/16 AA2: the cash pool's deposit and its reconciliation. The deposit goes through the
+ * simulated payment rail, then every movement is a row: deposit = paid out + refunded + still held.
+ */
+export function CampaignBasketDeposit({
+  businessId,
+  campaignId,
+  disabled,
+}: CampaignBasketDepositProps) {
+  const t = useTranslations("studio.campaignBuilder.basket.ledger");
+  const locale = useLocale();
+  const [state, setState] = useState<State>({ status: "loading" });
+
+  useEffect(() => {
+    let live = true;
+    getCashPoolLedgerLive(businessId, campaignId).then(
+      (result) => {
+        if (live)
+          setState(
+            result.ok
+              ? { status: "ready", ledger: result.value, payState: "idle" }
+              : { status: "loadFailed" },
+          );
+      },
+      () => {
+        if (live) setState({ status: "loadFailed" });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [businessId, campaignId]);
+
+  if (state.status !== "ready") {
+    return <p className="text-xs font-sans text-fg-muted">{t(state.status)}</p>;
+  }
+  const { ledger, payState } = state;
+  const money = (amountMinor: number) => (
+    <MoneyAmount amountMinor={amountMinor} currency={ledger.currency} locale={locale} />
+  );
+
+  async function pay() {
+    setState({ status: "ready", ledger, payState: "paying" });
+    const result = await payBasketDepositLive(businessId, campaignId).catch(() => null);
+    setState(
+      result?.ok
+        ? { status: "ready", ledger: result.value, payState: "idle" }
+        : { status: "ready", ledger, payState: "failed" },
+    );
+  }
+
+  const paid = ledger.depositState === "paid";
+  const rows: readonly [string, React.ReactNode][] = [
+    [t("rows.deposit"), money(ledger.depositMinor)],
+    [t("rows.payouts"), money(ledger.paidOutMinor)],
+    [t("rows.refund"), ledger.settled ? money(ledger.refundedMinor) : t("refundPending")],
+    [t("rows.held"), money(ledger.heldMinor)],
+  ];
+  const events = [...ledger.events].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_EVENTS);
+
+  return (
+    <section
+      aria-labelledby={`basket-ledger-${campaignId}`}
+      className="flex flex-col gap-3 rounded-md border border-border-subtle p-3"
+    >
+      <h4 id={`basket-ledger-${campaignId}`} className="text-label font-sans font-semibold text-fg">
+        {t("heading")}
+      </h4>
+      <div className="flex flex-wrap items-center gap-2 text-xs font-sans">
+        <span className="text-fg-muted">{t("status")}</span>
+        <StatusBadge status={paid ? "success" : "warning"}>
+          {paid ? t("paid") : t("unpaid")}
+        </StatusBadge>
+        <span className="text-fg-muted">{t("simulated")}</span>
+      </div>
+      {paid ? null : (
+        <>
+          <p className="text-xs font-sans text-fg-muted">{t("unpaidNote")}</p>
+          <Button
+            type="button"
+            size="sm"
+            className="w-fit"
+            disabled={disabled}
+            loading={payState === "paying"}
+            onClick={() => void pay()}
+          >
+            {t("pay")}
+          </Button>
+        </>
+      )}
+      {payState === "failed" ? (
+        <p role="alert" className="text-xs font-sans text-danger">
+          {t("payFailed")}
+        </p>
+      ) : null}
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-sans">
+        {rows.map(([label, value]) => (
+          <div key={label} className="col-span-2 grid grid-cols-subgrid">
+            <dt className="text-fg-muted">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap items-center gap-2 text-xs font-sans">
+        <StatusBadge status={ledger.reconciled ? "success" : "danger"}>
+          {ledger.reconciled ? t("reconciled") : t("notReconciled")}
+        </StatusBadge>
+        <span className="text-fg-muted">{t("reconciledNote")}</span>
+      </div>
+      <p className="text-xs font-sans text-fg-muted">
+        {t(ledger.settled ? "settledNote" : "refundNote")}
+      </p>
+      {events.length === 0 ? null : (
+        <details className="text-xs font-sans">
+          <summary className="w-fit cursor-pointer font-semibold text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            {t("events")}
+          </summary>
+          <ul className="mt-2 flex flex-col gap-1">
+            {events.map((event, index) => (
+              <li key={`${event.at}-${String(index)}`} className="flex flex-wrap gap-x-2">
+                <span className="font-semibold text-fg">{t(`event.${event.kind}`)}</span>
+                {money(event.amountMinor)}
+                {event.railRef ? (
+                  <span className="text-fg-muted">{t("reference", { ref: event.railRef })}</span>
+                ) : null}
+                <span className="text-fg-muted">
+                  {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
+                    new Date(event.at),
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {ledger.events.length > MAX_EVENTS ? (
+            <p className="mt-1 text-fg-muted">
+              {t("eventsCapped", { shown: MAX_EVENTS, total: ledger.events.length })}
+            </p>
+          ) : null}
+        </details>
+      )}
+    </section>
+  );
+}

@@ -152,7 +152,7 @@ describe("the player, when the session is refused for the identity check", () =>
       await screen.findByText("Verify your email to start earning points."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Send me the verification email" }),
+      await screen.findByRole("button", { name: "Send me the verification email" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /passkey/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Watch without earning" })).toBeInTheDocument();
@@ -179,7 +179,7 @@ describe("the player, when the session is refused for the identity check", () =>
     fireEvent.click(screen.getByRole("button", { name: "Play Test Campaign" }));
 
     expect(await screen.findByText("Add a passkey to start earning points.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add a passkey" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Add a passkey" })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Send me the verification email" }),
     ).not.toBeInTheDocument();
@@ -208,7 +208,9 @@ describe("the player, when the session is refused for the identity check", () =>
     expect(
       await screen.findByText("This email address can't be used to earn points."),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Use a permanent email address to earn points\./)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Use a permanent email address to earn points\./),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Send me the verification email" }),
     ).not.toBeInTheDocument();

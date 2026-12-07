@@ -5,6 +5,14 @@ import { campaignSchema } from "@yourtal/contracts/campaign";
 import { campaignTermsSchema } from "@yourtal/contracts/campaign/terms";
 import { soldOutListingFixture } from "@yourtal/contracts/listing/mock";
 import { VideoPlayer } from "./video-player";
+// The question and the after-watch cards are next/dynamic chunks: loaded up front so a
+// fake-timer step or a busy machine never races their first load.
+import "./checkpoint-overlay";
+import "./earn-moment";
+import "./identity-check-prompt";
+import "./quiz-retry-section";
+import "./spend-at-brand";
+import "./up-next-card";
 
 /**
  * 11.5.b: `VideoPlayer` now runs the real server watch session
@@ -440,8 +448,8 @@ describe("VideoPlayer", () => {
       "href",
       `/watch/${upNext.id}`,
     );
-    expect(screen.getByText(`Spend at ${campaign.merchantName}`)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Toko Uji voucher/ })).toHaveAttribute(
+    expect(await screen.findByText(`Spend at ${campaign.merchantName}`)).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /Toko Uji voucher/ })).toHaveAttribute(
       "href",
       `/store/${voucher.id}`,
     );

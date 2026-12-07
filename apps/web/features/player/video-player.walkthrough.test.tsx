@@ -4,6 +4,14 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { campaignSchema } from "@yourtal/contracts/campaign";
 import { campaignTermsSchema } from "@yourtal/contracts/campaign/terms";
 import { VideoPlayer } from "./video-player";
+// The question and the after-watch cards are next/dynamic chunks: loaded up front so a
+// fake-timer step or a busy machine never races their first load.
+import "./checkpoint-overlay";
+import "./earn-moment";
+import "./identity-check-prompt";
+import "./quiz-retry-section";
+import "./spend-at-brand";
+import "./up-next-card";
 
 /**
  * The founder walkthrough's player findings (2026-10-21): V24 and V7 (a
@@ -359,7 +367,7 @@ describe("5.9.f: the completion refusal says what is missing", () => {
       await screen.findByText("Verify your email to start earning points."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Send me the verification email" }),
+      await screen.findByRole("button", { name: "Send me the verification email" }),
     ).toBeInTheDocument();
   });
 

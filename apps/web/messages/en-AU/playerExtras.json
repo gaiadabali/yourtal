@@ -1,0 +1,42 @@
+{
+  "staticAd": {
+    "viewImage": "View {title}",
+    "listenTo": "Listen to {title}",
+    "keepViewing": "Keep viewing: {seconds} s",
+    "readyToContinue": "Thanks for viewing. Continue to the questions.",
+    "continue": "Continue",
+    "imageFailed": "This image couldn't load.",
+    "audioLabel": "Audio ad: {title}",
+    "listenToEnd": "Listen to the end to continue.",
+    "transcript": "Transcript",
+    "noTranscript": "No transcript is available for this audio."
+  },
+  "quizRetry": {
+    "score": "{correct} of {asked} right, {points}",
+    "best": "Your best so far: {correct} of {asked} right",
+    "earnedSoFar": "Points earned so far: {earned} of {max}",
+    "tryAgain": "Try the questions again",
+    "continueTry": "Carry on with your try",
+    "starting": "Getting your questions ready...",
+    "startFailed": "We couldn't open the questions. Try again in a moment.",
+    "submitFailed": "Your answers didn't go through. Try again.",
+    "submit": "Send my answers",
+    "cooldown": "You can try again in {time}",
+    "cooldownReady": "You can try again now.",
+    "rewatch": "Watch the video again to unlock more tries.",
+    "watchAgain": "Watch again",
+    "dailyCap": "You've used all of today's tries. Come back tomorrow.",
+    "windowClosed": "The time to try again has ended.",
+    "alreadyPerfect": "Full marks. You've earned the whole reward.",
+    "disabled": "Trying again isn't available for this video.",
+    "campaignNotLive": "This campaign has ended, so there are no more tries.",
+    "attemptOpen": "You have a try that isn't finished yet.",
+    "result": {
+      "score": "{correct} of {asked} right",
+      "topUp": "{points} added to your points",
+      "noTopUp": "{points} this time. Your best score is still {best} of {asked}.",
+      "refused": "Your higher score couldn't be added this time.",
+      "done": "Continue"
+    }
+  }
+}

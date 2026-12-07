@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { Button } from "@yourtal/ui/button";
 import { LANDSCAPE_BOX_STYLE, VIDEO_BOX_CLASS } from "./video-box";
+import { getPlayerExtrasTranslator } from "./player-extras-i18n";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 export interface AudioStageProps {
@@ -42,6 +43,7 @@ export function AudioStage({
   children,
 }: AudioStageProps) {
   const t = getPlayerTranslator(locale);
+  const tx = getPlayerExtrasTranslator(locale);
   const [failed, setFailed] = useState(false);
   const text = transcript?.trim() ?? "";
 
@@ -59,7 +61,7 @@ export function AudioStage({
           className="absolute inset-x-2 bottom-2 w-[calc(100%-1rem)]"
           preload="metadata"
           controls={controls}
-          aria-label={t("staticAd.audioLabel", { title })}
+          aria-label={tx("staticAd.audioLabel", { title })}
           {...(src === null ? {} : { src })}
           onEnded={onEnded}
           onError={() => setFailed(true)}
@@ -86,14 +88,14 @@ export function AudioStage({
         ) : null}
       </div>
       {controls ? (
-        <p className="text-sm font-sans text-fg-muted">{t("staticAd.listenToEnd")}</p>
+        <p className="text-sm font-sans text-fg-muted">{tx("staticAd.listenToEnd")}</p>
       ) : null}
       <details className="rounded-lg border border-border bg-surface-raised p-4">
         <summary className="cursor-pointer text-sm font-sans font-semibold text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-          {t("staticAd.transcript")}
+          {tx("staticAd.transcript")}
         </summary>
         <p className="mt-2 whitespace-pre-line text-sm font-sans text-fg-muted">
-          {text === "" ? t("staticAd.noTranscript") : text}
+          {text === "" ? tx("staticAd.noTranscript") : text}
         </p>
       </details>
     </>

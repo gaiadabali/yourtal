@@ -3,7 +3,8 @@
 import { Button } from "@yourtal/ui/button";
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
 import type { QuizRetryStatus } from "@yourtal/contracts/watch/quiz-retry";
-import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
+import { getPlayerExtrasTranslator } from "./player-extras-i18n";
+import type { SupportedLocale } from "./player-i18n";
 import { QuizRetryAttempt } from "./quiz-retry-attempt";
 import { QuizRetryCooldown } from "./quiz-retry-cooldown";
 import { useQuizRetry } from "./use-quiz-retry";
@@ -41,7 +42,7 @@ export function QuizRetrySection({
   onWatchAgain,
   locale,
 }: QuizRetrySectionProps) {
-  const t = getPlayerTranslator(locale);
+  const t = getPlayerExtrasTranslator(locale);
   const flow = useQuizRetry(sessionId, retry);
   const { status, stage } = flow;
   const pts = (value: number) => formatPointsIn(locale, asDisplayPoints(value));

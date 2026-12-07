@@ -5,7 +5,8 @@ import { Button } from "@yourtal/ui/button";
 import type { QuizRetryStarted, QuizRetrySubmit } from "@yourtal/contracts/watch/quiz-retry";
 import { CheckpointOverlay, CheckpointStage, PLAYER_BOX_CLASS } from "./checkpoint-overlay";
 import { LANDSCAPE_BOX_STYLE } from "./video-box";
-import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
+import { getPlayerExtrasTranslator } from "./player-extras-i18n";
+import type { SupportedLocale } from "./player-i18n";
 
 export interface QuizRetryAttemptProps {
   started: QuizRetryStarted;
@@ -30,7 +31,7 @@ export function QuizRetryAttempt({
   onSubmit,
   locale,
 }: QuizRetryAttemptProps) {
-  const t = getPlayerTranslator(locale);
+  const t = getPlayerExtrasTranslator(locale);
   const [index, setIndex] = useState(0);
   const answersRef = useRef<Answer[]>([]);
   const [complete, setComplete] = useState(false);

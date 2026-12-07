@@ -1,0 +1,42 @@
+{
+  "staticAd": {
+    "viewImage": "Lihat {title}",
+    "listenTo": "Dengarkan {title}",
+    "keepViewing": "Lihat {seconds} dtk lagi",
+    "readyToContinue": "Sudah cukup. Lanjut ke pertanyaan.",
+    "continue": "Lanjut",
+    "imageFailed": "Gambar tidak bisa dimuat.",
+    "audioLabel": "Iklan audio: {title}",
+    "listenToEnd": "Dengarkan sampai habis untuk melanjutkan.",
+    "transcript": "Transkrip",
+    "noTranscript": "Transkrip audio ini belum tersedia."
+  },
+  "quizRetry": {
+    "score": "{correct} dari {asked} benar, {points}",
+    "best": "Skor terbaikmu sejauh ini: {correct} dari {asked} benar",
+    "earnedSoFar": "Poin terkumpul: {earned} dari {max}",
+    "tryAgain": "Coba jawab lagi",
+    "continueTry": "Lanjutkan percobaanmu",
+    "starting": "Menyiapkan pertanyaan...",
+    "startFailed": "Pertanyaan belum bisa dibuka. Coba lagi sebentar lagi.",
+    "submitFailed": "Jawabanmu belum terkirim. Coba lagi.",
+    "submit": "Kirim jawaban",
+    "cooldown": "Kamu bisa mencoba lagi dalam {time}",
+    "cooldownReady": "Kamu bisa mencoba lagi sekarang.",
+    "rewatch": "Tonton videonya sekali lagi untuk membuka kesempatan berikutnya.",
+    "watchAgain": "Tonton lagi",
+    "dailyCap": "Kesempatan hari ini sudah habis. Coba lagi besok.",
+    "windowClosed": "Batas waktu untuk mencoba lagi sudah lewat.",
+    "alreadyPerfect": "Nilai sempurna! Kamu sudah mendapat seluruh poin.",
+    "disabled": "Video ini tidak menyediakan percobaan ulang.",
+    "campaignNotLive": "Kampanye ini sudah berakhir, jadi tidak ada percobaan lagi.",
+    "attemptOpen": "Kamu masih punya percobaan yang belum selesai.",
+    "result": {
+      "score": "{correct} dari {asked} benar",
+      "topUp": "{points} ditambahkan ke poinmu",
+      "noTopUp": "{points} kali ini. Skor terbaikmu tetap {best} dari {asked}.",
+      "refused": "Skor yang lebih tinggi belum bisa ditambahkan kali ini.",
+      "done": "Lanjut"
+    }
+  }
+}

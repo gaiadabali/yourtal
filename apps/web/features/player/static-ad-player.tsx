@@ -7,8 +7,9 @@ import { AudioStage } from "./audio-stage";
 import { CheckpointOverlay, CheckpointStage } from "./checkpoint-overlay";
 import { EarnMoment, NotEarningMoment } from "./earn-moment";
 import { ImageStage } from "./image-stage";
+import { getPlayerExtrasTranslator } from "./player-extras-i18n";
 import { getPlayerTranslator } from "./player-i18n";
-import { QuizRetrySection } from "./quiz-retry-section";
+import { QuizRetrySection } from "./quiz-retry-section-lazy";
 import { SpendAtBrand } from "./spend-at-brand";
 import { StaticAdOverlays } from "./static-ad-overlays";
 import { TermsCard } from "./terms-card";
@@ -33,6 +34,7 @@ export function StaticAdPlayer({
   isTeen = false,
 }: VideoPlayerProps) {
   const t = getPlayerTranslator(locale);
+  const tx = getPlayerExtrasTranslator(locale);
   const session = useWatchEarnSession(campaign.id);
   const { phase, questionTimedOut, videoRef, answer, finish, keepPlayed, watchAgain } = session;
   const watchTimeReminder = useWatchTimeReminder(isTeen);
@@ -59,7 +61,7 @@ export function StaticAdPlayer({
   const overlays = (
     <StaticAdOverlays
       session={session}
-      startLabel={t(isAudio ? "staticAd.listenTo" : "staticAd.viewImage", {
+      startLabel={tx(isAudio ? "staticAd.listenTo" : "staticAd.viewImage", {
         title: campaign.title,
       })}
       locale={locale}

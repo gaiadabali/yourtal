@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { ReactNode, RefObject } from "react";
 import { Button } from "@yourtal/ui/button";
 import { ImageViewClock } from "./image-view-clock";
+import { getPlayerExtrasTranslator } from "./player-extras-i18n";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 export interface ImageStageProps {
@@ -47,6 +48,7 @@ export function ImageStage({
   children,
 }: ImageStageProps) {
   const t = getPlayerTranslator(locale);
+  const tx = getPlayerExtrasTranslator(locale);
   const [clock] = useState(() => new ImageViewClock(minViewSeconds, { autoEnd: false }));
   const boxRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -117,8 +119,8 @@ export function ImageStage({
 
   const remaining = Math.max(0, minViewSeconds - elapsed);
   const announced = reached
-    ? t("staticAd.readyToContinue")
-    : t("staticAd.keepViewing", {
+    ? tx("staticAd.readyToContinue")
+    : tx("staticAd.keepViewing", {
         seconds: Math.ceil(remaining / ANNOUNCE_EVERY_SECONDS) * ANNOUNCE_EVERY_SECONDS,
       });
   const sized = width !== undefined && height !== undefined;
@@ -152,7 +154,7 @@ export function ImageStage({
         {failed ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-fg/70 p-4 text-center text-canvas">
             <p role="alert" className="text-sm font-sans">
-              {t("staticAd.imageFailed")}
+              {tx("staticAd.imageFailed")}
             </p>
             <Button type="button" size="sm" onClick={retry}>
               {t("errors.retry")}
@@ -170,8 +172,8 @@ export function ImageStage({
           >
             <span aria-hidden="true">
               {reached
-                ? t("staticAd.readyToContinue")
-                : t("staticAd.keepViewing", { seconds: remaining })}
+                ? tx("staticAd.readyToContinue")
+                : tx("staticAd.keepViewing", { seconds: remaining })}
             </span>
             <span className="sr-only">{announced}</span>
           </p>
@@ -183,7 +185,7 @@ export function ImageStage({
               onContinue();
             }}
           >
-            {t("staticAd.continue")}
+            {tx("staticAd.continue")}
           </Button>
         </div>
       ) : null}

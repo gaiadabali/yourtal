@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
+import { getPlayerExtrasTranslator } from "./player-extras-i18n";
+import type { SupportedLocale } from "./player-i18n";
 
 /** m:ss for a number of seconds. */
 export function formatCountdown(totalSeconds: number): string {
@@ -19,7 +20,7 @@ export interface QuizRetryCooldownProps {
 
 /** The wait between tries, counting down to the second. */
 export function QuizRetryCooldown({ retryAt, onElapsed, locale }: QuizRetryCooldownProps) {
-  const t = getPlayerTranslator(locale);
+  const t = getPlayerExtrasTranslator(locale);
   const target = new Date(retryAt).getTime();
   const [remaining, setRemaining] = useState(() => (target - Date.now()) / 1000);
   const firedRef = useRef(false);

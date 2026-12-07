@@ -34,7 +34,6 @@ export function relevanceOf(row: ScoredRow): {
   return { relevance, matchedBy };
 }
 
-/* eslint-disable @typescript-eslint/naming-convention -- Postgres's snake_case */
 interface Raw {
   id: string;
   title: string;
@@ -50,7 +49,6 @@ interface Raw {
   all_words: boolean;
   in_area: boolean;
 }
-/* eslint-enable @typescript-eslint/naming-convention */
 
 const MIN_SPELLING = 0.35;
 

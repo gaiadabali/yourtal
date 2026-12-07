@@ -1,155 +1,34 @@
 import type { Pool, PoolClient } from "pg";
-import type {
-  CompetitionJurisdiction,
-  CompetitionMode,
-  CompetitionState,
-} from "@yourtal/contracts/competition/competition";
+import type { CompetitionJurisdiction } from "@yourtal/contracts/competition/competition";
 import type { BusinessFacingMember } from "@yourtal/contracts/avatar/avatar";
+import { firstRow, inTransaction } from "../offers-db";
+import { COMPETITION_COLUMNS, toCompetition, toEntry } from "./competition-rows";
+import type {
+  AuditRow,
+  CompetitionRow,
+  Db,
+  DrawRow,
+  EntryRow,
+  NewCompetition,
+  RawCompetition,
+  RawEntry,
+  Region,
+} from "./competition-rows";
 
-type Region = "AU" | "ID";
-type Db = Pool | PoolClient;
-
-export interface CompetitionRow {
-  readonly id: string;
-  readonly businessId: string;
-  readonly region: Region;
-  readonly jurisdiction: CompetitionJurisdiction;
-  readonly mode: CompetitionMode;
-  readonly title: string;
-  readonly prizeTitle: string;
-  readonly prizeDescription: string;
-  readonly prizeValidDays: number;
-  readonly terms: string;
-  readonly opensAt: Date;
-  readonly closesAt: Date;
-  readonly state: CompetitionState;
-  readonly seedCommitment: string;
-  readonly createdAt: Date;
-}
-
-export interface EntryRow {
-  readonly id: string;
-  readonly competitionId: string;
-  readonly userId: string;
-  readonly member: BusinessFacingMember;
-  readonly enteredAt: Date;
-}
-
-export interface DrawRow {
-  readonly algorithm: string;
-  readonly seed: string;
-  readonly entriesDigest: string;
-  readonly entryCount: number;
-  readonly winnerIndex: number | null;
-  readonly winnerEntryId: string | null;
-  readonly drawnAt: Date;
-}
-
-export interface AuditRow {
-  readonly action: string;
-  readonly actorKind: string;
-  readonly actorRef: string;
-  readonly detail: Record<string, unknown>;
-  readonly at: Date;
-}
-
-export interface NewCompetition {
-  readonly businessId: string;
-  readonly region: Region;
-  readonly jurisdiction: CompetitionJurisdiction;
-  readonly mode: CompetitionMode;
-  readonly title: string;
-  readonly prizeTitle: string;
-  readonly prizeDescription: string;
-  readonly prizeValidDays: number;
-  readonly terms: string;
-  readonly opensAt: Date;
-  readonly closesAt: Date;
-  readonly seedCommitment: string;
-  readonly seedSecret: string;
-  readonly createdBy: string;
-}
-
-const COMPETITION_COLUMNS = `id, business_id, region, jurisdiction, mode, title, prize_title, prize_description,
-  prize_valid_days, terms, opens_at, closes_at, state, seed_commitment, created_at`;
-
-interface RawCompetition {
-  id: string;
-  business_id: string;
-  region: Region;
-  jurisdiction: CompetitionJurisdiction;
-  mode: CompetitionMode;
-  title: string;
-  prize_title: string;
-  prize_description: string;
-  prize_valid_days: number;
-  terms: string;
-  opens_at: Date;
-  closes_at: Date;
-  state: CompetitionState;
-  seed_commitment: string;
-  created_at: Date;
-}
-
-const toCompetition = (r: RawCompetition): CompetitionRow => ({
-  id: r.id,
-  businessId: r.business_id,
-  region: r.region,
-  jurisdiction: r.jurisdiction,
-  mode: r.mode,
-  title: r.title,
-  prizeTitle: r.prize_title,
-  prizeDescription: r.prize_description,
-  prizeValidDays: r.prize_valid_days,
-  terms: r.terms,
-  opensAt: r.opens_at,
-  closesAt: r.closes_at,
-  state: r.state,
-  seedCommitment: r.seed_commitment,
-  createdAt: r.created_at,
-});
-
-interface RawEntry {
-  id: string;
-  competition_id: string;
-  user_id: string;
-  avatar_name: string;
-  avatar_email: string | null;
-  avatar_phone: string | null;
-  avatar_po_box: string | null;
-  entered_at: Date;
-}
-
-const toEntry = (r: RawEntry): EntryRow => ({
-  id: r.id,
-  competitionId: r.competition_id,
-  userId: r.user_id,
-  member: {
-    avatarName: r.avatar_name,
-    avatarEmail: r.avatar_email,
-    avatarPhone: r.avatar_phone,
-    avatarPoBox: r.avatar_po_box,
-  },
-  enteredAt: r.entered_at,
-});
+export type {
+  AuditRow,
+  CompetitionRow,
+  DrawRow,
+  EntryRow,
+  NewCompetition,
+} from "./competition-rows";
 
 /** The `competition` schema, in plain SQL. Every read names its region or its business. */
 export class CompetitionStore {
   constructor(readonly pool: Pool) {}
 
-  async transaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
-    const client = await this.pool.connect();
-    try {
-      await client.query("BEGIN");
-      const result = await work(client);
-      await client.query("COMMIT");
-      return result;
-    } catch (error) {
-      await client.query("ROLLBACK");
-      throw error;
-    } finally {
-      client.release();
-    }
+  transaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+    return inTransaction(this.pool, work);
   }
 
   async businessRegion(id: string): Promise<Region | null> {
@@ -204,7 +83,8 @@ export class CompetitionStore {
         input.setBy,
       ],
     );
-    return { setAt: rows[0]!.set_at, permitRef: rows[0]!.permit_ref };
+    const row = firstRow(rows, "business_permit upsert");
+    return { setAt: row.set_at, permitRef: row.permit_ref };
   }
 
   async insert(db: Db, c: NewCompetition): Promise<CompetitionRow> {
@@ -230,7 +110,7 @@ export class CompetitionStore {
         c.createdBy,
       ],
     );
-    return toCompetition(rows[0]!);
+    return toCompetition(firstRow(rows, "competition insert"));
   }
 
   async find(db: Db, id: string, lock = false): Promise<CompetitionRow | null> {
@@ -246,7 +126,7 @@ export class CompetitionStore {
       `SELECT seed_secret FROM competition.competition WHERE id = $1`,
       [id],
     );
-    return rows[0]!.seed_secret;
+    return firstRow(rows, "competition seed").seed_secret;
   }
 
   async listForBusiness(businessId: string): Promise<CompetitionRow[]> {

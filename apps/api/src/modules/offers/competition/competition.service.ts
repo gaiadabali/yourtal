@@ -174,7 +174,7 @@ export class CompetitionService {
       const entries = await this.store.entriesInDrawOrder(tx, row.id);
       const digest = entriesDigestOf(entries.map((e) => e.id));
       const index = winnerIndexOf(seed, row.id, digest, entries.length);
-      const winner = index === null ? null : entries[index]!;
+      const winner = index === null ? null : (entries[index] ?? null);
       await this.store.insertDraw(tx, {
         competitionId: row.id,
         region: row.region,
@@ -222,7 +222,8 @@ export class CompetitionService {
       });
     }
     const [view] = await this.studioViews([outcome.row]);
-    return view!;
+    if (view === undefined) throw new CompetitionError("competition_not_found");
+    return view;
   }
 
   private async issuePrize(
@@ -288,7 +289,8 @@ export class CompetitionService {
       throw new CompetitionError("competition_not_found");
     }
     const [view] = await this.memberViews(person.userId, [row]);
-    return view!;
+    if (view === undefined) throw new CompetitionError("competition_not_found");
+    return view;
   }
 
   /** The entry form, filled from the avatar. Nothing here is typed by the member. */
@@ -395,9 +397,10 @@ export class CompetitionService {
     const row = await this.store.find(this.store.pool, competitionId);
     if (row === null) throw new CompetitionError("competition_not_found");
     const [view] = await this.studioViews([row]);
+    if (view === undefined) throw new CompetitionError("competition_not_found");
     const rows = await this.store.auditRows(competitionId);
     return {
-      competition: view!,
+      competition: view,
       businessId: row.businessId,
       rows: rows.map((r) => competitionAuditRowSchema.parse({ ...r, at: r.at.toISOString() })),
     };

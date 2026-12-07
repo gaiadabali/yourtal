@@ -92,7 +92,14 @@ export class StaffCompetitionController {
           permitRef: body.permitRef ?? null,
         },
       });
-      return this.competitions.setPermit({ ...body, region, setBy: actor.id });
+      return this.competitions.setPermit({
+        businessId: body.businessId,
+        jurisdiction: body.jurisdiction,
+        status: body.status,
+        permitRef: body.permitRef,
+        region,
+        setBy: actor.id,
+      });
     });
   }
 }

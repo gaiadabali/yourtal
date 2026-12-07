@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { firstRow } from "../offers-db";
 
 /**
  * Competition entries and prizes go into the wallet through the existing reward kinds
@@ -66,5 +67,5 @@ export async function issuePrizeHolding(
     `SELECT id FROM reward.holding WHERE external_ref = $1`,
     [ref],
   );
-  return rows[0]!.id;
+  return firstRow(rows, "prize holding").id;
 }

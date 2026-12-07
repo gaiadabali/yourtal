@@ -202,8 +202,7 @@
     "intro": "Poin, voucher, dan semua reward yang sudah kamu dapat, ada di sini.",
     "points": "Poin YourTal",
     "onHold": "{amount} tertahan",
-    "cash": "Reward tunai",
-    "cashTest": "Saldo uji coba",
+    "cash": "Uang tunai",
     "vouchers": "Voucher",
     "voucherCount": "{count} di dompetmu",
     "voucherCountMore": "Lebih dari {count} di dompetmu",
@@ -222,13 +221,56 @@
       "void": "Dibatalkan"
     },
     "empty": {
-      "cash": "Belum ada reward tunai.",
       "vouchers": "Belum ada voucher.",
       "businessPoints": "Belum ada poin member dari bisnis.",
       "freebies": "Belum ada item gratis.",
       "prizes": "Belum ada hadiah utama.",
       "entries": "Belum ada entri kompetisi.",
       "gifts": "Belum ada hadiah langsung."
+    },
+    "topUp": "Isi saldo",
+    "cashOut": "Tarik tunai",
+    "seePointsHistory": "Lihat riwayat poin",
+    "history": {
+      "summary": "Riwayat",
+      "empty": "Belum ada.",
+      "event": {
+        "earned": "Didapat",
+        "sent": "Dikirim",
+        "sentWith": "Dikirim ke {avatar}",
+        "received": "Diterima",
+        "receivedWith": "Diterima dari {avatar}",
+        "claim_started": "Klaim dimulai",
+        "claimed": "Sudah diklaim",
+        "used": "Terpakai",
+        "expired": "Kedaluwarsa"
+      },
+      "cash": {
+        "earn": "Didapat",
+        "earnLabel": "Didapat dari {label}",
+        "reverse": "Ditarik kembali",
+        "top_up": "Isi saldo",
+        "cash_out": "Tarik tunai",
+        "cash_out_return": "Tarik tunai dikembalikan",
+        "outlet_spend": "Dibelanjakan di outlet mitra",
+        "outlet_spendLabel": "Dibelanjakan di {label}",
+        "trade_in": "Terjual lewat tukar",
+        "trade_out": "Dibeli lewat tukar"
+      }
+    },
+    "more": {
+      "outlets": {
+        "title": "Outlet mitra",
+        "body": "Belanjakan uang tunaimu di outlet mitra. Mereka menambahnya, jadi nilainya lebih besar."
+      },
+      "trades": {
+        "title": "Tukar",
+        "body": "Tawarkan voucher, hadiah, atau hadiah langsung ke member lain, atau jawab tawaran yang masuk."
+      },
+      "prizeVault": {
+        "title": "Brankas hadiah",
+        "body": "Klaim hadiahmu dan lihat sudah sampai mana prosesnya."
+      }
     }
   }
 }

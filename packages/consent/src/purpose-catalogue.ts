@@ -173,6 +173,38 @@ const DEFINITIONS: readonly PurposeDefinition[] = [
     prohibitedIn: [],
     availableFromPhase: "P1",
   },
+  // The levelled profile (owner 2026-12-07). Category codes only; businesses
+  // pick audiences of at least the region's floor and never see a person.
+  // Owner-approved position: consented, adults-only group targeting is not
+  // closed in AU the way purchase_history_targeting (individual) is.
+  {
+    purpose: "profile_occupation",
+    lawfulBasis: "consent",
+    description:
+      "Use the broad kind of work you do, from your answer or from Free Tax Returns, to offer you better-paying campaigns.",
+    sensitive: false,
+    prohibitedIn: [],
+    availableFromPhase: "P1",
+  },
+  {
+    purpose: "profile_spending",
+    lawfulBasis: "consent",
+    description:
+      "Use the kinds of things you buy, as categories from your SnapApps receipts, to offer you better-paying campaigns. Never amounts or shops.",
+    // Spending can imply circumstances; the category list leaves out health, alcohol and gambling.
+    sensitive: true,
+    prohibitedIn: [],
+    availableFromPhase: "P1",
+  },
+  {
+    purpose: "profile_inbox_interests",
+    lawfulBasis: "consent",
+    description:
+      "Use the kinds of senders in your SpamBank inbox, as categories, to offer you better-paying campaigns. Never what any message says.",
+    sensitive: false,
+    prohibitedIn: [],
+    availableFromPhase: "P1",
+  },
 ];
 
 /**

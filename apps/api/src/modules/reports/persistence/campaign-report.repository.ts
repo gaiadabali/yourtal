@@ -1,3 +1,4 @@
+import type { ParticipationChannel } from "@yourtal/contracts/participation";
 import type { Audience } from "@yourtal/contracts/audience/audience";
 import type { ReportFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { BrandCampaignAggregates } from "../brand-roll-up";
@@ -10,6 +11,8 @@ export interface ReportedCampaign {
   readonly audience: Audience;
   /** docs/16 Y: video, short, image or audio. */
   readonly format: ReportFormat;
+  /** Owner 2026-12-07: the participation channel. */
+  readonly channel?: ParticipationChannel;
 }
 
 export interface SessionAggregates {

@@ -33,6 +33,7 @@ tests:
           unlink_app,
           view_connected_apps,
           remove_connected_app,
+          redeem_code,
           view_settings,
           update_settings,
         ]
@@ -61,6 +62,7 @@ tests:
             unlink_app: EFFECT_ALLOW,
             view_connected_apps: EFFECT_ALLOW,
             remove_connected_app: EFFECT_ALLOW,
+            redeem_code: EFFECT_ALLOW,
             view_settings: EFFECT_ALLOW,
             update_settings: EFFECT_ALLOW,
           }
@@ -88,6 +90,7 @@ tests:
             unlink_app: EFFECT_ALLOW,
             view_connected_apps: EFFECT_ALLOW,
             remove_connected_app: EFFECT_ALLOW,
+            redeem_code: EFFECT_ALLOW,
             view_settings: EFFECT_ALLOW,
             update_settings: EFFECT_ALLOW,
           }
@@ -115,6 +118,7 @@ tests:
             unlink_app: EFFECT_ALLOW,
             view_connected_apps: EFFECT_ALLOW,
             remove_connected_app: EFFECT_ALLOW,
+            redeem_code: EFFECT_ALLOW,
             view_settings: EFFECT_ALLOW,
             update_settings: EFFECT_ALLOW,
           }
@@ -133,6 +137,7 @@ tests:
           unlink_app,
           view_connected_apps,
           remove_connected_app,
+          redeem_code,
         ]
     expected:
       - principal: anon
@@ -147,6 +152,7 @@ tests:
             unlink_app: EFFECT_DENY,
             view_connected_apps: EFFECT_DENY,
             remove_connected_app: EFFECT_DENY,
+            redeem_code: EFFECT_DENY,
           }
 
   - name: a store device has no me surface either

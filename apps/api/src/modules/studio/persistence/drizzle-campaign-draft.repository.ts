@@ -1,3 +1,4 @@
+import type { ParticipationChannel } from "@yourtal/contracts/participation";
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { CampaignChapter } from "@yourtal/contracts/campaign/chapter";
@@ -124,6 +125,15 @@ export class DrizzleCampaignDraftRepository implements CampaignDraftRepository {
     if (columnPatch.transcript !== undefined) values["transcript"] = columnPatch.transcript;
     if (columnPatch.targetDistricts !== undefined) {
       values["targetDistricts"] = columnPatch.targetDistricts;
+    }
+    if (columnPatch.targetOccupations !== undefined) {
+      values["targetOccupations"] = columnPatch.targetOccupations;
+    }
+    if (columnPatch.targetSpendCategories !== undefined) {
+      values["targetSpendCategories"] = columnPatch.targetSpendCategories;
+    }
+    if (columnPatch.participationChannel !== undefined) {
+      values["participationChannel"] = columnPatch.participationChannel;
     }
 
     // One transaction, so a rename and its chapter retitle land together or not at all.
@@ -304,6 +314,9 @@ function toDomain(
     scoringRule: row.scoringRule as CampaignDraft["scoringRule"],
     publishedAt: row.publishedAt === null ? null : row.publishedAt.toISOString(),
     targetDistricts: (row.targetDistricts as string[] | null) ?? [],
+    targetOccupations: (row.targetOccupations as string[] | null) ?? [],
+    targetSpendCategories: (row.targetSpendCategories as string[] | null) ?? [],
+    participationChannel: row.participationChannel as ParticipationChannel,
     rewardConfig,
   };
 }

@@ -98,6 +98,7 @@ const REFUSAL_KEYS: Record<string, string> = {
   creative_blocked: "creativeBlocked",
   not_kyb_verified: "notVerified",
   campaign_not_found: "notFound",
+  audience_below_floor: "audienceBelowFloor",
 };
 
 /** The author's-language text for a refused submit: known codes by catalogue, anything else a generic line, never the server's English. */

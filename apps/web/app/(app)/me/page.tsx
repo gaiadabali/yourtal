@@ -4,6 +4,7 @@ import { PageHeader } from "@yourtal/ui/page-header";
 import {
   getAutoplaySetting,
   getMeProfile,
+  getMyLevels,
   getViewerArea,
   getNotificationPreferences,
   getSignInMethods,
@@ -22,6 +23,8 @@ import { MeAutoplaySection } from "@/features/me/me-autoplay-section";
 import { MeAreaSection } from "@/features/me/me-area-section";
 import { MeThemeSection } from "@/features/me/me-theme-section";
 import { readThemeCookie } from "@/lib/api/session-cookies";
+import { MeLevelsSection } from "@/features/me/me-levels-lazy";
+import { MeRedeemSection } from "@/features/participation/me-redeem-section";
 import { MeInterestsSection } from "@/features/me/me-interests-section";
 import { MeFollowsSection } from "@/features/me/me-follows-section";
 import { MeConsentSection } from "@/features/me/me-consent-section";
@@ -57,6 +60,7 @@ import { getAvatar } from "@/features/avatar/avatar-data";
 export default async function MePage() {
   const t = await getTranslations("me");
   const tAvatar = await getTranslations("avatar");
+  const tLevels = await getTranslations("profileLevels");
   const [
     profile,
     consents,
@@ -69,6 +73,7 @@ export default async function MePage() {
     signInMethods,
     god,
     avatar,
+    levels,
   ] = await Promise.all([
     getMeProfile(),
     listConsents(),
@@ -81,6 +86,7 @@ export default async function MePage() {
     getSignInMethods(),
     getGodConsentStatus(),
     getAvatar(),
+    getMyLevels(),
   ]);
 
   // 12.2.b: the teen daily-cap meter is its own, teen-only read -- most
@@ -156,6 +162,14 @@ export default async function MePage() {
             dailyCapPoints={wallet.data.dailyCapPoints}
           />
         ) : null}
+
+        {levels.ok ? (
+          <MeLevelsSection initialProfile={levels.data} />
+        ) : (
+          <MeSectionError title={tLevels("levels.heading")} error={levels.error} />
+        )}
+
+        <MeRedeemSection />
 
         {interests.ok ? (
           <MeInterestsSection

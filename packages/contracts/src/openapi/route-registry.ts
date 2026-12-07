@@ -20,6 +20,7 @@ import {
 import { STUDIO_MEDIA_ROUTE_DEFINITIONS } from "./route-registry.c-media";
 import { QUIZ_RETRY_ROUTE_DEFINITIONS } from "./route-registry.b-quiz-retry";
 import { REWARD_ROUTE_DEFINITIONS } from "./route-registry.c-reward";
+import { LEVELS_ROUTE_DEFINITIONS } from "./route-registry.c-levels";
 import { BOOST_ROUTE_DEFINITIONS } from "./route-registry.c-boost";
 import { BILLING_CARD_ROUTE_DEFINITIONS } from "./route-registry.c-billing";
 import { INVOICE_ROUTE_DEFINITIONS } from "./route-registry.c-invoices";
@@ -125,6 +126,7 @@ export const ALL_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
   ...WATCH_ROUTE_DEFINITIONS,
   ...QUIZ_RETRY_ROUTE_DEFINITIONS,
   ...REWARD_ROUTE_DEFINITIONS,
+  ...LEVELS_ROUTE_DEFINITIONS,
   ...BUSINESS_ROUTE_DEFINITIONS,
   ...DEVICE_ROUTE_DEFINITIONS,
   ...STUDIO_ROUTE_DEFINITIONS,

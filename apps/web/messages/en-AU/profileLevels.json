@@ -1,0 +1,140 @@
+{
+  "levels": {
+    "heading": "Your profile",
+    "intro": "The more you choose to share, the better your campaigns fit and the more points you earn on campaign rewards. Businesses only ever see groups of people, never you.",
+    "currentLevel": "Level {level} of 4",
+    "progressLabel": "Profile level progress",
+    "currentUplift": "Your level earns +{percent, number}% points on campaign rewards.",
+    "noUplift": "Your level doesn't earn extra points yet.",
+    "upliftBadge": "+{percent, number}% points on campaign rewards",
+    "stepsLabel": "The four levels",
+    "stepDone": "Done",
+    "stepNext": "Next",
+    "stepLater": "Later",
+    "step": {
+      "1": {
+        "title": "Interests and area",
+        "body": "Choose your interests and your area in the sections on this page."
+      },
+      "2": {
+        "title": "Your work",
+        "body": "Pick the broad group your work falls into."
+      },
+      "3": {
+        "title": "Spending",
+        "body": "Categories from receipts you scan in SnapApps, such as groceries or travel."
+      },
+      "4": {
+        "title": "Inbox interests",
+        "body": "Kinds of sender in your Spambank inbox, such as travel deals. Never what a message says."
+      }
+    },
+    "sources": {
+      "heading": "What you share",
+      "intro": "Each one is off until you turn it on. Businesses only ever see groups of people, never you. Turning one off deletes what we hold from it."
+    },
+    "source": {
+      "occupation": {
+        "title": "Work",
+        "switch": "Use my work group",
+        "body": "Used: the broad work group you pick below, or the one Free Tax Returns sends if you've linked it. Not used: your employer, job title or pay."
+      },
+      "spending": {
+        "title": "Spending",
+        "switch": "Use my spending categories",
+        "body": "Used: spending categories from receipts you scan in SnapApps (your top few). Not used: stores, items or amounts."
+      },
+      "inbox": {
+        "title": "Inbox interests",
+        "switch": "Use my inbox interests",
+        "body": "Used: the kinds of sender in your Spambank inbox, such as travel deals. Not used: what a message says, who sent it or who you wrote to."
+      },
+      "offNote": "Turning it off deletes what we hold from it.",
+      "held": "Held now: {list}",
+      "waiting": "On. Waiting for the first categories to arrive."
+    },
+    "occupation": {
+      "label": "Your work group",
+      "none": "Prefer not to say",
+      "help": "You choose this yourself, and the groups are broad on purpose.",
+      "turnOnFirst": "Turn this on to choose a group."
+    },
+    "saved": "Saved.",
+    "godRequired": {
+      "title": "Accept the GOD notice first",
+      "body": "These switches work once you have accepted the GOD Group Privacy Notice further down this page.",
+      "cta": "Go to the notice"
+    },
+    "teen": {
+      "title": "Profiles are for adults",
+      "body": "Teen accounts are never profiled. You still earn points on campaigns, without sharing anything about work, spending or inbox."
+    },
+    "error": {
+      "god_consent_required": "Accept the GOD notice first, then try again.",
+      "teen_not_profiled": "Teen accounts are never profiled.",
+      "generic": "That didn't save. Try again in a moment."
+    }
+  },
+  "studio": {
+    "heading": "Hand-pick from deeper profiles",
+    "intro": "Reach members who chose to share more. You pick groups and never see who is in them. Leave both lists empty to include everyone.",
+    "occupationsLegend": "Work groups",
+    "spendLegend": "Spending categories",
+    "estimate": {
+      "label": "Estimated audience",
+      "reach": "About {count, number} members",
+      "belowFloor": "Fewer than {floor, number} members. That is too few to show or reach, so widen your picks.",
+      "loading": "Updating the estimate",
+      "unavailable": "The estimate isn't available right now."
+    }
+  },
+  "codes": {
+    "occupation": {
+      "managers": "Managers",
+      "professionals": "Professionals",
+      "technicians_trades": "Technicians and trades",
+      "community_personal_service": "Community and personal service",
+      "clerical_admin": "Clerical and administration",
+      "sales": "Sales",
+      "machinery_operators_drivers": "Machine operators and drivers",
+      "labourers": "Labourers",
+      "self_employed": "Self-employed",
+      "student": "Student",
+      "retired": "Retired",
+      "home_duties": "Home duties",
+      "looking_for_work": "Looking for work"
+    },
+    "spend": {
+      "groceries": "Groceries",
+      "dining_out": "Dining out",
+      "takeaway_delivery": "Takeaway and delivery",
+      "fuel_transport": "Fuel and transport",
+      "household_utilities": "Household bills",
+      "clothing_fashion": "Clothing and fashion",
+      "electronics": "Electronics",
+      "home_garden": "Home and garden",
+      "travel": "Travel",
+      "entertainment": "Entertainment",
+      "kids_family": "Kids and family",
+      "pets": "Pets",
+      "education": "Education",
+      "personal_care": "Personal care",
+      "sport_fitness": "Sport and fitness",
+      "auto": "Cars and vehicles"
+    },
+    "inbox": {
+      "retail_offers": "Retail offers",
+      "travel_deals": "Travel deals",
+      "food_delivery": "Food delivery",
+      "tech_gadgets": "Tech and gadgets",
+      "entertainment_events": "Entertainment and events",
+      "sport": "Sport",
+      "fashion": "Fashion",
+      "home_living": "Home and living",
+      "auto": "Cars and vehicles",
+      "education_courses": "Education and courses",
+      "parenting": "Parenting",
+      "pets": "Pets"
+    }
+  }
+}

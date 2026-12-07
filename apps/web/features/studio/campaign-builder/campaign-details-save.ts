@@ -25,6 +25,9 @@ export function detailsPatchFor(draft: CampaignDraft): CampaignDraftDetailsPatch
     captionsUrl: draft.captionsUrl,
     declaredInterests: knownTags(draft.targeting.interests),
     targetDistricts: draft.targeting.districts,
+    targetOccupations: draft.targetOccupations,
+    targetSpendCategories: draft.targetSpendCategories,
+    participationChannel: draft.participationChannel,
     // Only the format that needs the text sends it; a video's patch is unchanged.
     ...(draft.adFormat === "image"
       ? { altText: draft.altText.trim() === "" ? null : draft.altText }

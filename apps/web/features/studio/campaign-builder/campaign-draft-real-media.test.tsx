@@ -54,6 +54,9 @@ function apiDraft(overrides: Partial<ApiCampaignDraft>): ApiCampaignDraft {
     scoringRule: "base_only",
     publishedAt: null,
     targetDistricts: [],
+    targetOccupations: [],
+    targetSpendCategories: [],
+    participationChannel: "online",
     rewardConfig: null,
     ...overrides,
   };

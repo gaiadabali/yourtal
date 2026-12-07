@@ -1,3 +1,5 @@
+import { PARTICIPATION_CHANNELS } from "@yourtal/contracts/participation";
+import { profileTargetsSchema } from "@yourtal/contracts/profile/api";
 import { interestTagsSchema } from "@yourtal/contracts/interest/tags";
 import { z } from "zod";
 import { createZodDto } from "nestjs-zod";
@@ -50,6 +52,14 @@ export const updateCampaignDraftSchema = z.object({
     .max(MAX_TARGET_DISTRICTS)
     .transform(cleanTargetDistricts)
     .optional(),
+  /** Owner 2026-12-07: hand-pick by broad occupation and spending category; replaces the set. */
+  targetOccupations: profileTargetsSchema.shape.targetOccupations
+    .transform((codes) => [...new Set(codes)])
+    .optional(),
+  targetSpendCategories: profileTargetsSchema.shape.targetSpendCategories
+    .transform((codes) => [...new Set(codes)])
+    .optional(),
+  participationChannel: z.enum(PARTICIPATION_CHANNELS).optional(),
 });
 
 export type UpdateCampaignDraftRequest = z.infer<typeof updateCampaignDraftSchema>;

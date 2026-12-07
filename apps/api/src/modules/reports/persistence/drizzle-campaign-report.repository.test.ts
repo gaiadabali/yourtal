@@ -83,7 +83,12 @@ async function insertOpenViewSession(watchedSeconds = 30): Promise<void> {
 describe("DrizzleCampaignReportRepository", () => {
   it("findOwnedCampaign returns the campaign's own audience, or null outside the tenant", async () => {
     const found = await repo.findOwnedCampaign(BUSINESS_ID, CAMPAIGN_ID);
-    expect(found).toStrictEqual({ campaignId: CAMPAIGN_ID, audience: "all_ages", format: "video" });
+    expect(found).toStrictEqual({
+      campaignId: CAMPAIGN_ID,
+      audience: "all_ages",
+      format: "video",
+      channel: "online",
+    });
     expect(await repo.findOwnedCampaign(randomUUID(), CAMPAIGN_ID)).toBeNull();
   });
 

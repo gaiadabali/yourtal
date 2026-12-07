@@ -23,7 +23,7 @@ import {
 import { describeRefusal } from "@yourtal/contracts/watch/progress-report";
 import type { WatchSession } from "@yourtal/contracts/watch/session";
 import { describeCompletionRefusal, judgeCompletion } from "@yourtal/contracts/watch/session";
-import { pointsForCompletion } from "@yourtal/contracts/watch/reward-for-completion";
+import { applyUplift, pointsForCompletion } from "@yourtal/contracts/watch/reward-for-completion";
 import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
 import { adFormatOf, reportFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import type { Region } from "@yourtal/contracts/region";
@@ -63,6 +63,15 @@ import { questionPlanFor } from "./question-plan";
 import { clampTrustTier } from "./trust-tier";
 import { QuizRetryService, retriesApply } from "./retry/quiz-retry.service";
 import { RetrySubmission } from "./retry/retry-submission";
+import { ProfileLevelService } from "../profile/profile-level.service";
+import {
+  PARTICIPATION_REPOSITORY,
+  type ParticipationRepository,
+} from "../participation/persistence/participation.repository";
+import {
+  SESSION_EXTRAS_REPOSITORY,
+  type SessionExtrasRepository,
+} from "./persistence/session-extras.repository";
 
 const startBody = z.object({ campaignId: z.uuid() });
 const progressBody = z.object({
@@ -112,6 +121,9 @@ export class WatchController {
     @Inject(EARNING_IDENTITY_CHECK) private readonly identityCheck: EarningIdentityCheck,
     private readonly retries: QuizRetryService,
     private readonly retrySubmission: RetrySubmission,
+    private readonly levels: ProfileLevelService,
+    @Inject(PARTICIPATION_REPOSITORY) private readonly participation: ParticipationRepository,
+    @Inject(SESSION_EXTRAS_REPOSITORY) private readonly extras: SessionExtrasRepository,
   ) {}
 
   @Authorize({ kind: "campaign_view", action: "earn" })
@@ -154,6 +166,17 @@ export class WatchController {
     // promise a reward it is not currently paying (EW-19).
     if (!(await this.campaigns.isLive(campaignId))) {
       throw new ForbiddenException("This campaign is not currently running.");
+    }
+
+    // Every-channel participation: an off-line campaign is opened with a verified code.
+    const channel = (await this.participation.campaignChannel(campaignId))?.channel ?? "online";
+    const redemption =
+      channel === "online" ? null : await this.participation.openRedemption(userId, campaignId);
+    if (channel !== "online" && redemption === null) {
+      throw new ForbiddenException({
+        code: "participation_code_required",
+        message: "Enter the code from this campaign to take part.",
+      });
     }
 
     const termsVersion = await this.campaigns.currentTermsVersion(campaignId);
@@ -202,10 +225,26 @@ export class WatchController {
         started.nonEarningReason === PENDING_FUNDING_CHECK &&
         started.holdId === null);
     if (needsEarningDecision) {
+      const upliftBps =
+        profile === null
+          ? 0
+          : (await this.levels.levelFor(userId, profile.region, profile.dateOfBirth)).upliftBps;
       const outcome = identity.mayEarn
-        ? await this.decideEarningOutcome(userId, campaignId, started.id, terms.durationSeconds)
+        ? await this.decideEarningOutcome(
+            userId,
+            campaignId,
+            started.id,
+            terms.durationSeconds,
+            upliftBps,
+          )
         : { nonEarning: true, nonEarningReason: IDENTITY_CHECK_REQUIRED, holdId: null };
+      // Frozen with the session like its terms version: a level reached later pays from the next session.
+      await this.extras.setUplift(started.id, outcome.holdId === null ? 0 : upliftBps);
       await this.sessions.finalizeEarningOutcome(started.id, outcome);
+    }
+    if (channel !== "online" && redemption !== null && redemption.sessionId !== started.id) {
+      await this.extras.markCodeParticipation(started.id, channel, terms.durationSeconds);
+      await this.participation.attachSession(redemption.id, started.id);
     }
     const session = (await this.sessions.findById(started.id)) ?? started;
     const identityCheck: IdentityCheck | undefined =
@@ -246,6 +285,7 @@ export class WatchController {
     campaignId: string,
     sessionId: string,
     durationSeconds: number,
+    upliftBps: number,
   ): Promise<{ nonEarning: boolean; nonEarningReason: string | null; holdId: string | null }> {
     if (await this.sessions.hasBeenGranted(userId, campaignId)) {
       return { nonEarning: true, nonEarningReason: "already_earned", holdId: null };
@@ -260,7 +300,13 @@ export class WatchController {
     // cap, so a viewer told they can earn is paid at the end.
     const held = await this.ledger.hold({
       allocationId: rewardConfig.allocationId,
-      points: toPoints(rewardConfig.rewardPointsPerCompletion + rewardConfig.accuracyBonusPoints),
+      // The session's most, with its profile uplift: the grant at the end can then always be paid.
+      points: toPoints(
+        applyUplift(
+          rewardConfig.rewardPointsPerCompletion + rewardConfig.accuracyBonusPoints,
+          upliftBps,
+        ),
+      ),
       sagaId: `watch-hold:${sessionId}`,
       ttlSeconds: holdTtlSeconds(durationSeconds),
       campaignId,
@@ -459,14 +505,20 @@ export class WatchController {
       };
     }
 
-    const points = pointsForCompletion(
-      {
-        rewardPoints: terms.rewardPoints,
-        accuracyBonusPoints: terms.accuracyBonusPoints,
-        scoringRule: terms.scoringRule,
-      },
-      session.questionsAsked,
-      session.questionsCorrect,
+    // Owner 2026-12-07: the profile-level uplift frozen at the session's start; the
+    // ledger recomputes the same number from the signed bps and refuses any other.
+    const upliftBps = await this.extras.upliftOf(session.id);
+    const points = applyUplift(
+      pointsForCompletion(
+        {
+          rewardPoints: terms.rewardPoints,
+          accuracyBonusPoints: terms.accuracyBonusPoints,
+          scoringRule: terms.scoringRule,
+        },
+        session.questionsAsked,
+        session.questionsCorrect,
+      ),
+      upliftBps,
     );
     const attestation = signRewardAttestation(this.attestationSecret, {
       sessionId: session.id,
@@ -476,6 +528,7 @@ export class WatchController {
       completedAt: now,
       asked: session.questionsAsked,
       correct: session.questionsCorrect,
+      upliftBps,
     });
 
     const granted = await this.ledger.grantReward({
@@ -517,6 +570,7 @@ export class WatchController {
       paidPoints: granted.value.points,
     });
     await this.sessions.markGranted(session.id);
+    await this.participation.completeForSession(session.id);
     // docs/16 Y: only a video is delivered as HLS segments, so only a video has a delivery log to cross-check.
     const rewarded = await this.campaigns.findVisibleById(session.campaignId);
     const format = adFormatOf(rewarded ?? {});

@@ -58,6 +58,10 @@ export const apiCampaignDraftSchema = z.object({
   publishedAt: z.string().nullable(),
   /** 14.2: the districts the campaign is shown in; empty is every district. */
   targetDistricts: z.array(z.string()),
+  /** Profile-level targeting and the participation channel; absent from a server that predates them. */
+  targetOccupations: z.array(z.string()).default([]),
+  targetSpendCategories: z.array(z.string()).default([]),
+  participationChannel: z.string().default("online"),
   /** 14.2: the saved reward and budget; `maxPointsForCampaign` is the total budget. */
   rewardConfig: z
     .object({

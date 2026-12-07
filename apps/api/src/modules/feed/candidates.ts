@@ -1,3 +1,4 @@
+import type { CampaignProfileTargets } from "../profile/persistence/profile.repository";
 import type { Campaign } from "@yourtal/contracts/campaign";
 import type { Region } from "@yourtal/contracts/region";
 import type { CampaignRepository } from "../campaign/persistence/campaign.repository";
@@ -26,6 +27,7 @@ export async function fetchFundedCampaigns(
   ledger: Pick<LedgerInternalClient, "getAllocation" | "campaignBudgets">,
   suspendedBusinesses: SuspendedBusinessLookup,
   region: Region,
+  profileTargetsOf?: (ids: readonly string[]) => Promise<Map<string, CampaignProfileTargets>>,
 ): Promise<CandidateCampaign[]> {
   const visible = await campaigns.listVisible(CANDIDATE_FETCH_LIMIT);
   const inRegion = visible.filter((campaign) => campaign.region === region);
@@ -50,7 +52,7 @@ export async function fetchFundedCampaigns(
     );
 
   const ids = withConfig.map((entry) => entry.campaign.id);
-  const [allocations, districts, budgets] = await Promise.all([
+  const [allocations, districts, budgets, profileTargets] = await Promise.all([
     Promise.allSettled(
       withConfig.map((entry) => ledger.getAllocation(entry.rewardConfig.allocationId)),
     ),
@@ -61,6 +63,9 @@ export async function fetchFundedCampaigns(
       (rows) => new Map(rows.map((row) => [row.campaignId, row])),
       () => new Map<string, never>(),
     ),
+    profileTargetsOf === undefined
+      ? Promise.resolve(new Map<string, CampaignProfileTargets>())
+      : profileTargetsOf(ids),
   ]);
 
   return withConfig
@@ -70,12 +75,13 @@ export async function fetchFundedCampaigns(
         return null;
       const allocation = settled.value.value;
       const budget = budgets.get(entry.campaign.id);
-      return {
+      const candidate: CandidateCampaign = {
         campaign: entry.campaign,
         rewardConfig: entry.rewardConfig,
         allocationRemainingPoints: Number(allocation.remainingPoints),
         allocationTotalPoints: Number(allocation.totalPoints),
         targetDistricts: districts.get(entry.campaign.id) ?? [],
+        profileTargets: profileTargets.get(entry.campaign.id),
         budget:
           budget === undefined
             ? null
@@ -85,6 +91,7 @@ export async function fetchFundedCampaigns(
                   budget.remainingTodayPoints === null ? null : Number(budget.remainingTodayPoints),
               },
       };
+      return candidate;
     })
     .filter((candidate): candidate is CandidateCampaign => candidate !== null);
 }

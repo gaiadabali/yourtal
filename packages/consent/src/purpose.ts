@@ -64,6 +64,16 @@ export const processingPurposeSchema = z.enum([
    * not a per-jurisdiction policy, and for a teen only their guardian can grant it.
    */
   "god_group_insights",
+  /**
+   * The levelled profile (owner 2026-12-07), one consent per source so each can
+   * be stopped on its own: occupation (level 2, from Me or Free Tax Returns),
+   * spending categories (level 3, from SnapApps receipts) and inbox interest
+   * categories (level 4, from SpamBank, never mail content). Agreed under the
+   * GOD Group Privacy Notice, adults only.
+   */
+  "profile_occupation",
+  "profile_spending",
+  "profile_inbox_interests",
 ]);
 
 export type ProcessingPurpose = z.infer<typeof processingPurposeSchema>;

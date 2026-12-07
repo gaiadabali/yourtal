@@ -4,6 +4,7 @@ import { Badge } from "@yourtal/ui/badge";
 import { DataTable } from "@yourtal/ui/data-table";
 import { getStudioTranslator, type SupportedLocale } from "../studio-i18n";
 import { ReportProvenanceBadge } from "./report-provenance-badge";
+import { reportChannel } from "./reports-channel";
 import type { ReportsCampaign } from "./reports-campaign";
 
 export interface ReportsCampaignOverviewTableProps {
@@ -94,6 +95,14 @@ export function ReportsCampaignOverviewTable({
                   cell: (campaign: ReportsCampaign) => {
                     const format = reports[campaign.id]?.format;
                     return format ? t(`reports.format.${format}`) : "—";
+                  },
+                },
+                {
+                  key: "channel",
+                  header: t("reports.overview.channelHeader"),
+                  cell: (campaign: ReportsCampaign) => {
+                    const channel = reportChannel(reports[campaign.id]);
+                    return channel ? t(`reports.channel.${channel}`) : "—";
                   },
                 },
                 {

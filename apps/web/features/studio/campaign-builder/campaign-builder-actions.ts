@@ -82,6 +82,11 @@ export interface CampaignDraftDetailsPatch {
   declaredInterests: string[];
   /** 14.2: the districts the campaign is shown in; empty is every district. */
   targetDistricts: string[];
+  /** Profile-level targeting: closed code lists; empty is everyone. */
+  targetOccupations: string[];
+  targetSpendCategories: string[];
+  /** `online` or the channel a code proves. */
+  participationChannel: string;
   /** An image's alt text (null clears it); sent only for an image campaign. */
   altText?: string | null;
   /** An audio clip's transcript (null clears it); sent only for an audio campaign. */

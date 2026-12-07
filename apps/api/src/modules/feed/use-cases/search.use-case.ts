@@ -35,7 +35,10 @@ export async function search(
   listings: Pick<ListingRepository, "browsePublic">,
   suspendedBusinesses: SuspendedBusinessLookup,
   channelLookup: ChannelLookupRepository,
-  signals: Pick<FeedSignalsRepository, "declaredAreaPostcode">,
+  signals: Pick<
+    FeedSignalsRepository,
+    "declaredAreaPostcode" | "profileTargetCodes" | "campaignProfileTargets"
+  >,
   principal: Principal,
   query: string,
   queryRegion: Region | undefined,
@@ -61,7 +64,17 @@ export async function search(
 
   const viewerDistrict = await resolveViewerDistrict(signals, principal, narrow.district);
 
-  const candidates = await fetchFundedCampaigns(campaigns, ledger, suspendedBusinesses, region);
+  const candidates = await fetchFundedCampaigns(
+    campaigns,
+    ledger,
+    suspendedBusinesses,
+    region,
+    signals.campaignProfileTargets?.bind(signals),
+  );
+  const viewerProfile =
+    !anonymous && principal.attr.ageBand === "adult" && signals.profileTargetCodes !== undefined
+      ? await signals.profileTargetCodes(principal.id)
+      : null;
   const channelMap = await channelLookup.channelsFor(
     candidates.map((candidate) => candidate.campaign.businessId),
   );
@@ -82,6 +95,7 @@ export async function search(
     canServe: () => true,
     anonymous,
     viewerDistrict,
+    viewerProfile,
     channelOf,
   };
   const matchingCampaigns = candidates

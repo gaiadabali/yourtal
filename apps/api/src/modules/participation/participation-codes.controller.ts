@@ -4,14 +4,15 @@ import {
   ConflictException,
   Controller,
   Get,
-  Header,
   HttpCode,
   HttpStatus,
   Inject,
   NotFoundException,
   Param,
   Post,
+  Res,
 } from "@nestjs/common";
+import type { FastifyReply } from "fastify";
 import { createCodeBatchSchema, type CodeBatch } from "@yourtal/contracts/profile/api";
 import { displayCode } from "@yourtal/contracts/participation";
 import { Authorize } from "../../shared/authz/authorize.decorator";
@@ -106,11 +107,11 @@ export class ParticipationCodesController {
   @Authorize({ kind: "campaign", action: "edit", idFrom: (request) => campaignIdOf(request) })
   @Post("participation-codes/:batchId/export")
   @HttpCode(HttpStatus.OK)
-  @Header("content-type", "text/csv; charset=utf-8")
   async export(
     @Param("tenantId") tenantId: string,
     @Param("campaignId") campaignId: string,
     @Param("batchId") batchId: string,
+    @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<string> {
     if ((await this.drafts.findById(tenantId, campaignId)) === null) {
       throw new NotFoundException("No such campaign.");
@@ -123,6 +124,8 @@ export class ParticipationCodesController {
         message: "These codes were already exported; make a new batch.",
       });
     }
+    reply.header("content-type", "text/csv; charset=utf-8");
+    reply.header("content-disposition", `attachment; filename="codes-${batchId}.csv"`);
     const lines = ["code,channel,kind,label"];
     for (const code of exported.codes) {
       lines.push(

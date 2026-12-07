@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { APP_URL, OWNER_URL } from "./database-urls";
@@ -26,7 +26,10 @@ async function codeOf(run: Promise<unknown>): Promise<string | null> {
   }
 }
 
-const hash = (n: number): string => `${RUN}${String(n)}`.padEnd(64, "a").slice(0, 64);
+const hash = (n: number): string =>
+  createHash("sha256")
+    .update(`${RUN}-${String(n)}`)
+    .digest("hex");
 
 beforeAll(async () => {
   app = new Pool({ connectionString: APP_URL, max: 4 });

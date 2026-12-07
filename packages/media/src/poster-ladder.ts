@@ -66,7 +66,7 @@ export function pgPosterRecorder(pool: Queryable): PosterRecorder {
       const { rows } = await pool.query(
         `SELECT id, poster_url, aspect FROM campaign.campaigns
           WHERE poster_url IS NOT NULL AND poster_variants = '[]'::jsonb
-            AND aspect IN ('16:9', '9:16')`,
+            AND aspect IN ('16:9', '9:16', '1:1')`,
       );
       return (rows as { id: string; poster_url: string; aspect: PosterAspect }[]).map((row) => ({
         id: row.id,

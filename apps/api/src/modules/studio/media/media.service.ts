@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import type { PgBoss } from "pg-boss";
 import type {
   CompleteMediaUploadRequest,
@@ -12,7 +12,12 @@ import type {
 import {
   MEDIA_TRANSCODE_QUEUE,
   MEDIA_UPLOAD_PART_SIZE_BYTES,
+  maxUploadBytesFor,
 } from "@yourtal/contracts/studio/media";
+import {
+  adFormatForContentType,
+  extensionForContentType,
+} from "@yourtal/contracts/campaign/ad-format";
 import {
   completeRawUpload,
   createMediaClient,
@@ -34,12 +39,6 @@ export const MEDIA_QUEUE_CLIENT = Symbol("MEDIA_QUEUE_CLIENT");
 export type MediaServiceError =
   { readonly kind: "not_found" } | { readonly kind: "invalid_state"; readonly reason: string };
 
-function extensionFor(contentType: string): string {
-  if (contentType === "video/mp4") return "mp4";
-  if (contentType === "video/quicktime") return "mov";
-  return "webm";
-}
-
 function toPublicAsset(record: MediaAssetRecord): MediaAsset {
   // rawObjectKey/uploadId are write-side bookkeeping (schema-drift.test.ts's
   // note on them) -- never handed back to a client.
@@ -58,6 +57,22 @@ export class MediaService {
     businessId: string,
     input: InitiateMediaUploadRequest,
   ): Promise<InitiateMediaUploadResponse> {
+    // docs/16 Y: the file's real format must be the one the campaign was authored as,
+    // and an image or audio file has a smaller limit than a video.
+    const format = adFormatForContentType(input.contentType) ?? "video";
+    if (input.sizeBytes > maxUploadBytesFor(input.contentType)) {
+      throw new BadRequestException({
+        code: "file_too_large",
+        message: "That file is larger than the limit for its type.",
+      });
+    }
+    const campaignFormat = await this.assets.campaignAdFormat(input.campaignId, businessId);
+    if (campaignFormat !== null && campaignFormat !== format) {
+      throw new BadRequestException({
+        code: "format_mismatch",
+        message: `This campaign is a ${campaignFormat} ad; upload a ${campaignFormat} file.`,
+      });
+    }
     const assetId = randomUUID();
     const client = createMediaClient();
     const presignClient = createPresignClient();
@@ -66,7 +81,7 @@ export class MediaService {
       client,
       {
         assetId,
-        extension: extensionFor(input.contentType),
+        extension: extensionForContentType(input.contentType),
         contentType: input.contentType,
         partCount,
       },
@@ -80,6 +95,7 @@ export class MediaService {
       businessId,
       campaignId: input.campaignId,
       contentType: input.contentType,
+      format,
       sizeBytes: input.sizeBytes,
       rawObjectKey: upload.key,
       uploadId: upload.uploadId,
@@ -129,6 +145,7 @@ export class MediaService {
       assetId,
       rawObjectKey: record.rawObjectKey,
       teaserStartSeconds: record.teaserStartSeconds,
+      format: record.format,
     };
     // Defensive, same reasoning as `/dev/clock`'s `runJob`: the worker's own
     // boot defines every queue it loads, but this send may be the first one
@@ -198,11 +215,30 @@ export class MediaService {
       return { ok: true };
     }
 
+    if (input.status === "ready_static") {
+      const facts = {
+        format: input.format,
+        mediaUrl: input.mediaUrl,
+        bytes: input.bytes,
+        posterUrl: input.posterUrl,
+        posterVariants: input.posterVariants,
+        aspect: input.aspect ?? null,
+        width: input.width ?? null,
+        height: input.height ?? null,
+        durationSeconds: input.durationSeconds ?? null,
+      } as const;
+      const updated = await this.assets.markReadyStatic(assetId, facts);
+      await this.assets.writeCampaignStaticMedia(updated.campaignId, facts);
+      return { ok: true };
+    }
+
     // 13.9.c: an embedded subtitle track wins; otherwise the business's own .vtt.
     const captionsUrl = input.captionsUrl ?? record.sidecarCaptionsUrl;
     const updated = await this.assets.markReady(assetId, {
       durationSeconds: input.durationSeconds,
       aspect: input.aspect,
+      width: input.width,
+      height: input.height,
       posterUrl: input.posterUrl,
       posterVariants: input.posterVariants,
       teaserUrl: input.teaserUrl,
@@ -220,6 +256,8 @@ export class MediaService {
       captionsUrl,
       // 13.9.b: submit needs these (campaigns_media_required_past_draft).
       aspect: input.aspect,
+      width: input.width,
+      height: input.height,
       estimatedBytes: input.renditionBytes.v540,
       durationSeconds: input.durationSeconds,
     });

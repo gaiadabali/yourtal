@@ -21,15 +21,21 @@ var _ MappedNullable = &MediaAsset{}
 
 // MediaAsset One uploaded video and its transcoded renditions, for Studio to poll while the worker processes it. status \"ready\" implies posterUrl/teaserUrl/hlsUrl are all set and status \"failed\" implies failureReason is set -- both enforced by the DB CHECKs in studio.media_assets, not by a zod .refine() here, so crossFieldRules stays empty.
 type MediaAsset struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Status MediaAssetStatus `json:"status"`
+	Format string `json:"format"`
 	ContentType NullableString `json:"contentType"`
 	SizeBytes int64 `json:"sizeBytes"`
 	TeaserStartSeconds int64 `json:"teaserStartSeconds"`
 	DurationSeconds NullableInt64 `json:"durationSeconds"`
 	Aspect NullableString `json:"aspect"`
+	MediaUrl NullableString `json:"mediaUrl"`
+	ImageWidth NullableInt64 `json:"imageWidth"`
+	ImageHeight NullableInt64 `json:"imageHeight"`
+	Width NullableInt64 `json:"width"`
+	Height NullableInt64 `json:"height"`
 	PosterUrl NullableString `json:"posterUrl"`
 	TeaserUrl NullableString `json:"teaserUrl"`
 	HlsUrl NullableString `json:"hlsUrl"`
@@ -48,17 +54,23 @@ type _MediaAsset MediaAsset
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewMediaAsset(id NullableString, businessId NullableString, campaignId NullableString, status MediaAssetStatus, contentType NullableString, sizeBytes int64, teaserStartSeconds int64, durationSeconds NullableInt64, aspect NullableString, posterUrl NullableString, teaserUrl NullableString, hlsUrl NullableString, captionsUrl NullableString, sidecarCaptionsUrl NullableString, renditionBytes NullableMediaRenditionBytes, failureReason NullableString, createdAt time.Time, updatedAt time.Time) *MediaAsset {
+func NewMediaAsset(id string, businessId string, campaignId string, status MediaAssetStatus, format string, contentType NullableString, sizeBytes int64, teaserStartSeconds int64, durationSeconds NullableInt64, aspect NullableString, mediaUrl NullableString, imageWidth NullableInt64, imageHeight NullableInt64, width NullableInt64, height NullableInt64, posterUrl NullableString, teaserUrl NullableString, hlsUrl NullableString, captionsUrl NullableString, sidecarCaptionsUrl NullableString, renditionBytes NullableMediaRenditionBytes, failureReason NullableString, createdAt time.Time, updatedAt time.Time) *MediaAsset {
 	this := MediaAsset{}
 	this.Id = id
 	this.BusinessId = businessId
 	this.CampaignId = campaignId
 	this.Status = status
+	this.Format = format
 	this.ContentType = contentType
 	this.SizeBytes = sizeBytes
 	this.TeaserStartSeconds = teaserStartSeconds
 	this.DurationSeconds = durationSeconds
 	this.Aspect = aspect
+	this.MediaUrl = mediaUrl
+	this.ImageWidth = imageWidth
+	this.ImageHeight = imageHeight
+	this.Width = width
+	this.Height = height
 	this.PosterUrl = posterUrl
 	this.TeaserUrl = teaserUrl
 	this.HlsUrl = hlsUrl
@@ -76,85 +88,81 @@ func NewMediaAsset(id NullableString, businessId NullableString, campaignId Null
 // but it doesn't guarantee that properties required by API are set
 func NewMediaAssetWithDefaults() *MediaAsset {
 	this := MediaAsset{}
+	var format string = "video"
+	this.Format = format
 	return &this
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *MediaAsset) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *MediaAsset) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *MediaAsset) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *MediaAsset) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *MediaAsset) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *MediaAsset) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetCampaignId returns the CampaignId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *MediaAsset) GetCampaignId() string {
-	if o == nil || o.CampaignId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CampaignId.Get()
+	return o.CampaignId
 }
 
 // GetCampaignIdOk returns a tuple with the CampaignId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *MediaAsset) GetCampaignIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CampaignId.Get(), o.CampaignId.IsSet()
+	return &o.CampaignId, true
 }
 
 // SetCampaignId sets field value
 func (o *MediaAsset) SetCampaignId(v string) {
-	o.CampaignId.Set(&v)
+	o.CampaignId = v
 }
 
 // GetStatus returns the Status field value
@@ -179,6 +187,30 @@ func (o *MediaAsset) GetStatusOk() (*MediaAssetStatus, bool) {
 // SetStatus sets field value
 func (o *MediaAsset) SetStatus(v MediaAssetStatus) {
 	o.Status = v
+}
+
+// GetFormat returns the Format field value
+func (o *MediaAsset) GetFormat() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.Format
+}
+
+// GetFormatOk returns a tuple with the Format field value
+// and a boolean to check if the value has been set.
+func (o *MediaAsset) GetFormatOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Format, true
+}
+
+// SetFormat sets field value
+func (o *MediaAsset) SetFormat(v string) {
+	o.Format = v
 }
 
 // GetContentType returns the ContentType field value
@@ -305,6 +337,136 @@ func (o *MediaAsset) GetAspectOk() (*string, bool) {
 // SetAspect sets field value
 func (o *MediaAsset) SetAspect(v string) {
 	o.Aspect.Set(&v)
+}
+
+// GetMediaUrl returns the MediaUrl field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *MediaAsset) GetMediaUrl() string {
+	if o == nil || o.MediaUrl.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.MediaUrl.Get()
+}
+
+// GetMediaUrlOk returns a tuple with the MediaUrl field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MediaAsset) GetMediaUrlOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.MediaUrl.Get(), o.MediaUrl.IsSet()
+}
+
+// SetMediaUrl sets field value
+func (o *MediaAsset) SetMediaUrl(v string) {
+	o.MediaUrl.Set(&v)
+}
+
+// GetImageWidth returns the ImageWidth field value
+// If the value is explicit nil, the zero value for int64 will be returned
+func (o *MediaAsset) GetImageWidth() int64 {
+	if o == nil || o.ImageWidth.Get() == nil {
+		var ret int64
+		return ret
+	}
+
+	return *o.ImageWidth.Get()
+}
+
+// GetImageWidthOk returns a tuple with the ImageWidth field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MediaAsset) GetImageWidthOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ImageWidth.Get(), o.ImageWidth.IsSet()
+}
+
+// SetImageWidth sets field value
+func (o *MediaAsset) SetImageWidth(v int64) {
+	o.ImageWidth.Set(&v)
+}
+
+// GetImageHeight returns the ImageHeight field value
+// If the value is explicit nil, the zero value for int64 will be returned
+func (o *MediaAsset) GetImageHeight() int64 {
+	if o == nil || o.ImageHeight.Get() == nil {
+		var ret int64
+		return ret
+	}
+
+	return *o.ImageHeight.Get()
+}
+
+// GetImageHeightOk returns a tuple with the ImageHeight field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MediaAsset) GetImageHeightOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ImageHeight.Get(), o.ImageHeight.IsSet()
+}
+
+// SetImageHeight sets field value
+func (o *MediaAsset) SetImageHeight(v int64) {
+	o.ImageHeight.Set(&v)
+}
+
+// GetWidth returns the Width field value
+// If the value is explicit nil, the zero value for int64 will be returned
+func (o *MediaAsset) GetWidth() int64 {
+	if o == nil || o.Width.Get() == nil {
+		var ret int64
+		return ret
+	}
+
+	return *o.Width.Get()
+}
+
+// GetWidthOk returns a tuple with the Width field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MediaAsset) GetWidthOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Width.Get(), o.Width.IsSet()
+}
+
+// SetWidth sets field value
+func (o *MediaAsset) SetWidth(v int64) {
+	o.Width.Set(&v)
+}
+
+// GetHeight returns the Height field value
+// If the value is explicit nil, the zero value for int64 will be returned
+func (o *MediaAsset) GetHeight() int64 {
+	if o == nil || o.Height.Get() == nil {
+		var ret int64
+		return ret
+	}
+
+	return *o.Height.Get()
+}
+
+// GetHeightOk returns a tuple with the Height field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *MediaAsset) GetHeightOk() (*int64, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Height.Get(), o.Height.IsSet()
+}
+
+// SetHeight sets field value
+func (o *MediaAsset) SetHeight(v int64) {
+	o.Height.Set(&v)
 }
 
 // GetPosterUrl returns the PosterUrl field value
@@ -547,15 +709,21 @@ func (o MediaAsset) MarshalJSON() ([]byte, error) {
 
 func (o MediaAsset) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
-	toSerialize["businessId"] = o.BusinessId.Get()
-	toSerialize["campaignId"] = o.CampaignId.Get()
+	toSerialize["id"] = o.Id
+	toSerialize["businessId"] = o.BusinessId
+	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["status"] = o.Status
+	toSerialize["format"] = o.Format
 	toSerialize["contentType"] = o.ContentType.Get()
 	toSerialize["sizeBytes"] = o.SizeBytes
 	toSerialize["teaserStartSeconds"] = o.TeaserStartSeconds
 	toSerialize["durationSeconds"] = o.DurationSeconds.Get()
 	toSerialize["aspect"] = o.Aspect.Get()
+	toSerialize["mediaUrl"] = o.MediaUrl.Get()
+	toSerialize["imageWidth"] = o.ImageWidth.Get()
+	toSerialize["imageHeight"] = o.ImageHeight.Get()
+	toSerialize["width"] = o.Width.Get()
+	toSerialize["height"] = o.Height.Get()
 	toSerialize["posterUrl"] = o.PosterUrl.Get()
 	toSerialize["teaserUrl"] = o.TeaserUrl.Get()
 	toSerialize["hlsUrl"] = o.HlsUrl.Get()
@@ -582,11 +750,17 @@ func (o *MediaAsset) UnmarshalJSON(data []byte) (err error) {
 		"businessId",
 		"campaignId",
 		"status",
+		"format",
 		"contentType",
 		"sizeBytes",
 		"teaserStartSeconds",
 		"durationSeconds",
 		"aspect",
+		"mediaUrl",
+		"imageWidth",
+		"imageHeight",
+		"width",
+		"height",
 		"posterUrl",
 		"teaserUrl",
 		"hlsUrl",
@@ -629,11 +803,17 @@ func (o *MediaAsset) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "businessId")
 		delete(additionalProperties, "campaignId")
 		delete(additionalProperties, "status")
+		delete(additionalProperties, "format")
 		delete(additionalProperties, "contentType")
 		delete(additionalProperties, "sizeBytes")
 		delete(additionalProperties, "teaserStartSeconds")
 		delete(additionalProperties, "durationSeconds")
 		delete(additionalProperties, "aspect")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "imageWidth")
+		delete(additionalProperties, "imageHeight")
+		delete(additionalProperties, "width")
+		delete(additionalProperties, "height")
 		delete(additionalProperties, "posterUrl")
 		delete(additionalProperties, "teaserUrl")
 		delete(additionalProperties, "hlsUrl")

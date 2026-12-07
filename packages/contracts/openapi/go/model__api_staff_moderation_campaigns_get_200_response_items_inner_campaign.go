@@ -20,8 +20,8 @@ var _ MappedNullable = &ApiStaffModerationCampaignsGet200ResponseItemsInnerCampa
 
 // ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign struct for ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign
 type ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Region NullableString `json:"region"`
 	Title NullableString `json:"title"`
 	Synopsis NullableString `json:"synopsis"`
@@ -40,7 +40,7 @@ type _ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign ApiStaffModera
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign(id NullableString, businessId NullableString, region NullableString, title NullableString, synopsis NullableString, audience string, contentCategory string, lifecycleState string, rejectionReason NullableString, posterUrl NullableString, teaserUrl NullableString) *ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign {
+func NewApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign(id string, businessId string, region NullableString, title NullableString, synopsis NullableString, audience string, contentCategory string, lifecycleState string, rejectionReason NullableString, posterUrl NullableString, teaserUrl NullableString) *ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign {
 	this := ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign{}
 	this.Id = id
 	this.BusinessId = businessId
@@ -65,55 +65,51 @@ func NewApiStaffModerationCampaignsGet200ResponseItemsInnerCampaignWithDefaults(
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetRegion returns the Region field value
@@ -354,8 +350,8 @@ func (o ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign) MarshalJSON
 
 func (o ApiStaffModerationCampaignsGet200ResponseItemsInnerCampaign) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
-	toSerialize["businessId"] = o.BusinessId.Get()
+	toSerialize["id"] = o.Id
+	toSerialize["businessId"] = o.BusinessId
 	toSerialize["region"] = o.Region.Get()
 	toSerialize["title"] = o.Title.Get()
 	toSerialize["synopsis"] = o.Synopsis.Get()

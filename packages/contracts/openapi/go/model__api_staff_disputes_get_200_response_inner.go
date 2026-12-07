@@ -21,9 +21,9 @@ var _ MappedNullable = &ApiStaffDisputesGet200ResponseInner{}
 
 // ApiStaffDisputesGet200ResponseInner struct for ApiStaffDisputesGet200ResponseInner
 type ApiStaffDisputesGet200ResponseInner struct {
-	VoucherId NullableString `json:"voucherId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	SagaId NullableString `json:"sagaId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	UserId NullableString `json:"userId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	VoucherId string `json:"voucherId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	SagaId string `json:"sagaId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	UserId string `json:"userId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Region NullableString `json:"region"`
 	Reason string `json:"reason"`
 	CreatedAt time.Time `json:"createdAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
@@ -36,7 +36,7 @@ type _ApiStaffDisputesGet200ResponseInner ApiStaffDisputesGet200ResponseInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffDisputesGet200ResponseInner(voucherId NullableString, sagaId NullableString, userId NullableString, region NullableString, reason string, createdAt time.Time) *ApiStaffDisputesGet200ResponseInner {
+func NewApiStaffDisputesGet200ResponseInner(voucherId string, sagaId string, userId string, region NullableString, reason string, createdAt time.Time) *ApiStaffDisputesGet200ResponseInner {
 	this := ApiStaffDisputesGet200ResponseInner{}
 	this.VoucherId = voucherId
 	this.SagaId = sagaId
@@ -56,81 +56,75 @@ func NewApiStaffDisputesGet200ResponseInnerWithDefaults() *ApiStaffDisputesGet20
 }
 
 // GetVoucherId returns the VoucherId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffDisputesGet200ResponseInner) GetVoucherId() string {
-	if o == nil || o.VoucherId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.VoucherId.Get()
+	return o.VoucherId
 }
 
 // GetVoucherIdOk returns a tuple with the VoucherId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffDisputesGet200ResponseInner) GetVoucherIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.VoucherId.Get(), o.VoucherId.IsSet()
+	return &o.VoucherId, true
 }
 
 // SetVoucherId sets field value
 func (o *ApiStaffDisputesGet200ResponseInner) SetVoucherId(v string) {
-	o.VoucherId.Set(&v)
+	o.VoucherId = v
 }
 
 // GetSagaId returns the SagaId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffDisputesGet200ResponseInner) GetSagaId() string {
-	if o == nil || o.SagaId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.SagaId.Get()
+	return o.SagaId
 }
 
 // GetSagaIdOk returns a tuple with the SagaId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffDisputesGet200ResponseInner) GetSagaIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.SagaId.Get(), o.SagaId.IsSet()
+	return &o.SagaId, true
 }
 
 // SetSagaId sets field value
 func (o *ApiStaffDisputesGet200ResponseInner) SetSagaId(v string) {
-	o.SagaId.Set(&v)
+	o.SagaId = v
 }
 
 // GetUserId returns the UserId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffDisputesGet200ResponseInner) GetUserId() string {
-	if o == nil || o.UserId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.UserId.Get()
+	return o.UserId
 }
 
 // GetUserIdOk returns a tuple with the UserId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffDisputesGet200ResponseInner) GetUserIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.UserId.Get(), o.UserId.IsSet()
+	return &o.UserId, true
 }
 
 // SetUserId sets field value
 func (o *ApiStaffDisputesGet200ResponseInner) SetUserId(v string) {
-	o.UserId.Set(&v)
+	o.UserId = v
 }
 
 // GetRegion returns the Region field value
@@ -217,9 +211,9 @@ func (o ApiStaffDisputesGet200ResponseInner) MarshalJSON() ([]byte, error) {
 
 func (o ApiStaffDisputesGet200ResponseInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["voucherId"] = o.VoucherId.Get()
-	toSerialize["sagaId"] = o.SagaId.Get()
-	toSerialize["userId"] = o.UserId.Get()
+	toSerialize["voucherId"] = o.VoucherId
+	toSerialize["sagaId"] = o.SagaId
+	toSerialize["userId"] = o.UserId
 	toSerialize["region"] = o.Region.Get()
 	toSerialize["reason"] = o.Reason
 	toSerialize["createdAt"] = o.CreatedAt

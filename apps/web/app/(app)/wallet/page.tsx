@@ -11,6 +11,7 @@ import {
 } from "@/features/wallet/wallet-data";
 import { HISTORY_FILTERS, type HistoryFilter } from "@/features/wallet/wallet-history";
 import { WalletScreen } from "@/features/wallet/wallet-screen";
+import { getWalletHoldings } from "@/features/wallet/wallet-holdings-data";
 import {
   GuardianNoticePanel,
   guardianNoticeFor,
@@ -56,10 +57,11 @@ export default async function WalletPage(props: PageProps<"/wallet">) {
     );
   }
   const available = balanceResult.data.availablePoints;
-  const [nextReward, affordable, gifts] = await Promise.all([
+  const [nextReward, affordable, gifts, holdingsResult] = await Promise.all([
     nextRewardInReach(available),
     listAffordableRewards(available),
     listWalletGifts(),
+    getWalletHoldings(),
   ]);
 
   return (
@@ -71,6 +73,7 @@ export default async function WalletPage(props: PageProps<"/wallet">) {
       nextReward={nextReward}
       affordable={affordable}
       gifts={gifts}
+      holdings={holdingsResult.ok ? holdingsResult.data : null}
       view={view}
       region={region}
       nowMs={Date.now()}

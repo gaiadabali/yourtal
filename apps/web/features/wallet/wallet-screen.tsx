@@ -4,6 +4,7 @@ import type { Region } from "@yourtal/contracts/region";
 import type { WalletSummary } from "@yourtal/contracts/wallet/wallet";
 import type { WalletHistoryEntry } from "@yourtal/contracts/wallet/history";
 import type { WalletGift } from "@yourtal/contracts/wallet/wallet-gift";
+import type { WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
 import { StoreVoucherCard } from "@/features/store/store-voucher-card";
 import type { WalletVoucherDetail } from "./wallet-data";
 import { WalletEmptyState } from "./wallet-empty-state";
@@ -12,6 +13,7 @@ import { WalletHero } from "./wallet-hero";
 import { WalletHistory, type HistoryFilter } from "./wallet-history";
 import { WalletVouchers, type VoucherTab } from "./wallet-vouchers";
 import { WalletGiftInbox, WalletGiftsSection } from "./wallet-gifts";
+import { WalletHoldingsSection } from "./wallet-holdings";
 
 export interface WalletView {
   readonly tab: VoucherTab;
@@ -28,6 +30,8 @@ export interface WalletScreenProps {
   affordable: readonly PublicListing[];
   /** 13.20.c. Omitted in older tests: no gifts. */
   gifts?: readonly WalletGift[];
+  /** docs/16 X: every kind held. Omitted when the read failed. */
+  holdings?: WalletHoldings | null;
   view: WalletView;
   region: Region;
   nowMs: number;
@@ -64,6 +68,7 @@ export async function WalletScreen({
   nextReward,
   affordable,
   gifts = [],
+  holdings = null,
   view,
   region,
   nowMs,
@@ -72,39 +77,42 @@ export async function WalletScreen({
   const t = await getTranslations("wallet");
   const empty = isWalletEmpty(balance, vouchers) && gifts.length === 0;
   // Awaited as calls, not JSX, so a test can render this async tree.
-  const [top, inbox, giftSection, voucherSection, historySection] = await Promise.all([
-    empty ? WalletEmptyState() : WalletHero({ balance, nextReward, locale }),
-    WalletGiftInbox({ gifts, locale }),
-    WalletGiftsSection({ gifts, locale }),
-    empty
-      ? null
-      : WalletVouchers({
-          vouchers,
-          tab: view.tab,
-          tabHref: (tab) => walletHref({ ...view, tab }),
-          nowMs,
-          locale,
-          gifts,
-        }),
-    empty && history.length === 0
-      ? null
-      : WalletHistory({
-          entries: history,
-          filter: view.history,
-          filterHref: (filter) => walletHref({ ...view, history: filter, historyAfter: null }),
-          olderHref: historyNextCursor
-            ? walletHref({ ...view, historyAfter: historyNextCursor })
-            : null,
-          region,
-          locale,
-          nowMs,
-        }),
-  ]);
+  const [top, holdingsSection, inbox, giftSection, voucherSection, historySection] =
+    await Promise.all([
+      empty ? WalletEmptyState() : WalletHero({ balance, nextReward, locale }),
+      holdings ? WalletHoldingsSection({ holdings, locale, nowMs }) : null,
+      WalletGiftInbox({ gifts, locale }),
+      WalletGiftsSection({ gifts, locale }),
+      empty
+        ? null
+        : WalletVouchers({
+            vouchers,
+            tab: view.tab,
+            tabHref: (tab) => walletHref({ ...view, tab }),
+            nowMs,
+            locale,
+            gifts,
+          }),
+      empty && history.length === 0
+        ? null
+        : WalletHistory({
+            entries: history,
+            filter: view.history,
+            filterHref: (filter) => walletHref({ ...view, history: filter, historyAfter: null }),
+            olderHref: historyNextCursor
+              ? walletHref({ ...view, historyAfter: historyNextCursor })
+              : null,
+            region,
+            locale,
+            nowMs,
+          }),
+    ]);
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-gutter-sm py-6 md:px-gutter-md">
       <h1 className="font-display text-headline font-bold text-fg">{t("screen.title")}</h1>
       {top}
+      {holdingsSection}
       {inbox}
       {voucherSection}
       {giftSection}

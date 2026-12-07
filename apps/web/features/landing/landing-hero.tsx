@@ -18,7 +18,7 @@ export interface LandingHeroProps {
 export function LandingHero({ featured }: LandingHeroProps) {
   return (
     <section className="relative flex min-h-[70vh] flex-col justify-end overflow-hidden bg-fg text-canvas">
-      {featured ? (
+      {featured && (featured.format ?? "video") === "video" ? (
         <video
           className="absolute inset-0 h-full w-full object-cover opacity-70"
           src={featured.teaserUrl}

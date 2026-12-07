@@ -1,4 +1,5 @@
 import type { FeedItem } from "@yourtal/contracts/feed";
+import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
 
 export type FeedLocale = "en-AU" | "id-ID";
@@ -29,7 +30,7 @@ export interface FeedTermsInput {
 /**
  * The honest terms line shown before any action (11.4.a), e.g.
  * "18 min · 3 questions · up to 112 pts · ~120 MB · finish to earn".
- * Quick campaigns ask no questions (F15), so they carry no bonus either.
+ * Terms with no questions (older Shorts) carry no bonus either.
  */
 export function feedTermsLine(
   t: FeedTermsTranslator,
@@ -37,7 +38,7 @@ export function feedTermsLine(
   item: FeedTermsInput,
 ): string {
   const parts = [formatFeedDuration(t, item.durationSeconds)];
-  if (item.kind === "quick" || item.questionCount === 0) {
+  if (item.questionCount === 0) {
     parts.push(formatFeedPoints(locale, item.rewardPoints));
   } else {
     parts.push(t("terms.questions", { count: item.questionCount }));
@@ -48,7 +49,22 @@ export function feedTermsLine(
   return parts.join(" · ");
 }
 
-/** Quick campaigns earn inside the feed (F15); everything else opens the full player. */
-export function earnsInFeed(item: Pick<FeedItem, "kind" | "durationSeconds">): boolean {
-  return item.kind === "quick" && item.durationSeconds < 60;
+/**
+ * Only a video Short on legacy terms (no questions) earns inside the feed. Every other item,
+ * Shorts with an end quiz included, opens the full player, which asks the questions after the content.
+ */
+export function earnsInFeed(
+  item: Pick<FeedItem, "kind" | "durationSeconds" | "questionCount" | "format">,
+): boolean {
+  return (
+    item.kind === "quick" &&
+    item.durationSeconds < 60 &&
+    item.questionCount === 0 &&
+    adFormatOf(item) === "video"
+  );
+}
+
+/** The Shorts feed is video Shorts only; image and audio ads are long-form and never appear in it. */
+export function isShort(item: Pick<FeedItem, "kind" | "format">): boolean {
+  return item.kind === "quick" && adFormatOf(item) === "video";
 }

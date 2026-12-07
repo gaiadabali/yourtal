@@ -7,6 +7,16 @@ import {
   identityCheckSchema,
   identityCheckStepSchema,
 } from "@yourtal/contracts/identity/earning-check";
+import {
+  quizRetryResultSchema,
+  quizRetryStartedSchema,
+  quizRetryStatusSchema,
+  type QuizRetryResult,
+  type QuizRetryStarted,
+  type QuizRetryStatus,
+  type QuizRetrySubmit,
+} from "@yourtal/contracts/watch/quiz-retry";
+import { AD_FORMATS, REPORT_FORMATS } from "@yourtal/contracts/campaign/ad-format";
 import { apiFetch } from "@/lib/api/api-fetch";
 import type { ApiResult } from "@/lib/api/api-fetch";
 
@@ -34,6 +44,11 @@ const startSchema = z.object({
   manifestUrl: z.string().min(1),
   /** F126: present when the session will not earn until the viewer passes the identity check. */
   identityCheck: identityCheckSchema.optional(),
+  /** How many questions this session owes, and when they come; optional so an older API still parses. */
+  questionsExpected: z.number().int().min(0).optional(),
+  questionPlacement: z.enum(["in_content", "end_quiz"]).optional(),
+  /** What the ad is; for an image or audio, `manifestUrl` is the file itself, not an HLS manifest. Optional so an older API parses. */
+  format: z.enum(AD_FORMATS).optional(),
 });
 export type StartedWatch = z.infer<typeof startSchema>;
 
@@ -74,6 +89,7 @@ const sessionDetailSchema = z.object({
   /** 5.13.ag4: the server's own question count; optional so an older API still parses. */
   questionsExpected: z.number().int().min(0).optional(),
   questionsAnswered: z.number().int().min(0).optional(),
+  questionPlacement: z.enum(["in_content", "end_quiz"]).optional(),
 });
 export type WatchSessionDetail = z.infer<typeof sessionDetailSchema>;
 
@@ -97,6 +113,14 @@ const completeSchema = z.object({
   reason: z.string().nullable().optional(),
   /** 5.9.f: with `identity_check_required`, the steps still missing. */
   missing: z.array(identityCheckStepSchema).min(1).optional(),
+  /** Per-question campaigns: how the first attempt went. */
+  firstAttempt: z
+    .object({ asked: z.number().int().min(0), correct: z.number().int().min(0) })
+    .optional(),
+  /** Per-question campaigns: whether and when the questions can be tried again. */
+  retry: quizRetryStatusSchema.nullable().optional(),
+  /** The reported format; a Short is `short`. Optional so an older API parses. */
+  format: z.enum(REPORT_FORMATS).optional(),
 });
 export type CompletedWatch = z.infer<typeof completeSchema>;
 
@@ -199,5 +223,34 @@ export async function answerCheckpointAction(
         ...(answeredBool === undefined ? {} : { answeredBool }),
       },
     },
+  );
+}
+
+/** Where a viewer stands on trying the questions again. */
+export async function getQuizRetryStatusAction(
+  sessionId: string,
+): Promise<ApiResult<QuizRetryStatus>> {
+  return apiFetch(`/api/watch/sessions/${sessionId}/retries`, quizRetryStatusSchema);
+}
+
+/** Opens a retry attempt (the open one, if there already is one). */
+export async function startQuizRetryAction(
+  sessionId: string,
+): Promise<ApiResult<QuizRetryStarted>> {
+  return apiFetch(`/api/watch/sessions/${sessionId}/retries`, quizRetryStartedSchema, {
+    method: "POST",
+  });
+}
+
+/** Submits a whole retry once. The answer is the score only; a retry never says which answers were right. */
+export async function submitQuizRetryAction(
+  sessionId: string,
+  attemptId: string,
+  body: QuizRetrySubmit,
+): Promise<ApiResult<QuizRetryResult>> {
+  return apiFetch(
+    `/api/watch/sessions/${sessionId}/retries/${attemptId}/submit`,
+    quizRetryResultSchema,
+    { method: "POST", headers: { "idempotency-key": randomUUID() }, body },
   );
 }

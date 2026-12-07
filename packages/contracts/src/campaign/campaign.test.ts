@@ -134,7 +134,11 @@ describe("campaignSchema", () => {
       name: "teaserStartSeconds at or after durationSeconds",
       overrides: { teaserStartSeconds: 600 },
     },
-    { name: "question count over the F10 ceiling of 5", overrides: { questionCount: 6 } },
+    { name: "question count over the ceiling of 10", overrides: { questionCount: 11 } },
+    {
+      name: "per_question scoring with fewer than 3 questions",
+      overrides: { scoringRule: "per_question", questionCount: 2 },
+    },
   ];
 
   it.each(rejectionTable)("rejects $name", ({ overrides }) => {

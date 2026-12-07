@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiPartnersLinksPost200Response{}
 
 // ApiPartnersLinksPost200Response struct for ApiPartnersLinksPost200Response
 type ApiPartnersLinksPost200Response struct {
-	LinkId NullableString `json:"linkId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	LinkId string `json:"linkId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Region NullableString `json:"region"`
 	CreatedAt time.Time `json:"createdAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	AdditionalProperties map[string]interface{}
@@ -33,7 +33,7 @@ type _ApiPartnersLinksPost200Response ApiPartnersLinksPost200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiPartnersLinksPost200Response(linkId NullableString, region NullableString, createdAt time.Time) *ApiPartnersLinksPost200Response {
+func NewApiPartnersLinksPost200Response(linkId string, region NullableString, createdAt time.Time) *ApiPartnersLinksPost200Response {
 	this := ApiPartnersLinksPost200Response{}
 	this.LinkId = linkId
 	this.Region = region
@@ -50,29 +50,27 @@ func NewApiPartnersLinksPost200ResponseWithDefaults() *ApiPartnersLinksPost200Re
 }
 
 // GetLinkId returns the LinkId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiPartnersLinksPost200Response) GetLinkId() string {
-	if o == nil || o.LinkId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.LinkId.Get()
+	return o.LinkId
 }
 
 // GetLinkIdOk returns a tuple with the LinkId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiPartnersLinksPost200Response) GetLinkIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.LinkId.Get(), o.LinkId.IsSet()
+	return &o.LinkId, true
 }
 
 // SetLinkId sets field value
 func (o *ApiPartnersLinksPost200Response) SetLinkId(v string) {
-	o.LinkId.Set(&v)
+	o.LinkId = v
 }
 
 // GetRegion returns the Region field value
@@ -135,7 +133,7 @@ func (o ApiPartnersLinksPost200Response) MarshalJSON() ([]byte, error) {
 
 func (o ApiPartnersLinksPost200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["linkId"] = o.LinkId.Get()
+	toSerialize["linkId"] = o.LinkId
 	toSerialize["region"] = o.Region.Get()
 	toSerialize["createdAt"] = o.CreatedAt
 

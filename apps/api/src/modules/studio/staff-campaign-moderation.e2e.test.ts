@@ -92,6 +92,7 @@ async function createSubmittedCampaign(
     headers: { cookie, "idempotency-key": `test-${randomUUID()}` },
     payload: {
       kind: "long_form",
+      format: "video",
       title: "9.2.a Check campaign",
       synopsis: "Exercises the staff campaign moderation queue end to end.",
       durationSeconds: 20 * 60,
@@ -147,6 +148,8 @@ async function createSubmittedCampaign(
     headers: { cookie },
     payload: {
       allocationId,
+      // docs/16 W: the author picks how many questions are asked; 4 asked needs the bank of 12 (3x).
+      questionCount: 4,
       rewardPointsPerCompletion: 50,
       accuracyBonusPoints: 10,
       maxPointsForCampaign: 60,

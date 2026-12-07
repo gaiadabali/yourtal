@@ -1,24 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
 import type { PresentedQuestion } from "@yourtal/contracts/question/presented-question";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 /** Past the server's 700 ms minimum read time, so a skip is not flagged as implausible timing. */
 const SKIP_AFTER_MS = 800;
 
-/** The video box. Only ~220px tall on a phone, which is why a question sits under it there. */
-export const PLAYER_BOX_CLASS = "relative aspect-video w-full overflow-hidden rounded-lg bg-fg";
-
-/**
- * The video box and its question as one unit: the question covers the box from
- * `sm` up and sits under it below that (see `CheckpointOverlay`). Shared with
- * the rendered-layout lab page so the browser test measures the real classes.
- */
-export function CheckpointStage({ children }: { children: ReactNode }) {
-  return <div className="relative flex flex-col gap-2">{children}</div>;
-}
+export { CheckpointStage, PLAYER_BOX_CLASS } from "./checkpoint-stage";
 
 export interface CheckpointOverlayProps {
   question: PresentedQuestion;
@@ -134,7 +123,7 @@ export function CheckpointOverlay({
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkpoint-prompt"
-      className="z-20 flex flex-col gap-3 rounded-lg bg-fg p-4 text-canvas focus-visible:outline-none sm:absolute sm:inset-0 sm:bg-fg/90 sm:p-6"
+      className="z-20 flex flex-col gap-3 rounded-lg bg-fg p-4 text-canvas focus-visible:outline-none sm:absolute sm:inset-0 sm:overflow-y-auto sm:bg-fg/90 sm:p-6"
     >
       <div className="flex shrink-0 items-center justify-between gap-3 text-sm font-sans">
         <span>{t("checkpoint.progress", { current: questionNumber, total: totalQuestions })}</span>

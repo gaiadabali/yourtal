@@ -1,9 +1,15 @@
 import { requiredBankSize } from "@yourtal/contracts/question/bank";
+import { accessibilityTextProblem } from "@yourtal/contracts/campaign/ad-format";
+import {
+  MIN_QUESTIONS,
+  requiredBankSizeForCount,
+} from "@yourtal/contracts/question/question-count";
 import type { CampaignDraft } from "../persistence/campaign-draft.repository";
 import type { BankQuestionRecord } from "../persistence/question-bank.repository";
 
 /** What a draft still lacks before a moderator can review it. */
-export type SubmitGap = "title" | "synopsis" | "video" | "reward" | "budget" | "questions";
+export type SubmitGap =
+  "title" | "synopsis" | "video" | "alt_text" | "transcript" | "reward" | "budget" | "questions";
 
 export interface CampaignReadiness {
   readonly gaps: readonly SubmitGap[];
@@ -31,11 +37,31 @@ export function campaignReadiness(
   const gaps: SubmitGap[] = [];
   if (draft.title.trim().length === 0) gaps.push("title");
   if (draft.synopsis.trim().length === 0) gaps.push("synopsis");
-  if (draft.hlsUrl === null || draft.posterUrl === null || draft.teaserUrl === null) {
-    gaps.push("video");
+  // docs/16 Y: "video" names the creative itself, whatever its format: a stream, an image or an audio file.
+  const creativeMissing =
+    draft.adFormat === "video"
+      ? draft.hlsUrl === null || draft.posterUrl === null || draft.teaserUrl === null
+      : draft.mediaUrl === null || draft.posterUrl === null;
+  if (creativeMissing) gaps.push("video");
+  // The accessible text is part of the creative: alt text for an image, a transcript for audio.
+  if (draft.adFormat === "image" && accessibilityTextProblem("image", draft.altText) !== null) {
+    gaps.push("alt_text");
+  }
+  if (draft.adFormat === "audio" && accessibilityTextProblem("audio", draft.transcript) !== null) {
+    gaps.push("transcript");
   }
   const config = draft.rewardConfig;
-  if (config === null || draft.rewardPoints === null || config.rewardPointsPerCompletion <= 0) {
+  // A grandfathered mirror (old rule, or fewer than 3 questions) must re-save its reward.
+  const perQuestion =
+    draft.scoringRule === "per_question" &&
+    draft.questionCount !== null &&
+    draft.questionCount >= MIN_QUESTIONS;
+  if (
+    config === null ||
+    draft.rewardPoints === null ||
+    config.rewardPointsPerCompletion <= 0 ||
+    !perQuestion
+  ) {
     gaps.push("reward");
   } else if (
     config.maxPointsForCampaign <
@@ -43,16 +69,20 @@ export function campaignReadiness(
   ) {
     gaps.push("budget");
   }
-  const questionsNeeded = requiredBankSize(draft.durationSeconds);
+  const questionsNeeded = perQuestion
+    ? requiredBankSizeForCount(draft.questionCount)
+    : requiredBankSize(draft.durationSeconds);
   const questionsHave = usableQuestionCount(bank);
   if (questionsHave < questionsNeeded) gaps.push("questions");
   return { gaps, questionsNeeded, questionsHave };
 }
 
 const GAP_TEXT: Record<Exclude<SubmitGap, "questions">, string> = {
+  alt_text: "alt text describing the image",
+  transcript: "a transcript of the audio",
   title: "a title",
   synopsis: "a synopsis",
-  video: "a video that has finished processing",
+  video: "a video, image or audio file that has finished processing",
   reward: "a saved reward",
   budget: "a total budget that covers at least one viewer's reward",
 };

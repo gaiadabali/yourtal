@@ -12,11 +12,25 @@ import type {
   MediaAsset,
 } from "@yourtal/contracts/studio/media";
 import { apiFetch } from "@/lib/api/api-fetch";
+import type { ApiError } from "@/lib/api/api-fetch";
+
+/** A refusal with the API's own `code` kept, when it has one. */
+function failure(error: ApiError): { ok: false; message: string; code?: string } {
+  return error.kind === "http"
+    ? { ok: false, message: error.message, code: error.code }
+    : { ok: false, message: error.message };
+}
 
 /** `reason` is set when this file itself refused the request, so the client can word it in the viewer's language. */
 export type MediaActionResult<T> =
   | { ok: true; data: T }
-  | { ok: false; message: string; reason?: "unsupported_format" | "invalid_request" };
+  | {
+      ok: false;
+      message: string;
+      reason?: "unsupported_format" | "invalid_request";
+      /** The API's own error code (e.g. `file_too_large`, `format_mismatch`), so the client can word it itself. */
+      code?: string;
+    };
 
 /**
  * Looser than `InitiateMediaUploadRequest` on purpose: `file.type` (the
@@ -61,7 +75,7 @@ export async function initiateMediaUploadAction(
     initiateMediaUploadResponseSchema,
     { method: "POST", body: parsed.data },
   );
-  if (!result.ok) return { ok: false, message: result.error.message };
+  if (!result.ok) return failure(result.error);
   return { ok: true, data: result.data };
 }
 

@@ -30,6 +30,10 @@
     "finishToEarn": "tonton sampai selesai",
     "noQuestions": "tanpa pertanyaan"
   },
+  "format": {
+    "image": "Gambar",
+    "audio": "Audio"
+  },
   "item": {
     "label": "{merchantName}: {title}",
     "play": "Putar {title}",

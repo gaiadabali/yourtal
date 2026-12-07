@@ -22,7 +22,7 @@ var _ MappedNullable = &ApiPartnersActionsPost200Response{}
 type ApiPartnersActionsPost200Response struct {
 	Granted bool `json:"granted"`
 	Points int64 `json:"points"`
-	LinkId NullableString `json:"linkId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	LinkId string `json:"linkId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Duplicate bool `json:"duplicate"`
 	AdditionalProperties map[string]interface{}
 }
@@ -33,7 +33,7 @@ type _ApiPartnersActionsPost200Response ApiPartnersActionsPost200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiPartnersActionsPost200Response(granted bool, points int64, linkId NullableString, duplicate bool) *ApiPartnersActionsPost200Response {
+func NewApiPartnersActionsPost200Response(granted bool, points int64, linkId string, duplicate bool) *ApiPartnersActionsPost200Response {
 	this := ApiPartnersActionsPost200Response{}
 	this.Granted = granted
 	this.Points = points
@@ -99,29 +99,27 @@ func (o *ApiPartnersActionsPost200Response) SetPoints(v int64) {
 }
 
 // GetLinkId returns the LinkId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiPartnersActionsPost200Response) GetLinkId() string {
-	if o == nil || o.LinkId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.LinkId.Get()
+	return o.LinkId
 }
 
 // GetLinkIdOk returns a tuple with the LinkId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiPartnersActionsPost200Response) GetLinkIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.LinkId.Get(), o.LinkId.IsSet()
+	return &o.LinkId, true
 }
 
 // SetLinkId sets field value
 func (o *ApiPartnersActionsPost200Response) SetLinkId(v string) {
-	o.LinkId.Set(&v)
+	o.LinkId = v
 }
 
 // GetDuplicate returns the Duplicate field value
@@ -160,7 +158,7 @@ func (o ApiPartnersActionsPost200Response) ToMap() (map[string]interface{}, erro
 	toSerialize := map[string]interface{}{}
 	toSerialize["granted"] = o.Granted
 	toSerialize["points"] = o.Points
-	toSerialize["linkId"] = o.LinkId.Get()
+	toSerialize["linkId"] = o.LinkId
 	toSerialize["duplicate"] = o.Duplicate
 
 	for key, value := range o.AdditionalProperties {

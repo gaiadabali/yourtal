@@ -18,8 +18,19 @@ vi.mock("@/features/me/me-data", () => ({
 }));
 vi.mock("@/features/wallet/wallet-data", () => ({ earnedToday: mocks.earnedToday }));
 
-function item(campaignId: string, kind: "quick" | "long_form" = "quick") {
-  return { campaignId, kind, title: campaignId, openViewing: true, rewardPoints: toPoints(5) };
+function item(
+  campaignId: string,
+  kind: "quick" | "long_form" = "quick",
+  format?: "video" | "image" | "audio",
+) {
+  return {
+    campaignId,
+    kind,
+    ...(format === undefined ? {} : { format }),
+    title: campaignId,
+    openViewing: true,
+    rewardPoints: toPoints(5),
+  };
 }
 
 const feed = (items: unknown[]) => ({ ok: true, data: { items } });
@@ -50,6 +61,16 @@ describe("getShortsFeed: signed out (5.6.c)", () => {
       data: { signedOut: true, savedIds: [], earnedToday: 0, ageBand: "adult" },
     });
     if (result.ok) expect(result.data.items.map((i) => i.campaignId)).toEqual(["a", "c"]);
+  });
+
+  it("keeps video Shorts only: image and audio ads never reach the Shorts feed", async () => {
+    mocks.readSessionToken.mockResolvedValue(null);
+    mocks.apiFetch.mockResolvedValue(
+      feed([item("a", "quick", "video"), item("b", "quick", "image"), item("c", "quick", "audio")]),
+    );
+    const result = await getShortsFeed("AU");
+    if (result.ok) expect(result.data.items.map((i) => i.campaignId)).toEqual(["a"]);
+    else throw new Error("expected ok");
   });
 
   it("is ok with no items when Open Viewing has no Shorts in the region (the empty state, not the error)", async () => {

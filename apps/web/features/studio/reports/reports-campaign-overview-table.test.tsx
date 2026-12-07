@@ -68,6 +68,11 @@ describe("ReportsCampaignOverviewTable", () => {
         completionRate: 860 / 1_240,
         averageWatchTimeSeconds: 96,
         questionAccuracy: 0.78,
+        firstAttemptAccuracy: 0.78,
+        bestAttemptAccuracy: 0.91,
+        attemptsPerPerson: 1.4,
+        retriedShare: 0.4,
+        questionFunnel: [],
         pointsSpent: toPoints(42_000),
         merchantVouchersRedeemed: 37,
         openViews: null,
@@ -89,7 +94,8 @@ describe("ReportsCampaignOverviewTable", () => {
     const quiet = screen.getByRole("row", { name: /Quiet one/ });
     expect(within(quiet).getAllByText("Under 10 viewers so far")).toHaveLength(3);
     const missing = screen.getByRole("row", { name: /No report/ });
-    expect(within(missing).getAllByText("—")).toHaveLength(3);
+    // Format, views, completions and points spent: no report, so no figure in any of them.
+    expect(within(missing).getAllByText("—")).toHaveLength(4);
     expect(screen.getByText("Measured")).toBeInTheDocument();
   });
 });

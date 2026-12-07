@@ -1,5 +1,5 @@
 import type { BusinessRole } from "@yourtal/contracts/business";
-import type { CampaignReportResult } from "@yourtal/contracts/report";
+import type { BrandReport, CampaignReportResult } from "@yourtal/contracts/report";
 import { Card, CardContent, CardHeader, CardTitle } from "@yourtal/ui/card";
 import { getStudioTranslator, type SupportedLocale } from "../studio-i18n";
 import type { ReportsBundle } from "./reports-data";
@@ -9,10 +9,12 @@ import {
   summarizeRedemptionLedger,
   summarizeVoucherStatusReport,
 } from "./reports-metrics";
+import { ReportsByFormatPanel } from "./reports-by-format-panel";
 import { ReportsCampaignFilter } from "./reports-campaign-filter";
 import { ReportsCampaignMetricsPanel } from "./reports-campaign-metrics-panel";
 import { ReportsCampaignOverviewTable } from "./reports-campaign-overview-table";
 import { ReportsProvenanceLegend } from "./reports-provenance-legend";
+import { ReportsQuizPanel } from "./reports-quiz-panel";
 import { ReportsQuestionBankPanel } from "./reports-question-bank-panel";
 import { ReportsRedemptionLedgerPanel } from "./reports-redemption-ledger-panel";
 import { ReportsUnavailablePanel } from "./reports-unavailable-panel";
@@ -30,6 +32,8 @@ export interface ReportsScreenProps {
   campaignReport?: CampaignReportResult | null | undefined;
   /** Every listed campaign's own report by id (7.6.a), for the overview table's views, completions and spend. */
   campaignReports?: Readonly<Record<string, CampaignReportResult | null>> | undefined;
+  /** The business-wide roll-up (7.6); its split by format shows as a "By format" table, and is left out when absent. */
+  brandReport?: BrandReport | null | undefined;
   /**
    * Whether this person's role may see the business's campaigns (Owner, Admin, Marketer,
    * Analyst). False reads as "not yours to see", never as "this business has none".
@@ -68,6 +72,7 @@ export function ReportsScreen({
   businessQuery,
   campaignReport,
   campaignReports,
+  brandReport,
   campaignsVisible = true,
   businessName = "",
   roleLabel = "",
@@ -147,6 +152,14 @@ export function ReportsScreen({
 
       {isAdvertiser && campaignsVisible ? (
         <ReportsCampaignMetricsPanel report={campaignReport} locale={locale} />
+      ) : null}
+
+      {isAdvertiser && campaignsVisible && campaignReport?.suppressed === false ? (
+        <ReportsQuizPanel report={campaignReport} locale={locale} />
+      ) : null}
+
+      {isAdvertiser && campaignsVisible ? (
+        <ReportsByFormatPanel report={brandReport} locale={locale} />
       ) : null}
 
       {isAdvertiser && campaignsVisible ? (

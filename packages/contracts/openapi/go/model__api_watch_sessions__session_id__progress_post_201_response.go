@@ -22,7 +22,7 @@ var _ MappedNullable = &ApiWatchSessionsSessionIdProgressPost201Response{}
 type ApiWatchSessionsSessionIdProgressPost201Response struct {
 	Accepted interface{} `json:"accepted"`
 	CoveredSeconds NullableInt32 `json:"coveredSeconds"`
-	Fraction float32 `json:"fraction"`
+	Fraction NullableFloat32 `json:"fraction"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -32,7 +32,7 @@ type _ApiWatchSessionsSessionIdProgressPost201Response ApiWatchSessionsSessionId
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiWatchSessionsSessionIdProgressPost201Response(accepted interface{}, coveredSeconds NullableInt32, fraction float32) *ApiWatchSessionsSessionIdProgressPost201Response {
+func NewApiWatchSessionsSessionIdProgressPost201Response(accepted interface{}, coveredSeconds NullableInt32, fraction NullableFloat32) *ApiWatchSessionsSessionIdProgressPost201Response {
 	this := ApiWatchSessionsSessionIdProgressPost201Response{}
 	this.Accepted = accepted
 	this.CoveredSeconds = coveredSeconds
@@ -101,27 +101,29 @@ func (o *ApiWatchSessionsSessionIdProgressPost201Response) SetCoveredSeconds(v i
 }
 
 // GetFraction returns the Fraction field value
+// If the value is explicit nil, the zero value for float32 will be returned
 func (o *ApiWatchSessionsSessionIdProgressPost201Response) GetFraction() float32 {
-	if o == nil {
+	if o == nil || o.Fraction.Get() == nil {
 		var ret float32
 		return ret
 	}
 
-	return o.Fraction
+	return *o.Fraction.Get()
 }
 
 // GetFractionOk returns a tuple with the Fraction field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiWatchSessionsSessionIdProgressPost201Response) GetFractionOk() (*float32, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Fraction, true
+	return o.Fraction.Get(), o.Fraction.IsSet()
 }
 
 // SetFraction sets field value
 func (o *ApiWatchSessionsSessionIdProgressPost201Response) SetFraction(v float32) {
-	o.Fraction = v
+	o.Fraction.Set(&v)
 }
 
 func (o ApiWatchSessionsSessionIdProgressPost201Response) MarshalJSON() ([]byte, error) {
@@ -138,7 +140,7 @@ func (o ApiWatchSessionsSessionIdProgressPost201Response) ToMap() (map[string]in
 		toSerialize["accepted"] = o.Accepted
 	}
 	toSerialize["coveredSeconds"] = o.CoveredSeconds.Get()
-	toSerialize["fraction"] = o.Fraction
+	toSerialize["fraction"] = o.Fraction.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value

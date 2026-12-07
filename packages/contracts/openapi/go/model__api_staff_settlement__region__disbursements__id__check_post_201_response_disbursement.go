@@ -21,10 +21,10 @@ var _ MappedNullable = &ApiStaffSettlementRegionDisbursementsIdCheckPost201Respo
 
 // ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement struct for ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement
 type ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	StatementId string `json:"statementId"`
-	ProposalId NullableString `json:"proposalId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	ProposalId string `json:"proposalId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Region NullableString `json:"region"`
 	Currency string `json:"currency"`
 	AmountMinor int64 `json:"amountMinor"`
@@ -48,7 +48,7 @@ type _ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement Ap
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement(id NullableString, statementId string, proposalId NullableString, businessId NullableString, region NullableString, currency string, amountMinor int64, status string, failureCode NullableString, attempt int64, bankLast4 NullableString, createdAt time.Time, transferredAt NullableTime, paidAt NullableTime, failedAt NullableTime, checkedAt NullableTime, needsStaff bool, retryProposal NullableApiStaffEconomyRegionRateProposalsPost201Response) *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement {
+func NewApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement(id string, statementId string, proposalId string, businessId string, region NullableString, currency string, amountMinor int64, status string, failureCode NullableString, attempt int64, bankLast4 NullableString, createdAt time.Time, transferredAt NullableTime, paidAt NullableTime, failedAt NullableTime, checkedAt NullableTime, needsStaff bool, retryProposal NullableApiStaffEconomyRegionRateProposalsPost201Response) *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement {
 	this := ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement{}
 	this.Id = id
 	this.StatementId = statementId
@@ -80,29 +80,27 @@ func NewApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursementW
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetStatementId returns the StatementId field value
@@ -130,55 +128,51 @@ func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement
 }
 
 // GetProposalId returns the ProposalId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) GetProposalId() string {
-	if o == nil || o.ProposalId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.ProposalId.Get()
+	return o.ProposalId
 }
 
 // GetProposalIdOk returns a tuple with the ProposalId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) GetProposalIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.ProposalId.Get(), o.ProposalId.IsSet()
+	return &o.ProposalId, true
 }
 
 // SetProposalId sets field value
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) SetProposalId(v string) {
-	o.ProposalId.Set(&v)
+	o.ProposalId = v
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetRegion returns the Region field value
@@ -543,10 +537,10 @@ func (o ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement)
 
 func (o ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
+	toSerialize["id"] = o.Id
 	toSerialize["statementId"] = o.StatementId
-	toSerialize["proposalId"] = o.ProposalId.Get()
-	toSerialize["businessId"] = o.BusinessId.Get()
+	toSerialize["proposalId"] = o.ProposalId
+	toSerialize["businessId"] = o.BusinessId
 	toSerialize["region"] = o.Region.Get()
 	toSerialize["currency"] = o.Currency
 	toSerialize["amountMinor"] = o.AmountMinor

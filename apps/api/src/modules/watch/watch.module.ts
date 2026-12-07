@@ -22,6 +22,18 @@ import { RealDeliveryCoverageReader } from "../../shared/delivery-log/delivery-c
 import { CHECKPOINT_SECRET } from "./checkpoint/checkpoint.service";
 import { REWARD_ATTESTATION_SECRET } from "./reward-attestation-secret";
 import { MANIFEST_SIGNING_SECRET } from "./media/manifest-signing-secret";
+import {
+  DrizzleQuestionBankRepository,
+  QUESTION_BANK_REPOSITORY,
+} from "./question/question-bank.repository";
+import {
+  DrizzleQuizAttemptRepository,
+  QUIZ_ATTEMPT_REPOSITORY,
+} from "./retry/quiz-attempt.repository";
+import { QuizRetryController } from "./retry/quiz-retry.controller";
+import { QuizRetryService } from "./retry/quiz-retry.service";
+import { RetryReserve } from "./retry/retry-reserve";
+import { RetrySubmission } from "./retry/retry-submission";
 // 11.2.b: Open Viewing's anonymous session — its own controller/repository,
 // deliberately never touching WATCH_SESSION_REPOSITORY or the ledger. See
 // open-view-session.controller.ts's own header.
@@ -61,8 +73,22 @@ import {
     // F126: the identity check before a session may earn.
     EarningCheckModule,
   ],
-  controllers: [WatchController, OpenViewSessionController],
+  controllers: [WatchController, OpenViewSessionController, QuizRetryController],
   providers: [
+    // Best-score retries (owner decision 2026-12-04).
+    {
+      provide: QUIZ_ATTEMPT_REPOSITORY,
+      useFactory: (db: AppDb) => new DrizzleQuizAttemptRepository(db),
+      inject: [CAMPAIGN_DB],
+    },
+    {
+      provide: QUESTION_BANK_REPOSITORY,
+      useFactory: (db: AppDb) => new DrizzleQuestionBankRepository(db),
+      inject: [CAMPAIGN_DB],
+    },
+    RetryReserve,
+    QuizRetryService,
+    RetrySubmission,
     {
       provide: WATCH_SESSION_REPOSITORY,
       useFactory: (db: AppDb) => new DrizzleWatchSessionRepository(db),

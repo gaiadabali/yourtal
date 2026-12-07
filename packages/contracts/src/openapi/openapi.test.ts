@@ -68,6 +68,10 @@ const LEDGER_AND_VOUCHER_INTERNAL_REASON =
   "ledger-internal/voucher-internal (1.2.a-c): an internal service-to-service operation type, not a public/business-facing HTTP contract -- see this file's comment above NOT_PUBLISHED.";
 
 const NOT_PUBLISHED: Readonly<Record<string, string>> = {
+  reportFormatSchema:
+    "docs/16 Y: a leaf enum (video, short, image, audio) of the campaign and brand reports, which are documented inline.",
+  brandFormatRowSchema:
+    "docs/16 Y: one item of the brand report's byFormat list, documented inline with the brand report.",
   createListingImageUploadUrlRequestSchema:
     "13.3.v: POST /api/{tenantId}/store/listing-images/upload-url's body; StoreModule routes wait for their contract (see route-drift.test.ts's ledger).",
   // --- spambank inbound pipeline (BUILD.md T6) ---
@@ -113,6 +117,8 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   voucherEscrowReleaseRequestSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   posterVariantsSchema:
     "14.6.b: the list of PosterVariant on Campaign and FeedItem, inlined there.",
+  aspectRatioSchema:
+    "Video shape (16:9, 9:16, 1:1): a leaf enum of Campaign and FeedItem, inlined there.",
   auctionStateSchema: "13.22: a leaf enum of Auction, inlined there.",
   auctionOutcomeSchema: "13.22: a leaf enum of Auction, inlined there.",
   auctionViewerSchema: "13.22: part of Auction, inlined there.",
@@ -121,6 +127,25 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   voucherStatusReportRowSchema:
     "13.10: GET .../studio/reports/vouchers, not yet in a route registry, same as the campaign report beside it.",
   voucherStatusReportSchema: "Same as voucherStatusReportRowSchema above.",
+  questionFunnelRowSchema: "A row of CampaignReport.questionFunnel, inlined there.",
+  topUpAttestationSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
+  grantTopUpRequestSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
+  topUpSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
+  questionCountSchema:
+    "The 3-10 rule on Campaign.questionCount for per_question terms, documented there as a cross-field rule.",
+  quizRetryPolicySchema:
+    "The `quiz_retry_policy` region setting's value (F12), read server-side only; never an HTTP shape.",
+  retryEligibilitySchema: "QuizRetryStatus.eligibility, inlined there.",
+  quizRetryAnswerSchema: "One item of QuizRetrySubmit.answers, inlined there.",
+  rewardKindSchema: "A leaf enum of RewardInstrument, inlined there.",
+  basketLineKindSchema: "A leaf enum of BasketLineInput, inlined there.",
+  holdingKindSchema: "A leaf enum of WalletHolding, inlined there.",
+  holdingStateSchema: "A leaf enum of WalletHolding, inlined there.",
+  basketCashViewSchema: "RewardBasket.cash, inlined there.",
+  basketLineViewSchema: "One item of RewardBasket.lines, inlined there.",
+  walletBusinessPointsSchema: "One item of WalletHoldings.businessPoints, inlined there.",
+  attemptMetricsSchema:
+    "The retry-aware fields CampaignReport and BrandReport both extend, inlined in each.",
   voucherGiftErrorCodeSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   voucherGiftErrorSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   voucherGiftStateSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
@@ -655,6 +680,16 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   transferProblemSchema:
     "oidc/transfer.ts's send-screen problem codes; joins InteractionDetails with the send screen (4.8 Y2).",
 
+  // --- avatar identity (route-registry.a-avatar.ts) ---
+  avatarNameSchema: "avatar/avatar.ts's name string, a field of avatarSchema.",
+  avatarContactSchema: "avatar/avatar.ts's nested contact state on avatarSchema.",
+  avatarSchema:
+    "avatar/avatar.ts's response for GET /api/avatar/me and POST /api/avatar/me/name, documented inline (route-registry.a-avatar.ts).",
+  avatarRegenerationLimitSchema:
+    "avatar/avatar.ts's 429 body for POST /api/avatar/me/name, documented inline (route-registry.a-avatar.ts).",
+  businessFacingMemberSchema:
+    "avatar/avatar.ts's member shape for business-facing responses; no route returns it yet, business-facing-identity.test.ts holds every business schema to it.",
+
   // --- spambank (spambank/BUILD.md section 5; routes arrive with T4/T5) ---
   spambankErrorSchema:
     "spambank/common.ts's { code, message } error body, shared by every Spambank route; published with the routes (T4/T5).",
@@ -901,11 +936,11 @@ describe("integer width", () => {
   it("leaves small bounded integers alone", () => {
     // Widening everything would be the lazy fix, and would make every small
     // count field an int64 for no reason. A campaign's questionCount maxes
-    // at 5 (F10, TASKS.md 1.1.f) and stays a plain integer.
+    // at 10 (owner decision 2026-12-04; F10's 5 before) and stays a plain integer.
     const properties = componentSchema("Campaign").properties;
     const questionCount = isRecord(properties) ? properties.questionCount : undefined;
 
-    expect(questionCount).toMatchObject({ type: "integer", maximum: 5 });
+    expect(questionCount).toMatchObject({ type: "integer", maximum: 10 });
     expect(isRecord(questionCount) ? questionCount.format : "missing").toBeUndefined();
   });
 });

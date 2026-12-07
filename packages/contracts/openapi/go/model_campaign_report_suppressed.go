@@ -22,6 +22,7 @@ var _ MappedNullable = &CampaignReportSuppressed{}
 // CampaignReportSuppressed Returned in place of CampaignReport when the underlying population is below the F12 cohort floor (10, teens 20).
 type CampaignReportSuppressed struct {
 	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Format *string `json:"format,omitempty"`
 	Suppressed bool `json:"suppressed"`
 	Floor int64 `json:"floor"`
 	OpenViews NullableInt64 `json:"openViews"`
@@ -72,6 +73,38 @@ func (o *CampaignReportSuppressed) GetCampaignIdOk() (*string, bool) {
 // SetCampaignId sets field value
 func (o *CampaignReportSuppressed) SetCampaignId(v string) {
 	o.CampaignId = v
+}
+
+// GetFormat returns the Format field value if set, zero value otherwise.
+func (o *CampaignReportSuppressed) GetFormat() string {
+	if o == nil || IsNil(o.Format) {
+		var ret string
+		return ret
+	}
+	return *o.Format
+}
+
+// GetFormatOk returns a tuple with the Format field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CampaignReportSuppressed) GetFormatOk() (*string, bool) {
+	if o == nil || IsNil(o.Format) {
+		return nil, false
+	}
+	return o.Format, true
+}
+
+// HasFormat returns a boolean if a field has been set.
+func (o *CampaignReportSuppressed) HasFormat() bool {
+	if o != nil && !IsNil(o.Format) {
+		return true
+	}
+
+	return false
+}
+
+// SetFormat gets a reference to the given string and assigns it to the Format field.
+func (o *CampaignReportSuppressed) SetFormat(v string) {
+	o.Format = &v
 }
 
 // GetSuppressed returns the Suppressed field value
@@ -159,6 +192,9 @@ func (o CampaignReportSuppressed) MarshalJSON() ([]byte, error) {
 func (o CampaignReportSuppressed) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["campaignId"] = o.CampaignId
+	if !IsNil(o.Format) {
+		toSerialize["format"] = o.Format
+	}
 	toSerialize["suppressed"] = o.Suppressed
 	toSerialize["floor"] = o.Floor
 	toSerialize["openViews"] = o.OpenViews.Get()

@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiOidcClientsTransfersPost201Response{}
 
 // ApiOidcClientsTransfersPost201Response struct for ApiOidcClientsTransfersPost201Response
 type ApiOidcClientsTransfersPost201Response struct {
-	TransferId NullableString `json:"transferId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	TransferId string `json:"transferId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	ExpiresAt time.Time `json:"expiresAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"`
 	AdditionalProperties map[string]interface{}
 }
@@ -32,7 +32,7 @@ type _ApiOidcClientsTransfersPost201Response ApiOidcClientsTransfersPost201Respo
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiOidcClientsTransfersPost201Response(transferId NullableString, expiresAt time.Time) *ApiOidcClientsTransfersPost201Response {
+func NewApiOidcClientsTransfersPost201Response(transferId string, expiresAt time.Time) *ApiOidcClientsTransfersPost201Response {
 	this := ApiOidcClientsTransfersPost201Response{}
 	this.TransferId = transferId
 	this.ExpiresAt = expiresAt
@@ -48,29 +48,27 @@ func NewApiOidcClientsTransfersPost201ResponseWithDefaults() *ApiOidcClientsTran
 }
 
 // GetTransferId returns the TransferId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiOidcClientsTransfersPost201Response) GetTransferId() string {
-	if o == nil || o.TransferId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.TransferId.Get()
+	return o.TransferId
 }
 
 // GetTransferIdOk returns a tuple with the TransferId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiOidcClientsTransfersPost201Response) GetTransferIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.TransferId.Get(), o.TransferId.IsSet()
+	return &o.TransferId, true
 }
 
 // SetTransferId sets field value
 func (o *ApiOidcClientsTransfersPost201Response) SetTransferId(v string) {
-	o.TransferId.Set(&v)
+	o.TransferId = v
 }
 
 // GetExpiresAt returns the ExpiresAt field value
@@ -107,7 +105,7 @@ func (o ApiOidcClientsTransfersPost201Response) MarshalJSON() ([]byte, error) {
 
 func (o ApiOidcClientsTransfersPost201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["transferId"] = o.TransferId.Get()
+	toSerialize["transferId"] = o.TransferId
 	toSerialize["expiresAt"] = o.ExpiresAt
 
 	for key, value := range o.AdditionalProperties {

@@ -293,6 +293,12 @@ FROM ledger.grant WHERE id = $1;
 SELECT id, user_id, action_type, points, campaign_id, region, created_at, unlock_at, idempotency_key
 FROM ledger.grant WHERE user_id = $1 AND action_type = $2 AND external_ref = $3;
 
+-- name: GetGrantByIdempotencyKey :one
+-- A top-up replayed under its key answers the first grant, whatever attempt it names.
+SELECT id, user_id, action_type, points, campaign_id, region, created_at, unlock_at
+FROM ledger.grant WHERE user_id = $1 AND idempotency_key = $2
+ORDER BY created_at LIMIT 1;
+
 -- name: ListUnlockedGrants :many
 -- 4.4.g: grants whose holdback has passed and that are not yet released,
 -- skipping users with a held escrow: their pending stays pending until then.
@@ -512,3 +518,33 @@ WHERE g.action_type = 'receipt_scanned'
 GROUP BY g.user_id
 ORDER BY SUM(g.points) DESC, COUNT(*) DESC, g.user_id
 LIMIT 10;
+
+-- name: InsertCampaignEarning :exec
+-- Owner decision 2026-12-04: the per-viewer running total a `per_question`
+-- campaign's first grant opens, in that grant's transaction.
+INSERT INTO ledger.campaign_earning
+  (user_id, campaign_id, region, terms_version, session_id, question_count, max_points, paid_points, best_correct)
+VALUES (sqlc.arg(user_id), sqlc.arg(campaign_id), sqlc.arg(region), sqlc.arg(terms_version),
+        sqlc.arg(session_id), sqlc.arg(question_count), sqlc.arg(max_points), sqlc.arg(paid_points),
+        sqlc.arg(best_correct));
+
+-- name: LockCampaignEarning :one
+-- A top-up's read of the running total, row-locked until its grant commits.
+SELECT user_id, campaign_id, region, terms_version, session_id, question_count,
+       max_points, paid_points, best_correct
+FROM ledger.campaign_earning
+WHERE user_id = sqlc.arg(user_id) AND campaign_id = sqlc.arg(campaign_id)
+FOR UPDATE;
+
+-- name: GetCampaignEarning :one
+SELECT user_id, campaign_id, region, terms_version, session_id, question_count,
+       max_points, paid_points, best_correct
+FROM ledger.campaign_earning
+WHERE user_id = sqlc.arg(user_id) AND campaign_id = sqlc.arg(campaign_id);
+
+-- name: RaiseCampaignEarning :execrows
+-- Only ever upward, and never past max_points (the table's CHECK).
+UPDATE ledger.campaign_earning
+SET paid_points = sqlc.arg(paid_points), best_correct = sqlc.arg(best_correct), updated_at = now()
+WHERE user_id = sqlc.arg(user_id) AND campaign_id = sqlc.arg(campaign_id)
+  AND best_correct < sqlc.arg(best_correct) AND paid_points <= sqlc.arg(paid_points);

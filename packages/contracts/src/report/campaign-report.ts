@@ -1,5 +1,12 @@
 import * as z from "zod";
 import { pointsSchema } from "../money/money";
+import { REPORT_FORMATS } from "../campaign/ad-format";
+
+/**
+ * docs/16 Y: the format dimension, on every report. A Short is reported apart
+ * from a long video. Optional on the wire so an older server still parses.
+ */
+export const reportFormatSchema = z.enum(REPORT_FORMATS);
 
 /**
  * 7.6.a: a business's own per-campaign report -- aggregates only, never a
@@ -21,6 +28,7 @@ import { pointsSchema } from "../money/money";
  */
 export const campaignReportSuppressedSchema = z.object({
   campaignId: z.uuid(),
+  format: reportFormatSchema.optional(),
   suppressed: z.literal(true),
   /** The floor this campaign's audience needed to clear (10, or 20 for `teen`). */
   floor: z.number().int().positive(),
@@ -29,8 +37,47 @@ export const campaignReportSuppressedSchema = z.object({
 });
 export type CampaignReportSuppressed = z.infer<typeof campaignReportSuppressedSchema>;
 
-export const campaignReportSchema = z.object({
+const ratioSchema = z.number().min(0).max(1).nullable();
+
+/**
+ * One question position in the first-attempt funnel. Every number is `null`
+ * when its population is under the cohort floor (10, teens 20). `reached`
+ * hides a whole row; `attempted`, `correct` and the time hide together when
+ * fewer than the floor answered. A lone hidden cell also hides the
+ * next-smallest, so a shown total cannot give it back.
+ */
+export const questionFunnelRowSchema = z.object({
+  /** 0-based question position. */
+  position: z.number().int().min(0),
+  /** People who were shown this question on their first attempt. */
+  reached: z.number().int().min(0).nullable(),
+  /** People who answered in time. */
+  attempted: z.number().int().min(0).nullable(),
+  correct: z.number().int().min(0).nullable(),
+  averageTimeToAnswerMs: z.number().min(0).nullable(),
+});
+export type QuestionFunnelRow = z.infer<typeof questionFunnelRowSchema>;
+
+/**
+ * The retry-aware headline numbers. All `null` below the floor, and the
+ * retry numbers are also `null` while a retry group (or its complement) is a
+ * handful of people, so the difference cannot point at them.
+ */
+export const attemptMetricsSchema = z.object({
+  /** Share of first-attempt answers that were right: SUM(correct) / SUM(asked) over attempt 1. The headline. */
+  firstAttemptAccuracy: ratioSchema,
+  /** Average over people of their best attempt's correct / asked. */
+  bestAttemptAccuracy: ratioSchema,
+  /** Average attempts per person, the first included (1 means nobody retried). */
+  attemptsPerPerson: z.number().min(1).nullable(),
+  /** Share of people with at least one retry. */
+  retriedShare: ratioSchema,
+});
+export type AttemptMetrics = z.infer<typeof attemptMetricsSchema>;
+
+export const campaignReportSchema = attemptMetricsSchema.extend({
   campaignId: z.uuid(),
+  format: reportFormatSchema.optional(),
   suppressed: z.literal(false),
   /** Sessions on this campaign's own reward track -- never summed with open (anonymous) views. */
   rewardedViews: z.number().int().min(0),
@@ -38,8 +85,15 @@ export const campaignReportSchema = z.object({
   completionRate: z.number().min(0).max(1),
   /** Average of (completedAt - startedAt) over completed sessions, in seconds. `null` with no completions yet. */
   averageWatchTimeSeconds: z.number().min(0).nullable(),
-  /** SUM(times_correct) / SUM(times_asked) across this campaign's questions. `null` if none have been asked yet. */
+  /**
+   * SUM(times_correct) / SUM(times_asked) across this campaign's questions.
+   * `null` if none have been asked yet. Kept for compatibility; those
+   * counters are first-attempt only, so it matches `firstAttemptAccuracy`,
+   * which is the headline.
+   */
   questionAccuracy: z.number().min(0).max(1).nullable(),
+  /** First-attempt funnel per question position, in position order. */
+  questionFunnel: z.array(questionFunnelRowSchema),
   pointsSpent: pointsSchema,
   /** docs/23 §1.0b: "your points bought N views and M of your own vouchers were redeemed." */
   merchantVouchersRedeemed: z.number().int().min(0),
@@ -53,3 +107,35 @@ export const campaignReportResultSchema = z.discriminatedUnion("suppressed", [
   campaignReportSuppressedSchema,
 ]);
 export type CampaignReportResult = z.infer<typeof campaignReportResultSchema>;
+
+/**
+ * `GET .../studio/reports/brand`: the same retry-aware numbers rolled up over
+ * all of a business's campaigns. A campaign joins only if its own people
+ * clear its own floor (20 for teen), so a small campaign cannot be worked out
+ * from the roll-up. A person in two campaigns counts once in each.
+ */
+export const brandFormatRowSchema = attemptMetricsSchema.extend({
+  format: reportFormatSchema,
+  /** Campaigns of this format that cleared their floor. */
+  campaigns: z.number().int().min(1),
+  participants: z.number().int().min(1),
+});
+export type BrandFormatRow = z.infer<typeof brandFormatRowSchema>;
+
+export const brandReportSchema = z.discriminatedUnion("suppressed", [
+  attemptMetricsSchema.extend({
+    suppressed: z.literal(false),
+    /** Campaigns that cleared their floor and are in the roll-up. */
+    campaigns: z.number().int().min(1),
+    /** People counted once per included campaign. */
+    participants: z.number().int().min(1),
+    /** The same numbers split by format; only formats with an included campaign appear. */
+    byFormat: z.array(brandFormatRowSchema).optional(),
+  }),
+  z.object({
+    suppressed: z.literal(true),
+    /** 20 when the business has any teen campaign, otherwise 10. */
+    floor: z.number().int().positive(),
+  }),
+]);
+export type BrandReport = z.infer<typeof brandReportSchema>;

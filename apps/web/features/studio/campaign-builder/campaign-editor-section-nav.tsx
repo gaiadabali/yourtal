@@ -5,6 +5,7 @@ import type { KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@yourtal/ui/button";
 import { cn } from "@yourtal/ui/cn";
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { CampaignEditorSection } from "./campaign-editor-sections";
 import { CAMPAIGN_EDITOR_SECTIONS } from "./campaign-editor-sections";
 
@@ -13,6 +14,8 @@ export interface CampaignEditorSectionNavProps {
   onChange: (section: CampaignEditorSection) => void;
   /** Tabs holding a field that needs fixing: marked so the author knows where to look. */
   flagged?: readonly CampaignEditorSection[];
+  /** The campaign's creative: the second tab is named for it (Video & chapters, Image, Audio). */
+  format?: AdFormat;
 }
 
 /**
@@ -30,12 +33,19 @@ export function CampaignEditorSectionNav({
   active,
   onChange,
   flagged = [],
+  format = "video",
 }: CampaignEditorSectionNavProps) {
   const t = useTranslations("studio");
   const buttonRefs = useRef(new Map<CampaignEditorSection, HTMLButtonElement>());
   const sectionLabels: Record<CampaignEditorSection, string> = {
     details: t("campaignBuilder.sections.details"),
-    video: t("campaignBuilder.sections.video"),
+    video: t(
+      format === "image"
+        ? "campaignBuilder.sections.image"
+        : format === "audio"
+          ? "campaignBuilder.sections.audio"
+          : "campaignBuilder.sections.video",
+    ),
     reward: t("campaignBuilder.sections.reward"),
     targeting: t("campaignBuilder.sections.targeting"),
     budget: t("campaignBuilder.sections.budget"),

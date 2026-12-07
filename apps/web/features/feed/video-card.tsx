@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import { ChannelAvatar } from "@yourtal/ui/channel-avatar";
 import { CoinMark } from "@yourtal/ui/brand/coin-mark";
 import { cn } from "@yourtal/ui/cn";
+import { HeadphonesIcon, PictureIcon } from "@/features/player/player-icons";
+import { posterFitFor } from "@/features/player/video-box";
 import { POSTER_SIZES, posterImgProps } from "./poster-srcset";
 import { formatFeedDuration, formatFeedPoints, type FeedLocale } from "./feed-terms";
 import type { BrowseItem } from "./home-data";
@@ -41,6 +44,8 @@ export function VideoCard({
   const [hidden, setHidden] = useState(false);
   const href = `/watch/${item.campaignId}`;
   const feature = size === "feature";
+  const format = adFormatOf(item);
+  const whole = posterFitFor(item) === "contain";
 
   if (hidden) {
     return (
@@ -56,8 +61,20 @@ export function VideoCard({
         href={href}
         tabIndex={-1}
         aria-hidden="true"
-        className="relative block overflow-hidden rounded-card bg-surface-sunken"
+        className="relative block aspect-video overflow-hidden rounded-card bg-surface-sunken"
       >
+        {/* Every card keeps the grid's 16:9 slot. A portrait or square poster is shown
+            whole on a blurred copy of itself rather than cropped. */}
+        {whole ? (
+          <img
+            src={item.posterUrl}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl"
+          />
+        ) : null}
         <img
           src={item.posterUrl}
           {...posterImgProps(
@@ -70,13 +87,26 @@ export function VideoCard({
           decoding="async"
           width={640}
           height={360}
-          className="aspect-video w-full object-cover transition-transform duration-(--duration-slow) ease-standard group-hover:scale-[1.03]"
+          className={cn(
+            "relative h-full w-full transition-transform duration-(--duration-slow) ease-standard",
+            whole ? "object-contain" : "object-cover group-hover:scale-[1.03]",
+          )}
         />
         {/* On-image chrome stays light-on-dark in both themes, like MediaCard's. */}
         <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-pill bg-overlay py-0.5 pl-0.5 pr-2 text-caption font-sans font-bold text-white">
           <CoinMark size={16} />
           {t("terms.upTo", { points: formatFeedPoints(locale, item.maxRewardPoints) })}
         </span>
+        {format === "video" ? null : (
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-control bg-overlay px-1.5 py-0.5 text-caption font-sans font-medium text-white">
+            {format === "audio" ? (
+              <HeadphonesIcon className="h-3.5 w-3.5" />
+            ) : (
+              <PictureIcon className="h-3.5 w-3.5" />
+            )}
+            {t(`format.${format}`)}
+          </span>
+        )}
         <span className="absolute bottom-2 right-2 rounded-control bg-overlay px-1.5 py-0.5 text-caption font-sans font-medium tabular-nums text-white">
           {formatFeedDuration(t, item.durationSeconds)}
         </span>

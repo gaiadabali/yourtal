@@ -7,13 +7,19 @@ import type {
   CampaignDraftRepository,
 } from "../persistence/campaign-draft.repository";
 import type { BankQuestionRecord } from "../persistence/question-bank.repository";
-import { submitCampaign } from "./submit-campaign.use-case";
+import { creativeText, submitCampaign } from "./submit-campaign.use-case";
 
 const READY: CampaignDraft = {
   id: "campaign-1",
   businessId: "business-1",
   region: "AU",
   kind: "long_form",
+  adFormat: "video",
+  mediaUrl: null,
+  altText: null,
+  transcript: null,
+  imageWidth: null,
+  imageHeight: null,
   title: "Two for one",
   synopsis: "Two coffees for one, all week.",
   durationSeconds: 20,
@@ -33,8 +39,8 @@ const READY: CampaignDraft = {
   teaserUrl: "https://media.test/teaser.mp4",
   hlsUrl: "https://media.test/index.m3u8",
   rewardPoints: 2,
-  questionCount: 0,
-  scoringRule: "base_only",
+  questionCount: 3,
+  scoringRule: "per_question",
   publishedAt: null,
   targetDistricts: [],
   rewardConfig: {
@@ -46,7 +52,17 @@ const READY: CampaignDraft = {
   },
 };
 
-function deps(draft: CampaignDraft, bank: readonly BankQuestionRecord[] = []) {
+/** The 9 questions a 3-question campaign needs. */
+const BANK_OF_NINE: readonly BankQuestionRecord[] = Array.from({ length: 9 }, () => ({
+  question: { id: "q" } as unknown as Question,
+  status: "draft" as const,
+  piiScreen: "clear" as const,
+  timesAsked: 0,
+  timesCorrect: 0,
+  retiredReason: null,
+}));
+
+function deps(draft: CampaignDraft, bank: readonly BankQuestionRecord[] = BANK_OF_NINE) {
   const transitions: string[] = [];
   const drafts = {
     findById: () => Promise.resolve(draft),
@@ -101,8 +117,8 @@ describe("submitCampaign readiness (B6, B7)", () => {
     });
   });
 
-  it("refuses a bank too small for the video's length, with the counts", async () => {
-    const { deps: d } = deps({ ...READY, durationSeconds: 90 }, [
+  it("refuses a bank too small for the question count, with the counts", async () => {
+    const { deps: d } = deps(READY, [
       {
         question: { id: "q" } as unknown as Question,
         status: "draft",
@@ -115,7 +131,7 @@ describe("submitCampaign readiness (B6, B7)", () => {
     expect((await submitCampaign(d, "business-1", "campaign-1"))._unsafeUnwrapErr()).toMatchObject({
       type: "campaign_not_ready",
       missing: ["questions"],
-      questionsNeeded: 3,
+      questionsNeeded: 9,
       questionsHave: 1,
     });
   });
@@ -132,5 +148,48 @@ describe("submitCampaign readiness (B6, B7)", () => {
     expect((await submitCampaign(d, "business-1", "campaign-1"))._unsafeUnwrapErr()).toMatchObject({
       type: "illegal_transition",
     });
+  });
+});
+
+describe("the automated screen reads the whole creative (docs/16 Y)", () => {
+  it("includes an image's alt text and an audio ad's transcript, not a video's", () => {
+    expect(creativeText({ ...READY, adFormat: "image", altText: "alt words" })).toBe(
+      "Two for one\nTwo coffees for one, all week.\nalt words",
+    );
+    expect(creativeText({ ...READY, adFormat: "audio", transcript: "spoken words" })).toContain(
+      "spoken words",
+    );
+    expect(
+      creativeText({ ...READY, adFormat: "video", altText: "ignored", transcript: "ignored" }),
+    ).toBe("Two for one\nTwo coffees for one, all week.");
+  });
+
+  it("blocks an image whose alt text is refused by the screen", async () => {
+    const { deps: d, transitions } = deps({
+      ...READY,
+      adFormat: "image",
+      mediaUrl: "https://media.test/i.webp",
+      altText: "sim-block-me this is not allowed",
+      hlsUrl: null,
+      teaserUrl: null,
+    });
+    const blocking = {
+      ...d,
+      moderation: {
+        classify: (text: string) =>
+          Promise.resolve({
+            isOk: () => true,
+            value: text.includes("sim-block-me")
+              ? { outcome: "block", category: "simulated_policy_violation" }
+              : { outcome: "allow" },
+          }),
+      } as never,
+    };
+    expect(
+      (await submitCampaign(blocking, "business-1", "campaign-1"))._unsafeUnwrapErr(),
+    ).toMatchObject({
+      type: "creative_blocked",
+    });
+    expect(transitions).toEqual([]);
   });
 });

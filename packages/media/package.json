@@ -13,7 +13,9 @@
     "./demo-media": "./src/demo-media.ts",
     "./poster-shrink": "./src/poster-shrink.ts",
     "./poster-variants": "./src/poster-variants.ts",
-    "./poster-ladder": "./src/poster-ladder.ts"
+    "./poster-ladder": "./src/poster-ladder.ts",
+    "./static-media": "./src/static-media.ts",
+    "./video-shape": "./src/video-shape.ts"
   },
   "scripts": {
     "publish:fixture": "node --import @swc-node/register/esm-register src/publish-fixture.ts",

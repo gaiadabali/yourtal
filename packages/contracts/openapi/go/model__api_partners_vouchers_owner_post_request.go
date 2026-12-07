@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiPartnersVouchersOwnerPostRequest{}
 
 // ApiPartnersVouchersOwnerPostRequest struct for ApiPartnersVouchersOwnerPostRequest
 type ApiPartnersVouchersOwnerPostRequest struct {
-	LinkId NullableString `json:"linkId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	LinkId string `json:"linkId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	CodeSha256 string `json:"codeSha256" validate:"regexp=^[0-9a-f]{64}$"`
 	AdditionalProperties map[string]interface{}
 }
@@ -31,7 +31,7 @@ type _ApiPartnersVouchersOwnerPostRequest ApiPartnersVouchersOwnerPostRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiPartnersVouchersOwnerPostRequest(linkId NullableString, codeSha256 string) *ApiPartnersVouchersOwnerPostRequest {
+func NewApiPartnersVouchersOwnerPostRequest(linkId string, codeSha256 string) *ApiPartnersVouchersOwnerPostRequest {
 	this := ApiPartnersVouchersOwnerPostRequest{}
 	this.LinkId = linkId
 	this.CodeSha256 = codeSha256
@@ -47,29 +47,27 @@ func NewApiPartnersVouchersOwnerPostRequestWithDefaults() *ApiPartnersVouchersOw
 }
 
 // GetLinkId returns the LinkId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiPartnersVouchersOwnerPostRequest) GetLinkId() string {
-	if o == nil || o.LinkId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.LinkId.Get()
+	return o.LinkId
 }
 
 // GetLinkIdOk returns a tuple with the LinkId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiPartnersVouchersOwnerPostRequest) GetLinkIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.LinkId.Get(), o.LinkId.IsSet()
+	return &o.LinkId, true
 }
 
 // SetLinkId sets field value
 func (o *ApiPartnersVouchersOwnerPostRequest) SetLinkId(v string) {
-	o.LinkId.Set(&v)
+	o.LinkId = v
 }
 
 // GetCodeSha256 returns the CodeSha256 field value
@@ -106,7 +104,7 @@ func (o ApiPartnersVouchersOwnerPostRequest) MarshalJSON() ([]byte, error) {
 
 func (o ApiPartnersVouchersOwnerPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["linkId"] = o.LinkId.Get()
+	toSerialize["linkId"] = o.LinkId
 	toSerialize["codeSha256"] = o.CodeSha256
 
 	for key, value := range o.AdditionalProperties {

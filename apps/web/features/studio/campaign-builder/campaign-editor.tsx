@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import type { BillingAllocation } from "@yourtal/contracts/billing";
 import { Button } from "@yourtal/ui/button";
 import type { CampaignDraft, CampaignDraftFormValues } from "./campaign-draft";
-import { draftDurationPending, draftDurationSeconds, draftFormValues } from "./campaign-draft";
+import { draftDurationPending, draftFormValues } from "./campaign-draft";
 import { campaignDraftFormResolver } from "./campaign-draft-form";
 import { isDraftContentEditable } from "./campaign-draft-status";
 import { CampaignEditorBudget } from "./campaign-editor-budget";
@@ -23,6 +23,9 @@ import type { DetailsSaveState } from "./campaign-save-bar";
 import { CampaignEditorTargeting } from "./campaign-editor-targeting";
 import { CampaignEditorBoost } from "../boost/campaign-editor-boost";
 import { CampaignEditorUpload } from "./campaign-editor-upload";
+import { CampaignEditorAccessibleText } from "./campaign-editor-accessible-text";
+import { CampaignEditorMediaPreview } from "./campaign-editor-media-preview";
+import { CampaignFormatBadge } from "./campaign-format-badge";
 import { CampaignEntryPreview } from "./campaign-entry-preview";
 import { QuestionBankScreen } from "../question-bank/question-bank-screen";
 
@@ -108,13 +111,24 @@ export function CampaignEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      <Button type="button" variant="ghost" size="sm" onClick={onBack}>
-        {t("campaignBuilder.editor.backToCampaigns")}
-      </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+          {t("campaignBuilder.editor.backToCampaigns")}
+        </Button>
+        <span className="flex items-center gap-2 text-xs font-sans text-fg-muted">
+          {t("campaignBuilder.format.editorLabel")}
+          <CampaignFormatBadge adFormat={draft.adFormat} kind={draft.kind} />
+        </span>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-4">
-          <CampaignEditorSectionNav active={section} onChange={changeSection} flagged={flagged} />
+          <CampaignEditorSectionNav
+            active={section}
+            onChange={changeSection}
+            flagged={flagged}
+            format={draft.adFormat}
+          />
 
           {rewardIssue && issueTab && issueTab !== section ? (
             <div
@@ -157,18 +171,48 @@ export function CampaignEditor({
               <div className="flex flex-col gap-6">
                 <CampaignEditorUpload
                   video={draft.video}
-                  onChange={(video) => onPatch({ video })}
+                  format={draft.adFormat}
+                  onChange={(video) =>
+                    // An audio clip's real length replaces the intended one once it is processed.
+                    onPatch(
+                      draft.adFormat === "audio" &&
+                        video.status === "ready" &&
+                        video.durationSeconds
+                        ? { video, durationSeconds: video.durationSeconds }
+                        : { video },
+                    )
+                  }
                   disabled={!editable}
                   businessId={draft.businessId}
                   campaignId={draft.id}
                   teaserStartSeconds={draft.teaserStartSeconds}
                   isLiveMode={isLiveMode}
                 />
-                <CampaignEditorChapters
-                  chapters={draft.chapters}
-                  onChange={(chapters) => onChange({ ...draft, chapters })}
+                <CampaignEditorMediaPreview
+                  format={draft.adFormat}
+                  video={draft.video}
+                  altText={draft.altText}
+                  transcript={draft.transcript}
+                />
+                <CampaignEditorAccessibleText
+                  format={draft.adFormat}
+                  value={draft.adFormat === "image" ? draft.altText : draft.transcript}
+                  onChange={(text) =>
+                    onChange(
+                      draft.adFormat === "image"
+                        ? { ...draft, altText: text }
+                        : { ...draft, transcript: text },
+                    )
+                  }
                   disabled={!editable}
                 />
+                {draft.adFormat === "video" ? (
+                  <CampaignEditorChapters
+                    chapters={draft.chapters}
+                    onChange={(chapters) => onChange({ ...draft, chapters })}
+                    disabled={!editable}
+                  />
+                ) : null}
               </div>
             ) : null}
             {section === "reward" ? (
@@ -211,7 +255,7 @@ export function CampaignEditor({
               <QuestionBankScreen
                 businessId={draft.businessId}
                 campaignId={draft.id}
-                durationSeconds={draftDurationSeconds(draft)}
+                questionCount={draft.questionCount}
                 initialBank={draft.questionBank}
                 onBankChange={(questionBank) => onPatch({ questionBank })}
                 readOnly={!editable}

@@ -8,6 +8,7 @@ import { campaignVideoSourceSchema } from "./campaign-video-source";
 import { interestTagsSchema } from "../interest/interest-tags";
 import { CAMPAIGN_KINDS } from "./campaign-kind";
 import { posterVariantsSchema } from "./poster-variant";
+import { AD_FORMATS } from "./ad-format";
 
 // Re-exported here (rather than added to packages/contracts/package.json's
 // exports map, which 1.3.a is about to restructure into a wildcard) so B and
@@ -30,7 +31,14 @@ export type { Audience, AgeBand, AudienceReachContext } from "../audience/audien
 export const campaignKindSchema = z.enum(CAMPAIGN_KINDS);
 export type CampaignKind = z.infer<typeof campaignKindSchema>;
 
-export const campaignScoringRuleSchema = z.enum(["base_only", "base_plus_accuracy_bonus"]);
+// `per_question` (owner decision 2026-12-04): each correct answer earns its
+// share of the reward, retries top up to the best score, and the bonus is a
+// first-attempt bonus. The two older rules stay for frozen older terms.
+export const campaignScoringRuleSchema = z.enum([
+  "base_only",
+  "base_plus_accuracy_bonus",
+  "per_question",
+]);
 export type CampaignScoringRule = z.infer<typeof campaignScoringRuleSchema>;
 
 export const campaignStatusSchema = z.enum(["active", "paused", "ended"]);
@@ -38,15 +46,14 @@ export type CampaignStatus = z.infer<typeof campaignStatusSchema>;
 
 const MAX_DURATION_SECONDS = 3 * 60 * 60; // 3 hours, a generous ceiling for long-form
 const MAX_ESTIMATED_DATA_MB = 2_000;
-// F10 caps how many questions a session ever asks at 5
-// (`questionsAskedFor`, ../question/question-bank.ts). This field IS that
-// asked count (frozen per session onto `campaignTermsSchema`), so its ceiling
-// must agree — TASKS.md 1.1.f. It was 20 before F10 was decided; nothing
-// seeded or tested ever used a value above 6, so tightening it is a pure
-// narrowing.
-const MAX_QUESTION_COUNT = 5;
+// The asked count, frozen per session onto `campaignTermsSchema`. F10 capped
+// it at 5; `per_question` terms let the author pick 3-10
+// (../question/question-count.ts), so the ceiling is now that maximum.
+const MAX_QUESTION_COUNT = 10;
 const MAX_MERCHANT_NAME_LENGTH = 120;
-const ASPECT_RATIOS = ["16:9", "9:16"] as const;
+/** Landscape, portrait and square. `16:9` is any landscape shape, `9:16` any portrait one (see `videoBoxStyle`). */
+export const ASPECT_RATIOS = ["16:9", "9:16", "1:1"] as const;
+export const aspectRatioSchema = z.enum(ASPECT_RATIOS);
 
 export const campaignSchema = z
   .object({
@@ -89,7 +96,10 @@ export const campaignSchema = z
     hlsUrl: z.url(),
     /** A WebVTT track, or `null` until one is authored (3.5.b's CC toggle). */
     captionsUrl: z.url().nullable(),
-    aspect: z.enum(ASPECT_RATIOS),
+    aspect: aspectRatioSchema,
+    /** The picture's real pixel size, so the player draws the exact ratio (4:5, 4:3). `null` for a video encoded before this was kept: the `aspect` bucket is then the shape. */
+    videoWidth: z.number().int().positive().nullable().optional(),
+    videoHeight: z.number().int().positive().nullable().optional(),
     /** Byte-precise sibling of `estimatedDataMb`, for a data-cost estimate that does not round-trip through megabytes. */
     estimatedBytes: z.number().int().positive(),
     startsAt: z.iso.datetime(),
@@ -98,6 +108,21 @@ export const campaignSchema = z
     openViewing: z.boolean().default(false),
     /** Where the vertical teaser clip starts within the full video. */
     teaserStartSeconds: z.number().int().min(0).default(0),
+    /**
+     * What the creative is (docs/16 Y). Absent means `video`. For `image` and
+     * `audio`, `durationSeconds` is the minimum view time and the audio length,
+     * `hlsUrl` and `videoSource.manifestUrl` mirror `mediaUrl` and `teaserUrl`
+     * mirrors the poster so older readers still parse: they are never played as HLS.
+     */
+    format: z.enum(AD_FORMATS).optional(),
+    /** The image's display copy or the audio file; `null` or absent for video. */
+    mediaUrl: z.url().nullable().optional(),
+    /** An image's alt text (required before review). */
+    altText: z.string().max(250).nullable().optional(),
+    /** An audio clip's transcript (required before review). */
+    transcript: z.string().max(20_000).nullable().optional(),
+    imageWidth: z.number().int().positive().nullable().optional(),
+    imageHeight: z.number().int().positive().nullable().optional(),
   })
   .refine((campaign) => campaign.kind !== "quick" || campaign.durationSeconds <= 60, {
     message: "A quick campaign must be 60 seconds or shorter (docs/17 section 1.1)",
@@ -125,6 +150,15 @@ export const campaignSchema = z
     {
       message: "An accuracy bonus requires at least one question to score accuracy against",
       path: ["scoringRule"],
+    },
+  )
+  .refine(
+    (campaign) =>
+      campaign.scoringRule !== "per_question" ||
+      (campaign.questionCount >= 3 && campaign.questionCount <= 10),
+    {
+      message: "Scoring per question needs 3 to 10 questions",
+      path: ["questionCount"],
     },
   )
   .refine((campaign) => (campaign.kind === "long_form") === campaign.chapters.length > 0, {

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { AppDb } from "../../../../shared/persistence/drizzle-client";
 import { checkpointIssues } from "./checkpoint-issue.table";
 
@@ -28,6 +28,8 @@ export interface CheckpointIssueRepository {
     checkpointIndex: number,
     fresh: LiveIssuance,
     nowMs: number,
+    /** When given, the first issuance per (session, position) counts as "reached" for this campaign. */
+    campaignId?: string,
   ): Promise<LiveIssuance>;
 }
 
@@ -39,6 +41,7 @@ export class DrizzleCheckpointIssueRepository implements CheckpointIssueReposito
     checkpointIndex: number,
     fresh: LiveIssuance,
     nowMs: number,
+    campaignId?: string,
   ): Promise<LiveIssuance> {
     return this.db.transaction(async (tx) => {
       const existing = await tx
@@ -68,6 +71,16 @@ export class DrizzleCheckpointIssueRepository implements CheckpointIssueReposito
           nonce: fresh.nonce,
           expiresAt: new Date(fresh.expiresAtMs),
         });
+        // First issuance at this position: the in-content (first) attempt
+        // reached question N. Aggregate only, never per viewer.
+        if (campaignId !== undefined) {
+          await tx.execute(sql`
+            INSERT INTO campaign.question_position_stat (campaign_id, position, reached)
+            VALUES (${campaignId}, ${checkpointIndex}, 1)
+            ON CONFLICT (campaign_id, position)
+            DO UPDATE SET reached = campaign.question_position_stat.reached + 1
+          `);
+        }
       } else {
         // The prior issuance expired unanswered (an idle tab). A fresh one
         // replaces it — nothing was ever spent, so nothing is lost by

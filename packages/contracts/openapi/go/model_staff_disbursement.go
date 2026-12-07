@@ -21,10 +21,10 @@ var _ MappedNullable = &StaffDisbursement{}
 
 // StaffDisbursement The staff settlement screen's view of one approved payout's transfer and payout.
 type StaffDisbursement struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	StatementId string `json:"statementId"`
-	ProposalId NullableString `json:"proposalId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	ProposalId string `json:"proposalId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Region Region `json:"region"`
 	Currency Currency `json:"currency"`
 	// A whole number of some currency's minor unit, WITHOUT saying which (YT-0513). The currency is a sibling field on the same record — listingSchema.currency, voucherSchema.currency — one per record, so an amount can never be stored without its currency and two amounts on one record can never disagree. This replaced IdrMinorUnits on the wire: that brand named a currency it did not always hold, and AU fixtures stored AUD cents in a field typed IdrMinorUnits. Not a nested Money object, because the contracts-to-migrations drift gate maps each field to a snake_case column and a nested object needs columns corresponding to nothing; callers compose money(record.fooMinor, record.currency) at the point of use.
@@ -49,7 +49,7 @@ type _StaffDisbursement StaffDisbursement
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewStaffDisbursement(id NullableString, statementId string, proposalId NullableString, businessId NullableString, region Region, currency Currency, amountMinor int64, status DisbursementStatus, failureCode NullableString, attempt int64, bankLast4 NullableString, createdAt time.Time, transferredAt NullableTime, paidAt NullableTime, failedAt NullableTime, checkedAt NullableTime, needsStaff bool, retryProposal NullableStaffDisbursementRetryProposal) *StaffDisbursement {
+func NewStaffDisbursement(id string, statementId string, proposalId string, businessId string, region Region, currency Currency, amountMinor int64, status DisbursementStatus, failureCode NullableString, attempt int64, bankLast4 NullableString, createdAt time.Time, transferredAt NullableTime, paidAt NullableTime, failedAt NullableTime, checkedAt NullableTime, needsStaff bool, retryProposal NullableStaffDisbursementRetryProposal) *StaffDisbursement {
 	this := StaffDisbursement{}
 	this.Id = id
 	this.StatementId = statementId
@@ -81,29 +81,27 @@ func NewStaffDisbursementWithDefaults() *StaffDisbursement {
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *StaffDisbursement) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *StaffDisbursement) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *StaffDisbursement) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetStatementId returns the StatementId field value
@@ -131,55 +129,51 @@ func (o *StaffDisbursement) SetStatementId(v string) {
 }
 
 // GetProposalId returns the ProposalId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *StaffDisbursement) GetProposalId() string {
-	if o == nil || o.ProposalId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.ProposalId.Get()
+	return o.ProposalId
 }
 
 // GetProposalIdOk returns a tuple with the ProposalId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *StaffDisbursement) GetProposalIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.ProposalId.Get(), o.ProposalId.IsSet()
+	return &o.ProposalId, true
 }
 
 // SetProposalId sets field value
 func (o *StaffDisbursement) SetProposalId(v string) {
-	o.ProposalId.Set(&v)
+	o.ProposalId = v
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *StaffDisbursement) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *StaffDisbursement) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *StaffDisbursement) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetRegion returns the Region field value
@@ -542,10 +536,10 @@ func (o StaffDisbursement) MarshalJSON() ([]byte, error) {
 
 func (o StaffDisbursement) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
+	toSerialize["id"] = o.Id
 	toSerialize["statementId"] = o.StatementId
-	toSerialize["proposalId"] = o.ProposalId.Get()
-	toSerialize["businessId"] = o.BusinessId.Get()
+	toSerialize["proposalId"] = o.ProposalId
+	toSerialize["businessId"] = o.BusinessId
 	toSerialize["region"] = o.Region
 	toSerialize["currency"] = o.Currency
 	toSerialize["amountMinor"] = o.AmountMinor

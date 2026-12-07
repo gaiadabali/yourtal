@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Campaign } from "@yourtal/contracts/campaign";
+import { VIDEO_BOX_CLASS, videoBoxStyle } from "@/features/player/video-box";
 import type { PlayerChapter } from "@/features/player/player-chapters";
 import type { SupportedLocale } from "@/features/player/player-i18n";
 import { OpenViewPlayer } from "./open-view-player";
@@ -77,7 +78,7 @@ export function OpenViewSessionGate({
 
   if (state.kind === "starting") {
     return (
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-fg">
+      <div className={VIDEO_BOX_CLASS} style={videoBoxStyle(campaign)}>
         <img src={campaign.posterUrl} alt="" className="h-full w-full object-cover opacity-60" />
         <p role="status" aria-live="polite" className="sr-only">
           {copy.startingLabel}
@@ -102,7 +103,7 @@ export function OpenViewSessionGate({
         : copy.startFailedBody;
     return (
       <div className="flex flex-col gap-4">
-        <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-fg">
+        <div className={VIDEO_BOX_CLASS} style={videoBoxStyle(campaign)}>
           <img src={campaign.posterUrl} alt="" className="h-full w-full object-cover opacity-40" />
         </div>
         <OpenViewSignupPrompt

@@ -17,3 +17,30 @@ describe("question-schedule's client copy matches the authoritative F10 formula"
     },
   );
 });
+
+describe("question-schedule's author-count mirror matches the contract", () => {
+  it("has the same limits and rules", async () => {
+    const real = await import("@yourtal/contracts/question/question-count");
+    const mine = await import("./question-schedule");
+    expect([mine.MIN_QUESTIONS, mine.DEFAULT_QUESTIONS, mine.MAX_QUESTIONS]).toEqual([
+      real.MIN_QUESTIONS,
+      real.DEFAULT_QUESTIONS,
+      real.MAX_QUESTIONS,
+    ]);
+    for (const seconds of [0, 45, 179, 180, 900]) {
+      expect(mine.questionPlacementFor(seconds)).toBe(real.questionPlacementFor(seconds));
+    }
+    for (const count of [3, 5, 10]) {
+      expect(mine.requiredBankSizeForCount(count)).toBe(real.requiredBankSizeForCount(count));
+    }
+  });
+
+  it("previews the per-answer share as the floor", async () => {
+    const { perAnswerShare } = await import("./question-schedule");
+    const { questionShare } = await import("@yourtal/contracts/watch/reward-for-completion");
+    expect(perAnswerShare(100, 5)).toBe(20);
+    expect(perAnswerShare(100, 3)).toBe(33);
+    expect(perAnswerShare(100, 3)).toBe(questionShare(100, 3, 1));
+    expect(perAnswerShare(100, 0)).toBe(0);
+  });
+});

@@ -18,7 +18,13 @@
     "oneQuestion": "1 question",
     "manyQuestions": "{count} questions",
     "scoringBaseOnly": "You earn the full reward for watching and answering, whether or not your answers are correct.",
-    "scoringBaseBonus": "You earn a base reward for watching and answering, plus a bonus for correct answers."
+    "scoringBaseBonus": "You earn a base reward for watching and answering, plus a bonus for correct answers.",
+    "fullReward": "Full reward",
+    "firstTimeBonus": "First-time bonus",
+    "scoringPerQuestionEnd": "Up to {max}: {each} for each right answer. See the whole ad through, then answer {count} questions. Missed some? Try again to earn the rest.",
+    "scoringPerQuestionInVideo": "Up to {max}: {each} for each right answer. See the whole ad through, then answer {count} questions. Missed some? Try again to earn the rest.",
+    "scoringPerQuestionGeneral": "Each right answer earns its share of the reward. Missed some? Try again to earn the rest.",
+    "scoringFirstTimeBonus": "+{bonus} if you get them all right first time."
   },
   "campaign": {
     "emptyFiltered": "No {filterLabel} campaigns right now",

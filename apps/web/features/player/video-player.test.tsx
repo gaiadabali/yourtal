@@ -5,6 +5,14 @@ import { campaignSchema } from "@yourtal/contracts/campaign";
 import { campaignTermsSchema } from "@yourtal/contracts/campaign/terms";
 import { soldOutListingFixture } from "@yourtal/contracts/listing/mock";
 import { VideoPlayer } from "./video-player";
+// The question and the after-watch cards are next/dynamic chunks: loaded up front so a
+// fake-timer step or a busy machine never races their first load.
+import "./checkpoint-overlay";
+import "./earn-moment";
+import "./identity-check-prompt";
+import "./quiz-retry-section";
+import "./spend-at-brand";
+import "./up-next-card";
 
 /**
  * 11.5.b: `VideoPlayer` now runs the real server watch session
@@ -137,6 +145,18 @@ describe("VideoPlayer", () => {
   it("shows the tap-to-start overlay before anything is started", () => {
     render(<VideoPlayer campaign={campaign} terms={terms} locale="en-AU" />);
     expect(screen.getByRole("button", { name: "Play Test Campaign" })).toBeInTheDocument();
+  });
+
+  it.each([
+    [{ aspect: "16:9" }, "1.7778 / 1"],
+    [{ aspect: "9:16" }, "0.5625 / 1"],
+    [{ aspect: "1:1" }, "1 / 1"],
+    [{ aspect: "9:16", videoWidth: 1080, videoHeight: 1350 }, "0.8 / 1"],
+  ] as const)("draws the box in the campaign's own shape %j", (shape, ratio) => {
+    render(<VideoPlayer campaign={{ ...campaign, ...shape }} terms={terms} locale="en-AU" />);
+    const box = screen.getByLabelText("Test Campaign").parentElement;
+    expect(box?.style.aspectRatio).toBe(ratio);
+    expect(box).toHaveClass("overflow-hidden");
   });
 
   // 12.4.d/#9: every long-form campaign is funded by a business — the
@@ -428,8 +448,8 @@ describe("VideoPlayer", () => {
       "href",
       `/watch/${upNext.id}`,
     );
-    expect(screen.getByText(`Spend at ${campaign.merchantName}`)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Toko Uji voucher/ })).toHaveAttribute(
+    expect(await screen.findByText(`Spend at ${campaign.merchantName}`)).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /Toko Uji voucher/ })).toHaveAttribute(
       "href",
       `/store/${voucher.id}`,
     );
@@ -526,12 +546,12 @@ describe("VideoPlayer", () => {
     it("says why before any video plays, drops the earn promise, and waits for the viewer", async () => {
       refuseStart();
       render(<VideoPlayer campaign={campaign} terms={terms} locale="en-AU" />);
-      expect(screen.getByText(/Finish the video to earn your points/)).toBeInTheDocument();
+      expect(screen.getByText(/Finish the ad to earn your points/)).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Play Test Campaign" }));
 
       expect(await screen.findByText("This video won't earn points")).toBeInTheDocument();
       expect(screen.getByText("This campaign has given out all its rewards.")).toBeInTheDocument();
-      expect(screen.queryByText(/Finish the video to earn your points/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Finish the ad to earn your points/)).not.toBeInTheDocument();
       expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
       expect(getWatchSessionActionMock).not.toHaveBeenCalled();
       expect(document.querySelector("video")?.getAttribute("src")).toBeNull();

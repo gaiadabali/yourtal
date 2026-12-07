@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vitest";
+import {
+  basketCurrencyFor,
+  cashRefundableMinor,
+  cashViewersLeft,
+  rewardBasketSchema,
+  setRewardBasketSchema,
+} from "./reward-basket";
+import {
+  BASKET_LINE_KINDS,
+  HOLDING_KINDS,
+  REWARD_INSTRUMENTS,
+  REWARD_KINDS,
+  rewardInstrumentSchema,
+} from "./reward-instrument";
+
+const freebie = {
+  lineNo: 1,
+  kind: "freebie",
+  title: "Free coffee",
+  unitsPerViewer: 1,
+  thresholdCorrect: 4,
+  maxUnits: 200,
+  listingId: null,
+  validDays: 30,
+};
+
+describe("reward taxonomy", () => {
+  it("describes every kind, and each description parses", () => {
+    expect(Object.keys(REWARD_INSTRUMENTS).sort()).toEqual([...REWARD_KINDS].sort());
+    for (const kind of REWARD_KINDS) {
+      expect(rewardInstrumentSchema.parse(REWARD_INSTRUMENTS[kind]).kind).toBe(kind);
+    }
+  });
+
+  it("keeps points and cash out of basket lines, and vouchers out of holdings", () => {
+    expect(BASKET_LINE_KINDS).not.toContain("points");
+    expect(BASKET_LINE_KINDS).not.toContain("cash");
+    expect(HOLDING_KINDS).not.toContain("voucher");
+  });
+
+  it("never offers a way to take cash out", () => {
+    expect(REWARD_INSTRUMENTS.cash.redeemPath).toBe("not_redeemable");
+    expect(REWARD_INSTRUMENTS.cash.store).toBe("cash_sim");
+  });
+});
+
+describe("setRewardBasketSchema", () => {
+  it("accepts a cash pool and non-cash lines", () => {
+    const parsed = setRewardBasketSchema.parse({
+      cash: { currency: "AUD", depositMinor: 50_000, perViewerMinor: 200, thresholdCorrect: null },
+      lines: [
+        freebie,
+        { ...freebie, lineNo: 2, kind: "competition_entry", title: "Entry", maxUnits: null },
+      ],
+    });
+    expect(parsed.lines).toHaveLength(2);
+  });
+
+  it("accepts a basket with no cash at all", () => {
+    expect(setRewardBasketSchema.safeParse({ cash: null, lines: [freebie] }).success).toBe(true);
+  });
+
+  it("refuses a per-viewer amount above the deposit, or zero", () => {
+    const cash = {
+      currency: "AUD",
+      depositMinor: 100,
+      perViewerMinor: 200,
+      thresholdCorrect: null,
+    };
+    expect(setRewardBasketSchema.safeParse({ cash, lines: [] }).success).toBe(false);
+    expect(
+      setRewardBasketSchema.safeParse({ cash: { ...cash, perViewerMinor: 0 }, lines: [] }).success,
+    ).toBe(false);
+  });
+
+  it("refuses fractional or negative money", () => {
+    const cash = {
+      currency: "AUD",
+      depositMinor: 100.5,
+      perViewerMinor: 10,
+      thresholdCorrect: null,
+    };
+    expect(setRewardBasketSchema.safeParse({ cash, lines: [] }).success).toBe(false);
+    expect(
+      setRewardBasketSchema.safeParse({ cash: { ...cash, depositMinor: -1 }, lines: [] }).success,
+    ).toBe(false);
+  });
+
+  it("ties listings to voucher lines only", () => {
+    const voucherNoListing = { ...freebie, kind: "voucher" };
+    expect(setRewardBasketSchema.safeParse({ cash: null, lines: [voucherNoListing] }).success).toBe(
+      false,
+    );
+    const freebieWithListing = { ...freebie, listingId: "00000000-0000-4000-8000-000000000010" };
+    expect(
+      setRewardBasketSchema.safeParse({ cash: null, lines: [freebieWithListing] }).success,
+    ).toBe(false);
+    const voucher = { ...voucherNoListing, listingId: "00000000-0000-4000-8000-000000000010" };
+    expect(setRewardBasketSchema.safeParse({ cash: null, lines: [voucher] }).success).toBe(true);
+  });
+
+  it("refuses points or cash as a line, a repeated line number, and more than ten lines", () => {
+    expect(
+      setRewardBasketSchema.safeParse({ cash: null, lines: [{ ...freebie, kind: "points" }] })
+        .success,
+    ).toBe(false);
+    expect(setRewardBasketSchema.safeParse({ cash: null, lines: [freebie, freebie] }).success).toBe(
+      false,
+    );
+    const eleven = Array.from({ length: 11 }, (_, i) => ({ ...freebie, lineNo: i + 1 }));
+    expect(setRewardBasketSchema.safeParse({ cash: null, lines: eleven }).success).toBe(false);
+  });
+});
+
+describe("cash pool arithmetic", () => {
+  const pool = { depositMinor: 1_000, paidMinor: 600, refundedMinor: 0, perViewerMinor: 150 };
+
+  it("refunds what was not paid out", () => {
+    expect(cashRefundableMinor(pool)).toBe(400);
+    expect(cashRefundableMinor({ ...pool, refundedMinor: 400 })).toBe(0);
+  });
+
+  it("counts only viewers it can pay in full", () => {
+    expect(cashViewersLeft(pool)).toBe(2);
+    expect(cashViewersLeft({ ...pool, perViewerMinor: 0 })).toBe(0);
+  });
+
+  it("keeps each region in its own currency", () => {
+    expect(basketCurrencyFor("AU")).toBe("AUD");
+    expect(basketCurrencyFor("ID")).toBe("IDR");
+  });
+
+  it("marks every cash view as simulated", () => {
+    const view = {
+      campaignId: "00000000-0000-4000-8000-000000000001",
+      region: "AU",
+      cashAvailable: true,
+      cash: {
+        currency: "AUD",
+        depositMinor: 1_000,
+        perViewerMinor: 100,
+        thresholdCorrect: null,
+        paidMinor: 0,
+        refundedMinor: 0,
+        refundableMinor: 1_000,
+        simulated: false,
+      },
+      lines: [],
+    };
+    expect(rewardBasketSchema.safeParse(view).success).toBe(false);
+    expect(
+      rewardBasketSchema.safeParse({ ...view, cash: { ...view.cash, simulated: true } }).success,
+    ).toBe(true);
+  });
+});

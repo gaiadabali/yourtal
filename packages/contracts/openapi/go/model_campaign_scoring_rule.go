@@ -15,19 +15,21 @@ import (
 	"fmt"
 )
 
-// CampaignScoringRule Whether the reward is completion-only or completion plus an accuracy bonus.
+// CampaignScoringRule How the reward is scored: completion only, completion plus a perfect-score bonus, or a share per correct answer (per_question).
 type CampaignScoringRule string
 
 // List of CampaignScoringRule
 const (
 	CAMPAIGNSCORINGRULE_BASE_ONLY CampaignScoringRule = "base_only"
 	CAMPAIGNSCORINGRULE_BASE_PLUS_ACCURACY_BONUS CampaignScoringRule = "base_plus_accuracy_bonus"
+	CAMPAIGNSCORINGRULE_PER_QUESTION CampaignScoringRule = "per_question"
 )
 
 // All allowed values of CampaignScoringRule enum
 var AllowedCampaignScoringRuleEnumValues = []CampaignScoringRule{
 	"base_only",
 	"base_plus_accuracy_bonus",
+	"per_question",
 }
 
 func (v *CampaignScoringRule) UnmarshalJSON(src []byte) error {

@@ -57,8 +57,11 @@ afterAll(async () => {
 
 async function seededCampaign(): Promise<{ campaignId: string; termsVersion: number }> {
   const campaigns = await pool.query<{ id: string }>(
-    `SELECT id FROM campaign.campaigns WHERE lifecycle_state IN ('live','paused','ended')
-      ORDER BY published_at DESC LIMIT 1`,
+    // Other suites share this database and add live campaigns of their own (some with no terms
+    // yet, or no published_at, which sorts first DESC), so take the newest one that has terms.
+    `SELECT c.id FROM campaign.campaigns c WHERE c.lifecycle_state IN ('live','paused','ended')
+        AND EXISTS (SELECT 1 FROM campaign.terms_version t WHERE t.campaign_id = c.id)
+      ORDER BY c.published_at DESC NULLS LAST LIMIT 1`,
   );
   const campaignId = campaigns.rows[0]?.id;
   if (campaignId === undefined) throw new Error("expected at least one seeded campaign");

@@ -81,7 +81,8 @@ export function buildCampaignVideoObjectJsonLd(params: {
     thumbnailUrl: [campaign.posterUrl],
     uploadDate: campaign.publishedAt,
     duration: iso8601Duration(campaign.durationSeconds),
-    contentUrl: campaign.teaserUrl,
+    // An image or audio ad has no teaser clip (its teaserUrl is the poster): no contentUrl rather than a wrong one.
+    ...((campaign.format ?? "video") === "video" ? { contentUrl: campaign.teaserUrl } : {}),
     embedUrl: url,
   };
 }

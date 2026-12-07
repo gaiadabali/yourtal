@@ -1,4 +1,4 @@
-h1:7SlsxOPbWTlRv9GdeJsal1YqiUgJ+79fSNaaxyqejQk=
+h1:N7Ux0MgdbdxZVZ1XgJxK8Uh69ufpFwg8NQxPPd3nS3w=
 20260919000001_platform_idempotency.sql h1:a6DOQb78gFNpsPfOSotJz00xW9E/KvU68wz+YFExR/4=
 20260919000002_ledger.sql h1:fzkehY+GATt6eTrratr1+A70mvf1Fxo96TQ0BUQOVD4=
 20260919000003_business.sql h1:j3D1BFG1EciQm2kgCpy4bkHOPywRG1Dih4oG7ASBpKQ=
@@ -155,3 +155,9 @@ h1:7SlsxOPbWTlRv9GdeJsal1YqiUgJ+79fSNaaxyqejQk=
 20261128120000_spambank_autoreply.sql h1:JgnwcMn79bJ3TmvWbjDslTJ7ADDNawjP63ZihUrlJvs=
 20261128130000_god_group_consent.sql h1:orxCk/hTK1n+igzmJQ3QtkSw7fP4yI3wZ9FZ4SgQI0s=
 20261128140000_snapapps_voucher_rename.sql h1:NXwODmof6wqg7o4ec49NyBKYYYJq5jlwpDzRM5lHCv0=
+20261204090000_question_scoring_retries.sql h1:jJnjcqyVpZJ6GGmPcnZ4Q0Cr+cs7Ay3MgsDv91jnbD0=
+20261204100000_video_orientations.sql h1:4/DL435hSUxYT/cH+v2pjF11d8uqLmlx8yfwGVD99W4=
+20261204120000_identity_avatar.sql h1:Se/G8+oDJP5/xT6c791CfgdA9QpxTdT3ZVgsHzgDLV8=
+20261205090000_ad_formats.sql h1:exG73iOIsgsAZ/41z9hqT0aVfA44NONX8jfQaTCR5Dc=
+20261205100000_reward_basket_wallet.sql h1:AjG15lEzx66tFz7Zs1d+9JvBcgpz55WoR7cZHLA5lD0=
+20261205110000_identity_avatar_retired_name.sql h1:gMW39Q+AMDrYVcGDz25NTZxRPcKyN+vG2gNSDn2Qt8Q=

@@ -13,9 +13,11 @@ import {
   updateCampaignDraftDetailsLive,
 } from "./campaign-builder-actions";
 import type { CampaignDraft, CampaignVideoUpload } from "./campaign-draft";
+import { completeQuestionBank } from "./campaign-draft-fixtures";
 import { liveAllocation, liveDraft, LIVE_BUSINESS_ID } from "./campaign-draft-live-fixtures";
 import { CampaignBuilderScreen } from "./campaign-builder-screen";
 import type * as QuestionLiveActions from "../question-bank/question-live-actions";
+import { listQuestionsLive } from "../question-bank/question-live-actions";
 import { uploadCampaignVideo } from "./media-upload-client";
 import type { UploadCampaignVideoParams } from "./media-upload-client";
 
@@ -93,6 +95,7 @@ function savedAs(overrides: Parameters<typeof liveDraft>[0] = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(listQuestionsLive).mockResolvedValue({ ok: true, value: [] });
   update.mockResolvedValue(savedAs());
 });
 
@@ -197,12 +200,14 @@ describe("Details save (B8)", () => {
     renderLive([]);
 
     await userEvent.click(screen.getByRole("button", { name: "New campaign" }));
+    await userEvent.click(screen.getByRole("button", { name: "Create campaign" }));
     const synopsis = await screen.findByRole("textbox", { name: "Synopsis" }, { timeout: 10_000 });
 
     expect(create).toHaveBeenCalledWith(
       LIVE_BUSINESS_ID,
       "Snap App",
       expect.objectContaining({ synopsis: "" }),
+      { format: "video", kind: "long_form", durationSeconds: 60 },
     );
     expect(synopsis).toHaveValue("");
     expect(synopsis).toHaveAttribute("placeholder", "Add a synopsis before you submit for review.");
@@ -251,7 +256,7 @@ describe("Details save (B8)", () => {
   });
 });
 
-/** A draft with everything review needs, for a 20-second video (no questions asked). */
+/** A draft with everything review needs: a per-question reward asking 5 questions, with a bank of 15. */
 function submittable() {
   return liveDraft({
     title: TITLE,
@@ -259,6 +264,8 @@ function submittable() {
     durationSeconds: 20,
     hlsUrl: "https://media.test/index.m3u8",
     rewardPoints: 2,
+    questionCount: 5,
+    scoringRule: "per_question",
     rewardConfig: {
       allocationId: "alloc_biz:purchase-1",
       rewardPointsPerCompletion: 2,
@@ -267,6 +274,11 @@ function submittable() {
       dailyCapPoints: null,
     },
   });
+}
+
+/** The question bank the editor loads on open: all 15 a 5-question campaign needs. */
+function withFullBank() {
+  vi.mocked(listQuestionsLive).mockResolvedValue({ ok: true, value: completeQuestionBank(15) });
 }
 
 describe("Submit for review (B6, B7)", () => {
@@ -282,7 +294,7 @@ describe("Submit for review (B6, B7)", () => {
       "A synopsis (Details tab).",
       "A video (Video & chapters tab).",
       "A saved reward (Reward tab).",
-      "At least 3 questions; you have 0 (Questions tab).",
+      "At least 15 questions; you have 0 (Questions tab).",
     ]);
     expect(screen.getByRole("button", { name: "Submit for review" })).toBeDisabled();
   });
@@ -319,6 +331,7 @@ describe("Submit for review (B6, B7)", () => {
       message: "This campaign can't go to review yet.",
       details: { missing: ["questions"], questionsNeeded: 3, questionsHave: 1 },
     });
+    withFullBank();
     renderLive([submittable()]);
     await openFirstDraft();
     expect(screen.queryByText("Before you submit, this campaign needs:")).not.toBeInTheDocument();
@@ -337,6 +350,7 @@ describe("Submit for review (B6, B7)", () => {
       code: "illegal_transition",
       message: "the database refused this transition",
     });
+    withFullBank();
     renderLive([submittable()]);
     await openFirstDraft();
 
@@ -355,6 +369,7 @@ describe("Submit for review (B6, B7)", () => {
       message: "server wording",
     });
     const user = userEvent.setup();
+    withFullBank();
     renderLive([submittable()]);
     await openFirstDraft();
 

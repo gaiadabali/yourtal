@@ -93,6 +93,7 @@ afterAll(async () => {
   await owner.execute(
     sql`DELETE FROM platform.ledger_fake_grant WHERE campaign_id IN ${campaignIds}`,
   );
+  await owner.execute(sql`DELETE FROM watch.quiz_attempt WHERE campaign_id IN ${campaignIds}`);
   await owner.execute(sql`DELETE FROM watch.session WHERE campaign_id IN ${campaignIds}`);
   await owner.execute(sql`DELETE FROM campaign.reward_config WHERE campaign_id IN ${campaignIds}`);
   await owner.execute(sql`DELETE FROM campaign.terms_version WHERE campaign_id IN ${campaignIds}`);

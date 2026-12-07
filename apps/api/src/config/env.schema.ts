@@ -268,6 +268,11 @@ export const envSchema = z.object({
    */
   PAYSIM_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * docs/16 X5: the simulated cash ledger for reward baskets. Book entries only;
+   * no payment rail exists. Off by default; boot refuses it on APP_ENV=production.
+   */
+  REWARD_CASH_SIM_ENABLED: z.enum(["true", "false"]).default("false"),
+  /**
    * Browser-facing base of the simulation's pages (a Checkout session `url` is
    * `<this>/checkout/<id>`). Unset: this API's own loopback address, see
    * `loadAppConfig`; staging sets its public https origin.
@@ -302,6 +307,13 @@ export const envSchema = z.object({
   OIDC_OPERATOR_SNAPAPP: z.string().min(1).max(120).default("SnapApps"),
   OIDC_OPERATOR_FTR: z.string().min(1).max(120).default("Free Tax Returns"),
   OIDC_OPERATOR_GOD: z.string().min(1).max(120).default("Global Omni Data"),
+
+  /**
+   * Who issues an avatar's phone number and P.O. Box. `off` (no vendor contracted yet): the slots
+   * stay empty. `simulated`: demo values that reach nobody, for demos and staging; refused in
+   * production by the avatar module.
+   */
+  AVATAR_CONTACTS_DRIVER: z.enum(["off", "simulated"]).default("off"),
 
   /** Spambank (spambank/BUILD.md §5.8): its own file, `spambank-config.ts`. */
   ...spambankEnvShape,

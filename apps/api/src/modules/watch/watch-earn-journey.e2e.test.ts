@@ -206,6 +206,9 @@ afterAll(async () => {
       (SELECT id FROM watch.session WHERE campaign_id IN (${campaignId}, ${otherCampaignId}))
   `);
   await owner.execute(
+    sql`DELETE FROM watch.quiz_attempt WHERE campaign_id IN (${campaignId}, ${otherCampaignId})`,
+  );
+  await owner.execute(
     sql`DELETE FROM watch.session WHERE campaign_id IN (${campaignId}, ${otherCampaignId})`,
   );
   await owner.execute(

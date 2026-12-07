@@ -30,6 +30,8 @@ type ApiWatchSessionsSessionIdGet200Response struct {
 	QuestionsExpected int32 `json:"questionsExpected"`
 	// How many checkpoint questions this session has answered so far.
 	QuestionsAnswered int32 `json:"questionsAnswered"`
+	// in_content: checkpoints during the video. end_quiz: every question once the video is fully watched (per_question content under 3 minutes).
+	QuestionPlacement string `json:"questionPlacement"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -39,7 +41,7 @@ type _ApiWatchSessionsSessionIdGet200Response ApiWatchSessionsSessionIdGet200Res
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiWatchSessionsSessionIdGet200Response(session WatchSession, durationSeconds int32, coverage []ApiWatchSessionsSessionIdGet200ResponseCoverageInner, coveredSeconds NullableInt32, fraction float32, gaps []ApiWatchSessionsSessionIdGet200ResponseGapsInner, questionsExpected int32, questionsAnswered int32) *ApiWatchSessionsSessionIdGet200Response {
+func NewApiWatchSessionsSessionIdGet200Response(session WatchSession, durationSeconds int32, coverage []ApiWatchSessionsSessionIdGet200ResponseCoverageInner, coveredSeconds NullableInt32, fraction float32, gaps []ApiWatchSessionsSessionIdGet200ResponseGapsInner, questionsExpected int32, questionsAnswered int32, questionPlacement string) *ApiWatchSessionsSessionIdGet200Response {
 	this := ApiWatchSessionsSessionIdGet200Response{}
 	this.Session = session
 	this.DurationSeconds = durationSeconds
@@ -49,6 +51,7 @@ func NewApiWatchSessionsSessionIdGet200Response(session WatchSession, durationSe
 	this.Gaps = gaps
 	this.QuestionsExpected = questionsExpected
 	this.QuestionsAnswered = questionsAnswered
+	this.QuestionPlacement = questionPlacement
 	return &this
 }
 
@@ -254,6 +257,30 @@ func (o *ApiWatchSessionsSessionIdGet200Response) SetQuestionsAnswered(v int32) 
 	o.QuestionsAnswered = v
 }
 
+// GetQuestionPlacement returns the QuestionPlacement field value
+func (o *ApiWatchSessionsSessionIdGet200Response) GetQuestionPlacement() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.QuestionPlacement
+}
+
+// GetQuestionPlacementOk returns a tuple with the QuestionPlacement field value
+// and a boolean to check if the value has been set.
+func (o *ApiWatchSessionsSessionIdGet200Response) GetQuestionPlacementOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.QuestionPlacement, true
+}
+
+// SetQuestionPlacement sets field value
+func (o *ApiWatchSessionsSessionIdGet200Response) SetQuestionPlacement(v string) {
+	o.QuestionPlacement = v
+}
+
 func (o ApiWatchSessionsSessionIdGet200Response) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -272,6 +299,7 @@ func (o ApiWatchSessionsSessionIdGet200Response) ToMap() (map[string]interface{}
 	toSerialize["gaps"] = o.Gaps
 	toSerialize["questionsExpected"] = o.QuestionsExpected
 	toSerialize["questionsAnswered"] = o.QuestionsAnswered
+	toSerialize["questionPlacement"] = o.QuestionPlacement
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -293,6 +321,7 @@ func (o *ApiWatchSessionsSessionIdGet200Response) UnmarshalJSON(data []byte) (er
 		"gaps",
 		"questionsExpected",
 		"questionsAnswered",
+		"questionPlacement",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -330,6 +359,7 @@ func (o *ApiWatchSessionsSessionIdGet200Response) UnmarshalJSON(data []byte) (er
 		delete(additionalProperties, "gaps")
 		delete(additionalProperties, "questionsExpected")
 		delete(additionalProperties, "questionsAnswered")
+		delete(additionalProperties, "questionPlacement")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -87,6 +87,73 @@ func (a *API) grantReward(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteJSON(w, a.logger, http.StatusOK, grantView("campaign", body.UserID, granted))
 }
 
+// grantTopUp pays a scored retry the difference over the best score already
+// paid (owner decision 2026-12-04). A score that does not improve answers
+// 200 with points 0 and grantId null.
+func (a *API) grantTopUp(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		CampaignID     string `json:"campaignId"`
+		UserID         string `json:"userId"`
+		Region         string `json:"region"`
+		TrustTier      int    `json:"trustTier"`
+		IdempotencyKey string `json:"idempotencyKey"`
+		HoldID         string `json:"holdId,omitempty"`
+		AgeBand        string `json:"ageBand"`
+		Attestation    struct {
+			AttemptID    string `json:"attemptId"`
+			SessionID    string `json:"sessionId"`
+			TermsVersion int    `json:"termsVersion"`
+			SubmittedAt  string `json:"submittedAt"`
+			Asked        int    `json:"asked"`
+			Correct      int    `json:"correct"`
+			Signature    string `json:"signature"`
+		} `json:"attestation"`
+	}
+	if !a.decode(w, r, &body) {
+		return
+	}
+	engine, _, ok := a.engineFor(w, body.Region)
+	if !ok {
+		return
+	}
+	ageBand, ok := a.ageBandFor(w, body.AgeBand)
+	if !ok {
+		return
+	}
+	submittedAt, err := time.Parse(time.RFC3339, body.Attestation.SubmittedAt)
+	if err != nil {
+		a.fail(w, fmt.Errorf("%w: attestation.submittedAt is not RFC3339", errBadRequest))
+		return
+	}
+	result, err := engine.GrantTopUp(r.Context(), reward.TopUpRequest{
+		CampaignID: body.CampaignID, UserID: body.UserID, TrustTier: body.TrustTier,
+		IdempotencyKey: body.IdempotencyKey, HoldID: body.HoldID, AgeBand: ageBand,
+		Attempt: attest.Attempt{
+			AttemptID: body.Attestation.AttemptID, SessionID: body.Attestation.SessionID,
+			UserID: body.UserID, CampaignID: body.CampaignID, TermsVersion: body.Attestation.TermsVersion,
+			SubmittedAt: submittedAt, Asked: body.Attestation.Asked, Correct: body.Attestation.Correct,
+		},
+		Signature: body.Attestation.Signature,
+	})
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	view := map[string]any{
+		"grantId": nil, "userId": body.UserID, "region": body.Region, "points": result.Points,
+		"bestCorrect": result.BestCorrect, "paidPoints": result.PaidPoints, "maxPoints": result.MaxPoints,
+		"unlockAt": nil,
+	}
+	if result.Grant != nil {
+		unlock := result.Grant.UnlockAt
+		if unlock.IsZero() {
+			unlock = result.Grant.GrantedAt
+		}
+		view["grantId"], view["region"], view["unlockAt"] = result.Grant.GrantID, string(result.Grant.Region), iso(unlock)
+	}
+	httpx.WriteJSON(w, a.logger, http.StatusOK, view)
+}
+
 func (a *API) grantAction(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Kind           string `json:"kind"`

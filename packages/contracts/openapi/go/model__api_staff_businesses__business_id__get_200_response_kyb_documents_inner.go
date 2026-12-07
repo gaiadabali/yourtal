@@ -21,8 +21,8 @@ var _ MappedNullable = &ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsIn
 
 // ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner struct for ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner
 type ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	DocumentType string `json:"documentType"`
 	StorageRef string `json:"storageRef"`
 	Status string `json:"status"`
@@ -39,7 +39,7 @@ type _ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner ApiStaffBusine
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner(id NullableString, businessId NullableString, documentType string, storageRef string, status string, expiresAt NullableTime, submittedAt time.Time, verifiedAt NullableTime, verifiedByUserId NullableString) *ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner {
+func NewApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner(id string, businessId string, documentType string, storageRef string, status string, expiresAt NullableTime, submittedAt time.Time, verifiedAt NullableTime, verifiedByUserId NullableString) *ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner {
 	this := ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner{}
 	this.Id = id
 	this.BusinessId = businessId
@@ -62,55 +62,51 @@ func NewApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInnerWithDefaults(
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetDocumentType returns the DocumentType field value
@@ -297,8 +293,8 @@ func (o ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner) MarshalJSON
 
 func (o ApiStaffBusinessesBusinessIdGet200ResponseKybDocumentsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
-	toSerialize["businessId"] = o.BusinessId.Get()
+	toSerialize["id"] = o.Id
+	toSerialize["businessId"] = o.BusinessId
 	toSerialize["documentType"] = o.DocumentType
 	toSerialize["storageRef"] = o.StorageRef
 	toSerialize["status"] = o.Status

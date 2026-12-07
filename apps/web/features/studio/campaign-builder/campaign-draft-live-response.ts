@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { audienceSchema, campaignKindSchema } from "@yourtal/contracts/campaign";
+import { AD_FORMATS } from "@yourtal/contracts/campaign/ad-format";
 import { regionSchema } from "@yourtal/contracts/region";
 
 /**
@@ -19,6 +20,14 @@ export const apiCampaignDraftSchema = z.object({
   businessId: z.string(),
   region: regionSchema,
   kind: campaignKindSchema,
+  /** Absent from a server that predates ad formats: that is a video. */
+  adFormat: z.enum(AD_FORMATS).default("video"),
+  /** The image's display copy or the audio file; null for video and until processed. */
+  mediaUrl: z.string().nullable().default(null),
+  altText: z.string().nullable().default(null),
+  transcript: z.string().nullable().default(null),
+  imageWidth: z.number().nullable().default(null),
+  imageHeight: z.number().nullable().default(null),
   title: z.string(),
   synopsis: z.string(),
   durationSeconds: z.number(),
@@ -45,7 +54,7 @@ export const apiCampaignDraftSchema = z.object({
   hlsUrl: z.string().nullable(),
   rewardPoints: z.number().nullable(),
   questionCount: z.number().nullable(),
-  scoringRule: z.enum(["base_only", "base_plus_accuracy_bonus"]).nullable(),
+  scoringRule: z.enum(["base_only", "base_plus_accuracy_bonus", "per_question"]).nullable(),
   publishedAt: z.string().nullable(),
   /** 14.2: the districts the campaign is shown in; empty is every district. */
   targetDistricts: z.array(z.string()),

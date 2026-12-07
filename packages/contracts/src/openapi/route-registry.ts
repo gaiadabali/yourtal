@@ -18,6 +18,8 @@ import {
   STUDIO_ROUTE_DEFINITIONS,
 } from "./route-registry.c";
 import { STUDIO_MEDIA_ROUTE_DEFINITIONS } from "./route-registry.c-media";
+import { QUIZ_RETRY_ROUTE_DEFINITIONS } from "./route-registry.b-quiz-retry";
+import { REWARD_ROUTE_DEFINITIONS } from "./route-registry.c-reward";
 import { BOOST_ROUTE_DEFINITIONS } from "./route-registry.c-boost";
 import { BILLING_CARD_ROUTE_DEFINITIONS } from "./route-registry.c-billing";
 import { INVOICE_ROUTE_DEFINITIONS } from "./route-registry.c-invoices";
@@ -35,6 +37,7 @@ import {
   SPAMBANK_ME_ROUTE_DEFINITIONS,
 } from "./route-registry.a-spambank";
 import { SPAMBANK_INGEST_ROUTE_DEFINITIONS } from "./route-registry.a-spambank-ingest";
+import { AVATAR_ROUTE_DEFINITIONS } from "./route-registry.a-avatar";
 import { SPAMBANK_STAFF_ROUTE_DEFINITIONS } from "./route-registry.a-spambank-staff";
 import { COUNTER_ROUTE_DEFINITIONS } from "./route-registry.c-counter";
 import { DEVELOPERS_ROUTE_DEFINITIONS } from "./route-registry.c-developers";
@@ -120,6 +123,8 @@ export const ALL_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
   ...CAMPAIGN_ROUTE_DEFINITIONS,
   ...CHANNEL_ROUTE_DEFINITIONS,
   ...WATCH_ROUTE_DEFINITIONS,
+  ...QUIZ_RETRY_ROUTE_DEFINITIONS,
+  ...REWARD_ROUTE_DEFINITIONS,
   ...BUSINESS_ROUTE_DEFINITIONS,
   ...DEVICE_ROUTE_DEFINITIONS,
   ...STUDIO_ROUTE_DEFINITIONS,
@@ -150,6 +155,7 @@ export const ALL_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
   ...SPAMBANK_MACHINE_ROUTE_DEFINITIONS,
   ...SPAMBANK_INGEST_ROUTE_DEFINITIONS,
   ...SPAMBANK_STAFF_ROUTE_DEFINITIONS,
+  ...AVATAR_ROUTE_DEFINITIONS,
 ];
 
 /** Builds the `paths` object `build-document.ts` embeds in the document. */

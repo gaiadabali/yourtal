@@ -8,6 +8,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { PosterVariant } from "@yourtal/contracts/campaign/poster-variant";
 import { campaignPgSchema } from "./campaign-schema";
 
@@ -59,6 +60,15 @@ export const campaigns = campaignPgSchema.table("campaigns", {
   hlsUrl: text("hls_url"),
   captionsUrl: text("captions_url"),
   aspect: text("aspect"),
+  // docs/16 Y (20261205090000): what the creative is, and the image/audio file.
+  adFormat: text("ad_format").notNull().default("video").$type<AdFormat>(),
+  mediaUrl: text("media_url"),
+  altText: text("alt_text"),
+  transcript: text("transcript"),
+  imageWidth: integer("image_width"),
+  imageHeight: integer("image_height"),
+  videoWidth: integer("video_width"),
+  videoHeight: integer("video_height"),
   estimatedBytes: bigint("estimated_bytes", { mode: "number" }),
   startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),

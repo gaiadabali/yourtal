@@ -17,6 +17,7 @@ import { DrizzleWatchSessionRepository } from "./persistence/drizzle-watch-sessi
 import { StubDeliveryCoverageReader } from "./delivery-coverage";
 import { NoopWatchCompletionHook } from "./watch-completion-hook";
 import { WatchController } from "./watch.controller";
+import { retryServicesFor } from "./retry/testing/retry-services";
 
 /** A profile for whatever userId this suite invents — none of these are real registered accounts. */
 class FakeProfiles implements UserProfileRepository {
@@ -101,7 +102,22 @@ const controller = new WatchController(
   new NoopWatchCompletionHook(),
   // The identity check (F126) is off here; auth/earning-check/earning-identity-check.e2e.test.ts covers it.
   { verdictFor: () => Promise.resolve({ mayEarn: true }) },
+  ...retrySpread(),
 );
+
+/** The retry collaborators, positional after the identity check. */
+function retrySpread() {
+  const { retries, submission } = retryServicesFor({
+    db,
+    sessions,
+    campaigns,
+    ledger: new FakeLedgerClient(db),
+    identityCheck: { verdictFor: () => Promise.resolve({ mayEarn: true }) },
+    checkpointSecret: "test-checkpoint-secret-not-a-real-one",
+    attestationSecret: "test-attestation-secret-not-a-real-one",
+  });
+  return [retries, submission] as const;
+}
 
 let longFormId = "";
 let durationSeconds = 0;
@@ -294,12 +310,15 @@ describe("completion is decided by coverage, not by the client", () => {
     expect(methods.sort()).toStrictEqual(
       [
         "complete",
+        // Private helpers for per-question scoring and retries (docs/16 W); not routes.
+        "completedPerQuestion",
         "constructor",
         "decideEarningOutcome",
         "listActive",
         "loadOwnSession",
         "progress",
         "resume",
+        "retryFields",
         "start",
       ].sort(),
     );
@@ -353,6 +372,7 @@ describe("12.2.b: a teen's quiet hours refuse a new reward session", () => {
     new StubDeliveryCoverageReader(),
     new NoopWatchCompletionHook(),
     { verdictFor: () => Promise.resolve({ mayEarn: true }) },
+    ...retrySpread(),
   );
 
   afterEach(() => {
@@ -463,6 +483,7 @@ describe("the identity check at completion says what is missing", () => {
       new StubDeliveryCoverageReader(),
       new NoopWatchCompletionHook(),
       { verdictFor: () => Promise.resolve(verdict) },
+      ...retrySpread(),
     );
   }
 

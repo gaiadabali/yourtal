@@ -24,6 +24,7 @@ import type {
   CampaignNotReadyError,
   OpenViewingRequiresAllAgesError,
   QuickTooLongError,
+  InvalidAdFormatError,
   UnknownDistrictError,
   PersistenceFailedError,
   PiiRequestError,
@@ -81,6 +82,7 @@ export type StudioDomainError =
   | IllegalTransitionError
   | OpenViewingRequiresAllAgesError
   | QuickTooLongError
+  | InvalidAdFormatError
   | UnknownDistrictError
   | PersistenceFailedError;
 
@@ -192,6 +194,11 @@ export function mapStudioErrorToHttpException(error: StudioDomainError): HttpExc
         code: "unknown_district",
         message: `Pick districts from the list: ${error.postcodes.join(", ")} ${error.postcodes.length === 1 ? "is" : "are"} not on it.`,
       });
+    case "invalid_ad_format":
+      return new BadRequestException({
+        code: "invalid_ad_format",
+        message: adFormatReasonText(error.reason),
+      });
     case "quick_too_long":
       return new BadRequestException({
         code: "quick_too_long",
@@ -233,5 +240,20 @@ export function mapStudioErrorToHttpException(error: StudioDomainError): HttpExc
         message: String(unreachable),
       });
     }
+  }
+}
+
+function adFormatReasonText(
+  reason: "view_time" | "audio_length" | "open_viewing_video_only" | "not_long_form",
+): string {
+  switch (reason) {
+    case "view_time":
+      return "An image must stay in view for 5 to 60 seconds before the questions.";
+    case "audio_length":
+      return "An audio ad is 10 seconds to 5 minutes long.";
+    case "open_viewing_video_only":
+      return "Open Viewing is only for video ads.";
+    case "not_long_form":
+      return "An image or audio ad is a regular campaign, not a Short.";
   }
 }

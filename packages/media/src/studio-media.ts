@@ -67,6 +67,17 @@ export function captionsObjectKey(assetId: string): string {
 export function sidecarCaptionsObjectKey(assetId: string): string {
   return `${CAPTIONS_PREFIX}/${assetId}.sidecar.vtt`;
 }
+/**
+ * Image and audio ads reuse the two public prefixes nginx and the bucket policy
+ * already serve (docs/16 Y), so there is no infra change: the image's display copy
+ * sits beside the poster, the audio file beside the teasers.
+ */
+export function adImageObjectKey(assetId: string): string {
+  return `${POSTER_PREFIX}/${assetId}.display.webp`;
+}
+export function adAudioObjectKey(assetId: string): string {
+  return `${TEASER_PREFIX}/${assetId}.m4a`;
+}
 /** The HLS asset id nginx and `hls-token.ts` route on is the media asset id itself. */
 export function hlsAssetObjectKey(assetId: string, file: string): string {
   return hlsObjectKey(assetId, file);
@@ -231,7 +242,10 @@ export function createPresignClient(): S3Client {
  * public site are not the same origin.
  */
 export function publicMediaUrl(baseUrl: string, prefix: string, file: string): string {
-  const base = baseUrl.replace(/\/+$/, "");
+  // A loop, not /\/+$/: that regex is quadratic on a long run of slashes.
+  let end = baseUrl.length;
+  while (end > 0 && baseUrl.charCodeAt(end - 1) === 47) end--;
+  const base = baseUrl.slice(0, end);
   return `${base}/media/${prefix}/${file}`;
 }
 
@@ -407,10 +421,12 @@ export async function getRawObject(client: S3Client, key: string): Promise<Uint8
   return body.transformToByteArray();
 }
 
-export type MediaOutputKind = "poster" | "teaser" | "captions" | "hls";
+export type MediaOutputKind = "poster" | "teaser" | "captions" | "hls" | "image" | "audio";
 
 function contentTypeForOutput(kind: MediaOutputKind, file: string): string {
   if (kind === "poster") return "image/jpeg";
+  if (kind === "image") return "image/webp";
+  if (kind === "audio") return "audio/mp4";
   if (kind === "teaser") return "video/mp4";
   if (kind === "captions") return "text/vtt";
   return hlsContentTypeFor(file);

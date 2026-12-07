@@ -63,6 +63,7 @@ async function draftWithAllocation() {
     headers: { cookie, "idempotency-key": `test-${randomUUID()}` },
     payload: {
       kind: "long_form",
+      format: "video",
       title: "14.2 budget campaign",
       synopsis: "A campaign with a budget, a daily cap and districts.",
       durationSeconds: 20 * 60,

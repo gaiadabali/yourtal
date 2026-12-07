@@ -4,6 +4,7 @@ import {
   getMediaAssetAction,
   initiateMediaUploadAction,
 } from "./media-upload-actions";
+import { uploadProblemText } from "./media-file-problem-text";
 
 /** A part-upload failure with a catalogue code, so the message is worded for the viewer at the end, not here. */
 class UploadFailure extends Error {
@@ -111,7 +112,11 @@ export async function uploadCampaignVideo({
         ? t("campaignBuilder.upload.errors.unsupportedFormat")
         : initiated.reason === "invalid_request"
           ? t("campaignBuilder.upload.errors.invalidRequest")
-          : initiated.message,
+          : initiated.code === "file_too_large"
+            ? uploadProblemText(t, "too_large")
+            : initiated.code === "format_mismatch"
+              ? uploadProblemText(t, "wrong_format")
+              : initiated.message,
     );
     return;
   }
@@ -163,7 +168,16 @@ export async function uploadCampaignVideo({
       return;
     }
     if (polled.data.status === "ready") {
-      onUpdate({ fileName, status: "ready", progressPercent: 100, assetId });
+      onUpdate({
+        fileName,
+        status: "ready",
+        progressPercent: 100,
+        assetId,
+        mediaUrl: polled.data.mediaUrl,
+        imageWidth: polled.data.imageWidth,
+        imageHeight: polled.data.imageHeight,
+        durationSeconds: polled.data.durationSeconds,
+      });
       return;
     }
     if (polled.data.status === "failed") {

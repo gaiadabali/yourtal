@@ -1,4 +1,5 @@
 import {
+  brandReportSchema,
   campaignReportResultSchema,
   campaignReportSchema,
   campaignReportSuppressedSchema,
@@ -30,6 +31,13 @@ export const REPORT_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: campaignReportResultSchema,
     description:
       "GET .../studio/reports/campaigns/:campaignId's actual response shape -- CampaignReport or CampaignReportSuppressed, discriminated on `suppressed`.",
+    crossFieldRules: [],
+  },
+  {
+    id: "BrandReport",
+    schema: brandReportSchema,
+    description:
+      "GET .../studio/reports/brand: first-try and best-try accuracy, attempts per person and retried share rolled up over the business's campaigns that cleared their cohort floor.",
     crossFieldRules: [],
   },
 ];

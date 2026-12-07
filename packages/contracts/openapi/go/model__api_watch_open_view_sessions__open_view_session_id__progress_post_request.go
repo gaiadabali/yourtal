@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostReq
 
 // ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest struct for ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest
 type ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest struct {
-	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	FromSeconds float32 `json:"fromSeconds"`
 	ToSeconds float32 `json:"toSeconds"`
 	AdditionalProperties map[string]interface{}
@@ -32,7 +32,7 @@ type _ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest ApiWatchOpenV
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest(campaignId NullableString, fromSeconds float32, toSeconds float32) *ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest {
+func NewApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest(campaignId string, fromSeconds float32, toSeconds float32) *ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest {
 	this := ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest{}
 	this.CampaignId = campaignId
 	this.FromSeconds = fromSeconds
@@ -49,29 +49,27 @@ func NewApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequestWithDefaults
 }
 
 // GetCampaignId returns the CampaignId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest) GetCampaignId() string {
-	if o == nil || o.CampaignId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CampaignId.Get()
+	return o.CampaignId
 }
 
 // GetCampaignIdOk returns a tuple with the CampaignId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest) GetCampaignIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CampaignId.Get(), o.CampaignId.IsSet()
+	return &o.CampaignId, true
 }
 
 // SetCampaignId sets field value
 func (o *ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest) SetCampaignId(v string) {
-	o.CampaignId.Set(&v)
+	o.CampaignId = v
 }
 
 // GetFromSeconds returns the FromSeconds field value
@@ -132,7 +130,7 @@ func (o ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest) MarshalJSO
 
 func (o ApiWatchOpenViewSessionsOpenViewSessionIdProgressPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["campaignId"] = o.CampaignId.Get()
+	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["fromSeconds"] = o.FromSeconds
 	toSerialize["toSeconds"] = o.ToSeconds
 

@@ -21,7 +21,7 @@ var _ MappedNullable = &WalletQr{}
 
 // WalletQr A short-lived signed token a counter scans to redeem the voucher.
 type WalletQr struct {
-	VoucherId NullableString `json:"voucherId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	VoucherId string `json:"voucherId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Token string `json:"token"`
 	ExpiresAt time.Time `json:"expiresAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	Tokens []WalletQrTokensInner `json:"tokens,omitempty"`
@@ -34,7 +34,7 @@ type _WalletQr WalletQr
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewWalletQr(voucherId NullableString, token string, expiresAt time.Time) *WalletQr {
+func NewWalletQr(voucherId string, token string, expiresAt time.Time) *WalletQr {
 	this := WalletQr{}
 	this.VoucherId = voucherId
 	this.Token = token
@@ -51,29 +51,27 @@ func NewWalletQrWithDefaults() *WalletQr {
 }
 
 // GetVoucherId returns the VoucherId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *WalletQr) GetVoucherId() string {
-	if o == nil || o.VoucherId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.VoucherId.Get()
+	return o.VoucherId
 }
 
 // GetVoucherIdOk returns a tuple with the VoucherId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *WalletQr) GetVoucherIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.VoucherId.Get(), o.VoucherId.IsSet()
+	return &o.VoucherId, true
 }
 
 // SetVoucherId sets field value
 func (o *WalletQr) SetVoucherId(v string) {
-	o.VoucherId.Set(&v)
+	o.VoucherId = v
 }
 
 // GetToken returns the Token field value
@@ -166,7 +164,7 @@ func (o WalletQr) MarshalJSON() ([]byte, error) {
 
 func (o WalletQr) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["voucherId"] = o.VoucherId.Get()
+	toSerialize["voucherId"] = o.VoucherId
 	toSerialize["token"] = o.Token
 	toSerialize["expiresAt"] = o.ExpiresAt
 	if !IsNil(o.Tokens) {

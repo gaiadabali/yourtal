@@ -20,14 +20,14 @@ var _ MappedNullable = &ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200Respo
 
 // ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf struct for ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf
 type ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Prompt string `json:"prompt"`
 	TimerSeconds int32 `json:"timerSeconds"`
 	AnswerableAfterSeconds int64 `json:"answerableAfterSeconds"`
 	Type string `json:"type"`
 	Options []ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner `json:"options"`
-	CorrectOptionId NullableString `json:"correctOptionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CorrectOptionId string `json:"correctOptionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -37,7 +37,7 @@ type _ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOn
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf(id NullableString, campaignId NullableString, prompt string, timerSeconds int32, answerableAfterSeconds int64, type_ string, options []ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner, correctOptionId NullableString) *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf {
+func NewApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf(id string, campaignId string, prompt string, timerSeconds int32, answerableAfterSeconds int64, type_ string, options []ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOfOptionsInner, correctOptionId string) *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf {
 	this := ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf{}
 	this.Id = id
 	this.CampaignId = campaignId
@@ -59,55 +59,51 @@ func NewApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestion
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetCampaignId returns the CampaignId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) GetCampaignId() string {
-	if o == nil || o.CampaignId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CampaignId.Get()
+	return o.CampaignId
 }
 
 // GetCampaignIdOk returns a tuple with the CampaignId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) GetCampaignIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CampaignId.Get(), o.CampaignId.IsSet()
+	return &o.CampaignId, true
 }
 
 // SetCampaignId sets field value
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) SetCampaignId(v string) {
-	o.CampaignId.Set(&v)
+	o.CampaignId = v
 }
 
 // GetPrompt returns the Prompt field value
@@ -231,29 +227,27 @@ func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestio
 }
 
 // GetCorrectOptionId returns the CorrectOptionId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) GetCorrectOptionId() string {
-	if o == nil || o.CorrectOptionId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CorrectOptionId.Get()
+	return o.CorrectOptionId
 }
 
 // GetCorrectOptionIdOk returns a tuple with the CorrectOptionId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) GetCorrectOptionIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CorrectOptionId.Get(), o.CorrectOptionId.IsSet()
+	return &o.CorrectOptionId, true
 }
 
 // SetCorrectOptionId sets field value
 func (o *ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) SetCorrectOptionId(v string) {
-	o.CorrectOptionId.Set(&v)
+	o.CorrectOptionId = v
 }
 
 func (o ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) MarshalJSON() ([]byte, error) {
@@ -266,14 +260,14 @@ func (o ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestion
 
 func (o ApiTenantIdStudioCampaignsCampaignIdQuestionsGet200ResponseInnerQuestionOneOf) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
-	toSerialize["campaignId"] = o.CampaignId.Get()
+	toSerialize["id"] = o.Id
+	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["prompt"] = o.Prompt
 	toSerialize["timerSeconds"] = o.TimerSeconds
 	toSerialize["answerableAfterSeconds"] = o.AnswerableAfterSeconds
 	toSerialize["type"] = o.Type
 	toSerialize["options"] = o.Options
-	toSerialize["correctOptionId"] = o.CorrectOptionId.Get()
+	toSerialize["correctOptionId"] = o.CorrectOptionId
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value

@@ -45,6 +45,7 @@ export async function createDraftCampaign(
     headers: { cookie, "idempotency-key": `test-${randomUUID()}` },
     payload: {
       kind: "long_form",
+      format: "video",
       title: "13.5.b red-line check campaign",
       synopsis: "Exercises a red-line guard end to end.",
       durationSeconds: 20 * 60,

@@ -9,6 +9,7 @@ import type {
   ReportedCampaign,
   SessionAggregates,
 } from "../persistence/campaign-report.repository";
+import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
 import { COHORT_FLOOR, TEEN_COHORT_FLOOR } from "../cohort-floor";
 import { getCampaignReport } from "./get-campaign-report.use-case";
 
@@ -20,12 +21,14 @@ function fakeRepo(overrides: {
   sessions?: SessionAggregates;
   questions?: QuestionAggregates | null;
   openViewCount?: number;
+  attempts?: AttemptAggregates;
+  positions?: FunnelPositionStat[];
 }): CampaignReportRepository {
   return {
     findOwnedCampaign: () =>
       Promise.resolve(
         overrides.campaign === undefined
-          ? { campaignId: CAMPAIGN_ID, audience: "all_ages" as const }
+          ? { campaignId: CAMPAIGN_ID, audience: "all_ages" as const, format: "video" as const }
           : overrides.campaign,
       ),
     sessionAggregates: () =>
@@ -39,6 +42,20 @@ function fakeRepo(overrides: {
           : overrides.questions,
       ),
     openViewCount: () => Promise.resolve(overrides.openViewCount ?? 0),
+    attemptAggregates: () =>
+      Promise.resolve(
+        overrides.attempts ?? {
+          people: 20,
+          firstAsked: 100,
+          firstCorrect: 62,
+          bestRatioSum: 18.2,
+          attempts: 30,
+          retriedPeople: 10,
+        },
+      ),
+    questionPositionStats: () => Promise.resolve(overrides.positions ?? []),
+    brandAttemptAggregates: () => Promise.resolve([]),
+    businessAudiences: () => Promise.resolve([]),
   };
 }
 
@@ -83,6 +100,11 @@ describe("getCampaignReport", () => {
     expect(report.completionRate).toBe(0.5);
     expect(report.averageWatchTimeSeconds).toBe(25);
     expect(report.questionAccuracy).toBe(0.75);
+    expect(report.firstAttemptAccuracy).toBeCloseTo(0.62);
+    expect(report.bestAttemptAccuracy).toBeCloseTo(0.91);
+    expect(report.attemptsPerPerson).toBe(1.5);
+    expect(report.retriedShare).toBe(0.5);
+    expect(report.questionFunnel).toStrictEqual([]);
     expect(report.pointsSpent).toBe(5_000);
     expect(report.merchantVouchersRedeemed).toBe(3);
     // 11.2.d: below its own floor (0 < COHORT_FLOOR), independent of
@@ -104,6 +126,7 @@ describe("getCampaignReport", () => {
     const report = result._unsafeUnwrap();
     expect(report).toStrictEqual({
       campaignId: CAMPAIGN_ID,
+      format: "video",
       suppressed: true,
       floor: COHORT_FLOOR,
       openViews: null,
@@ -113,7 +136,7 @@ describe("getCampaignReport", () => {
   it("uses the wider teen floor (20) for a teen-audience campaign", async () => {
     const result = await getCampaignReport(
       fakeRepo({
-        campaign: { campaignId: CAMPAIGN_ID, audience: "teen" },
+        campaign: { campaignId: CAMPAIGN_ID, audience: "teen", format: "video" },
         sessions: { rewardedViews: 15, completions: 5, averageWatchTimeSeconds: 10 },
       }),
       fakeLedger(),
@@ -124,6 +147,7 @@ describe("getCampaignReport", () => {
     const report = result._unsafeUnwrap();
     expect(report).toStrictEqual({
       campaignId: CAMPAIGN_ID,
+      format: "video",
       suppressed: true,
       floor: TEEN_COHORT_FLOOR,
       openViews: null,
@@ -133,7 +157,7 @@ describe("getCampaignReport", () => {
   it("12.3.b: suppresses a teen-audience campaign's report at 19 teen viewers, one below the F12 teen floor", async () => {
     const result = await getCampaignReport(
       fakeRepo({
-        campaign: { campaignId: CAMPAIGN_ID, audience: "teen" },
+        campaign: { campaignId: CAMPAIGN_ID, audience: "teen", format: "video" },
         sessions: {
           rewardedViews: TEEN_COHORT_FLOOR - 1,
           completions: 10,
@@ -148,6 +172,7 @@ describe("getCampaignReport", () => {
     const report = result._unsafeUnwrap();
     expect(report).toStrictEqual({
       campaignId: CAMPAIGN_ID,
+      format: "video",
       suppressed: true,
       floor: TEEN_COHORT_FLOOR,
       openViews: null,
@@ -157,7 +182,7 @@ describe("getCampaignReport", () => {
   it("12.3.b: shows a teen-audience campaign's report at exactly 20 teen viewers, the F12 teen floor itself", async () => {
     const result = await getCampaignReport(
       fakeRepo({
-        campaign: { campaignId: CAMPAIGN_ID, audience: "teen" },
+        campaign: { campaignId: CAMPAIGN_ID, audience: "teen", format: "video" },
         sessions: {
           rewardedViews: TEEN_COHORT_FLOOR,
           completions: 10,
@@ -206,6 +231,7 @@ describe("getCampaignReport", () => {
     const report = result._unsafeUnwrap();
     expect(report).toStrictEqual({
       campaignId: CAMPAIGN_ID,
+      format: "video",
       suppressed: true,
       floor: COHORT_FLOOR,
       openViews: COHORT_FLOOR + 5,

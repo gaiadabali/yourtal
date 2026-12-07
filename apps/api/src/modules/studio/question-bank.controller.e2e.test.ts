@@ -74,6 +74,7 @@ async function createDraftCampaign(
     headers: { cookie, "idempotency-key": `test-${randomUUID()}` },
     payload: {
       kind: "long_form",
+      format: "video",
       title: "7.3.i Check campaign",
       synopsis: "Exercises question edit/retire end to end.",
       durationSeconds: 20 * 60,

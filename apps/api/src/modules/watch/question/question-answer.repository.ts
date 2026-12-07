@@ -17,6 +17,8 @@ export interface AnswerQuestionInput {
   readonly latencyMs: number;
   /** 5.2.d: a timeout scores wrong regardless of the answer. */
   readonly timedOut: boolean;
+  /** The checkpoint's position in the first attempt; feeds the campaign's per-position funnel. */
+  readonly position?: number;
 }
 
 /**
@@ -69,9 +71,11 @@ export class DrizzleQuestionAnswerRepository implements QuestionAnswerRepository
         try {
           await tx.execute(sql`
           INSERT INTO campaign.question_response
-            (session_id, question_id, selected_option_id, answered_bool, was_correct, latency_ms)
+            (session_id, question_id, selected_option_id, answered_bool, was_correct, latency_ms,
+             position)
           VALUES (${input.sessionId}, ${input.question.id}, ${input.selectedOptionId},
-                  ${input.answeredBool}, ${wasCorrect}, ${Math.max(0, Math.round(input.latencyMs))})
+                  ${input.answeredBool}, ${wasCorrect}, ${Math.max(0, Math.round(input.latencyMs))},
+                  ${input.position ?? null})
         `);
         } catch (error) {
           if (isUniqueViolation(error)) {
@@ -88,6 +92,24 @@ export class DrizzleQuestionAnswerRepository implements QuestionAnswerRepository
                times_correct = times_correct + ${wasCorrect ? 1 : 0}
          WHERE id = ${input.question.id}
       `);
+
+      // The first-attempt funnel per position: attempted means an answer
+      // arrived in time; its latency feeds the average time to answer.
+      if (input.position !== undefined) {
+        const attempted = hasAnswer && !input.timedOut;
+        const latency = attempted ? Math.max(0, Math.round(input.latencyMs)) : 0;
+        await tx.execute(sql`
+          INSERT INTO campaign.question_position_stat
+            (campaign_id, position, attempted, correct, timed_out, latency_ms_sum)
+          VALUES (${input.question.campaignId}, ${input.position}, ${attempted ? 1 : 0},
+                  ${wasCorrect ? 1 : 0}, ${attempted ? 0 : 1}, ${latency})
+          ON CONFLICT (campaign_id, position) DO UPDATE SET
+            attempted = campaign.question_position_stat.attempted + EXCLUDED.attempted,
+            correct = campaign.question_position_stat.correct + EXCLUDED.correct,
+            timed_out = campaign.question_position_stat.timed_out + EXCLUDED.timed_out,
+            latency_ms_sum = campaign.question_position_stat.latency_ms_sum + EXCLUDED.latency_ms_sum
+        `);
+      }
 
       // 11.5.i: the timing signal. `campaign.question_response` cannot be
       // re-SELECTed (`yourtal_app` has INSERT only there — see above), so
@@ -132,11 +154,11 @@ export class DrizzleQuestionAnswerRepository implements QuestionAnswerRepository
 }
 
 /** Postgres SQLSTATE 23505 (unique_violation), narrowed without an `as`. */
-function isUniqueViolation(error: unknown): boolean {
+export function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "23505";
 }
 
-function scoreAgainstKey(
+export function scoreAgainstKey(
   question: Question,
   selectedOptionId: string | null,
   answeredBool: boolean | null,

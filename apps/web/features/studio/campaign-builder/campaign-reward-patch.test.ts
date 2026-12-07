@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apiDraftToWebDraft } from "./campaign-draft-live-mapping";
 import type { ApiCampaignDraft } from "./campaign-draft-live-response";
 import { createEmptyCampaignDraft } from "./campaign-draft-fixtures";
+import { liveApiDraft } from "./campaign-draft-live-fixtures";
 import {
   draftBudgetIssue,
   draftRewardConfigUnsaved,
@@ -58,6 +59,7 @@ describe("rewardConfigPatchFor (14.2)", () => {
     };
     expect(rewardConfigPatchFor(draft)).toEqual({
       allocationId: "alloc-1",
+      questionCount: 5,
       rewardPointsPerCompletion: 100,
       accuracyBonusPoints: 20,
       maxPointsForCampaign: 5_000,
@@ -100,6 +102,12 @@ describe("apiDraftToWebDraft (14.2)", () => {
       businessId: BUSINESS_ID,
       region: "AU",
       kind: "long_form",
+      adFormat: "video",
+      mediaUrl: null,
+      altText: null,
+      transcript: null,
+      imageWidth: null,
+      imageHeight: null,
       title: "t",
       synopsis: "s",
       durationSeconds: 600,
@@ -136,6 +144,30 @@ describe("apiDraftToWebDraft (14.2)", () => {
     expect(draft.budget).toEqual({ totalBudgetPoints: 5_000, dailyCapPoints: 600 });
     expect(draft.allocationId).toBe("alloc-1");
     expect(draft.accuracyBonusPoints).toBe(20);
+    // An old rule is not a per-question mirror: the count starts at the default and the reward re-saves.
+    expect(draft.questionCount).toBe(5);
+    expect(draft.savedReward?.questionCount).toBeNull();
+  });
+
+  it("reads a per-question mirror as the author's count, and the bonus as the editor's switch", () => {
+    const api = liveApiDraft({
+      rewardPoints: 100,
+      questionCount: 8,
+      scoringRule: "per_question",
+      rewardConfig: {
+        allocationId: "alloc-1",
+        rewardPointsPerCompletion: 100,
+        accuracyBonusPoints: 20,
+        maxPointsForCampaign: 5_000,
+        dailyCapPoints: null,
+      },
+    });
+    const draft = apiDraftToWebDraft(api, "Kopi Kenangan");
+    expect(draft.questionCount).toBe(8);
+    expect(draft.scoringRule).toBe("base_plus_accuracy_bonus");
+    expect(draft.savedReward?.questionCount).toBe(8);
+    expect(draftRewardConfigUnsaved({ ...draft, questionCount: 6 })).toBe(true);
+    expect(rewardConfigPatchFor({ ...draft, questionCount: 6 })?.questionCount).toBe(6);
   });
 });
 
@@ -214,6 +246,7 @@ describe("what is saved (B3)", () => {
     allocationId: "alloc-1",
     totalBudgetPoints: 500,
     dailyCapPoints: 50,
+    questionCount: 5,
   };
   const base = createEmptyCampaignDraft(BUSINESS_ID, "Kopi Kenangan");
 
@@ -252,6 +285,7 @@ describe("what is saved (B3)", () => {
       "accuracyBonusPoints",
       "allocationId",
       "budget",
+      "questionCount",
       "rewardCurrency",
       "rewardPoints",
       "rewardValueMinorUnits",

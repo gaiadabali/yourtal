@@ -181,3 +181,167 @@ describe("GET /api/:tenantId/studio/reports/campaigns/:campaignId", () => {
     expect(response.statusCode).toBe(404);
   });
 });
+
+/** One person: a scored first attempt, then retries (each a [correct, asked] pair). */
+async function seedPerson(
+  campaignId: string,
+  first: [number, number],
+  retries: [number, number][] = [],
+): Promise<string> {
+  const sessionId = randomUUID();
+  const userId = randomUUID();
+  await db.execute(sql`
+    INSERT INTO watch.session
+      (id, user_id, campaign_id, terms_version, state, started_at, last_progress_at,
+       completed_at, non_earning, non_earning_reason, hold_id, questions_asked,
+       questions_correct, granted)
+    VALUES
+      (${sessionId}, ${userId}, ${campaignId}, ${TERMS_VERSION}, 'completed',
+       now() - interval '30 seconds', now(), now(), false, null, null, ${first[1]}, ${first[0]}, true)
+  `);
+  const attempts = [first, ...retries];
+  for (const [index, [correct, asked]] of attempts.entries()) {
+    await db.execute(sql`
+      INSERT INTO watch.quiz_attempt
+        (id, session_id, user_id, campaign_id, terms_version, attempt_no, kind, asked, correct,
+         submitted_at, expires_at)
+      VALUES
+        (${randomUUID()}, ${sessionId}, ${userId}, ${campaignId}, ${TERMS_VERSION}, ${index + 1},
+         ${index === 0 ? "in_content" : "retry"}, ${asked}, ${correct}, now(),
+         ${index === 0 ? null : sql`now() + interval '1 hour'`})
+    `);
+  }
+  return userId;
+}
+
+describe("retry-aware report numbers", () => {
+  it("reports first-try and best-try accuracy, attempts and the per-position funnel", async () => {
+    const session = await sessionFor(app, { jurisdiction: "AU" });
+    const businessId = await seedBusinessMembership(db, { userId: session.userId, role: "owner" });
+    const campaignId = await seedCampaign(businessId);
+    // 20 people: 10 got 3/5 first and retried to 5/5, 10 got 5/5 first.
+    for (let i = 0; i < 10; i += 1) await seedPerson(campaignId, [3, 5], [[5, 5]]);
+    for (let i = 0; i < 10; i += 1) await seedPerson(campaignId, [5, 5]);
+    await db.execute(sql`
+      INSERT INTO campaign.question_position_stat
+        (campaign_id, position, reached, attempted, correct, timed_out, latency_ms_sum)
+      VALUES (${campaignId}, 0, 20, 20, 15, 0, 80000),
+             (${campaignId}, 1, 18, 14, 9, 4, 70000),
+             (${campaignId}, 2, 4, 4, 2, 0, 8000)
+    `);
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/${businessId}/studio/reports/campaigns/${campaignId}`,
+      headers: { cookie: session.cookie },
+    });
+    expect(response.statusCode).toBe(200);
+    const body = response.json<{
+      firstAttemptAccuracy: number;
+      bestAttemptAccuracy: number;
+      attemptsPerPerson: number;
+      retriedShare: number;
+      questionFunnel: { position: number; reached: number | null; attempted: number | null }[];
+    }>();
+    expect(body.firstAttemptAccuracy).toBeCloseTo(80 / 100);
+    expect(body.bestAttemptAccuracy).toBe(1);
+    expect(body.attemptsPerPerson).toBe(1.5);
+    expect(body.retriedShare).toBe(0.5);
+    // Position 2 is under the floor, so the next-smallest row (position 1) goes too: the
+    // contract's complementary rule, as quiz-metrics.test.ts pins it.
+    expect(body.questionFunnel.map((row) => row.reached)).toStrictEqual([20, null, null]);
+    expect(body.questionFunnel.map((row) => row.attempted)).toStrictEqual([20, null, null]);
+    // No person-level field anywhere in the payload.
+    expect(JSON.stringify(body)).not.toMatch(/user_?id/i);
+  });
+
+  it("hides the retry numbers when only a few people retried, and uses 20 for teens", async () => {
+    const session = await sessionFor(app, { jurisdiction: "AU" });
+    const businessId = await seedBusinessMembership(db, { userId: session.userId, role: "owner" });
+    const campaignId = await seedCampaign(businessId, "teen");
+    for (let i = 0; i < 3; i += 1) await seedPerson(campaignId, [2, 5], [[4, 5]]);
+    for (let i = 0; i < 17; i += 1) await seedPerson(campaignId, [4, 5]);
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/${businessId}/studio/reports/campaigns/${campaignId}`,
+      headers: { cookie: session.cookie },
+    });
+    const body = response.json<{
+      suppressed: boolean;
+      firstAttemptAccuracy: number | null;
+      bestAttemptAccuracy: number | null;
+      retriedShare: number | null;
+    }>();
+    expect(body.suppressed).toBe(false);
+    expect(body.firstAttemptAccuracy).not.toBeNull();
+    expect(body.bestAttemptAccuracy).toBeNull();
+    expect(body.retriedShare).toBeNull();
+  });
+});
+
+describe("GET /api/:tenantId/studio/reports/brand", () => {
+  it("rolls up only this business's campaigns that clear their floor", async () => {
+    const session = await sessionFor(app, { jurisdiction: "AU" });
+    const businessId = await seedBusinessMembership(db, { userId: session.userId, role: "owner" });
+    const big = await seedCampaign(businessId);
+    const small = await seedCampaign(businessId);
+    const teen = await seedCampaign(businessId, "teen");
+    const other = await seedCampaign(randomUUID());
+    for (let i = 0; i < 12; i += 1) await seedPerson(big, [4, 5]);
+    for (let i = 0; i < 4; i += 1) await seedPerson(small, [0, 5]);
+    for (let i = 0; i < 19; i += 1) await seedPerson(teen, [0, 5]);
+    for (let i = 0; i < 30; i += 1) await seedPerson(other, [0, 5]);
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/${businessId}/studio/reports/brand`,
+      headers: { cookie: session.cookie },
+    });
+    expect(response.statusCode).toBe(200);
+    const body = response.json<{
+      suppressed: boolean;
+      campaigns: number;
+      participants: number;
+      firstAttemptAccuracy: number;
+    }>();
+    expect(body.suppressed).toBe(false);
+    expect(body.campaigns).toBe(1);
+    expect(body.participants).toBe(12);
+    expect(body.firstAttemptAccuracy).toBeCloseTo(0.8);
+    // No person-level field; attemptsPerPerson is an average over the roll-up, not a person.
+    const keys = Object.keys(body).filter((key) => key !== "attemptsPerPerson");
+    expect(keys.some((key) => /user|person/i.test(key))).toBe(false);
+  });
+
+  it("is suppressed when nothing clears its floor", async () => {
+    const session = await sessionFor(app, { jurisdiction: "AU" });
+    const businessId = await seedBusinessMembership(db, { userId: session.userId, role: "owner" });
+    const campaignId = await seedCampaign(businessId);
+    for (let i = 0; i < 9; i += 1) await seedPerson(campaignId, [4, 5]);
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/${businessId}/studio/reports/brand`,
+      headers: { cookie: session.cookie },
+    });
+    expect(response.json()).toStrictEqual({ suppressed: true, floor: 10 });
+  });
+
+  it("refuses a caller who is not in the business", async () => {
+    const outsider = await sessionFor(app, { jurisdiction: "AU" });
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/${randomUUID()}/studio/reports/brand`,
+      headers: { cookie: outsider.cookie },
+    });
+    expect([401, 403, 404]).toContain(response.statusCode);
+  });
+
+  it("question_response_constraints: the app role cannot read per-user answers", async () => {
+    const result = await db.execute<{ allowed: boolean }>(
+      sql`SELECT has_table_privilege('yourtal_app', 'campaign.question_response', 'SELECT') AS allowed`,
+    );
+    expect(result.rows[0]?.allowed).toBe(false);
+  });
+});

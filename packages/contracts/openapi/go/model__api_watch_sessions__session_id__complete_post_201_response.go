@@ -28,6 +28,9 @@ type ApiWatchSessionsSessionIdCompletePost201Response struct {
 	Reason NullableString `json:"reason,omitempty"`
 	Missing []string `json:"missing,omitempty"`
 	DeliveryCoverage *string `json:"deliveryCoverage,omitempty"`
+	FirstAttempt *ApiWatchSessionsSessionIdCompletePost201ResponseFirstAttempt `json:"firstAttempt,omitempty"`
+	// per_question terms only: where retries stand. Completing an already paid per_question session again answers this refreshed (never a second grant), which is how a rewatch is claimed.
+	Retry *QuizRetryStatus `json:"retry,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -267,6 +270,70 @@ func (o *ApiWatchSessionsSessionIdCompletePost201Response) SetDeliveryCoverage(v
 	o.DeliveryCoverage = &v
 }
 
+// GetFirstAttempt returns the FirstAttempt field value if set, zero value otherwise.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) GetFirstAttempt() ApiWatchSessionsSessionIdCompletePost201ResponseFirstAttempt {
+	if o == nil || IsNil(o.FirstAttempt) {
+		var ret ApiWatchSessionsSessionIdCompletePost201ResponseFirstAttempt
+		return ret
+	}
+	return *o.FirstAttempt
+}
+
+// GetFirstAttemptOk returns a tuple with the FirstAttempt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) GetFirstAttemptOk() (*ApiWatchSessionsSessionIdCompletePost201ResponseFirstAttempt, bool) {
+	if o == nil || IsNil(o.FirstAttempt) {
+		return nil, false
+	}
+	return o.FirstAttempt, true
+}
+
+// HasFirstAttempt returns a boolean if a field has been set.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) HasFirstAttempt() bool {
+	if o != nil && !IsNil(o.FirstAttempt) {
+		return true
+	}
+
+	return false
+}
+
+// SetFirstAttempt gets a reference to the given ApiWatchSessionsSessionIdCompletePost201ResponseFirstAttempt and assigns it to the FirstAttempt field.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) SetFirstAttempt(v ApiWatchSessionsSessionIdCompletePost201ResponseFirstAttempt) {
+	o.FirstAttempt = &v
+}
+
+// GetRetry returns the Retry field value if set, zero value otherwise.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) GetRetry() QuizRetryStatus {
+	if o == nil || IsNil(o.Retry) {
+		var ret QuizRetryStatus
+		return ret
+	}
+	return *o.Retry
+}
+
+// GetRetryOk returns a tuple with the Retry field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) GetRetryOk() (*QuizRetryStatus, bool) {
+	if o == nil || IsNil(o.Retry) {
+		return nil, false
+	}
+	return o.Retry, true
+}
+
+// HasRetry returns a boolean if a field has been set.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) HasRetry() bool {
+	if o != nil && !IsNil(o.Retry) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetry gets a reference to the given QuizRetryStatus and assigns it to the Retry field.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) SetRetry(v QuizRetryStatus) {
+	o.Retry = &v
+}
+
 func (o ApiWatchSessionsSessionIdCompletePost201Response) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -293,6 +360,12 @@ func (o ApiWatchSessionsSessionIdCompletePost201Response) ToMap() (map[string]in
 	}
 	if !IsNil(o.DeliveryCoverage) {
 		toSerialize["deliveryCoverage"] = o.DeliveryCoverage
+	}
+	if !IsNil(o.FirstAttempt) {
+		toSerialize["firstAttempt"] = o.FirstAttempt
+	}
+	if !IsNil(o.Retry) {
+		toSerialize["retry"] = o.Retry
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -346,6 +419,8 @@ func (o *ApiWatchSessionsSessionIdCompletePost201Response) UnmarshalJSON(data []
 		delete(additionalProperties, "reason")
 		delete(additionalProperties, "missing")
 		delete(additionalProperties, "deliveryCoverage")
+		delete(additionalProperties, "firstAttempt")
+		delete(additionalProperties, "retry")
 		o.AdditionalProperties = additionalProperties
 	}
 

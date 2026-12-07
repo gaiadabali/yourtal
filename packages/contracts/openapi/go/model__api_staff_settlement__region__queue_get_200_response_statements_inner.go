@@ -22,7 +22,7 @@ var _ MappedNullable = &ApiStaffSettlementRegionQueueGet200ResponseStatementsInn
 // ApiStaffSettlementRegionQueueGet200ResponseStatementsInner struct for ApiStaffSettlementRegionQueueGet200ResponseStatementsInner
 type ApiStaffSettlementRegionQueueGet200ResponseStatementsInner struct {
 	Id string `json:"id"`
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Region NullableString `json:"region"`
 	Currency string `json:"currency"`
 	PeriodFrom time.Time `json:"periodFrom" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
@@ -53,7 +53,7 @@ type _ApiStaffSettlementRegionQueueGet200ResponseStatementsInner ApiStaffSettlem
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffSettlementRegionQueueGet200ResponseStatementsInner(id string, businessId NullableString, region NullableString, currency string, periodFrom time.Time, periodTo time.Time, openingPayableMinor int64, capturesMinor int64, refundsMinor int64, recoveriesMinor int64, closingPayableMinor int64, pointPurchasesMinor int64, pointPurchasesPoints int64, status string, disputeReason NullableString, disputedAt NullableTime, resolutionNote NullableString, resolvedAt NullableTime, disputeWindowEndsAt time.Time, generatedAt time.Time, approvedBy NullableString, approvedAt NullableTime, payoutTransferId NullableString) *ApiStaffSettlementRegionQueueGet200ResponseStatementsInner {
+func NewApiStaffSettlementRegionQueueGet200ResponseStatementsInner(id string, businessId string, region NullableString, currency string, periodFrom time.Time, periodTo time.Time, openingPayableMinor int64, capturesMinor int64, refundsMinor int64, recoveriesMinor int64, closingPayableMinor int64, pointPurchasesMinor int64, pointPurchasesPoints int64, status string, disputeReason NullableString, disputedAt NullableTime, resolutionNote NullableString, resolvedAt NullableTime, disputeWindowEndsAt time.Time, generatedAt time.Time, approvedBy NullableString, approvedAt NullableTime, payoutTransferId NullableString) *ApiStaffSettlementRegionQueueGet200ResponseStatementsInner {
 	this := ApiStaffSettlementRegionQueueGet200ResponseStatementsInner{}
 	this.Id = id
 	this.BusinessId = businessId
@@ -114,29 +114,27 @@ func (o *ApiStaffSettlementRegionQueueGet200ResponseStatementsInner) SetId(v str
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffSettlementRegionQueueGet200ResponseStatementsInner) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffSettlementRegionQueueGet200ResponseStatementsInner) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *ApiStaffSettlementRegionQueueGet200ResponseStatementsInner) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetRegion returns the Region field value
@@ -670,7 +668,7 @@ func (o ApiStaffSettlementRegionQueueGet200ResponseStatementsInner) MarshalJSON(
 func (o ApiStaffSettlementRegionQueueGet200ResponseStatementsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
-	toSerialize["businessId"] = o.BusinessId.Get()
+	toSerialize["businessId"] = o.BusinessId
 	toSerialize["region"] = o.Region.Get()
 	toSerialize["currency"] = o.Currency
 	toSerialize["periodFrom"] = o.PeriodFrom

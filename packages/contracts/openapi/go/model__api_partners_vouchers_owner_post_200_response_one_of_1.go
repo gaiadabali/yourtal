@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiPartnersVouchersOwnerPost200ResponseOneOf1{}
 
 // ApiPartnersVouchersOwnerPost200ResponseOneOf1 struct for ApiPartnersVouchersOwnerPost200ResponseOneOf1
 type ApiPartnersVouchersOwnerPost200ResponseOneOf1 struct {
-	LinkId NullableString `json:"linkId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	LinkId string `json:"linkId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Held bool `json:"held"`
 	Status string `json:"status"`
 	FaceValueMinor int64 `json:"faceValueMinor"`
@@ -36,7 +36,7 @@ type _ApiPartnersVouchersOwnerPost200ResponseOneOf1 ApiPartnersVouchersOwnerPost
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiPartnersVouchersOwnerPost200ResponseOneOf1(linkId NullableString, held bool, status string, faceValueMinor int64, currency string, expiresAt time.Time) *ApiPartnersVouchersOwnerPost200ResponseOneOf1 {
+func NewApiPartnersVouchersOwnerPost200ResponseOneOf1(linkId string, held bool, status string, faceValueMinor int64, currency string, expiresAt time.Time) *ApiPartnersVouchersOwnerPost200ResponseOneOf1 {
 	this := ApiPartnersVouchersOwnerPost200ResponseOneOf1{}
 	this.LinkId = linkId
 	this.Held = held
@@ -56,29 +56,27 @@ func NewApiPartnersVouchersOwnerPost200ResponseOneOf1WithDefaults() *ApiPartners
 }
 
 // GetLinkId returns the LinkId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiPartnersVouchersOwnerPost200ResponseOneOf1) GetLinkId() string {
-	if o == nil || o.LinkId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.LinkId.Get()
+	return o.LinkId
 }
 
 // GetLinkIdOk returns a tuple with the LinkId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiPartnersVouchersOwnerPost200ResponseOneOf1) GetLinkIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.LinkId.Get(), o.LinkId.IsSet()
+	return &o.LinkId, true
 }
 
 // SetLinkId sets field value
 func (o *ApiPartnersVouchersOwnerPost200ResponseOneOf1) SetLinkId(v string) {
-	o.LinkId.Set(&v)
+	o.LinkId = v
 }
 
 // GetHeld returns the Held field value
@@ -211,7 +209,7 @@ func (o ApiPartnersVouchersOwnerPost200ResponseOneOf1) MarshalJSON() ([]byte, er
 
 func (o ApiPartnersVouchersOwnerPost200ResponseOneOf1) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["linkId"] = o.LinkId.Get()
+	toSerialize["linkId"] = o.LinkId
 	toSerialize["held"] = o.Held
 	toSerialize["status"] = o.Status
 	toSerialize["faceValueMinor"] = o.FaceValueMinor

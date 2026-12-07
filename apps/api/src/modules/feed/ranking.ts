@@ -1,8 +1,9 @@
-import { questionsAskedFor } from "@yourtal/contracts/question/bank";
+import { questionsOwedFor } from "@yourtal/contracts/question/question-count";
 import { ancestorsOf } from "@yourtal/contracts/interest/taxonomy";
 import type { Campaign } from "@yourtal/contracts/campaign";
 import type { Audience } from "@yourtal/contracts/audience/audience";
 import type { FeedItem, FeedWhyReason } from "@yourtal/contracts/feed";
+import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import { toPoints } from "@yourtal/contracts/money";
 import type { Region } from "@yourtal/contracts/region";
 import { districtTargetMatches } from "@yourtal/contracts/campaign/target-districts";
@@ -203,7 +204,10 @@ export function toFeedItem(
   channel: { handle: string; logoUrl: string | null },
 ): FeedItem {
   const { campaign } = candidate;
-  const asked = Math.min(campaign.questionCount, questionsAskedFor(campaign.durationSeconds));
+  const asked =
+    campaign.scoringRule === "per_question"
+      ? campaign.questionCount
+      : Math.min(campaign.questionCount, questionsOwedFor(campaign));
   return {
     campaignId: campaign.id,
     businessId: campaign.businessId,
@@ -213,6 +217,10 @@ export function toFeedItem(
     posterUrl: campaign.posterUrl,
     posterVariants: campaign.posterVariants,
     teaserUrl: campaign.teaserUrl,
+    format: adFormatOf(campaign),
+    aspect: campaign.aspect,
+    videoWidth: campaign.videoWidth,
+    videoHeight: campaign.videoHeight,
     durationSeconds: campaign.durationSeconds,
     // The funded base, not the campaign row's display number: the terms line must match the hold.
     rewardPoints: toPoints(candidate.rewardConfig.rewardPointsPerCompletion),

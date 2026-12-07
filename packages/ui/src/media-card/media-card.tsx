@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Headphones, Image as ImageIcon } from "lucide-react";
 import { cn } from "../cn";
 import { Progress } from "../progress/progress";
 
@@ -13,9 +14,15 @@ type MediaCardCore = {
   /** Load this poster at high priority (the first card on a page); the rest are lazy. */
   posterPriority?: boolean;
   posterAlt: string;
-  aspect: "16:9" | "9:16";
+  aspect: "16:9" | "9:16" | "1:1";
+  /** The picture's real width/height, when known: the card then matches it exactly (4:5, 4:3). */
+  aspectRatio?: number;
   title: string;
   durationLabel?: string;
+  /** An image or audio ad: the badge says which, in text, with an icon as a cue (never colour alone). Absent for a video. */
+  format?: "image" | "audio";
+  /** The badge's translated text; required with `format` so copy stays outside this package. */
+  formatLabel?: string;
   channel?: React.ReactNode;
   reward?: React.ReactNode;
 };
@@ -39,8 +46,11 @@ function MediaCardBody({
   posterPriority = false,
   posterAlt,
   aspect,
+  aspectRatio,
   title,
   durationLabel,
+  format,
+  formatLabel,
   channel,
   reward,
   progress,
@@ -50,8 +60,14 @@ function MediaCardBody({
     <div
       className={cn(
         "relative overflow-hidden rounded-card bg-surface-sunken",
-        aspect === "16:9" ? "aspect-video" : "aspect-[9/16]",
+        aspectRatio === undefined &&
+          (aspect === "16:9"
+            ? "aspect-video"
+            : aspect === "1:1"
+              ? "aspect-square"
+              : "aspect-[9/16]"),
       )}
+      style={aspectRatio === undefined ? undefined : { aspectRatio: String(aspectRatio) }}
     >
       <img
         src={poster}
@@ -66,6 +82,16 @@ function MediaCardBody({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-overlay to-transparent"
       />
+      {format && formatLabel ? (
+        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-control bg-overlay px-1.5 py-0.5 text-caption font-sans font-medium text-white">
+          {format === "audio" ? (
+            <Headphones aria-hidden="true" className="h-3.5 w-3.5" />
+          ) : (
+            <ImageIcon aria-hidden="true" className="h-3.5 w-3.5" />
+          )}
+          {formatLabel}
+        </span>
+      ) : null}
       {durationLabel ? (
         <span className="absolute top-2 right-2 rounded-control bg-overlay px-1.5 py-0.5 text-caption font-sans font-medium text-white">
           {durationLabel}

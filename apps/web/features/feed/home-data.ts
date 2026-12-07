@@ -11,6 +11,8 @@ import { apiFetch } from "@/lib/api/api-fetch";
 import { getMeProfile } from "@/features/me/me-data";
 import { feedApiPath, type BrowseQuery } from "./browse-query";
 
+import type { VideoAspect } from "@/features/player/video-box";
+
 export type BrowseItem = FeedItem;
 export type Facet = FacetCount;
 
@@ -20,6 +22,9 @@ export interface ContinueItem {
   readonly merchantName: string;
   readonly posterUrl: string;
   readonly posterVariants: PosterVariant[];
+  readonly aspect: VideoAspect;
+  readonly videoWidth: number | null;
+  readonly videoHeight: number | null;
   readonly durationSeconds: number;
   readonly coveredSeconds: number;
 }
@@ -77,6 +82,9 @@ async function continueRows(): Promise<ContinueItem[]> {
         merchantName: read.data.merchantName,
         posterUrl: read.data.posterUrl,
         posterVariants: read.data.posterVariants,
+        aspect: read.data.aspect,
+        videoWidth: read.data.videoWidth,
+        videoHeight: read.data.videoHeight,
         durationSeconds: read.data.durationSeconds,
         coveredSeconds: session.coveredSeconds,
       };

@@ -20,7 +20,7 @@ var _ MappedNullable = &BoostView{}
 
 // BoostView A campaign's boost setting, the region's reserve price, and its boosted impressions, spend and average price paid.
 type BoostView struct {
-	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Currency Currency `json:"currency"`
 	Setting NullableBoostViewSetting `json:"setting"`
 	ReserveCpmMinor int64 `json:"reserveCpmMinor"`
@@ -38,7 +38,7 @@ type _BoostView BoostView
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewBoostView(campaignId NullableString, currency Currency, setting NullableBoostViewSetting, reserveCpmMinor int64, impressions int64, spendMinor int64, averageCpmMinor NullableInt64, days []BoostDay, cardRequired bool) *BoostView {
+func NewBoostView(campaignId string, currency Currency, setting NullableBoostViewSetting, reserveCpmMinor int64, impressions int64, spendMinor int64, averageCpmMinor NullableInt64, days []BoostDay, cardRequired bool) *BoostView {
 	this := BoostView{}
 	this.CampaignId = campaignId
 	this.Currency = currency
@@ -61,29 +61,27 @@ func NewBoostViewWithDefaults() *BoostView {
 }
 
 // GetCampaignId returns the CampaignId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *BoostView) GetCampaignId() string {
-	if o == nil || o.CampaignId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CampaignId.Get()
+	return o.CampaignId
 }
 
 // GetCampaignIdOk returns a tuple with the CampaignId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *BoostView) GetCampaignIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CampaignId.Get(), o.CampaignId.IsSet()
+	return &o.CampaignId, true
 }
 
 // SetCampaignId sets field value
 func (o *BoostView) SetCampaignId(v string) {
-	o.CampaignId.Set(&v)
+	o.CampaignId = v
 }
 
 // GetCurrency returns the Currency field value
@@ -292,7 +290,7 @@ func (o BoostView) MarshalJSON() ([]byte, error) {
 
 func (o BoostView) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["campaignId"] = o.CampaignId.Get()
+	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["currency"] = o.Currency
 	toSerialize["setting"] = o.Setting.Get()
 	toSerialize["reserveCpmMinor"] = o.ReserveCpmMinor

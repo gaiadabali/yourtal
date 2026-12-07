@@ -35,6 +35,8 @@ function campaign(overrides: Partial<Campaign> = {}): Campaign {
     hlsUrl: "https://cdn.example.com/manifest.m3u8",
     captionsUrl: null,
     aspect: "9:16",
+    videoWidth: null,
+    videoHeight: null,
     estimatedBytes: 1_000_000,
     startsAt: new Date(NOW.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(),
     endsAt: new Date(NOW.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
@@ -317,6 +319,21 @@ describe("buildFeed", () => {
     // 600 s asks two questions (one per five minutes), not the six in the bank.
     expect(longItem?.questionCount).toBe(2);
     expect(longItem?.maxRewardPoints).toBe((longItem?.rewardPoints ?? 0) + 4);
+  });
+
+  it("per_question campaigns show their own count, even for a short video", () => {
+    const short = candidate({
+      campaign: campaign({
+        kind: "long_form",
+        durationSeconds: 30,
+        questionCount: 5,
+        scoringRule: "per_question",
+      }),
+      rewardConfig: { ...candidate().rewardConfig, accuracyBonusPoints: 4 },
+    });
+    const item = buildFeed([short], baseContext())[0];
+    expect(item?.questionCount).toBe(5);
+    expect(item?.maxRewardPoints).toBe((item?.rewardPoints ?? 0) + 4);
   });
 
   it("demotes a campaign the viewer said they were not interested in, without removing it", () => {

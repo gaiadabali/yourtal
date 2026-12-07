@@ -24,8 +24,10 @@ import { describeRefusal } from "@yourtal/contracts/watch/progress-report";
 import type { WatchSession } from "@yourtal/contracts/watch/session";
 import { describeCompletionRefusal, judgeCompletion } from "@yourtal/contracts/watch/session";
 import { pointsForCompletion } from "@yourtal/contracts/watch/reward-for-completion";
-import { questionsAskedFor } from "@yourtal/contracts/question/question-bank";
-import { checkpointSchedule } from "@yourtal/contracts/watch/checkpoint-token";
+import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
+import { adFormatOf, reportFormatOf } from "@yourtal/contracts/campaign/ad-format";
+import type { Region } from "@yourtal/contracts/region";
+import type { QuizRetryStatus } from "@yourtal/contracts/watch/quiz-retry";
 import { toPoints } from "@yourtal/contracts/money";
 
 import { isQuietHours } from "@yourtal/contracts/me/quiet-hours";
@@ -57,6 +59,10 @@ import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/earning-che
 import type { EarningVerdict, IdentityCheck } from "@yourtal/contracts/identity/earning-check";
 import { EARNING_IDENTITY_CHECK } from "../auth/earning-check/earning-identity-check";
 import type { EarningIdentityCheck } from "../auth/earning-check/earning-identity-check";
+import { questionPlanFor } from "./question-plan";
+import { clampTrustTier } from "./trust-tier";
+import { QuizRetryService, retriesApply } from "./retry/quiz-retry.service";
+import { RetrySubmission } from "./retry/retry-submission";
 
 const startBody = z.object({ campaignId: z.uuid() });
 const progressBody = z.object({
@@ -72,16 +78,6 @@ const CONTINUE_WATCHING_LIMIT = 20;
 
 /** The placeholder `startOrResume` writes until `finalizeEarningOutcome` replaces it. */
 const PENDING_FUNDING_CHECK = "pending_funding_check";
-
-/** How many checkpoint questions a session must answer: the schedule `complete` judges and `resume` reports. */
-function expectedQuestions(sessionId: string, durationSeconds: number, secret: string): number {
-  return checkpointSchedule({
-    sessionId,
-    durationSeconds,
-    count: questionsAskedFor(durationSeconds),
-    secret,
-  }).length;
-}
 
 /** 4.4.e's own formula: twice the video's length, plus an hour of slack. */
 function holdTtlSeconds(durationSeconds: number): number {
@@ -114,6 +110,8 @@ export class WatchController {
     @Inject(DELIVERY_COVERAGE_READER) private readonly delivery: DeliveryCoverageReader,
     @Inject(WATCH_COMPLETION_HOOK) private readonly completionHook: WatchCompletionHook,
     @Inject(EARNING_IDENTITY_CHECK) private readonly identityCheck: EarningIdentityCheck,
+    private readonly retries: QuizRetryService,
+    private readonly retrySubmission: RetrySubmission,
   ) {}
 
   @Authorize({ kind: "campaign_view", action: "earn" })
@@ -214,21 +212,31 @@ export class WatchController {
       session.nonEarningReason === IDENTITY_CHECK_REQUIRED && !identity.mayEarn
         ? { missing: [...identity.missing] }
         : undefined;
+    const plan = questionPlanFor(session.id, terms, this.checkpointSecret);
+    const format = adFormatOf(campaign);
 
     return {
       session,
+      // docs/16 Y: what the player shows. For image and audio, `manifestUrl` is the file itself (no HLS, nothing to sign).
+      format,
       durationSeconds: terms.durationSeconds,
+      // The frozen terms' own count and placement, so the player never guesses either.
+      questionsExpected: plan.schedule.length,
+      questionPlacement: plan.placement,
       alreadyEarned: session.nonEarningReason === "already_earned",
       // F126: what the viewer still has to do before this would earn.
       ...(identityCheck === undefined ? {} : { identityCheck }),
       // 5.6.a: a per-session manifest URL, signed with the same scheme
       // `/api/internal/hls-auth` verifies for nginx.
-      manifestUrl: mintManifestUrl({
-        secret: this.manifestSigningSecret,
-        hlsUrl: campaign.hlsUrl,
-        sessionId: session.id,
-        durationSeconds: terms.durationSeconds,
-      }),
+      manifestUrl:
+        format === "video"
+          ? mintManifestUrl({
+              secret: this.manifestSigningSecret,
+              hlsUrl: campaign.hlsUrl,
+              sessionId: session.id,
+              durationSeconds: terms.durationSeconds,
+            })
+          : (campaign.mediaUrl ?? campaign.hlsUrl),
     };
   }
 
@@ -295,14 +303,16 @@ export class WatchController {
   @NotValueMoving("A read. Resuming reports what was already recorded.")
   @Get(":sessionId")
   async resume(@Req() request: FastifyRequest, @Param("sessionId") sessionId: string) {
-    const { session, durationSeconds } = await this.loadOwnSession(request, sessionId);
+    const { session, durationSeconds, terms } = await this.loadOwnSession(request, sessionId);
     const coverage = await this.sessions.coverageFor(session.id);
+    const plan = questionPlanFor(session.id, terms, this.checkpointSecret);
 
     return {
       session,
       durationSeconds,
       // The same schedule `complete` judges against, so the player never guesses it.
-      questionsExpected: expectedQuestions(session.id, durationSeconds, this.checkpointSecret),
+      questionsExpected: plan.schedule.length,
+      questionPlacement: plan.placement,
       questionsAnswered: session.questionsAsked,
       coverage: mergeCoverage(coverage),
       coveredSeconds: coveredSeconds(coverage),
@@ -329,7 +339,7 @@ export class WatchController {
       );
     }
 
-    const { session, durationSeconds } = await this.loadOwnSession(request, sessionId);
+    const { session, durationSeconds, terms } = await this.loadOwnSession(request, sessionId);
     // EW-19: a paused or ended campaign stays resumable/readable so nobody
     // mid-watch is stranded (loadOwnSession still finds it), but it must
     // not accept new progress once it can no longer pay out.
@@ -337,12 +347,23 @@ export class WatchController {
       throw new ForbiddenException("This campaign is no longer running.");
     }
     const now = new Date();
-    const outcome = await this.sessions.recordProgress(
-      sessionId,
-      { fromSeconds: parsed.data.fromSeconds, toSeconds: parsed.data.toSeconds },
-      durationSeconds,
-      now,
-    );
+    const span = { fromSeconds: parsed.data.fromSeconds, toSeconds: parsed.data.toSeconds };
+    // A completed, paid per_question session may be watched again: the
+    // rewatch the retry gate asks for after failed retries. Its spans are
+    // judged on their own, from the last retry on (retry/rewatch.ts).
+    const rewatchSince = retriesApply(session, terms)
+      ? await this.retries.rewatchSince(session)
+      : null;
+    const outcome =
+      rewatchSince === null
+        ? await this.sessions.recordProgress(sessionId, span, durationSeconds, now)
+        : await this.sessions.recordRewatchProgress(
+            sessionId,
+            span,
+            durationSeconds,
+            rewatchSince,
+            now,
+          );
 
     switch (outcome.kind) {
       case "missing":
@@ -364,10 +385,16 @@ export class WatchController {
   @Idempotent({ retentionMs: SESSION_START_RETENTION_MS })
   @Post(":sessionId/complete")
   async complete(@Req() request: FastifyRequest, @Param("sessionId") sessionId: string) {
-    const { session, durationSeconds } = await this.loadOwnSession(request, sessionId);
-    const coverage = await this.sessions.coverageFor(session.id);
+    const { session, durationSeconds, terms } = await this.loadOwnSession(request, sessionId);
 
-    const owed = expectedQuestions(session.id, durationSeconds, this.checkpointSecret);
+    // Owner decision 2026-12-04: a paid per_question session answers again
+    // with its score and where its retries stand (the player's "watch
+    // again" claims the same session after a rewatch), never a second grant.
+    if (retriesApply(session, terms)) {
+      return this.completedPerQuestion(session, terms, new Date());
+    }
+    const coverage = await this.sessions.coverageFor(session.id);
+    const owed = questionPlanFor(session.id, terms, this.checkpointSecret).schedule.length;
 
     // 10.7.f: a session already `completed` but never `granted` is one whose
     // grant call threw or was refused after the state change committed. Retrying
@@ -409,15 +436,6 @@ export class WatchController {
       };
     }
 
-    const terms = await this.campaigns.termsVersionDetails(
-      session.campaignId,
-      session.termsVersion,
-    );
-    if (terms === null) {
-      // Should be structurally impossible (the composite FK guarantees the
-      // row exists), but a reward must never be computed from a guess.
-      throw new ForbiddenException("This session's terms version no longer exists.");
-    }
     const profile = await this.profiles.findByUserId(session.userId);
     if (profile === null) {
       throw new ForbiddenException("No account profile found for this session.");
@@ -490,8 +508,21 @@ export class WatchController {
       };
     }
 
+    // Attempt 1 before `granted`: a crash between the two replays both.
+    await this.retrySubmission.afterFirstGrant({
+      session,
+      terms,
+      region: profile.region,
+      completedAt: now,
+      paidPoints: granted.value.points,
+    });
     await this.sessions.markGranted(session.id);
-    const deliveryCoverageVerdict = await this.delivery.deliveryCoverage(session.id);
+    // docs/16 Y: only a video is delivered as HLS segments, so only a video has a delivery log to cross-check.
+    const rewarded = await this.campaigns.findVisibleById(session.campaignId);
+    const format = adFormatOf(rewarded ?? {});
+    const reportFormat = reportFormatOf(format, rewarded?.kind ?? "long_form");
+    const deliveryCoverageVerdict =
+      format === "video" ? await this.delivery.deliveryCoverage(session.id) : "unknown";
     if (deliveryCoverageVerdict === "gap_detected") {
       // 11.5.f: never gates or delays the grant above (delivery-coverage.ts's
       // own header) — this is evidence recorded AFTER the fact, for whoever
@@ -511,14 +542,66 @@ export class WatchController {
       sessionId: session.id,
       completedAt: now,
       region: profile.region,
+      format: reportFormat,
     });
 
+    const retryFields =
+      terms.scoringRule === "per_question"
+        ? await this.retryFields(
+            { ...session, state: "completed", granted: true, completedAt: now.toISOString() },
+            terms,
+            profile.region,
+            now,
+          )
+        : null;
     return {
       completed: true,
       granted: true,
+      format: reportFormat,
       pendingPoints: granted.value.points,
       unlockAt: granted.value.unlockAt,
       deliveryCoverage: deliveryCoverageVerdict,
+      ...(retryFields === null
+        ? {}
+        : { firstAttempt: retryFields.firstAttempt, retry: retryFields.retry }),
+    };
+  }
+
+  /** `complete` again on a paid per_question session: what attempt 1 paid, and the retry status now. */
+  private async completedPerQuestion(session: WatchSession, terms: CampaignTerms, now: Date) {
+    const profile = await this.profiles.findByUserId(session.userId);
+    if (profile === null) {
+      throw new ForbiddenException("No account profile found for this session.");
+    }
+    const fields = await this.retryFields(session, terms, profile.region, now);
+    return {
+      completed: true,
+      granted: true,
+      pendingPoints: fields.firstPaidPoints,
+      firstAttempt: fields.firstAttempt,
+      retry: fields.retry,
+    };
+  }
+
+  private async retryFields(
+    session: WatchSession,
+    terms: CampaignTerms,
+    region: Region,
+    now: Date,
+  ): Promise<{
+    firstAttempt: { asked: number; correct: number };
+    retry: QuizRetryStatus;
+    firstPaidPoints: number;
+  }> {
+    const attempts = await this.retries.closeExpired(session.id, now);
+    const first = attempts.find((attempt) => attempt.attemptNo === 1);
+    return {
+      firstAttempt: {
+        asked: first?.asked ?? session.questionsAsked,
+        correct: first?.correct ?? session.questionsCorrect,
+      },
+      retry: await this.retries.statusFrom(session, terms, region, attempts, now),
+      firstPaidPoints: first?.paidPoints ?? 0,
     };
   }
 
@@ -530,7 +613,7 @@ export class WatchController {
   private async loadOwnSession(
     request: FastifyRequest,
     sessionId: string,
-  ): Promise<{ session: WatchSession; durationSeconds: number }> {
+  ): Promise<{ session: WatchSession; durationSeconds: number; terms: CampaignTerms }> {
     const session = await this.sessions.findById(sessionId);
     if (session === null || session.userId !== (await this.principals.resolve(request)).id) {
       throw new NotFoundException("No such watch session.");
@@ -547,12 +630,6 @@ export class WatchController {
     if (terms === null) {
       throw new NotFoundException("This session's terms version no longer exists.");
     }
-    return { session, durationSeconds: terms.durationSeconds };
+    return { session, durationSeconds: terms.durationSeconds, terms };
   }
-}
-
-function clampTrustTier(trustTier: number): 0 | 1 | 2 | 3 {
-  if (trustTier >= 3) return 3;
-  if (trustTier <= 0) return 0;
-  return trustTier === 1 ? 1 : 2;
 }

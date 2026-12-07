@@ -12,6 +12,7 @@ package contracts
 
 import (
 	"encoding/json"
+	"bytes"
 	"fmt"
 )
 
@@ -20,12 +21,11 @@ var _ MappedNullable = &PresentedQuestionOneOf1{}
 
 // PresentedQuestionOneOf1 struct for PresentedQuestionOneOf1
 type PresentedQuestionOneOf1 struct {
-	Id NullableString `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Prompt string `json:"prompt"`
 	TimerSeconds int32 `json:"timerSeconds"`
 	Type string `json:"type"`
-	AdditionalProperties map[string]interface{}
 }
 
 type _PresentedQuestionOneOf1 PresentedQuestionOneOf1
@@ -34,7 +34,7 @@ type _PresentedQuestionOneOf1 PresentedQuestionOneOf1
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPresentedQuestionOneOf1(id NullableString, campaignId NullableString, prompt string, timerSeconds int32, type_ string) *PresentedQuestionOneOf1 {
+func NewPresentedQuestionOneOf1(id string, campaignId string, prompt string, timerSeconds int32, type_ string) *PresentedQuestionOneOf1 {
 	this := PresentedQuestionOneOf1{}
 	this.Id = id
 	this.CampaignId = campaignId
@@ -53,55 +53,51 @@ func NewPresentedQuestionOneOf1WithDefaults() *PresentedQuestionOneOf1 {
 }
 
 // GetId returns the Id field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *PresentedQuestionOneOf1) GetId() string {
-	if o == nil || o.Id.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Id.Get()
+	return o.Id
 }
 
 // GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PresentedQuestionOneOf1) GetIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Id.Get(), o.Id.IsSet()
+	return &o.Id, true
 }
 
 // SetId sets field value
 func (o *PresentedQuestionOneOf1) SetId(v string) {
-	o.Id.Set(&v)
+	o.Id = v
 }
 
 // GetCampaignId returns the CampaignId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *PresentedQuestionOneOf1) GetCampaignId() string {
-	if o == nil || o.CampaignId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CampaignId.Get()
+	return o.CampaignId
 }
 
 // GetCampaignIdOk returns a tuple with the CampaignId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PresentedQuestionOneOf1) GetCampaignIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CampaignId.Get(), o.CampaignId.IsSet()
+	return &o.CampaignId, true
 }
 
 // SetCampaignId sets field value
 func (o *PresentedQuestionOneOf1) SetCampaignId(v string) {
-	o.CampaignId.Set(&v)
+	o.CampaignId = v
 }
 
 // GetPrompt returns the Prompt field value
@@ -186,16 +182,11 @@ func (o PresentedQuestionOneOf1) MarshalJSON() ([]byte, error) {
 
 func (o PresentedQuestionOneOf1) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id.Get()
-	toSerialize["campaignId"] = o.CampaignId.Get()
+	toSerialize["id"] = o.Id
+	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["prompt"] = o.Prompt
 	toSerialize["timerSeconds"] = o.TimerSeconds
 	toSerialize["type"] = o.Type
-
-	for key, value := range o.AdditionalProperties {
-		toSerialize[key] = value
-	}
-
 	return toSerialize, nil
 }
 
@@ -227,24 +218,15 @@ func (o *PresentedQuestionOneOf1) UnmarshalJSON(data []byte) (err error) {
 
 	varPresentedQuestionOneOf1 := _PresentedQuestionOneOf1{}
 
-	err = json.Unmarshal(data, &varPresentedQuestionOneOf1)
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varPresentedQuestionOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PresentedQuestionOneOf1(varPresentedQuestionOneOf1)
-
-	additionalProperties := make(map[string]interface{})
-
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
-		delete(additionalProperties, "id")
-		delete(additionalProperties, "campaignId")
-		delete(additionalProperties, "prompt")
-		delete(additionalProperties, "timerSeconds")
-		delete(additionalProperties, "type")
-		o.AdditionalProperties = additionalProperties
-	}
 
 	return err
 }

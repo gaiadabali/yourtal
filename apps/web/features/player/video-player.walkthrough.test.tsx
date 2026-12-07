@@ -4,6 +4,14 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { campaignSchema } from "@yourtal/contracts/campaign";
 import { campaignTermsSchema } from "@yourtal/contracts/campaign/terms";
 import { VideoPlayer } from "./video-player";
+// The question and the after-watch cards are next/dynamic chunks: loaded up front so a
+// fake-timer step or a busy machine never races their first load.
+import "./checkpoint-overlay";
+import "./earn-moment";
+import "./identity-check-prompt";
+import "./quiz-retry-section";
+import "./spend-at-brand";
+import "./up-next-card";
 
 /**
  * The founder walkthrough's player findings (2026-10-21): V24 and V7 (a
@@ -286,7 +294,7 @@ describe("V12: a video the viewer has already earned", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-    expect(screen.queryByText(/Finish the video to earn your points/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Finish the ad to earn your points/)).not.toBeInTheDocument();
   });
 
   it("says so at the end and shows no failure, without asking the server to claim anything", async () => {
@@ -359,7 +367,7 @@ describe("5.9.f: the completion refusal says what is missing", () => {
       await screen.findByText("Verify your email to start earning points."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Send me the verification email" }),
+      await screen.findByRole("button", { name: "Send me the verification email" }),
     ).toBeInTheDocument();
   });
 

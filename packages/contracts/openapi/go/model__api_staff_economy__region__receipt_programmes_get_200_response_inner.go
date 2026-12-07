@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInne
 // ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner struct for ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner
 type ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner struct {
 	PartnerId string `json:"partnerId"`
-	FunderBusinessId NullableString `json:"funderBusinessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	FunderBusinessId string `json:"funderBusinessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	FunderName NullableString `json:"funderName"`
 	PointsPerReceipt int64 `json:"pointsPerReceipt"`
 	Packages []ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInnerPackagesInner `json:"packages"`
@@ -37,7 +37,7 @@ type _ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner ApiStaffEconomyR
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner(partnerId string, funderBusinessId NullableString, funderName NullableString, pointsPerReceipt int64, packages []ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInnerPackagesInner, paidPoints int64, paidLast7Days int64, topEarners []ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInnerTopEarnersInner) *ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner {
+func NewApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner(partnerId string, funderBusinessId string, funderName NullableString, pointsPerReceipt int64, packages []ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInnerPackagesInner, paidPoints int64, paidLast7Days int64, topEarners []ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInnerTopEarnersInner) *ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner {
 	this := ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner{}
 	this.PartnerId = partnerId
 	this.FunderBusinessId = funderBusinessId
@@ -83,29 +83,27 @@ func (o *ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner) SetPartnerId
 }
 
 // GetFunderBusinessId returns the FunderBusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner) GetFunderBusinessId() string {
-	if o == nil || o.FunderBusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.FunderBusinessId.Get()
+	return o.FunderBusinessId
 }
 
 // GetFunderBusinessIdOk returns a tuple with the FunderBusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner) GetFunderBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.FunderBusinessId.Get(), o.FunderBusinessId.IsSet()
+	return &o.FunderBusinessId, true
 }
 
 // SetFunderBusinessId sets field value
 func (o *ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner) SetFunderBusinessId(v string) {
-	o.FunderBusinessId.Set(&v)
+	o.FunderBusinessId = v
 }
 
 // GetFunderName returns the FunderName field value
@@ -265,7 +263,7 @@ func (o ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner) MarshalJSON()
 func (o ApiStaffEconomyRegionReceiptProgrammesGet200ResponseInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["partnerId"] = o.PartnerId
-	toSerialize["funderBusinessId"] = o.FunderBusinessId.Get()
+	toSerialize["funderBusinessId"] = o.FunderBusinessId
 	toSerialize["funderName"] = o.FunderName.Get()
 	toSerialize["pointsPerReceipt"] = o.PointsPerReceipt
 	toSerialize["packages"] = o.Packages

@@ -1,5 +1,8 @@
+import { DEFAULT_QUESTIONS } from "@/features/player/question-schedule";
 import { createChapter } from "./campaign-chapter";
 import type { CampaignDraft } from "./campaign-draft";
+import type { NewCampaignChoice } from "./campaign-format";
+import type { QuestionDraft } from "../question-bank/question-draft";
 import { createEmptyQuestionDraft } from "../question-bank/question-draft";
 
 /** A fresh, empty draft — used both by "New campaign" in the screen and as the base every fixture below starts from. */
@@ -7,6 +10,7 @@ export function createEmptyCampaignDraft(
   businessId: string,
   merchantName: string,
   idFactory: () => string = () => crypto.randomUUID(),
+  choice?: NewCampaignChoice,
 ): CampaignDraft {
   return {
     id: idFactory(),
@@ -14,7 +18,10 @@ export function createEmptyCampaignDraft(
     title: "",
     synopsis: "",
     merchantName,
-    kind: "long_form",
+    kind: choice?.kind ?? "long_form",
+    adFormat: choice?.format ?? "video",
+    altText: "",
+    transcript: "",
     video: { fileName: null, status: "idle", progressPercent: 0 },
     chapters: [],
     rewardPoints: 0,
@@ -34,9 +41,12 @@ export function createEmptyCampaignDraft(
     captionsUrl: null,
     allocationId: null,
     accuracyBonusPoints: 0,
+    questionCount: DEFAULT_QUESTIONS,
     rewardValueMinorUnits: null,
     rewardCurrency: null,
-    durationSeconds: null,
+    // Mock mode has no server figures, except the length the author chose for an image or audio ad.
+    durationSeconds:
+      choice !== undefined && choice.format !== "video" ? choice.durationSeconds : null,
     questionsAsked: null,
   };
 }
@@ -138,4 +148,13 @@ export function buildDemoCampaignDrafts(businessId: string, merchantName: string
   };
 
   return [draftCampaign, inReviewCampaign, liveCampaign, pausedCampaign, rejectedCampaign];
+}
+
+/** `count` complete true/false questions: all a bank-size check looks at. */
+export function completeQuestionBank(count: number, campaignId = "campaign"): QuestionDraft[] {
+  return Array.from({ length: count }, () => ({
+    ...createEmptyQuestionDraft("true_false", campaignId),
+    prompt: "Is this true?",
+    correctAnswer: true,
+  }));
 }

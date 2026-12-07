@@ -33,6 +33,8 @@ import type {
   Grant,
   GrantActionRequest,
   GrantRewardRequest,
+  GrantTopUpRequest,
+  TopUp,
 } from "@yourtal/contracts/ledger-internal/rewards";
 import type {
   AdvanceHoldbackRequest,
@@ -87,6 +89,7 @@ import * as funding from "./fake/fake-ledger-funding";
 import * as packages from "./fake/fake-ledger-packages";
 import * as campaignBudget from "./fake/fake-ledger-campaign-budget";
 import * as rewards from "./fake/fake-ledger-rewards";
+import * as topUps from "./fake/fake-ledger-topups";
 import * as wallet from "./fake/fake-ledger-wallet";
 import * as risk from "./fake/fake-ledger-risk";
 import * as economy from "./fake/fake-ledger-economy";
@@ -195,6 +198,10 @@ export class FakeLedgerClient implements LedgerInternalClient {
 
   grantAction(request: GrantActionRequest): ResultAsync<Grant, LedgerError> {
     return rewards.grantAction(this.db, request, this.options);
+  }
+
+  grantTopUp(request: GrantTopUpRequest): ResultAsync<TopUp, LedgerError> {
+    return topUps.grantTopUp(this.db, request);
   }
 
   burnForVoucher(request: BurnForVoucherRequest): ResultAsync<Burn, LedgerError> {

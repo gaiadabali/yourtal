@@ -146,10 +146,13 @@ describe("transcode job", () => {
     const clipPath = generateClip();
     const rawKey = await uploadRaw(assetId, clipPath);
 
-    await job.handle(fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0 }), {
-      boss: undefined as never,
-      config: undefined as never,
-    });
+    await job.handle(
+      fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0, format: "video" }),
+      {
+        boss: undefined as never,
+        config: undefined as never,
+      },
+    );
 
     expect(api.received?.status).toBe("ready");
     const ready = api.received;
@@ -198,10 +201,13 @@ describe("transcode job", () => {
     ]);
     const rawKey = await uploadRaw(assetId, muxed);
 
-    await job.handle(fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0 }), {
-      boss: undefined as never,
-      config: undefined as never,
-    });
+    await job.handle(
+      fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0, format: "video" }),
+      {
+        boss: undefined as never,
+        config: undefined as never,
+      },
+    );
 
     const ready = api.received;
     if (ready?.status !== "ready") throw new Error("expected a ready callback");
@@ -230,10 +236,13 @@ describe("transcode job", () => {
     ]);
     const rawKey = await uploadRaw(assetId, audioOnly);
 
-    await job.handle(fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0 }), {
-      boss: undefined as never,
-      config: undefined as never,
-    });
+    await job.handle(
+      fakeJob({ assetId, rawObjectKey: rawKey, teaserStartSeconds: 0, format: "video" }),
+      {
+        boss: undefined as never,
+        config: undefined as never,
+      },
+    );
 
     expect(api.received?.status).toBe("failed");
   }, 30_000);

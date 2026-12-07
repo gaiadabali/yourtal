@@ -6,6 +6,7 @@ import { createAppDb } from "../../shared/persistence/drizzle-client";
 import { RedisClientModule } from "../../shared/redis/redis-client.module";
 import { EmailDriverModule } from "../../shared/drivers/email-driver.module";
 import { IdentityModule } from "../identity/identity.module";
+import { AvatarModule } from "../avatar/avatar.module";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { DevTokenAccess } from "./dev-token-access";
@@ -62,7 +63,7 @@ import { EmailFactorNotifier, FACTOR_NOTIFIER } from "./factors/factor-notifier"
  * `AuthzModule`/`PdpClientModule` despite the same global availability.
  */
 @Module({
-  imports: [RedisClientModule, IdentityModule, EmailDriverModule],
+  imports: [RedisClientModule, IdentityModule, EmailDriverModule, AvatarModule],
   controllers: [
     AuthController,
     DemoSignInController,

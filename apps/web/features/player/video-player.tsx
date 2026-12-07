@@ -7,19 +7,24 @@ import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
 import type { PublicListing } from "@yourtal/contracts/listing";
 import { Button } from "@yourtal/ui/button";
 import { AccrualIndicator } from "./accrual-indicator";
+import {
+  EarnMoment,
+  IdentityCheckPrompt,
+  NotEarningMoment,
+  SpendAtBrand,
+  UpNextCard,
+} from "./after-watch-lazy";
 import { ChapterTrack } from "./chapter-track";
 import { CaptionsToggle } from "./captions-toggle";
-import { CheckpointOverlay, CheckpointStage, PLAYER_BOX_CLASS } from "./checkpoint-overlay";
-import { EarnMoment, NotEarningMoment } from "./earn-moment";
+import { CheckpointStage, PLAYER_BOX_CLASS } from "./checkpoint-stage";
+import { videoBoxStyle } from "./video-box";
 import { identityCheckKey, nonEarningReasonKey } from "./non-earning-reason";
-import { IdentityCheckPrompt } from "./identity-check-prompt";
 import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/identity-check-code";
 import { playerChapters } from "./player-chapters";
 import { PlayIcon } from "./player-icons";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
-import { SpendAtBrand } from "./spend-at-brand";
+import { QuizRetrySection } from "./quiz-retry-section-lazy";
 import { TermsCard } from "./terms-card";
-import { UpNextCard } from "./up-next-card";
 import { useCaptions } from "./use-captions";
 import { useWatchEarnSession } from "./use-watch-earn-session";
 // 12.2.e: the same hook the in-feed reward loop uses (12.2.b) -- reused
@@ -35,6 +40,11 @@ import { useWatchTimeReminder } from "@/features/feed/use-watch-time-reminder";
 const HlsAttacher = dynamic(() => import("./hls-attacher").then((mod) => mod.HlsAttacher), {
   ssr: false,
 });
+// The question only shows once playback reaches it (at the end, for current terms), so it is
+// fetched as playback starts (below) rather than in the first load.
+const loadCheckpointOverlay = () =>
+  import("./checkpoint-overlay").then((mod) => mod.CheckpointOverlay);
+const CheckpointOverlay = dynamic(loadCheckpointOverlay);
 const ResumePrompt = dynamic(() => import("./resume-prompt").then((mod) => mod.ResumePrompt), {
   ssr: false,
 });
@@ -85,6 +95,7 @@ export function VideoPlayer({
     answer,
     finish,
     keepPlayed,
+    watchAgain,
   } = useWatchEarnSession(campaign.id);
   const captions = useCaptions(videoRef, campaign.captionsUrl !== null);
   const [nativeHls, setNativeHls] = useState<boolean | null>(null);
@@ -115,6 +126,9 @@ export function VideoPlayer({
   }, []);
 
   const isWatching = phase.kind === "watching" || phase.kind === "checkpoint";
+  useEffect(() => {
+    if (isWatching) void loadCheckpointOverlay();
+  }, [isWatching]);
   // The source and the server's coverage live through a question: dropping
   // them while the video is paused unmounted the player and, on resuming, it
   // started again from 0:00 (V24).
@@ -152,10 +166,10 @@ export function VideoPlayer({
         </div>
       ) : null}
       <CheckpointStage>
-        <div className={PLAYER_BOX_CLASS}>
+        <div className={PLAYER_BOX_CLASS} style={videoBoxStyle(campaign)}>
           <video
             ref={videoRef}
-            className="h-full w-full"
+            className="h-full w-full object-contain"
             playsInline
             autoPlay={isWatching}
             // Off while a question is up: the native bar would show through it.
@@ -360,6 +374,16 @@ export function VideoPlayer({
       ) : null}
       {phase.kind === "earned" ? (
         <EarnMoment points={phase.points} unlockAt={phase.unlockAt} locale={locale} />
+      ) : null}
+      {phase.kind === "earned" && phase.firstAttempt !== undefined ? (
+        <QuizRetrySection
+          sessionId={phase.sessionId}
+          firstAttempt={phase.firstAttempt}
+          points={phase.points}
+          retry={phase.retry ?? null}
+          onWatchAgain={watchAgain}
+          locale={locale}
+        />
       ) : null}
       {phase.kind === "not_earning" ? (
         <NotEarningMoment

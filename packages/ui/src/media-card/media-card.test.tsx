@@ -42,6 +42,19 @@ describe("MediaCard", () => {
     expect(screen.getByText("2:14")).toBeInTheDocument();
   });
 
+  it("badges an image or audio ad with text and an icon, and a video with nothing", () => {
+    const { rerender, container } = render(
+      <MediaCard {...baseProps} format="audio" formatLabel="Audio" />,
+    );
+    expect(screen.getByText("Audio")).toBeInTheDocument();
+    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    rerender(<MediaCard {...baseProps} format="image" formatLabel="Image" />);
+    expect(screen.getByText("Image")).toBeInTheDocument();
+    rerender(<MediaCard {...baseProps} />);
+    expect(screen.queryByText("Image")).not.toBeInTheDocument();
+    expect(screen.queryByText("Audio")).not.toBeInTheDocument();
+  });
+
   it("renders as a link when href is given, as the sole interactive target", () => {
     render(<MediaCard {...baseProps} href="/watch/123" />);
     const link = screen.getByRole("link");

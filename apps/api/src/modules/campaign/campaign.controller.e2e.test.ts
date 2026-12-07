@@ -207,7 +207,8 @@ function teenDateOfBirth(): string {
 }
 
 beforeAll(async () => {
-  const visible = await campaignRepository.listVisible(50);
+  // The seeded catalogue is region ID; other suites add live campaigns in AU to the same database.
+  const visible = await campaignRepository.listVisible(50, undefined, "ID");
   expect(visible.length, "the seeded catalogue should be non-empty").toBeGreaterThan(0);
   liveCampaignId = visible[0]?.id ?? "";
 

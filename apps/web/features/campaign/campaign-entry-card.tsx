@@ -44,6 +44,7 @@ export function CampaignEntryCard({
 }: CampaignEntryCardProps) {
   const baseRewardPoints = campaign.rewardPoints;
   const maxAccuracyBonusPoints = asDisplayPoints(Math.max(0, Math.round(accuracyBonusPoints)));
+  const isPerQuestion = campaign.scoringRule === "per_question";
   const watchHref = `/watch/${campaign.id}`;
   const t = getCampaignTranslator(locale);
 
@@ -66,13 +67,13 @@ export function CampaignEntryCard({
             value={formatDataCost(campaign.estimatedDataMb, locale)}
           />
           <EntryCardFact
-            label={t("entry.baseReward")}
+            label={t(isPerQuestion ? "entry.fullReward" : "entry.baseReward")}
             value={formatPointsIn(locale, baseRewardPoints)}
             valueClassName="text-reward"
           />
           {maxAccuracyBonusPoints > 0 ? (
             <EntryCardFact
-              label={t("entry.accuracyBonus")}
+              label={t(isPerQuestion ? "entry.firstTimeBonus" : "entry.accuracyBonus")}
               value={t("entry.upToBonus", {
                 amount: formatPointsIn(locale, maxAccuracyBonusPoints),
               })}
@@ -85,7 +86,12 @@ export function CampaignEntryCard({
           />
           <EntryCardFact
             label={t("entry.scoringRule")}
-            value={describeScoringRule(campaign.scoringRule, locale)}
+            value={describeScoringRule(campaign.scoringRule, locale, {
+              rewardPoints: baseRewardPoints,
+              questionCount: campaign.questionCount,
+              bonusPoints: accuracyBonusPoints,
+              durationSeconds: campaign.durationSeconds,
+            })}
           />
         </dl>
 

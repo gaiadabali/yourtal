@@ -6,6 +6,7 @@ import {
   PLAYER_BOX_CLASS,
 } from "@/features/player/checkpoint-overlay";
 import type { SupportedLocale } from "@/features/player/player-i18n";
+import { LANDSCAPE_BOX_STYLE } from "@/features/player/video-box";
 
 /**
  * `/lab/player`: the real checkpoint question inside the watch page's own
@@ -43,7 +44,11 @@ export default function LabPlayerPage() {
           <section key={locale} data-testid={`stage-${locale}`} className="flex flex-col gap-4">
             <h1 className="text-xl font-sans font-semibold text-fg">{locale}</h1>
             <CheckpointStage>
-              <div className={PLAYER_BOX_CLASS} data-testid={`video-${locale}`}>
+              <div
+                className={PLAYER_BOX_CLASS}
+                style={LANDSCAPE_BOX_STYLE}
+                data-testid={`video-${locale}`}
+              >
                 <div className="h-full w-full bg-surface-sunken" />
               </div>
               <CheckpointOverlay

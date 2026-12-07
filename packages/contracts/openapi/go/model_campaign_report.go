@@ -20,13 +20,19 @@ var _ MappedNullable = &CampaignReport{}
 
 // CampaignReport A business's own per-campaign aggregates (7.6.a) -- rewarded views, completions, question accuracy and points spent. Never a per-user row.
 type CampaignReport struct {
-	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	FirstAttemptAccuracy NullableFloat32 `json:"firstAttemptAccuracy"`
+	BestAttemptAccuracy NullableFloat32 `json:"bestAttemptAccuracy"`
+	AttemptsPerPerson NullableFloat32 `json:"attemptsPerPerson"`
+	RetriedShare NullableFloat32 `json:"retriedShare"`
+	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Format *string `json:"format,omitempty"`
 	Suppressed bool `json:"suppressed"`
 	RewardedViews int64 `json:"rewardedViews"`
 	Completions int64 `json:"completions"`
-	CompletionRate float32 `json:"completionRate"`
+	CompletionRate NullableFloat32 `json:"completionRate"`
 	AverageWatchTimeSeconds NullableFloat32 `json:"averageWatchTimeSeconds"`
 	QuestionAccuracy NullableFloat32 `json:"questionAccuracy"`
+	QuestionFunnel []CampaignReportQuestionFunnelInner `json:"questionFunnel"`
 	// Platform points. Always a whole number; there is no fractional point.
 	PointsSpent int64 `json:"pointsSpent"`
 	MerchantVouchersRedeemed int64 `json:"merchantVouchersRedeemed"`
@@ -40,8 +46,12 @@ type _CampaignReport CampaignReport
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCampaignReport(campaignId NullableString, suppressed bool, rewardedViews int64, completions int64, completionRate float32, averageWatchTimeSeconds NullableFloat32, questionAccuracy NullableFloat32, pointsSpent int64, merchantVouchersRedeemed int64, openViews NullableInt64) *CampaignReport {
+func NewCampaignReport(firstAttemptAccuracy NullableFloat32, bestAttemptAccuracy NullableFloat32, attemptsPerPerson NullableFloat32, retriedShare NullableFloat32, campaignId string, suppressed bool, rewardedViews int64, completions int64, completionRate NullableFloat32, averageWatchTimeSeconds NullableFloat32, questionAccuracy NullableFloat32, questionFunnel []CampaignReportQuestionFunnelInner, pointsSpent int64, merchantVouchersRedeemed int64, openViews NullableInt64) *CampaignReport {
 	this := CampaignReport{}
+	this.FirstAttemptAccuracy = firstAttemptAccuracy
+	this.BestAttemptAccuracy = bestAttemptAccuracy
+	this.AttemptsPerPerson = attemptsPerPerson
+	this.RetriedShare = retriedShare
 	this.CampaignId = campaignId
 	this.Suppressed = suppressed
 	this.RewardedViews = rewardedViews
@@ -49,6 +59,7 @@ func NewCampaignReport(campaignId NullableString, suppressed bool, rewardedViews
 	this.CompletionRate = completionRate
 	this.AverageWatchTimeSeconds = averageWatchTimeSeconds
 	this.QuestionAccuracy = questionAccuracy
+	this.QuestionFunnel = questionFunnel
 	this.PointsSpent = pointsSpent
 	this.MerchantVouchersRedeemed = merchantVouchersRedeemed
 	this.OpenViews = openViews
@@ -63,30 +74,164 @@ func NewCampaignReportWithDefaults() *CampaignReport {
 	return &this
 }
 
+// GetFirstAttemptAccuracy returns the FirstAttemptAccuracy field value
+// If the value is explicit nil, the zero value for float32 will be returned
+func (o *CampaignReport) GetFirstAttemptAccuracy() float32 {
+	if o == nil || o.FirstAttemptAccuracy.Get() == nil {
+		var ret float32
+		return ret
+	}
+
+	return *o.FirstAttemptAccuracy.Get()
+}
+
+// GetFirstAttemptAccuracyOk returns a tuple with the FirstAttemptAccuracy field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CampaignReport) GetFirstAttemptAccuracyOk() (*float32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.FirstAttemptAccuracy.Get(), o.FirstAttemptAccuracy.IsSet()
+}
+
+// SetFirstAttemptAccuracy sets field value
+func (o *CampaignReport) SetFirstAttemptAccuracy(v float32) {
+	o.FirstAttemptAccuracy.Set(&v)
+}
+
+// GetBestAttemptAccuracy returns the BestAttemptAccuracy field value
+// If the value is explicit nil, the zero value for float32 will be returned
+func (o *CampaignReport) GetBestAttemptAccuracy() float32 {
+	if o == nil || o.BestAttemptAccuracy.Get() == nil {
+		var ret float32
+		return ret
+	}
+
+	return *o.BestAttemptAccuracy.Get()
+}
+
+// GetBestAttemptAccuracyOk returns a tuple with the BestAttemptAccuracy field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CampaignReport) GetBestAttemptAccuracyOk() (*float32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.BestAttemptAccuracy.Get(), o.BestAttemptAccuracy.IsSet()
+}
+
+// SetBestAttemptAccuracy sets field value
+func (o *CampaignReport) SetBestAttemptAccuracy(v float32) {
+	o.BestAttemptAccuracy.Set(&v)
+}
+
+// GetAttemptsPerPerson returns the AttemptsPerPerson field value
+// If the value is explicit nil, the zero value for float32 will be returned
+func (o *CampaignReport) GetAttemptsPerPerson() float32 {
+	if o == nil || o.AttemptsPerPerson.Get() == nil {
+		var ret float32
+		return ret
+	}
+
+	return *o.AttemptsPerPerson.Get()
+}
+
+// GetAttemptsPerPersonOk returns a tuple with the AttemptsPerPerson field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CampaignReport) GetAttemptsPerPersonOk() (*float32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AttemptsPerPerson.Get(), o.AttemptsPerPerson.IsSet()
+}
+
+// SetAttemptsPerPerson sets field value
+func (o *CampaignReport) SetAttemptsPerPerson(v float32) {
+	o.AttemptsPerPerson.Set(&v)
+}
+
+// GetRetriedShare returns the RetriedShare field value
+// If the value is explicit nil, the zero value for float32 will be returned
+func (o *CampaignReport) GetRetriedShare() float32 {
+	if o == nil || o.RetriedShare.Get() == nil {
+		var ret float32
+		return ret
+	}
+
+	return *o.RetriedShare.Get()
+}
+
+// GetRetriedShareOk returns a tuple with the RetriedShare field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CampaignReport) GetRetriedShareOk() (*float32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RetriedShare.Get(), o.RetriedShare.IsSet()
+}
+
+// SetRetriedShare sets field value
+func (o *CampaignReport) SetRetriedShare(v float32) {
+	o.RetriedShare.Set(&v)
+}
+
 // GetCampaignId returns the CampaignId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *CampaignReport) GetCampaignId() string {
-	if o == nil || o.CampaignId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.CampaignId.Get()
+	return o.CampaignId
 }
 
 // GetCampaignIdOk returns a tuple with the CampaignId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CampaignReport) GetCampaignIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.CampaignId.Get(), o.CampaignId.IsSet()
+	return &o.CampaignId, true
 }
 
 // SetCampaignId sets field value
 func (o *CampaignReport) SetCampaignId(v string) {
-	o.CampaignId.Set(&v)
+	o.CampaignId = v
+}
+
+// GetFormat returns the Format field value if set, zero value otherwise.
+func (o *CampaignReport) GetFormat() string {
+	if o == nil || IsNil(o.Format) {
+		var ret string
+		return ret
+	}
+	return *o.Format
+}
+
+// GetFormatOk returns a tuple with the Format field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CampaignReport) GetFormatOk() (*string, bool) {
+	if o == nil || IsNil(o.Format) {
+		return nil, false
+	}
+	return o.Format, true
+}
+
+// HasFormat returns a boolean if a field has been set.
+func (o *CampaignReport) HasFormat() bool {
+	if o != nil && !IsNil(o.Format) {
+		return true
+	}
+
+	return false
+}
+
+// SetFormat gets a reference to the given string and assigns it to the Format field.
+func (o *CampaignReport) SetFormat(v string) {
+	o.Format = &v
 }
 
 // GetSuppressed returns the Suppressed field value
@@ -162,27 +307,29 @@ func (o *CampaignReport) SetCompletions(v int64) {
 }
 
 // GetCompletionRate returns the CompletionRate field value
+// If the value is explicit nil, the zero value for float32 will be returned
 func (o *CampaignReport) GetCompletionRate() float32 {
-	if o == nil {
+	if o == nil || o.CompletionRate.Get() == nil {
 		var ret float32
 		return ret
 	}
 
-	return o.CompletionRate
+	return *o.CompletionRate.Get()
 }
 
 // GetCompletionRateOk returns a tuple with the CompletionRate field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CampaignReport) GetCompletionRateOk() (*float32, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.CompletionRate, true
+	return o.CompletionRate.Get(), o.CompletionRate.IsSet()
 }
 
 // SetCompletionRate sets field value
 func (o *CampaignReport) SetCompletionRate(v float32) {
-	o.CompletionRate = v
+	o.CompletionRate.Set(&v)
 }
 
 // GetAverageWatchTimeSeconds returns the AverageWatchTimeSeconds field value
@@ -235,6 +382,30 @@ func (o *CampaignReport) GetQuestionAccuracyOk() (*float32, bool) {
 // SetQuestionAccuracy sets field value
 func (o *CampaignReport) SetQuestionAccuracy(v float32) {
 	o.QuestionAccuracy.Set(&v)
+}
+
+// GetQuestionFunnel returns the QuestionFunnel field value
+func (o *CampaignReport) GetQuestionFunnel() []CampaignReportQuestionFunnelInner {
+	if o == nil {
+		var ret []CampaignReportQuestionFunnelInner
+		return ret
+	}
+
+	return o.QuestionFunnel
+}
+
+// GetQuestionFunnelOk returns a tuple with the QuestionFunnel field value
+// and a boolean to check if the value has been set.
+func (o *CampaignReport) GetQuestionFunnelOk() ([]CampaignReportQuestionFunnelInner, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.QuestionFunnel, true
+}
+
+// SetQuestionFunnel sets field value
+func (o *CampaignReport) SetQuestionFunnel(v []CampaignReportQuestionFunnelInner) {
+	o.QuestionFunnel = v
 }
 
 // GetPointsSpent returns the PointsSpent field value
@@ -321,13 +492,21 @@ func (o CampaignReport) MarshalJSON() ([]byte, error) {
 
 func (o CampaignReport) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["campaignId"] = o.CampaignId.Get()
+	toSerialize["firstAttemptAccuracy"] = o.FirstAttemptAccuracy.Get()
+	toSerialize["bestAttemptAccuracy"] = o.BestAttemptAccuracy.Get()
+	toSerialize["attemptsPerPerson"] = o.AttemptsPerPerson.Get()
+	toSerialize["retriedShare"] = o.RetriedShare.Get()
+	toSerialize["campaignId"] = o.CampaignId
+	if !IsNil(o.Format) {
+		toSerialize["format"] = o.Format
+	}
 	toSerialize["suppressed"] = o.Suppressed
 	toSerialize["rewardedViews"] = o.RewardedViews
 	toSerialize["completions"] = o.Completions
-	toSerialize["completionRate"] = o.CompletionRate
+	toSerialize["completionRate"] = o.CompletionRate.Get()
 	toSerialize["averageWatchTimeSeconds"] = o.AverageWatchTimeSeconds.Get()
 	toSerialize["questionAccuracy"] = o.QuestionAccuracy.Get()
+	toSerialize["questionFunnel"] = o.QuestionFunnel
 	toSerialize["pointsSpent"] = o.PointsSpent
 	toSerialize["merchantVouchersRedeemed"] = o.MerchantVouchersRedeemed
 	toSerialize["openViews"] = o.OpenViews.Get()
@@ -344,6 +523,10 @@ func (o *CampaignReport) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
+		"firstAttemptAccuracy",
+		"bestAttemptAccuracy",
+		"attemptsPerPerson",
+		"retriedShare",
 		"campaignId",
 		"suppressed",
 		"rewardedViews",
@@ -351,6 +534,7 @@ func (o *CampaignReport) UnmarshalJSON(data []byte) (err error) {
 		"completionRate",
 		"averageWatchTimeSeconds",
 		"questionAccuracy",
+		"questionFunnel",
 		"pointsSpent",
 		"merchantVouchersRedeemed",
 		"openViews",
@@ -383,13 +567,19 @@ func (o *CampaignReport) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "firstAttemptAccuracy")
+		delete(additionalProperties, "bestAttemptAccuracy")
+		delete(additionalProperties, "attemptsPerPerson")
+		delete(additionalProperties, "retriedShare")
 		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "format")
 		delete(additionalProperties, "suppressed")
 		delete(additionalProperties, "rewardedViews")
 		delete(additionalProperties, "completions")
 		delete(additionalProperties, "completionRate")
 		delete(additionalProperties, "averageWatchTimeSeconds")
 		delete(additionalProperties, "questionAccuracy")
+		delete(additionalProperties, "questionFunnel")
 		delete(additionalProperties, "pointsSpent")
 		delete(additionalProperties, "merchantVouchersRedeemed")
 		delete(additionalProperties, "openViews")

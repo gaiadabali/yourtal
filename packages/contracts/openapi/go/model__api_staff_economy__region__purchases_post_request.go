@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiStaffEconomyRegionPurchasesPostRequest{}
 
 // ApiStaffEconomyRegionPurchasesPostRequest struct for ApiStaffEconomyRegionPurchasesPostRequest
 type ApiStaffEconomyRegionPurchasesPostRequest struct {
-	BusinessId NullableString `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Points int64 `json:"points"`
 	PaidMinor int64 `json:"paidMinor"`
 	BankReference string `json:"bankReference"`
@@ -34,7 +34,7 @@ type _ApiStaffEconomyRegionPurchasesPostRequest ApiStaffEconomyRegionPurchasesPo
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffEconomyRegionPurchasesPostRequest(businessId NullableString, points int64, paidMinor int64, bankReference string) *ApiStaffEconomyRegionPurchasesPostRequest {
+func NewApiStaffEconomyRegionPurchasesPostRequest(businessId string, points int64, paidMinor int64, bankReference string) *ApiStaffEconomyRegionPurchasesPostRequest {
 	this := ApiStaffEconomyRegionPurchasesPostRequest{}
 	this.BusinessId = businessId
 	this.Points = points
@@ -52,29 +52,27 @@ func NewApiStaffEconomyRegionPurchasesPostRequestWithDefaults() *ApiStaffEconomy
 }
 
 // GetBusinessId returns the BusinessId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionPurchasesPostRequest) GetBusinessId() string {
-	if o == nil || o.BusinessId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.BusinessId.Get()
+	return o.BusinessId
 }
 
 // GetBusinessIdOk returns a tuple with the BusinessId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionPurchasesPostRequest) GetBusinessIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.BusinessId.Get(), o.BusinessId.IsSet()
+	return &o.BusinessId, true
 }
 
 // SetBusinessId sets field value
 func (o *ApiStaffEconomyRegionPurchasesPostRequest) SetBusinessId(v string) {
-	o.BusinessId.Set(&v)
+	o.BusinessId = v
 }
 
 // GetPoints returns the Points field value
@@ -191,7 +189,7 @@ func (o ApiStaffEconomyRegionPurchasesPostRequest) MarshalJSON() ([]byte, error)
 
 func (o ApiStaffEconomyRegionPurchasesPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["businessId"] = o.BusinessId.Get()
+	toSerialize["businessId"] = o.BusinessId
 	toSerialize["points"] = o.Points
 	toSerialize["paidMinor"] = o.PaidMinor
 	toSerialize["bankReference"] = o.BankReference

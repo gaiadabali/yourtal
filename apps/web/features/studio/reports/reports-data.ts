@@ -10,8 +10,8 @@ import { resolveStudioDataSource } from "../studio-data-source";
 import { questionSchema } from "@yourtal/contracts/question";
 import type { Question } from "@yourtal/contracts/question";
 import type { Voucher } from "@yourtal/contracts/voucher";
-import { campaignReportResultSchema } from "@yourtal/contracts/report";
-import type { CampaignReportResult } from "@yourtal/contracts/report";
+import { brandReportSchema, campaignReportResultSchema } from "@yourtal/contracts/report";
+import type { BrandReport, CampaignReportResult } from "@yourtal/contracts/report";
 import {
   voucherStatusReportSchema,
   type VoucherStatusReport,
@@ -78,6 +78,8 @@ interface ReportsDataSource {
     businessId: string,
     campaignId: string,
   ) => Promise<CampaignReportResult | null>;
+  /** The roll-up over all of a business's campaigns, with its split by format; `null` when there is none to show. */
+  getBrandReport: (businessId: string) => Promise<BrandReport | null>;
 }
 
 const mockReportsDataSource: ReportsDataSource = {
@@ -107,11 +109,55 @@ const mockReportsDataSource: ReportsDataSource = {
       completionRate: 860 / 1_240,
       averageWatchTimeSeconds: 96,
       questionAccuracy: 0.78,
+      firstAttemptAccuracy: 0.78,
+      bestAttemptAccuracy: 0.91,
+      attemptsPerPerson: 1.4,
+      retriedShare: 0.4,
+      questionFunnel: [],
       pointsSpent: toPoints(42_000),
       merchantVouchersRedeemed: 37,
       // 11.2.d: a plausible-looking number, same reasoning as the rest of
       // this fixture — mock mode has no real cohort floor to trip.
       openViews: 3_180,
+    }),
+  getBrandReport: () =>
+    Promise.resolve({
+      suppressed: false,
+      campaigns: 4,
+      participants: 640,
+      firstAttemptAccuracy: 0.74,
+      bestAttemptAccuracy: 0.9,
+      attemptsPerPerson: 1.4,
+      retriedShare: 0.38,
+      byFormat: [
+        {
+          format: "video",
+          campaigns: 2,
+          participants: 360,
+          firstAttemptAccuracy: 0.72,
+          bestAttemptAccuracy: 0.89,
+          attemptsPerPerson: 1.4,
+          retriedShare: 0.36,
+        },
+        {
+          format: "short",
+          campaigns: 1,
+          participants: 180,
+          firstAttemptAccuracy: 0.78,
+          bestAttemptAccuracy: 0.92,
+          attemptsPerPerson: 1.3,
+          retriedShare: 0.31,
+        },
+        {
+          format: "image",
+          campaigns: 1,
+          participants: 100,
+          firstAttemptAccuracy: 0.7,
+          bestAttemptAccuracy: 0.88,
+          attemptsPerPerson: 1.6,
+          retriedShare: 0.5,
+        },
+      ],
     }),
 };
 
@@ -243,6 +289,14 @@ const liveReportsDataSource: ReportsDataSource = {
     }
     return result.data;
   },
+  getBrandReport: async (businessId) => {
+    const result = await apiFetch(`/api/${businessId}/studio/reports/brand`, brandReportSchema);
+    if (!result.ok) {
+      if (result.error.kind === "http" && result.error.status === 404) return null;
+      throw new Error(`Could not load the brand report: ${result.error.message}`);
+    }
+    return result.data;
+  },
 };
 
 const reportsDataSource = resolveStudioDataSource({
@@ -257,6 +311,11 @@ export function getReportsBundle(
   access: ReportsAccess,
 ): Promise<ReportsBundle> {
   return reportsDataSource.getReportsBundle(businessId, businessDisplayName, access);
+}
+
+/** The business-wide roll-up, with its split by format (video, short, image, audio). */
+export function getBrandReport(businessId: string): Promise<BrandReport | null> {
+  return reportsDataSource.getBrandReport(businessId);
 }
 
 /** One campaign's real, server-computed performance report (7.6.a) — aggregates only, suppressed below the cohort floor. */

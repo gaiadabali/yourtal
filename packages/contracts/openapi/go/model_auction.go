@@ -21,7 +21,7 @@ var _ MappedNullable = &Auction{}
 
 // Auction A charity auction: amount, bid count and times, never who bid. `viewer` is the caller's own standing only.
 type Auction struct {
-	AuctionId NullableString `json:"auctionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	AuctionId string `json:"auctionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Region Region `json:"region"`
 	Currency Currency `json:"currency"`
 	Charity AuctionCharity `json:"charity"`
@@ -47,7 +47,7 @@ type _Auction Auction
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAuction(auctionId NullableString, region Region, currency Currency, charity AuctionCharity, voucher AuctionVoucher, reserveMinor int64, currentAmountMinor NullableInt64, minimumNextBidMinor int64, bidCount int64, startsAt time.Time, endsAt time.Time, state string, outcome NullableString, viewer AuctionViewer) *Auction {
+func NewAuction(auctionId string, region Region, currency Currency, charity AuctionCharity, voucher AuctionVoucher, reserveMinor int64, currentAmountMinor NullableInt64, minimumNextBidMinor int64, bidCount int64, startsAt time.Time, endsAt time.Time, state string, outcome NullableString, viewer AuctionViewer) *Auction {
 	this := Auction{}
 	this.AuctionId = auctionId
 	this.Region = region
@@ -75,29 +75,27 @@ func NewAuctionWithDefaults() *Auction {
 }
 
 // GetAuctionId returns the AuctionId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *Auction) GetAuctionId() string {
-	if o == nil || o.AuctionId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.AuctionId.Get()
+	return o.AuctionId
 }
 
 // GetAuctionIdOk returns a tuple with the AuctionId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *Auction) GetAuctionIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.AuctionId.Get(), o.AuctionId.IsSet()
+	return &o.AuctionId, true
 }
 
 // SetAuctionId sets field value
 func (o *Auction) SetAuctionId(v string) {
-	o.AuctionId.Set(&v)
+	o.AuctionId = v
 }
 
 // GetRegion returns the Region field value
@@ -426,7 +424,7 @@ func (o Auction) MarshalJSON() ([]byte, error) {
 
 func (o Auction) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["auctionId"] = o.AuctionId.Get()
+	toSerialize["auctionId"] = o.AuctionId
 	toSerialize["region"] = o.Region
 	toSerialize["currency"] = o.Currency
 	toSerialize["charity"] = o.Charity

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PresentedQuestion } from "@yourtal/contracts/question/presented-question";
 import type { IdentityCheckStep } from "@yourtal/contracts/identity/earning-check";
-import { questionsAskedFor } from "./question-schedule";
+import type { QuizRetryStatus } from "@yourtal/contracts/watch/quiz-retry";
+import { questionsAskedFor, type QuestionPlacement } from "./question-schedule";
 import { MIN_RESUMABLE_SECONDS } from "./resume-position";
 import {
   answerCheckpointAction,
@@ -61,7 +62,16 @@ export type WatchEarnPhase =
       identityCheck?: readonly IdentityCheckStep[];
     }
   | { kind: "claiming" }
-  | { kind: "earned"; points: number; unlockAt: string | null }
+  | {
+      kind: "earned";
+      points: number;
+      unlockAt: string | null;
+      sessionId: string;
+      /** Per-question campaigns: the first attempt's score. */
+      firstAttempt?: { asked: number; correct: number };
+      /** Per-question campaigns: whether the questions can be tried again. */
+      retry?: QuizRetryStatus | null;
+    }
   | {
       kind: "not_earning";
       reason: string | null;
@@ -195,13 +205,19 @@ export function checkpointPollDue(video: {
   askFrom: number;
   asked: number;
   total: number;
+  /** An end quiz is asked only once the video has ended. */
+  endQuiz?: boolean;
 }): boolean {
   if (video.asked >= video.total) return false;
   if (video.ended) return true;
+  if (video.endQuiz === true) return false;
   // Paused before anything has played, nothing can be owed yet.
   if (video.paused && video.currentTime <= 0) return false;
   return video.currentTime >= video.askFrom;
 }
+
+/** Tries to show an owed end-quiz question: the server answers 409 until coverage reaches the end. */
+const END_QUIZ_TRIES = 4;
 
 /** An answer that ends a span: accepted, or refused for the report itself (4xx). Auth (401), timeout (408), rate limit (429), a server failure or no answer at all keep it to retry. */
 function closesSpan(result: Awaited<ReturnType<typeof reportWatchProgressAction>>): boolean {
@@ -242,6 +258,7 @@ export function useWatchEarnSession(campaignId: string) {
   const manifestUrlRef = useRef("");
   const durationRef = useRef(0);
   const totalQuestionsRef = useRef(0);
+  const placementRef = useRef<QuestionPlacement>("in_content");
   const earningRef = useRef(true);
   const nonEarningReasonRef = useRef<string | null>(null);
   const identityCheckRef = useRef<readonly IdentityCheckStep[] | undefined>(undefined);
@@ -275,6 +292,10 @@ export function useWatchEarnSession(campaignId: string) {
       // fresh" — a resume prompt is a nicety, never a blocker.
       const detail = await getWatchSessionAction(sessionId);
       const coveredSoFar = detail.ok ? detail.data.coveredSeconds : 0;
+      if (detail.ok && earning) {
+        totalQuestionsRef.current = detail.data.questionsExpected ?? totalQuestionsRef.current;
+        placementRef.current = detail.data.questionPlacement ?? placementRef.current;
+      }
       sentRef.current = [];
       refusedRef.current = [];
       playedBeforeRef.current = [];
@@ -333,7 +354,11 @@ export function useWatchEarnSession(campaignId: string) {
     identityCheckRef.current = identityCheck?.missing;
     setQuestionTimedOut(false);
     endedRef.current = false;
-    totalQuestionsRef.current = earning ? questionsAskedFor(durationSeconds) : 0;
+    // The server's own count and placement; the local schedule only for an older API.
+    totalQuestionsRef.current = earning
+      ? (started.data.questionsExpected ?? questionsAskedFor(durationSeconds))
+      : 0;
+    placementRef.current = started.data.questionPlacement ?? "in_content";
 
     // A repeat visit (already earned) just plays; any other refusal is told to
     // the viewer first, and playback waits for their choice.
@@ -512,6 +537,7 @@ export function useWatchEarnSession(campaignId: string) {
           askFrom: askFromRef.current,
           asked: questionsAsked.current,
           total: totalQuestionsRef.current,
+          endQuiz: placementRef.current === "end_quiz",
         })
       ) {
         void tryPresentCheckpoint();
@@ -641,7 +667,13 @@ export function useWatchEarnSession(campaignId: string) {
     }
     // A question still owed is asked now, at the end, not after a replay.
     endedRef.current = true;
-    if (await tryPresentCheckpoint()) return;
+    const endQuiz = placementRef.current === "end_quiz";
+    for (let tries = 1; ; tries += 1) {
+      if (await tryPresentCheckpoint()) return;
+      const owed = questionsAsked.current < totalQuestionsRef.current;
+      if (!endQuiz || !owed || tries === END_QUIZ_TRIES) break;
+      await new Promise((resolve) => window.setTimeout(resolve, 1_000));
+    }
     setPhase({ kind: "claiming" });
     const completed = await completeWatchSessionAction(sessionIdRef.current);
     if (!completed.ok) {
@@ -677,6 +709,11 @@ export function useWatchEarnSession(campaignId: string) {
             kind: "earned",
             points: completed.data.pendingPoints,
             unlockAt: completed.data.unlockAt ?? null,
+            sessionId: sessionIdRef.current,
+            ...(completed.data.firstAttempt === undefined
+              ? {}
+              : { firstAttempt: completed.data.firstAttempt }),
+            ...(completed.data.retry === undefined ? {} : { retry: completed.data.retry }),
           }
         : {
             kind: "not_earning",
@@ -689,6 +726,29 @@ export function useWatchEarnSession(campaignId: string) {
     finishRef.current = finish;
   }, [finish]);
 
+  /** The retry panel's "watch again" once retries need a fresh watch: the same session plays from the start, and finishing it claims again. */
+  const watchAgain = useCallback(() => {
+    if (sessionIdRef.current === null) return;
+    sentRef.current = [];
+    refusedRef.current = [];
+    playedBeforeRef.current = [];
+    runRef.current = { from: 0, to: 0 };
+    endedRef.current = false;
+    earningRef.current = true;
+    pendingSeekRef.current = 0;
+    askFromRef.current = 0;
+    setPhase({
+      kind: "watching",
+      sessionId: sessionIdRef.current,
+      manifestUrl: manifestUrlRef.current,
+      durationSeconds: durationRef.current,
+      totalQuestions: totalQuestionsRef.current,
+      earning: true,
+      nonEarningReason: null,
+      coveredSeconds: 0,
+    });
+  }, []);
+
   return {
     phase,
     questionTimedOut,
@@ -699,6 +759,7 @@ export function useWatchEarnSession(campaignId: string) {
     answer,
     finish,
     keepPlayed,
+    watchAgain,
   };
 }
 

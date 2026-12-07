@@ -42,6 +42,10 @@ const (
 	// ActionWatchCompleted — a long-form campaign watched to completion with
 	// checkpoint tokens verified (docs/06).
 	ActionWatchCompleted ActionType = "watch_completed"
+	// ActionWatchScoreTopUp — a retry that beat the viewer's best score on a
+	// per_question campaign: the difference only, keyed by the attempt
+	// (owner decision 2026-12-04).
+	ActionWatchScoreTopUp ActionType = "watch_score_topup"
 	// ActionQuickWatched — a short-form Quick item (docs/17 §1.1).
 	ActionQuickWatched ActionType = "quick_watched"
 	// ActionCheckpointCorrect — an accuracy bonus on a scored question.
@@ -99,6 +103,11 @@ var taxonomy = map[ActionType]ActionDefinition{
 	// constant here, so a watch cannot be paid without them.
 	ActionWatchCompleted: {
 		MaxPerUserPerDay: 20, Evidence: EvidenceCheckpointToken,
+	},
+	// Priced by the terms and the running total (GrantTopUp). At most the
+	// region's default daily retry cap per person.
+	ActionWatchScoreTopUp: {
+		MaxPerUserPerDay: 30, Evidence: EvidenceNone,
 	},
 	ActionQuickWatched: {
 		Points: 60, MaxPerUserPerDay: 100, Evidence: EvidenceCheckpointToken,

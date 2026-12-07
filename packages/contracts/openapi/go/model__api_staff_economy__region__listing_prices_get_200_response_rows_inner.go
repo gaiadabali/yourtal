@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiStaffEconomyRegionListingPricesGet200ResponseRowsInne
 
 // ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner struct for ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner
 type ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner struct {
-	ListingId NullableString `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	ListingId string `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Title NullableString `json:"title"`
 	MerchantName NullableString `json:"merchantName"`
 	FaceValueMinor int64 `json:"faceValueMinor"`
@@ -40,7 +40,7 @@ type _ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner ApiStaffEconomyR
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffEconomyRegionListingPricesGet200ResponseRowsInner(listingId NullableString, title NullableString, merchantName NullableString, faceValueMinor int64, currency string, lifecycleState NullableString, redeemPartnerId NullableString, ledgerPricePoints NullableInt32, minPricePoints NullableInt32, effectivePricePoints NullableInt32, pending NullableApiStaffEconomyRegionListingPricesGet200ResponseRowsInnerPending) *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner {
+func NewApiStaffEconomyRegionListingPricesGet200ResponseRowsInner(listingId string, title NullableString, merchantName NullableString, faceValueMinor int64, currency string, lifecycleState NullableString, redeemPartnerId NullableString, ledgerPricePoints NullableInt32, minPricePoints NullableInt32, effectivePricePoints NullableInt32, pending NullableApiStaffEconomyRegionListingPricesGet200ResponseRowsInnerPending) *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner {
 	this := ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner{}
 	this.ListingId = listingId
 	this.Title = title
@@ -65,29 +65,27 @@ func NewApiStaffEconomyRegionListingPricesGet200ResponseRowsInnerWithDefaults() 
 }
 
 // GetListingId returns the ListingId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) GetListingId() string {
-	if o == nil || o.ListingId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.ListingId.Get()
+	return o.ListingId
 }
 
 // GetListingIdOk returns a tuple with the ListingId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) GetListingIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.ListingId.Get(), o.ListingId.IsSet()
+	return &o.ListingId, true
 }
 
 // SetListingId sets field value
 func (o *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) SetListingId(v string) {
-	o.ListingId.Set(&v)
+	o.ListingId = v
 }
 
 // GetTitle returns the Title field value
@@ -356,7 +354,7 @@ func (o ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) MarshalJSON()
 
 func (o ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["listingId"] = o.ListingId.Get()
+	toSerialize["listingId"] = o.ListingId
 	toSerialize["title"] = o.Title.Get()
 	toSerialize["merchantName"] = o.MerchantName.Get()
 	toSerialize["faceValueMinor"] = o.FaceValueMinor

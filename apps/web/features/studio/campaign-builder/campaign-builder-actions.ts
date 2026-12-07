@@ -3,6 +3,7 @@
 import { apiFetch } from "@/lib/api/api-fetch";
 import type { ApiError } from "@/lib/api/api-fetch";
 import type { CampaignDraft } from "./campaign-draft";
+import type { NewCampaignChoice } from "./campaign-format";
 import {
   apiCampaignDraftSchema,
   apiDraftToWebDraft,
@@ -53,8 +54,9 @@ export async function createCampaignDraftLive(
   businessId: string,
   merchantName: string,
   copy: { title: string; synopsis: string },
+  choice?: NewCampaignChoice,
 ): Promise<CampaignBuilderActionResult<CampaignDraft>> {
-  const defaults = newCampaignDraftDefaults(copy);
+  const defaults = newCampaignDraftDefaults(copy, choice);
   const result = await apiFetch(`/api/${businessId}/studio/campaigns`, apiCampaignDraftSchema, {
     method: "POST",
     headers: { "idempotency-key": crypto.randomUUID() },
@@ -80,6 +82,10 @@ export interface CampaignDraftDetailsPatch {
   declaredInterests: string[];
   /** 14.2: the districts the campaign is shown in; empty is every district. */
   targetDistricts: string[];
+  /** An image's alt text (null clears it); sent only for an image campaign. */
+  altText?: string | null;
+  /** An audio clip's transcript (null clears it); sent only for an audio campaign. */
+  transcript?: string | null;
 }
 
 /** `PATCH /api/:tenantId/studio/campaigns/:campaignId` (7.3.a) — every field the real DTO accepts that this editor has a control for. The budget saves with the reward (`setRewardConfigLive`). */
@@ -106,6 +112,8 @@ export interface RewardConfigPatch {
   maxPointsForCampaign: number;
   /** 14.2: null is no daily cap. */
   dailyCapPoints: number | null;
+  /** Questions per viewer, 3 to 10. */
+  questionCount: number;
 }
 
 /**

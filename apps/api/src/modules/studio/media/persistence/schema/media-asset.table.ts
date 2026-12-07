@@ -1,4 +1,5 @@
 import { bigint, integer, jsonb, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { PosterVariant } from "@yourtal/contracts/campaign/poster-variant";
 import type { MediaAssetStatus, MediaRenditionBytes } from "@yourtal/contracts/studio/media";
 import { studioPgSchema } from "./studio-schema";
@@ -20,6 +21,11 @@ export const mediaAssets = studioPgSchema.table("media_assets", {
   businessId: uuid("business_id").notNull(),
   campaignId: uuid("campaign_id").notNull(),
   status: text("status").notNull().$type<MediaAssetStatus>(),
+  // docs/16 Y (20261205090000): video, image or audio; image/audio carry mediaUrl, not HLS.
+  format: text("format").notNull().default("video").$type<AdFormat>(),
+  mediaUrl: text("media_url"),
+  imageWidth: integer("image_width"),
+  imageHeight: integer("image_height"),
   contentType: text("content_type").notNull(),
   sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
   rawObjectKey: text("raw_object_key").notNull(),
@@ -27,6 +33,8 @@ export const mediaAssets = studioPgSchema.table("media_assets", {
   teaserStartSeconds: integer("teaser_start_seconds").notNull().default(0),
   durationSeconds: integer("duration_seconds"),
   aspect: text("aspect"),
+  width: integer("width"),
+  height: integer("height"),
   posterUrl: text("poster_url"),
   // 14.6.b: the poster sizes actually uploaded; [] means only posterUrl.
   posterVariants: jsonb("poster_variants").notNull().$type<PosterVariant[]>().default([]),

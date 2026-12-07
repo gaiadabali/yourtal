@@ -1,5 +1,6 @@
 import type { CampaignDraft } from "./campaign-draft";
-import { draftCompleteQuestionCount, draftDurationSeconds } from "./campaign-draft";
+import { draftCompleteQuestionCount } from "./campaign-draft";
+import { accessibilityTextProblem } from "@yourtal/contracts/campaign/ad-format";
 import { canPause, canResume, canSubmitForReview } from "./campaign-draft-status";
 import { evaluateBankSize } from "../question-bank/question-bank-rules";
 
@@ -14,6 +15,8 @@ import { evaluateBankSize } from "../question-bank/question-bank-rules";
 export type CampaignDraftActionError =
   | { type: "wrong_status"; status: CampaignDraft["status"] }
   | { type: "no_video" }
+  | { type: "no_alt_text" }
+  | { type: "no_transcript" }
   | { type: "bank_too_small"; required: number; actual: number }
   | { type: "no_title" };
 
@@ -41,10 +44,13 @@ export function submitForReview(draft: CampaignDraft): CampaignDraftActionResult
   if (draft.video.status !== "ready") {
     return { ok: false, error: { type: "no_video" } };
   }
-  const bankEvaluation = evaluateBankSize(
-    draftDurationSeconds(draft),
-    draftCompleteQuestionCount(draft),
-  );
+  if (draft.adFormat === "image" && accessibilityTextProblem("image", draft.altText) !== null) {
+    return { ok: false, error: { type: "no_alt_text" } };
+  }
+  if (draft.adFormat === "audio" && accessibilityTextProblem("audio", draft.transcript) !== null) {
+    return { ok: false, error: { type: "no_transcript" } };
+  }
+  const bankEvaluation = evaluateBankSize(draft.questionCount, draftCompleteQuestionCount(draft));
   if (!bankEvaluation.meetsRequirement) {
     return {
       ok: false,
@@ -91,6 +97,10 @@ export function campaignDraftActionErrorMessage(
       });
     case "no_video":
       return t("campaignBuilder.actionErrors.noVideo");
+    case "no_alt_text":
+      return t("campaignBuilder.actionErrors.noAltText");
+    case "no_transcript":
+      return t("campaignBuilder.actionErrors.noTranscript");
     case "no_title":
       return t("campaignBuilder.actionErrors.noTitle");
     case "bank_too_small":

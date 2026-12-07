@@ -55,6 +55,7 @@ async function createTaggedCampaign(cookie: string, businessId: string, tags: st
     headers: { cookie, ...key() },
     payload: {
       kind: "long_form",
+      format: "video",
       title: `13.11.d ${randomUUID()}`,
       synopsis: "A tagged campaign.",
       durationSeconds: 20 * 60,
@@ -115,6 +116,8 @@ async function takeLive(cookie: string, businessId: string, campaignId: string) 
     headers: { cookie },
     payload: {
       allocationId,
+      // docs/16 W: the author picks how many questions are asked; 4 asked needs the bank of 12 (3x).
+      questionCount: 4,
       rewardPointsPerCompletion: 100,
       accuracyBonusPoints: 0,
       maxPointsForCampaign: 5_000,
@@ -290,6 +293,7 @@ describe("13.11.d: tags on Studio-made campaigns and listings", () => {
     const now = Date.now();
     const body = {
       kind: "quick",
+      format: "video",
       title: "13.9.d short",
       synopsis: "Too long for a Short.",
       durationSeconds: 61,

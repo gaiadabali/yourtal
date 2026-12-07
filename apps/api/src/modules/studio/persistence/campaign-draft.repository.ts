@@ -3,6 +3,7 @@ import type { CampaignKind, CampaignScoringRule } from "@yourtal/contracts/campa
 import type { CampaignLifecycleState } from "@yourtal/contracts/campaign/lifecycle";
 import type { CampaignChapter } from "@yourtal/contracts/campaign/chapter";
 import type { Audience } from "@yourtal/contracts/campaign";
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { ContentCategory } from "@yourtal/jurisdiction/content-category";
 
 /**
@@ -18,6 +19,16 @@ export interface CampaignDraft {
   readonly businessId: string;
   readonly region: Region;
   readonly kind: CampaignKind;
+  /** docs/16 Y: what the creative is; fixed at creation, the upload must match it. */
+  readonly adFormat: AdFormat;
+  /** The image's display copy or the audio file; null for video and until processed. */
+  readonly mediaUrl: string | null;
+  /** Required before review for an image. */
+  readonly altText: string | null;
+  /** Required before review for audio. */
+  readonly transcript: string | null;
+  readonly imageWidth: number | null;
+  readonly imageHeight: number | null;
   readonly title: string;
   readonly synopsis: string;
   readonly durationSeconds: number;
@@ -62,6 +73,7 @@ export interface CreateCampaignDraftInput {
   readonly region: Region;
   readonly merchantName: string;
   readonly kind: CampaignKind;
+  readonly adFormat: AdFormat;
   readonly title: string;
   readonly synopsis: string;
   readonly durationSeconds: number;
@@ -98,6 +110,8 @@ export interface UpdateCampaignDraftInput {
   readonly declaredInterests?: readonly string[] | undefined;
   readonly chapters?: readonly CampaignChapter[] | undefined;
   readonly captionsUrl?: string | null | undefined;
+  readonly altText?: string | null | undefined;
+  readonly transcript?: string | null | undefined;
   readonly targetDistricts?: readonly string[] | undefined;
 }
 

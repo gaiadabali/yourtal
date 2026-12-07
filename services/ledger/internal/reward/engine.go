@@ -153,6 +153,10 @@ type GrantRequest struct {
 	def *ActionDefinition
 	// completion is the attestation a campaign grant is paid on (4.4.c).
 	completion *attest.Completion
+	// earning opens the per-viewer running total with a per_question
+	// campaign's first grant; topUp moves it (topup.go).
+	earning *campaignEarning
+	topUp   *topUpClaim
 }
 
 // GrantResult is what was paid, and from where.
@@ -303,6 +307,15 @@ func (e *Engine) issue(
 			if err := ensureChart(ctx, queries, e.region); err != nil {
 				return err
 			}
+			// A top-up's points are the difference over what the running total
+			// has paid, read under its row lock in this same transaction.
+			if req.topUp != nil {
+				points, err := lockTopUp(ctx, queries, req)
+				if err != nil {
+					return err
+				}
+				def.Points = points
+			}
 			if err := e.checkCaps(ctx, queries, req, def, caps); err != nil {
 				return err
 			}
@@ -383,6 +396,9 @@ func (e *Engine) issue(
 					return fmt.Errorf("%w: %s/%s", ErrAlreadyGranted, req.Action, req.ExternalRef)
 				}
 				return fmt.Errorf("recording grant: %w", err)
+			}
+			if err := recordEarning(ctx, queries, req, def.Points, e.region); err != nil {
+				return err
 			}
 			if req.HoldbackHours != nil && *req.HoldbackHours == 0 {
 				if err := e.releaseInTx(ctx, tx, queries, grantID, req.UserID, def.Points); err != nil {

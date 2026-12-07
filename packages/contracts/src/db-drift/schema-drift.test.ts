@@ -272,8 +272,11 @@ const MAPPINGS: readonly Mapping[] = [
         "DERIVED, deliberately. The viewer-facing status comes from `lifecycle_state` through `publicStatusOf` (YT-0101). Storing both would be two copies of one fact, and the copy is what goes stale.",
 
       tags: "13.11 (F84): stored in declared_interests (below), the column the feed already matched on.",
+      format:
+        "docs/16 Y (20261205090000): stored as ad_format (below). Absent means video, the value of every row from before ad formats.",
     },
     columnsWithNoField: {
+      ad_format: "docs/16 Y (20261205090000): published as the optional `format` field.",
       lifecycle_state:
         "The AUTHORING state, which no viewer-facing contract carries — draft, in_review and rejected have no public form. `campaignSchema.status` is derived from it.",
       rejection_reason:
@@ -313,6 +316,8 @@ const MAPPINGS: readonly Mapping[] = [
         "11.5.i: question-answer.repository.ts's own running latency copy for the timing-jitter check (campaign.question_response has no SELECT grant) -- internal evidence, never read back by any client. `timingSuspicious` (which this backs) is the field that is published.",
       delivery_gap_flagged_at:
         "11.5.f: set when the real DeliveryCoverageReader answers gap_detected at completion -- internal evidence for later fraud review, never a client-facing field. The verdict itself is returned inline as `complete`'s own `deliveryCoverage` (route-registry.b.ts), not mirrored on WatchSession.",
+      retry_reserve_hold_id:
+        "The live retry reserve hold (owner decision 2026-12-04): server-side bookkeeping for the next top-up, like holdId's own ledger reference -- never shown to a viewer.",
     },
   },
   {
@@ -509,6 +514,8 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
   "ledger.allocation_hold":
     "EM-08 (4.4.e, 20260925195500_allocation_holds.sql): a reward session's in-flight reservation against its allocation, moved only through the four SECURITY DEFINER verbs. Same ledger-internals note as ledger.account above.",
   "ledger.allocation_return": "Same ledger-internals note as ledger.account above.",
+  "ledger.campaign_earning":
+    "Owner decision 2026-12-04: the per-viewer running total best-score top-ups are paid against, under a row lock. Ledger-internal, like ledger.campaign_hold below; apps/api sees only grantTopUp's TopUp result.",
   "ledger.campaign_hold":
     "14.2 (20261020120826): which campaign a session's hold reserves room in, so its budget and daily cap count live holds. Same ledger-internals note as ledger.account above.",
   "ledger.burn":
@@ -660,6 +667,8 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "1.2.d's FakeLedgerClient backing store (platform.ledger_fake_*), shared by api and worker so `LEDGER_MODE=fake` behaves like the real service. It exists only to give the ledger-internal operations (1.2.a, themselves listed in openapi.test.ts's NOT_PUBLISHED) real semantics before 4.1 lands; nothing reads a row of it directly the way a domain contract would, and 4.9.e retires the whole fake once every live route exists.",
   "platform.ledger_fake_hold":
     "Same FakeLedgerClient note as platform.ledger_fake_allocation above.",
+  "platform.ledger_fake_campaign_earning":
+    "Same FakeLedgerClient note as platform.ledger_fake_allocation above: the fake's copy of ledger.campaign_earning.",
   "platform.ledger_fake_grant":
     "Same FakeLedgerClient note as platform.ledger_fake_allocation above.",
   "platform.ledger_fake_burn":
@@ -764,6 +773,18 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
   "campaign.question":
     "question-bank.ts/presented-question.ts define contract schemas for this table's data; neither has a MAPPINGS row yet — a tracked gap in the question-bank module, out of YT-0555's scope (business module only).",
   "campaign.question_answer_key": "Same question-bank note as campaign.question above.",
+  "campaign.question_position_stat":
+    "Aggregate first-attempt counters per question position for the campaign report (reached, attempted, correct, latency). Read only through report.ts's floor-gated questionFunnel, never as rows.",
+  "watch.quiz_attempt":
+    "Owner decision 2026-12-04: one row per quiz attempt (1 = in-content, 2+ = retries). quiz-retry.ts's QuizRetryStatus/QuizRetryResult are what a viewer sees; the rows themselves (question ids, expiry) are server-internal.",
+  "reward.campaign_basket":
+    "docs/16 X2: one cash pool per campaign. RewardBasket (reward/reward-basket.ts) is a projection: cash_* columns become a nested `cash` view with a derived refundableMinor, and cash_simulated is always true, so there is no 1:1 MAPPINGS row.",
+  "reward.basket_line":
+    "docs/16 X2: RewardBasket.lines items (basketLineViewSchema) carry these columns camelCased, minus campaign_id/region (the parent's), inlined in RewardBasket rather than mapped on their own.",
+  "reward.holding":
+    "docs/16 X6: WalletHolding is a projection (id as holdingId, external_ref/line_no/user_id/region server-internal, businessName joined from the business), and business_points rows are summed into WalletBusinessPoints.",
+  "reward.cash_sim_entry":
+    "docs/16 X5: the simulated cash ledger. Never returned as rows; WalletCash is its sum (available vs held back) for one member.",
   "campaign.question_response":
     'Per-user checkpoint answers with their server-measured latency (YT-0122). Deliberately has no public contract and never will: `yourtal_app` holds INSERT and NO SELECT on it, so the application cannot read a row back — that missing grant IS the criterion "never exposed per-user to the business". A contract schema would describe a shape no application code can legitimately construct from a read.',
   "campaign.question_option": "Same question-bank note as campaign.question above.",
@@ -796,6 +817,10 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "god/TASKS.md 9.1: mirrored by @yourtal/consent's godConsentRecordSchema (god-group-notice.ts), a different package's contract for the same reason identity.consent_record's is.",
   "identity.god_group_consent_status":
     "god/TASKS.md 9.1: the trigger-kept current row of identity.god_group_consent, read back as the same godConsentRecordSchema (decided_at as recordedAt); consent_id is internal bookkeeping.",
+  "identity.avatar_retired_name":
+    "Avatar identity (owner 2026-12-05): names ever given out, so none is reused. Server-internal; never returned.",
+  "identity.avatar":
+    "Avatar identity: GET /api/avatar/me returns a derived avatarSchema (the email comes from spambank.mailbox, each contact as a state), never the row; the provider references and regeneration window are server-internal.",
   "me.interest":
     "MeModule -- TASKS.md 5.4, this pass's own ticket. GET/PUT /api/me/interests returns/accepts only `nodeIds: string[]` (interests.controller.ts) — no schema mirrors the row's own user_id/created_at.",
   "me.follow":

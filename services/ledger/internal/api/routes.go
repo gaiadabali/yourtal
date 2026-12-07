@@ -122,6 +122,7 @@ func (a *API) platformRoutes(r chi.Router) {
 	r.Post("/campaigns/budgets", a.campaignBudgets)
 
 	r.Post("/rewards/grants", a.grantReward)
+	r.Post("/rewards/topups", a.grantTopUp)
 	r.Post("/actions/grants", a.grantAction)
 	r.Post("/burns", a.burnForVoucher)
 	r.Post("/burns/get", a.getBurn)
@@ -301,6 +302,7 @@ func (a *API) fail(w http.ResponseWriter, err error) {
 		errors.Is(err, reward.ErrProgrammeNeedsTier),
 		errors.Is(err, reward.ErrUnknownAction), errors.Is(err, reward.ErrAttestation),
 		errors.Is(err, reward.ErrCampaignNotLive), errors.Is(err, reward.ErrPointsMismatch),
+		errors.Is(err, reward.ErrNotTopUpEligible),
 		errors.Is(err, escrow.ErrInvalid), errors.Is(err, settlement.ErrInvalid),
 		errors.Is(err, settlement.ErrInvalidPeriod), errors.Is(err, settlement.ErrNotDisputed),
 		errors.Is(err, errBadRequest):

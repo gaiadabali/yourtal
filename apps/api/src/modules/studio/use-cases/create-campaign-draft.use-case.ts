@@ -2,6 +2,8 @@ import { errAsync, ResultAsync } from "neverthrow";
 import type { ContentCategory } from "@yourtal/jurisdiction/content-category";
 import type { Audience } from "@yourtal/contracts/campaign";
 import type { CampaignKind } from "@yourtal/contracts/campaign";
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
+import { adFormatRefusal } from "./ad-format-policy";
 import type { BusinessAccountRepository } from "../../business/persistence/business-account.repository";
 import type {
   CampaignDraft,
@@ -13,6 +15,7 @@ import { categoryRefusal, openViewingRefusal } from "./category-policy";
 export interface CreateCampaignDraftInput {
   readonly businessId: string;
   readonly kind: CampaignKind;
+  readonly adFormat: AdFormat;
   readonly title: string;
   readonly synopsis: string;
   readonly durationSeconds: number;
@@ -53,6 +56,15 @@ export function createCampaignDraft(
     if (refusal !== null) {
       return errAsync<CampaignDraft, CreateCampaignDraftError>(refusal);
     }
+    const formatIssue = adFormatRefusal({
+      format: input.adFormat,
+      kind: input.kind,
+      durationSeconds: input.durationSeconds,
+      openViewing: input.openViewing,
+    });
+    if (formatIssue !== null) {
+      return errAsync<CampaignDraft, CreateCampaignDraftError>(formatIssue);
+    }
     const openViewingIssue = openViewingRefusal(input.openViewing, input.audience);
     if (openViewingIssue !== null) {
       return errAsync<CampaignDraft, CreateCampaignDraftError>(openViewingIssue);
@@ -63,6 +75,7 @@ export function createCampaignDraft(
         region: business.region,
         merchantName: business.displayName,
         kind: input.kind,
+        adFormat: input.adFormat,
         title: input.title,
         synopsis: input.synopsis,
         durationSeconds: input.durationSeconds,

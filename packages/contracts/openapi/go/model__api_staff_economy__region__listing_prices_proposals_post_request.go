@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiStaffEconomyRegionListingPricesProposalsPostRequest{}
 
 // ApiStaffEconomyRegionListingPricesProposalsPostRequest struct for ApiStaffEconomyRegionListingPricesProposalsPostRequest
 type ApiStaffEconomyRegionListingPricesProposalsPostRequest struct {
-	ListingId NullableString `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	ListingId string `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	MinPricePoints NullableInt32 `json:"minPricePoints"`
 	Reason string `json:"reason"`
 	AdditionalProperties map[string]interface{}
@@ -32,7 +32,7 @@ type _ApiStaffEconomyRegionListingPricesProposalsPostRequest ApiStaffEconomyRegi
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffEconomyRegionListingPricesProposalsPostRequest(listingId NullableString, minPricePoints NullableInt32, reason string) *ApiStaffEconomyRegionListingPricesProposalsPostRequest {
+func NewApiStaffEconomyRegionListingPricesProposalsPostRequest(listingId string, minPricePoints NullableInt32, reason string) *ApiStaffEconomyRegionListingPricesProposalsPostRequest {
 	this := ApiStaffEconomyRegionListingPricesProposalsPostRequest{}
 	this.ListingId = listingId
 	this.MinPricePoints = minPricePoints
@@ -49,29 +49,27 @@ func NewApiStaffEconomyRegionListingPricesProposalsPostRequestWithDefaults() *Ap
 }
 
 // GetListingId returns the ListingId field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionListingPricesProposalsPostRequest) GetListingId() string {
-	if o == nil || o.ListingId.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.ListingId.Get()
+	return o.ListingId
 }
 
 // GetListingIdOk returns a tuple with the ListingId field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionListingPricesProposalsPostRequest) GetListingIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.ListingId.Get(), o.ListingId.IsSet()
+	return &o.ListingId, true
 }
 
 // SetListingId sets field value
 func (o *ApiStaffEconomyRegionListingPricesProposalsPostRequest) SetListingId(v string) {
-	o.ListingId.Set(&v)
+	o.ListingId = v
 }
 
 // GetMinPricePoints returns the MinPricePoints field value
@@ -134,7 +132,7 @@ func (o ApiStaffEconomyRegionListingPricesProposalsPostRequest) MarshalJSON() ([
 
 func (o ApiStaffEconomyRegionListingPricesProposalsPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["listingId"] = o.ListingId.Get()
+	toSerialize["listingId"] = o.ListingId
 	toSerialize["minPricePoints"] = o.MinPricePoints.Get()
 	toSerialize["reason"] = o.Reason
 

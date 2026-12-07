@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { PageContainer } from "@yourtal/ui/page-container";
 import { ErrorState } from "@yourtal/ui/error-state";
@@ -19,6 +20,7 @@ import {
 } from "@/features/guardian/awaiting-guardian-notice";
 import { getMeProfile } from "@/features/me/me-data";
 import { getRegion } from "@/features/region/get-region";
+import { TenderVouchersSection } from "@/features/tender/tender-vouchers-section";
 import { getDisplayLocale } from "@/i18n/get-locale";
 
 function first(value: string | string[] | undefined): string | undefined {
@@ -77,6 +79,11 @@ export default async function WalletPage(props: PageProps<"/wallet">) {
       gifts={gifts}
       holdings={holdingsResult.ok ? holdingsResult.data : null}
       activity={activityResult.ok ? activityResult.data : null}
+      tenderSection={
+        <Suspense fallback={null}>
+          <TenderVouchersSection />
+        </Suspense>
+      }
       view={view}
       region={region}
       nowMs={Date.now()}

@@ -16,59 +16,59 @@ import (
 	"fmt"
 )
 
-// checks if the ApiAvatarMeGet200ResponsePhoneOneOf1 type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &ApiAvatarMeGet200ResponsePhoneOneOf1{}
+// checks if the ApiStaffCompetitionsGet200Response type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ApiStaffCompetitionsGet200Response{}
 
-// ApiAvatarMeGet200ResponsePhoneOneOf1 struct for ApiAvatarMeGet200ResponsePhoneOneOf1
-type ApiAvatarMeGet200ResponsePhoneOneOf1 struct {
-	State string `json:"state"`
+// ApiStaffCompetitionsGet200Response struct for ApiStaffCompetitionsGet200Response
+type ApiStaffCompetitionsGet200Response struct {
+	Competitions []StudioCompetition `json:"competitions"`
 }
 
-type _ApiAvatarMeGet200ResponsePhoneOneOf1 ApiAvatarMeGet200ResponsePhoneOneOf1
+type _ApiStaffCompetitionsGet200Response ApiStaffCompetitionsGet200Response
 
-// NewApiAvatarMeGet200ResponsePhoneOneOf1 instantiates a new ApiAvatarMeGet200ResponsePhoneOneOf1 object
+// NewApiStaffCompetitionsGet200Response instantiates a new ApiStaffCompetitionsGet200Response object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiAvatarMeGet200ResponsePhoneOneOf1(state string) *ApiAvatarMeGet200ResponsePhoneOneOf1 {
-	this := ApiAvatarMeGet200ResponsePhoneOneOf1{}
-	this.State = state
+func NewApiStaffCompetitionsGet200Response(competitions []StudioCompetition) *ApiStaffCompetitionsGet200Response {
+	this := ApiStaffCompetitionsGet200Response{}
+	this.Competitions = competitions
 	return &this
 }
 
-// NewApiAvatarMeGet200ResponsePhoneOneOf1WithDefaults instantiates a new ApiAvatarMeGet200ResponsePhoneOneOf1 object
+// NewApiStaffCompetitionsGet200ResponseWithDefaults instantiates a new ApiStaffCompetitionsGet200Response object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewApiAvatarMeGet200ResponsePhoneOneOf1WithDefaults() *ApiAvatarMeGet200ResponsePhoneOneOf1 {
-	this := ApiAvatarMeGet200ResponsePhoneOneOf1{}
+func NewApiStaffCompetitionsGet200ResponseWithDefaults() *ApiStaffCompetitionsGet200Response {
+	this := ApiStaffCompetitionsGet200Response{}
 	return &this
 }
 
-// GetState returns the State field value
-func (o *ApiAvatarMeGet200ResponsePhoneOneOf1) GetState() string {
+// GetCompetitions returns the Competitions field value
+func (o *ApiStaffCompetitionsGet200Response) GetCompetitions() []StudioCompetition {
 	if o == nil {
-		var ret string
+		var ret []StudioCompetition
 		return ret
 	}
 
-	return o.State
+	return o.Competitions
 }
 
-// GetStateOk returns a tuple with the State field value
+// GetCompetitionsOk returns a tuple with the Competitions field value
 // and a boolean to check if the value has been set.
-func (o *ApiAvatarMeGet200ResponsePhoneOneOf1) GetStateOk() (*string, bool) {
+func (o *ApiStaffCompetitionsGet200Response) GetCompetitionsOk() ([]StudioCompetition, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.State, true
+	return o.Competitions, true
 }
 
-// SetState sets field value
-func (o *ApiAvatarMeGet200ResponsePhoneOneOf1) SetState(v string) {
-	o.State = v
+// SetCompetitions sets field value
+func (o *ApiStaffCompetitionsGet200Response) SetCompetitions(v []StudioCompetition) {
+	o.Competitions = v
 }
 
-func (o ApiAvatarMeGet200ResponsePhoneOneOf1) MarshalJSON() ([]byte, error) {
+func (o ApiStaffCompetitionsGet200Response) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -76,18 +76,18 @@ func (o ApiAvatarMeGet200ResponsePhoneOneOf1) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o ApiAvatarMeGet200ResponsePhoneOneOf1) ToMap() (map[string]interface{}, error) {
+func (o ApiStaffCompetitionsGet200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["state"] = o.State
+	toSerialize["competitions"] = o.Competitions
 	return toSerialize, nil
 }
 
-func (o *ApiAvatarMeGet200ResponsePhoneOneOf1) UnmarshalJSON(data []byte) (err error) {
+func (o *ApiStaffCompetitionsGet200Response) UnmarshalJSON(data []byte) (err error) {
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"state",
+		"competitions",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -104,53 +104,53 @@ func (o *ApiAvatarMeGet200ResponsePhoneOneOf1) UnmarshalJSON(data []byte) (err e
 		}
 	}
 
-	varApiAvatarMeGet200ResponsePhoneOneOf1 := _ApiAvatarMeGet200ResponsePhoneOneOf1{}
+	varApiStaffCompetitionsGet200Response := _ApiStaffCompetitionsGet200Response{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiAvatarMeGet200ResponsePhoneOneOf1)
+	err = decoder.Decode(&varApiStaffCompetitionsGet200Response)
 
 	if err != nil {
 		return err
 	}
 
-	*o = ApiAvatarMeGet200ResponsePhoneOneOf1(varApiAvatarMeGet200ResponsePhoneOneOf1)
+	*o = ApiStaffCompetitionsGet200Response(varApiStaffCompetitionsGet200Response)
 
 	return err
 }
 
-type NullableApiAvatarMeGet200ResponsePhoneOneOf1 struct {
-	value *ApiAvatarMeGet200ResponsePhoneOneOf1
+type NullableApiStaffCompetitionsGet200Response struct {
+	value *ApiStaffCompetitionsGet200Response
 	isSet bool
 }
 
-func (v NullableApiAvatarMeGet200ResponsePhoneOneOf1) Get() *ApiAvatarMeGet200ResponsePhoneOneOf1 {
+func (v NullableApiStaffCompetitionsGet200Response) Get() *ApiStaffCompetitionsGet200Response {
 	return v.value
 }
 
-func (v *NullableApiAvatarMeGet200ResponsePhoneOneOf1) Set(val *ApiAvatarMeGet200ResponsePhoneOneOf1) {
+func (v *NullableApiStaffCompetitionsGet200Response) Set(val *ApiStaffCompetitionsGet200Response) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableApiAvatarMeGet200ResponsePhoneOneOf1) IsSet() bool {
+func (v NullableApiStaffCompetitionsGet200Response) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableApiAvatarMeGet200ResponsePhoneOneOf1) Unset() {
+func (v *NullableApiStaffCompetitionsGet200Response) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableApiAvatarMeGet200ResponsePhoneOneOf1(val *ApiAvatarMeGet200ResponsePhoneOneOf1) *NullableApiAvatarMeGet200ResponsePhoneOneOf1 {
-	return &NullableApiAvatarMeGet200ResponsePhoneOneOf1{value: val, isSet: true}
+func NewNullableApiStaffCompetitionsGet200Response(val *ApiStaffCompetitionsGet200Response) *NullableApiStaffCompetitionsGet200Response {
+	return &NullableApiStaffCompetitionsGet200Response{value: val, isSet: true}
 }
 
-func (v NullableApiAvatarMeGet200ResponsePhoneOneOf1) MarshalJSON() ([]byte, error) {
+func (v NullableApiStaffCompetitionsGet200Response) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableApiAvatarMeGet200ResponsePhoneOneOf1) UnmarshalJSON(src []byte) error {
+func (v *NullableApiStaffCompetitionsGet200Response) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

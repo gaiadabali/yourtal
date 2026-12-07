@@ -92,6 +92,8 @@ export interface AppConfig {
   };
   /** docs/16 X5: the simulated reward cash. Optional so hand-built test configs need not name it; absent is off. */
   readonly rewardCashSim?: { readonly enabled: boolean };
+  /** docs/16 AB: competitions without a permit, as a named staging simulation. Absent is off. */
+  readonly competitionsStaging?: { readonly enabled: boolean };
   /** Spambank (spambank/BUILD.md §5.8). Optional so hand-built test configs need not name it. */
   readonly spambank?: SpambankConfig;
 }
@@ -120,6 +122,12 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
     env.PUBLIC_WEB_ORIGIN ??
     (env.APP_ENV === "staging" ? "https://yourtal.gaiada.com" : "http://localhost:3000");
   // docs/16 X5: cash rewards are a simulation and must never run where real people are.
+  // docs/16 AB: unpermitted draws are a simulation; production runs only admin-permitted ones.
+  if (env.APP_ENV === "production" && env.COMPETITIONS_STAGING_MODE === "true") {
+    throw new Error(
+      "COMPETITIONS_STAGING_MODE is refused on APP_ENV=production: production runs only permitted competitions.",
+    );
+  }
   if (env.APP_ENV === "production" && env.REWARD_CASH_SIM_ENABLED === "true") {
     throw new Error(
       "REWARD_CASH_SIM_ENABLED is refused on APP_ENV=production: reward cash is a simulation.",
@@ -194,6 +202,7 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
     },
     spambank: spambankConfigFrom(env, { appEnv: env.APP_ENV, webOrigin }),
     rewardCashSim: { enabled: env.REWARD_CASH_SIM_ENABLED === "true" },
+    competitionsStaging: { enabled: env.COMPETITIONS_STAGING_MODE === "true" },
   };
 }
 

@@ -32,18 +32,21 @@ function callErase(pool: pg.Pool, fn: string): DomainHandler {
  * `me.*` (except `link_code`, which `partner_links` deletes) and `feed.demotion`, plus the
  * reward holdings and simulated cash (docs/16 X): what the viewer was given beyond points
  * and vouchers, which no other domain owns. Also the levelled profile (occupation, spending
- * and inbox categories, and the partner intake log) and participation-code redemptions.
+ * and inbox categories, and the partner intake log), participation-code redemptions, and
+ * competition entries and tenders (docs/16 AB).
  */
 export function eraseMeData(pool: pg.Pool): DomainHandler {
   const me = callErase(pool, "platform.erase_me_subject");
   const rewards = callErase(pool, "platform.erase_reward_subject");
   const profile = callErase(pool, "platform.erase_profile_subject");
   const participation = callErase(pool, "platform.erase_participation_subject");
+  const offers = callErase(pool, "platform.erase_competition_tender_subject");
   return async (subjectId: string): Promise<number> =>
     (await me(subjectId)) +
     (await rewards(subjectId)) +
     (await profile(subjectId)) +
-    (await participation(subjectId));
+    (await participation(subjectId)) +
+    (await offers(subjectId));
 }
 
 /** `charity.member` and the team invitation the subject accepted. */

@@ -1,0 +1,57 @@
+---
+name: OffersSuite
+description: |-
+  docs/16 AB: competitions and the tender are for adults in the row's own
+  region. Teens, anonymous visitors, suspended accounts (for entering,
+  posting and accepting) and the other region are refused.
+tests:
+  - name: an adult in the region browses and enters competitions, and posts and accepts tenders
+    input:
+      principals: [adi_adult]
+      resources: [competition_id, competition_au, tender_id, tender_au]
+      actions: [view, enter, post, accept]
+    expected:
+      - principal: adi_adult
+        resource: competition_id
+        actions: { view: EFFECT_ALLOW, enter: EFFECT_ALLOW }
+      - principal: adi_adult
+        resource: competition_au
+        actions: { view: EFFECT_DENY, enter: EFFECT_DENY }
+      - principal: adi_adult
+        resource: tender_id
+        actions: { view: EFFECT_ALLOW, post: EFFECT_ALLOW, accept: EFFECT_ALLOW }
+      - principal: adi_adult
+        resource: tender_au
+        actions: { view: EFFECT_DENY, post: EFFECT_DENY, accept: EFFECT_DENY }
+
+  - name: teens and anonymous visitors take no part
+    input:
+      principals: [teo_granted, anon]
+      resources: [competition_id, tender_id]
+      actions: [view, enter, post, accept]
+    expected:
+      - principal: teo_granted
+        resource: competition_id
+        actions: { view: EFFECT_DENY, enter: EFFECT_DENY }
+      - principal: anon
+        resource: competition_id
+        actions: { view: EFFECT_DENY, enter: EFFECT_DENY }
+      - principal: teo_granted
+        resource: tender_id
+        actions: { view: EFFECT_DENY, post: EFFECT_DENY, accept: EFFECT_DENY }
+      - principal: anon
+        resource: tender_id
+        actions: { view: EFFECT_DENY, post: EFFECT_DENY, accept: EFFECT_DENY }
+
+  - name: a suspended adult may look but not enter, post or accept
+    input:
+      principals: [adi_suspended]
+      resources: [competition_id, tender_id]
+      actions: [view, enter, post, accept]
+    expected:
+      - principal: adi_suspended
+        resource: competition_id
+        actions: { view: EFFECT_ALLOW, enter: EFFECT_DENY }
+      - principal: adi_suspended
+        resource: tender_id
+        actions: { view: EFFECT_ALLOW, post: EFFECT_DENY, accept: EFFECT_DENY }

@@ -1406,7 +1406,9 @@
     "team": "Team",
     "redemptions": "Redemptions",
     "developers": "Developers",
-    "channel": "Channel settings"
+    "channel": "Channel settings",
+    "competitions": "Competitions",
+    "tenders": "Tenders"
   },
   "zoneBlurbs": {
     "campaigns": "Video campaigns, chapters, question banks, targeting and budget.",
@@ -1417,7 +1419,9 @@
     "team": "Members, roles, invitations and the audit trail.",
     "redemptions": "Today's and recent voucher captures, per location and device.",
     "developers": "API credentials, webhooks and the integration docs.",
-    "channel": "Logo, cover image and your public handle."
+    "channel": "Logo, cover image and your public handle.",
+    "competitions": "Run a competition with a prize and a fair draw.",
+    "tenders": "Offers on what members are about to buy."
   },
   "roles": {
     "label": {

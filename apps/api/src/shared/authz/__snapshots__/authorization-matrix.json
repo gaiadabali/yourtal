@@ -50,6 +50,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [],
@@ -66,8 +72,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -128,6 +132,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [],
@@ -144,8 +154,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -296,6 +304,19 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [
+      "enter",
+      "view"
+    ],
+    "competition-ID": [],
+    "tender-AU": [
+      "accept",
+      "post",
+      "view"
+    ],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [
@@ -328,8 +349,6 @@
     "user_account-ID": [
       "view"
     ],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -480,6 +499,19 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [
+      "enter",
+      "view"
+    ],
+    "tender-AU": [],
+    "tender-ID": [
+      "accept",
+      "post",
+      "view"
+    ],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [
@@ -512,8 +544,6 @@
     "user_account-ID": [
       "view"
     ],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -693,6 +723,26 @@
       "view"
     ],
     "campaign-ID": [],
+    "competition-AU": [
+      "enter",
+      "view"
+    ],
+    "competition-ID": [],
+    "tender-AU": [
+      "accept",
+      "post",
+      "view"
+    ],
+    "tender-ID": [],
+    "listing-AU": [
+      "approve_settlement_decrease",
+      "archive",
+      "create",
+      "edit",
+      "request_settlement_decrease",
+      "view"
+    ],
+    "listing-ID": [],
     "report-AU": [
       "view"
     ],
@@ -727,15 +777,6 @@
     "user_account-ID": [
       "view"
     ],
-    "listing-AU": [
-      "approve_settlement_decrease",
-      "archive",
-      "create",
-      "edit",
-      "request_settlement_decrease",
-      "view"
-    ],
-    "listing-ID": [],
     "voucher_batch-AU": [
       "approve_issuance",
       "request_issuance",
@@ -927,6 +968,26 @@
       "submit_for_review",
       "view"
     ],
+    "competition-AU": [],
+    "competition-ID": [
+      "enter",
+      "view"
+    ],
+    "tender-AU": [],
+    "tender-ID": [
+      "accept",
+      "post",
+      "view"
+    ],
+    "listing-AU": [],
+    "listing-ID": [
+      "approve_settlement_decrease",
+      "archive",
+      "create",
+      "edit",
+      "request_settlement_decrease",
+      "view"
+    ],
     "report-AU": [],
     "report-ID": [
       "view"
@@ -959,15 +1020,6 @@
       "view"
     ],
     "user_account-ID": [
-      "view"
-    ],
-    "listing-AU": [],
-    "listing-ID": [
-      "approve_settlement_decrease",
-      "archive",
-      "create",
-      "edit",
-      "request_settlement_decrease",
       "view"
     ],
     "voucher_batch-AU": [],
@@ -1020,6 +1072,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [],
@@ -1036,8 +1094,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -1076,6 +1132,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [],
@@ -1092,8 +1154,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -1216,6 +1276,12 @@
     "campaign-ID": [
       "view"
     ],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [
       "view"
     ],
@@ -1266,8 +1332,6 @@
       "goodwill_credit",
       "view"
     ],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -1390,6 +1454,12 @@
     "campaign-ID": [
       "view"
     ],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [
       "view"
     ],
@@ -1440,8 +1510,6 @@
       "goodwill_credit",
       "view"
     ],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -1564,6 +1632,12 @@
     "campaign-ID": [
       "view"
     ],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [
@@ -1596,8 +1670,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [
       "approve_issuance",
       "reject_issuance",
@@ -1732,6 +1804,12 @@
     "campaign-ID": [
       "view"
     ],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [
@@ -1764,8 +1842,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [
       "approve_issuance",
       "reject_issuance",
@@ -1896,6 +1972,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [
       "view"
     ],
@@ -1950,8 +2032,6 @@
       "suspend",
       "view"
     ],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -2070,6 +2150,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [
       "view"
     ],
@@ -2124,8 +2210,6 @@
       "suspend",
       "view"
     ],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -2268,6 +2352,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [
       "view"
     ],
@@ -2336,8 +2426,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -2480,6 +2568,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [
       "view"
     ],
@@ -2548,8 +2642,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -2706,6 +2798,20 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [
+      "approve_listing",
+      "reject_listing",
+      "view"
+    ],
+    "listing-ID": [
+      "approve_listing",
+      "reject_listing",
+      "view"
+    ],
     "report-AU": [
       "view"
     ],
@@ -2748,16 +2854,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [
-      "approve_listing",
-      "reject_listing",
-      "view"
-    ],
-    "listing-ID": [
-      "approve_listing",
-      "reject_listing",
-      "view"
-    ],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -2914,6 +3010,20 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [
+      "approve_listing",
+      "reject_listing",
+      "view"
+    ],
+    "listing-ID": [
+      "approve_listing",
+      "reject_listing",
+      "view"
+    ],
     "report-AU": [
       "view"
     ],
@@ -2956,16 +3066,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [
-      "approve_listing",
-      "reject_listing",
-      "view"
-    ],
-    "listing-ID": [
-      "approve_listing",
-      "reject_listing",
-      "view"
-    ],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -3000,11 +3100,13 @@
     "charity-ID": [],
     "platform_setting-AU": [
       "reset_demo_world",
+      "set_feature_flag",
       "trip_kill_switch",
       "view"
     ],
     "platform_setting-ID": [
       "reset_demo_world",
+      "set_feature_flag",
       "trip_kill_switch",
       "view"
     ],
@@ -3012,6 +3114,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [],
@@ -3028,8 +3136,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],
@@ -3064,11 +3170,13 @@
     "charity-ID": [],
     "platform_setting-AU": [
       "reset_demo_world",
+      "set_feature_flag",
       "trip_kill_switch",
       "view"
     ],
     "platform_setting-ID": [
       "reset_demo_world",
+      "set_feature_flag",
       "trip_kill_switch",
       "view"
     ],
@@ -3076,6 +3184,12 @@
     "redemption-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "competition-AU": [],
+    "competition-ID": [],
+    "tender-AU": [],
+    "tender-ID": [],
+    "listing-AU": [],
+    "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
     "spambank-AU": [],
@@ -3092,8 +3206,6 @@
     "risk_flag-ID": [],
     "user_account-AU": [],
     "user_account-ID": [],
-    "listing-AU": [],
-    "listing-ID": [],
     "voucher_batch-AU": [],
     "voucher_batch-ID": [],
     "merchant_location-AU": [],

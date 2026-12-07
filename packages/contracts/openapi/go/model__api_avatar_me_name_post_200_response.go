@@ -21,9 +21,9 @@ var _ MappedNullable = &ApiAvatarMeNamePost200Response{}
 // ApiAvatarMeNamePost200Response struct for ApiAvatarMeNamePost200Response
 type ApiAvatarMeNamePost200Response struct {
 	Name string `json:"name" validate:"regexp=^[A-Z][a-z]{2\\,11} [A-Z][a-z]{2\\,11}( [1-9][0-9])?$"`
-	Email ApiAvatarMeGet200ResponsePhone `json:"email"`
-	Phone ApiAvatarMeGet200ResponsePhone `json:"phone"`
-	PoBox ApiAvatarMeGet200ResponsePhone `json:"poBox"`
+	Email ApiAvatarMeGet200ResponseEmail `json:"email"`
+	Phone ApiAvatarMeGet200ResponseEmail `json:"phone"`
+	PoBox ApiAvatarMeGet200ResponseEmail `json:"poBox"`
 	Regenerations ApiAvatarMeNamePost200ResponseRegenerations `json:"regenerations"`
 	AdditionalProperties map[string]interface{}
 }
@@ -34,7 +34,7 @@ type _ApiAvatarMeNamePost200Response ApiAvatarMeNamePost200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiAvatarMeNamePost200Response(name string, email ApiAvatarMeGet200ResponsePhone, phone ApiAvatarMeGet200ResponsePhone, poBox ApiAvatarMeGet200ResponsePhone, regenerations ApiAvatarMeNamePost200ResponseRegenerations) *ApiAvatarMeNamePost200Response {
+func NewApiAvatarMeNamePost200Response(name string, email ApiAvatarMeGet200ResponseEmail, phone ApiAvatarMeGet200ResponseEmail, poBox ApiAvatarMeGet200ResponseEmail, regenerations ApiAvatarMeNamePost200ResponseRegenerations) *ApiAvatarMeNamePost200Response {
 	this := ApiAvatarMeNamePost200Response{}
 	this.Name = name
 	this.Email = email
@@ -77,9 +77,9 @@ func (o *ApiAvatarMeNamePost200Response) SetName(v string) {
 }
 
 // GetEmail returns the Email field value
-func (o *ApiAvatarMeNamePost200Response) GetEmail() ApiAvatarMeGet200ResponsePhone {
+func (o *ApiAvatarMeNamePost200Response) GetEmail() ApiAvatarMeGet200ResponseEmail {
 	if o == nil {
-		var ret ApiAvatarMeGet200ResponsePhone
+		var ret ApiAvatarMeGet200ResponseEmail
 		return ret
 	}
 
@@ -88,7 +88,7 @@ func (o *ApiAvatarMeNamePost200Response) GetEmail() ApiAvatarMeGet200ResponsePho
 
 // GetEmailOk returns a tuple with the Email field value
 // and a boolean to check if the value has been set.
-func (o *ApiAvatarMeNamePost200Response) GetEmailOk() (*ApiAvatarMeGet200ResponsePhone, bool) {
+func (o *ApiAvatarMeNamePost200Response) GetEmailOk() (*ApiAvatarMeGet200ResponseEmail, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -96,14 +96,14 @@ func (o *ApiAvatarMeNamePost200Response) GetEmailOk() (*ApiAvatarMeGet200Respons
 }
 
 // SetEmail sets field value
-func (o *ApiAvatarMeNamePost200Response) SetEmail(v ApiAvatarMeGet200ResponsePhone) {
+func (o *ApiAvatarMeNamePost200Response) SetEmail(v ApiAvatarMeGet200ResponseEmail) {
 	o.Email = v
 }
 
 // GetPhone returns the Phone field value
-func (o *ApiAvatarMeNamePost200Response) GetPhone() ApiAvatarMeGet200ResponsePhone {
+func (o *ApiAvatarMeNamePost200Response) GetPhone() ApiAvatarMeGet200ResponseEmail {
 	if o == nil {
-		var ret ApiAvatarMeGet200ResponsePhone
+		var ret ApiAvatarMeGet200ResponseEmail
 		return ret
 	}
 
@@ -112,7 +112,7 @@ func (o *ApiAvatarMeNamePost200Response) GetPhone() ApiAvatarMeGet200ResponsePho
 
 // GetPhoneOk returns a tuple with the Phone field value
 // and a boolean to check if the value has been set.
-func (o *ApiAvatarMeNamePost200Response) GetPhoneOk() (*ApiAvatarMeGet200ResponsePhone, bool) {
+func (o *ApiAvatarMeNamePost200Response) GetPhoneOk() (*ApiAvatarMeGet200ResponseEmail, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -120,14 +120,14 @@ func (o *ApiAvatarMeNamePost200Response) GetPhoneOk() (*ApiAvatarMeGet200Respons
 }
 
 // SetPhone sets field value
-func (o *ApiAvatarMeNamePost200Response) SetPhone(v ApiAvatarMeGet200ResponsePhone) {
+func (o *ApiAvatarMeNamePost200Response) SetPhone(v ApiAvatarMeGet200ResponseEmail) {
 	o.Phone = v
 }
 
 // GetPoBox returns the PoBox field value
-func (o *ApiAvatarMeNamePost200Response) GetPoBox() ApiAvatarMeGet200ResponsePhone {
+func (o *ApiAvatarMeNamePost200Response) GetPoBox() ApiAvatarMeGet200ResponseEmail {
 	if o == nil {
-		var ret ApiAvatarMeGet200ResponsePhone
+		var ret ApiAvatarMeGet200ResponseEmail
 		return ret
 	}
 
@@ -136,7 +136,7 @@ func (o *ApiAvatarMeNamePost200Response) GetPoBox() ApiAvatarMeGet200ResponsePho
 
 // GetPoBoxOk returns a tuple with the PoBox field value
 // and a boolean to check if the value has been set.
-func (o *ApiAvatarMeNamePost200Response) GetPoBoxOk() (*ApiAvatarMeGet200ResponsePhone, bool) {
+func (o *ApiAvatarMeNamePost200Response) GetPoBoxOk() (*ApiAvatarMeGet200ResponseEmail, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -144,7 +144,7 @@ func (o *ApiAvatarMeNamePost200Response) GetPoBoxOk() (*ApiAvatarMeGet200Respons
 }
 
 // SetPoBox sets field value
-func (o *ApiAvatarMeNamePost200Response) SetPoBox(v ApiAvatarMeGet200ResponsePhone) {
+func (o *ApiAvatarMeNamePost200Response) SetPoBox(v ApiAvatarMeGet200ResponseEmail) {
 	o.PoBox = v
 }
 

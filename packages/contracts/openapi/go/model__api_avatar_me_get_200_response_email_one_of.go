@@ -12,6 +12,7 @@ package contracts
 
 import (
 	"encoding/json"
+	"bytes"
 	"fmt"
 )
 
@@ -23,7 +24,6 @@ type ApiAvatarMeGet200ResponseEmailOneOf struct {
 	State string `json:"state"`
 	Value string `json:"value"`
 	Simulated bool `json:"simulated"`
-	AdditionalProperties map[string]interface{}
 }
 
 type _ApiAvatarMeGet200ResponseEmailOneOf ApiAvatarMeGet200ResponseEmailOneOf
@@ -133,11 +133,6 @@ func (o ApiAvatarMeGet200ResponseEmailOneOf) ToMap() (map[string]interface{}, er
 	toSerialize["state"] = o.State
 	toSerialize["value"] = o.Value
 	toSerialize["simulated"] = o.Simulated
-
-	for key, value := range o.AdditionalProperties {
-		toSerialize[key] = value
-	}
-
 	return toSerialize, nil
 }
 
@@ -167,22 +162,15 @@ func (o *ApiAvatarMeGet200ResponseEmailOneOf) UnmarshalJSON(data []byte) (err er
 
 	varApiAvatarMeGet200ResponseEmailOneOf := _ApiAvatarMeGet200ResponseEmailOneOf{}
 
-	err = json.Unmarshal(data, &varApiAvatarMeGet200ResponseEmailOneOf)
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varApiAvatarMeGet200ResponseEmailOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApiAvatarMeGet200ResponseEmailOneOf(varApiAvatarMeGet200ResponseEmailOneOf)
-
-	additionalProperties := make(map[string]interface{})
-
-	if err = json.Unmarshal(data, &additionalProperties); err == nil {
-		delete(additionalProperties, "state")
-		delete(additionalProperties, "value")
-		delete(additionalProperties, "simulated")
-		o.AdditionalProperties = additionalProperties
-	}
 
 	return err
 }

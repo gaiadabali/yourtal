@@ -1,0 +1,174 @@
+{
+  "title": "Competitions",
+  "intro": "Businesses run these. You enter with your avatar, so they only ever see your avatar's name and contact details, never yours.",
+  "back": "All competitions",
+  "sections": {
+    "open": "Open now",
+    "closed": "Closed",
+    "mine": "My entries"
+  },
+  "empty": {
+    "openTitle": "No competitions right now",
+    "openBody": "When a business opens one, it will show up here.",
+    "mineTitle": "No entries yet",
+    "mineBody": "Competitions you enter are listed here, with the result after the draw."
+  },
+  "unavailable": {
+    "title": "Competitions aren't available",
+    "body": "Competitions are only open to adult accounts."
+  },
+  "loadFailed": {
+    "title": "Couldn't load competitions",
+    "body": "Try again in a minute."
+  },
+  "notFound": {
+    "title": "Competition not found",
+    "body": "It may have been removed, or it isn't open in your region."
+  },
+  "simulationBadge": "Staging simulation: no real draw or permit",
+  "by": "From {business}",
+  "prize": "Prize",
+  "terms": "Terms",
+  "opens": "Opens {date}",
+  "closes": "Closes {date}",
+  "view": "See details",
+  "status": {
+    "open": "Open",
+    "upcoming": "Not open yet",
+    "closed": "Closed",
+    "drawn": "Drawn",
+    "cancelled": "Cancelled",
+    "entered": "You're in",
+    "won": "You won",
+    "lost": "Not this time"
+  },
+  "result": {
+    "heading": "The result",
+    "won": "You won. Your prize is in your wallet.",
+    "lost": "Not this time. Thanks for entering.",
+    "waiting": "The business hasn't drawn a winner yet.",
+    "drawnOf": "{count, plural, =0 {Drawn with no entries.} one {Drawn from # entry.} other {Drawn from # entries.}}",
+    "revealedSeed": "Revealed seed"
+  },
+  "fairness": {
+    "heading": "Fairness check",
+    "commitment": "Seed commitment",
+    "explainer": "Fixed before entries opened; checked at the draw."
+  },
+  "entry": {
+    "heading": "Enter with your avatar",
+    "intro": "There's nothing to type. We fill this in from your avatar, and the business only sees these details.",
+    "avatarName": "Avatar name",
+    "email": "Email",
+    "phone": "Phone",
+    "poBox": "P.O. Box",
+    "demo": "Demo",
+    "notIssued": "Not issued yet",
+    "notAllowed": "Not available",
+    "contactViaAvatarEmail": "The business will contact your avatar by email.",
+    "contactViaAvatarContacts": "The business can contact your avatar using these details.",
+    "demoNote": "Demo details don't reach anyone.",
+    "cta": "Enter with my avatar",
+    "entering": "Entering...",
+    "done": "You're in. Good luck!",
+    "enteredAt": "Entered {date}",
+    "blocked": {
+      "closed": "This competition has closed.",
+      "not_open_yet": "This competition hasn't opened yet.",
+      "already_entered": "You've already entered this one.",
+      "not_permitted": "This competition isn't available to you."
+    },
+    "errors": {
+      "competition_closed": "This competition has closed.",
+      "competition_not_open_yet": "This competition hasn't opened yet.",
+      "competition_already_entered": "You've already entered this one.",
+      "failed": "We couldn't enter you. Try again in a minute."
+    }
+  },
+  "studio": {
+    "title": "Competitions",
+    "intro": "Run a competition with a prize and a draw. Members enter with their avatar, and you only ever see avatars.",
+    "notPermitted": "Competitions need a permit before they can run here.",
+    "permitted": "Permits on file: {places}.",
+    "permittedNone": "No permits are on file yet.",
+    "loadFailed": "Couldn't load your competitions. Try again in a minute.",
+    "empty": {
+      "title": "No competitions yet",
+      "body": "Create one below and members can start entering when it opens."
+    },
+    "create": {
+      "heading": "New competition",
+      "intro": "A draw seed is locked in when you create it, so nobody can change it later.",
+      "title": "Competition title",
+      "prizeTitle": "Prize",
+      "prizeDescription": "Prize details (optional)",
+      "prizeValidDays": "Prize valid for (days)",
+      "terms": "Terms and conditions",
+      "termsHelp": "At least 20 characters. Members read this before they enter.",
+      "opensAt": "Opens",
+      "closesAt": "Closes",
+      "timeHelp": "In your device's time zone.",
+      "jurisdiction": "Permit jurisdiction",
+      "jurisdictionHelp": "The state, territory or country whose permit this runs under.",
+      "submit": "Create competition",
+      "creating": "Creating...",
+      "created": "Competition created.",
+      "invalid": "Check the highlighted fields. The close must be after the open, and a competition runs for at most a year.",
+      "errors": {
+        "competitions_not_permitted": "Competitions need a permit before they can run here.",
+        "competition_jurisdiction_region": "That jurisdiction doesn't match your business's region.",
+        "failed": "Couldn't create the competition. Try again in a minute."
+      }
+    },
+    "jurisdiction": {
+      "NSW": "New South Wales (NSW)",
+      "VIC": "Victoria (VIC)",
+      "QLD": "Queensland (QLD)",
+      "WA": "Western Australia (WA)",
+      "SA": "South Australia (SA)",
+      "TAS": "Tasmania (TAS)",
+      "ACT": "Australian Capital Territory (ACT)",
+      "NT": "Northern Territory (NT)",
+      "ID": "Indonesia"
+    },
+    "list": {
+      "heading": "Your competitions",
+      "window": "{opens} to {closes}",
+      "prize": "Prize: {prize}",
+      "entries": "{count, plural, =0 {No entries} one {# entry} other {# entries}}",
+      "viewEntries": "View entries",
+      "hideEntries": "Hide entries",
+      "winner": "Winner: {name}",
+      "noWinner": "No winner: nobody entered."
+    },
+    "entries": {
+      "caption": "Entries for {title}",
+      "avatarName": "Avatar name",
+      "avatarEmail": "Avatar email",
+      "contactVia": "Contact via",
+      "viaAvatarContacts": "Avatar contacts",
+      "viaAvatarEmail": "Avatar email",
+      "none": "No entries yet.",
+      "loading": "Loading entries...",
+      "failed": "Couldn't load the entries. Try again in a minute.",
+      "avatarsOnly": "Members enter as avatars. You never see who is behind one."
+    },
+    "draw": {
+      "cta": "Draw winner",
+      "drawing": "Drawing...",
+      "waitUntilClose": "You can draw once the competition has closed.",
+      "recordHeading": "Draw record",
+      "algorithm": "Method",
+      "seed": "Seed (revealed)",
+      "entriesDigest": "Entries digest",
+      "entryCount": "Entries",
+      "drawnAt": "Drawn",
+      "errors": {
+        "competition_not_closed": "It hasn't closed yet, so it can't be drawn.",
+        "competition_already_drawn": "This competition has already been drawn.",
+        "competitions_not_permitted": "Competitions need a permit before they can run here.",
+        "failed": "Couldn't draw the winner. Try again in a minute."
+      }
+    }
+  }
+}

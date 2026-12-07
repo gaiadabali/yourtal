@@ -1,0 +1,53 @@
+---
+apiVersion: api.cerbos.dev/v1
+description: |-
+  docs/16 AB: the tender. An adult member in good standing posts a purchase
+  and accepts one offer; teens, anonymous visitors and the other region take
+  no part. Businesses bid through the listing resource (Studio), and never
+  learn who posted a tender.
+resourcePolicy:
+  version: default
+  resource: tender
+  importDerivedRoles:
+    - common
+  schemas:
+    principalSchema:
+      ref: cerbos:///principal.json
+    resourceSchema:
+      ref: cerbos:///resource/tender.json
+  rules:
+    - name: teens-take-no-part
+      actions: ["view", "post", "accept"]
+      effect: EFFECT_DENY
+      roles: ["*"]
+      condition:
+        match:
+          expr: has(P.attr.ageBand) && P.attr.ageBand == "teen"
+
+    - name: f2-region-wall
+      actions: ["view", "post", "accept"]
+      effect: EFFECT_DENY
+      roles: ["*"]
+      condition:
+        match:
+          expr: R.attr.region != P.attr.jurisdiction
+
+    - name: adults-see-their-own-tenders
+      actions: ["view"]
+      effect: EFFECT_ALLOW
+      roles: ["user"]
+      condition:
+        match:
+          expr: has(P.attr.ageBand) && P.attr.ageBand == "adult"
+
+    - name: adults-in-good-standing-post-and-accept
+      actions: ["post", "accept"]
+      effect: EFFECT_ALLOW
+      roles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - expr: P.attr.isSuspended == false
+              - expr: has(P.attr.ageBand) && P.attr.ageBand == "adult"
+              - expr: "!has(P.attr.valueFrozenUntil) || now() > timestamp(P.attr.valueFrozenUntil)"

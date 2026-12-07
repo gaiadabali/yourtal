@@ -12,7 +12,9 @@ import type { BusinessTeamRole as StudioRole } from "@yourtal/contracts/business
  */
 export const STUDIO_ZONES = [
   "campaigns",
+  "competitions",
   "inventory",
+  "tenders",
   "reports",
   "billing",
   "team",
@@ -55,6 +57,8 @@ interface ZoneAccessRule {
  * |------------|--------------|--------------------------------------------------|-------------------------------|
  * | campaigns  | advertiser   | owner, admin, marketer, analyst                  | owner, admin, marketer        |
  * | inventory  | supplier     | owner, admin, merchandiser, analyst              | owner, admin, merchandiser    |
+ * | competitions | advertiser | as campaigns (competitions run through the campaign resource) | as campaigns |
+ * | tenders    | supplier     | as inventory (bids run through the listing resource) | as inventory |
  * | reports    | —            | owner, admin, marketer, merchandiser, finance, analyst | (view only, no edit action)   |
  * | billing    | —            | owner, admin, finance                            | owner, finance                |
  * | team       | —            | owner, admin                                     | owner, admin                  |
@@ -68,6 +72,18 @@ export const ZONE_ACCESS: Record<StudioZone, ZoneAccessRule> = {
     edit: ["owner", "admin", "marketer"],
   },
   inventory: {
+    relationship: "supplier",
+    view: ["owner", "admin", "merchandiser", "analyst"],
+    edit: ["owner", "admin", "merchandiser"],
+  },
+  // docs/16 AB: a business runs competitions through the campaign resource and bids on tenders
+  // through the listing resource (competition.controller.ts, tender.controller.ts).
+  competitions: {
+    relationship: "advertiser",
+    view: ["owner", "admin", "marketer", "analyst"],
+    edit: ["owner", "admin", "marketer"],
+  },
+  tenders: {
     relationship: "supplier",
     view: ["owner", "admin", "merchandiser", "analyst"],
     edit: ["owner", "admin", "merchandiser"],

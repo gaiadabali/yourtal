@@ -1,0 +1,27 @@
+{
+  "title": "Discount library",
+  "intro": "Type what you're about to buy and we'll show the coupons that fit, with what each one is worth first.",
+  "openLink": "Find a discount",
+  "searchLabel": "What are you about to buy?",
+  "searchPlaceholder": "For example, running shoes",
+  "searchCta": "Search",
+  "resultsHeading": "{count, plural, one {# coupon for “{query}”} other {# coupons for “{query}”}}",
+  "worth": "Worth {value}",
+  "inYourArea": "In your area",
+  "viewCoupon": "View coupon",
+  "viewCouponFor": "View coupon: {title}",
+  "from": "From {merchant}",
+  "emptyNoQuery": {
+    "title": "What are you about to buy?",
+    "body": "Type it above, like “running shoes” or “haircut”, and we'll find coupons that fit."
+  },
+  "emptyNoMatch": {
+    "title": "No coupons match “{query}”",
+    "body": "Try a simpler word, or check the spelling."
+  },
+  "tooShort": "Type at least 2 letters.",
+  "failed": {
+    "title": "Search isn't working right now",
+    "body": "Try again in a minute."
+  }
+}

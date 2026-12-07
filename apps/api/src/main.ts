@@ -14,7 +14,12 @@ import type { OidcRuntime } from "./modules/oidc/oidc-runtime";
 import { mountSpambankMail } from "./modules/spambank/proxy/mount-spambank-mail";
 import { mountSpambankOptout } from "./modules/spambank/autoreply/mount-optout";
 import type { OptoutContext } from "./modules/spambank/autoreply/mount-optout";
-import { SPAMBANK_OPTOUT_CONTEXT } from "./modules/spambank/spambank.tokens";
+import { mountSpambankReach } from "./modules/spambank/reach/mount-reach";
+import type { ReachContext } from "./modules/spambank/reach/mount-reach";
+import {
+  SPAMBANK_OPTOUT_CONTEXT,
+  SPAMBANK_REACH_CONTEXT,
+} from "./modules/spambank/spambank.tokens";
 import { SPAMBANK_PROXY_CONTEXT } from "./modules/spambank/proxy/spambank-mail.module";
 import type { ProxyContext } from "./modules/spambank/proxy/proxy-context";
 import { TRUSTED_PROXIES } from "./shared/http/trusted-proxies";
@@ -83,6 +88,11 @@ async function bootstrap(): Promise<void> {
   await mountSpambankOptout(
     app.getHttpAdapter().getInstance(),
     app.get<OptoutContext>(SPAMBANK_OPTOUT_CONTEXT),
+  );
+  // Pay-to-reach, the sender's side (theme 8): signed links, simulated payments, appeals.
+  await mountSpambankReach(
+    app.getHttpAdapter().getInstance(),
+    app.get<ReachContext>(SPAMBANK_REACH_CONTEXT),
   );
   await app.listen(config.port, config.host ?? "127.0.0.1");
 }

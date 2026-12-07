@@ -32,7 +32,9 @@ export type AutoreplyDecision =
   | "would_send"
   | "redirected"
   | "sent"
-  | "send_failed";
+  | "send_failed"
+  /** Pay-to-reach: the group shut this sender out; the message went to Spam. */
+  | "sender_blocked";
 
 /** Ingest's hand-over value, and the job's own "claimed, now sending" mark. */
 export const QUEUED = "queued";

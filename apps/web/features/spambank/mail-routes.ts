@@ -12,10 +12,12 @@ import type { FolderKey } from "@yourtal/mail-engine";
  *   /mail/compose              new message
  *   /mail/compose?mode=reply|replyAll|forward|draft&id={id}
  *
- * Mail settings (address, app passwords, delete) live on Me, at /me#mail.
+ * Mail settings (address, app passwords, delete) live on Me, at /me#mail. Pay to reach has its own
+ * page inside the mail frame, at /mail/reach (a static route, so it never reaches this table).
  */
 export const MAIL_BASE = "/mail";
 export const MAIL_SETTINGS_HREF = "/me#mail";
+export const MAIL_REACH_HREF = "/mail/reach";
 
 export const FOLDER_ORDER: readonly FolderKey[] = [
   "inbox",

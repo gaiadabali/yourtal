@@ -106,6 +106,37 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "spambank/events.ts's body for POST /api/oidc-clients/spambank/attachments/fetch — documented inline (route-registry.a-spambank-ingest.ts).",
   statementAckRequestSchema:
     "spambank/events.ts's body for POST /api/oidc-clients/spambank/statements/ack — documented inline (route-registry.a-spambank-ingest.ts).",
+  // --- spambank pay-to-reach (APP-BUILD-LIST theme 8) ---
+  reachPriceRuleSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  memberInvoiceSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  memberReachOverviewSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  setReachPriceRequestSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  memberSenderSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  memberSendersSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  voteResultSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  staffSenderBlockSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  staffSenderBlocksSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  staffBlockDecisionSchema:
+    "spambank/reach.ts's member or staff pay-to-reach shape, documented inline (route-registry.a-spambank-reach.ts).",
+  senderInvoiceSchema:
+    "spambank/reach.ts's sender pay page shape for /api/spambank/reach/{domain}/{sig}, a raw Fastify route outside the registry like the opt-out.",
+  senderPageSchema:
+    "spambank/reach.ts's sender pay page shape for /api/spambank/reach/{domain}/{sig}, a raw Fastify route outside the registry like the opt-out.",
+  senderPayRequestSchema:
+    "spambank/reach.ts's sender pay page shape for /api/spambank/reach/{domain}/{sig}, a raw Fastify route outside the registry like the opt-out.",
+  senderPayResultSchema:
+    "spambank/reach.ts's sender pay page shape for /api/spambank/reach/{domain}/{sig}, a raw Fastify route outside the registry like the opt-out.",
+  senderAppealRequestSchema:
+    "spambank/reach.ts's sender pay page shape for /api/spambank/reach/{domain}/{sig}, a raw Fastify route outside the registry like the opt-out.",
   listingImageUploadSchema:
     "Same as createListingImageUploadUrlRequestSchema above, for the response.",
   voucherBatchRequestStateSchema:

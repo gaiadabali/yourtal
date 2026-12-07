@@ -48,6 +48,8 @@ export const STAFF_ZONES: readonly StaffZone[] = [
   // (T7). Auto-reply controls: platform_setting view is admin and ops.
   { key: "spambankLeads", href: "/staff/spambank/leads", roles: ["ops", "support"] },
   { key: "spambankAutoreply", href: "/staff/spambank/autoreply", roles: ["ops", "admin"] },
+  // Group blocks and appeals: support reads, ops decides (same resource as the leads).
+  { key: "spambankBlocks", href: "/staff/spambank/blocks", roles: ["ops", "support"] },
 ];
 
 export function zonesFor(roles: readonly StaffRole[]): readonly StaffZone[] {

@@ -93,6 +93,11 @@ export const spambankEnvShape = {
   SPAMBANK_BLOCKLIST_IPS: list("187.77.116.133"),
   /** Domains the daily blocklist check looks up in the Spamhaus DBL. */
   SPAMBANK_BLOCKLIST_DOMAINS: list("spambank.yourtal.gaiada.com,yourtal.gaiada.com,gaiada.com"),
+  /**
+   * Pay-to-reach (theme 8). `simulated` issues invoices to authenticated bulk senders and takes payment
+   * through the simulated provider only; production refuses it at boot. Unset is `off`.
+   */
+  SPAMBANK_PAY_TO_REACH: z.enum(["off", "simulated"]).default("off"),
 };
 
 /** The owner's contact address for the reply (BUILD.md §12.3), used while the setting is unset. */
@@ -135,6 +140,8 @@ export interface SpambankConfig {
     readonly ips: readonly string[];
     readonly domains: readonly string[];
   };
+  /** Pay-to-reach: `off` (or absent), or `simulated` (no real money moves; refused in production). */
+  readonly payToReach?: "off" | "simulated";
 }
 
 /** Where the config is loaded: the API passes its own web origin; the worker derives the same one. */
@@ -199,6 +206,16 @@ export function spambankConfigFrom(
   }
   if (env.SPAMBANK_SENDER_ABN !== undefined && !isValidAbn(env.SPAMBANK_SENDER_ABN)) {
     throw new Error("SPAMBANK_SENDER_ABN is not a valid ABN (11 digits with the ATO checksum).");
+  }
+  if (env.SPAMBANK_PAY_TO_REACH === "simulated" && context.appEnv === "production") {
+    throw new Error(
+      "SPAMBANK_PAY_TO_REACH=simulated is refused on APP_ENV=production: its payments are a simulation.",
+    );
+  }
+  if (env.SPAMBANK_PAY_TO_REACH === "simulated" && env.SPAMBANK_OPTOUT_KEY === undefined) {
+    throw new Error(
+      "SPAMBANK_PAY_TO_REACH=simulated needs SPAMBANK_OPTOUT_KEY (it signs the pay links).",
+    );
   }
   const refusal = liveRefusal(env, context.appEnv);
   if (refusal !== null) throw new Error(refusal);
@@ -267,5 +284,6 @@ export function spambankConfigFrom(
       ips: env.SPAMBANK_BLOCKLIST_IPS,
       domains: env.SPAMBANK_BLOCKLIST_DOMAINS,
     },
+    payToReach: env.SPAMBANK_PAY_TO_REACH,
   };
 }

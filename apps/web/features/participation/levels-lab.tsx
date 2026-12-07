@@ -167,6 +167,7 @@ export function StudioLab() {
           if (patch.targetSpendCategories) setSpend(patch.targetSpendCategories);
         }}
         fetchEstimate={async (query) => {
+          await wait(0);
           const picks = query.occupations.length + query.spend.length;
           // Three or more picks is "too small": the reach is withheld, as the server does.
           return picks >= 3
@@ -178,22 +179,31 @@ export function StudioLab() {
         <ParticipationCodesPanel
           defaultChannel={channel}
           actions={{
-            list: async () => ({ ok: true, data: { batches } }),
-            create: async (batch) => ({
-              ok: true,
-              data: {
-                ...BATCH,
-                id: crypto.randomUUID(),
-                ...batch,
-                channel: batch.channel as CodeBatch["channel"],
-                exported: false,
-              },
-            }),
-            exportBatch: async () => ({
-              ok: true,
-              csv: "code,channel,kind,label\n",
-              filename: "participation-codes.csv",
-            }),
+            list: async () => {
+              await wait(0);
+              return { ok: true, data: { batches } };
+            },
+            create: async (batch) => {
+              await wait(0);
+              return {
+                ok: true,
+                data: {
+                  ...BATCH,
+                  id: crypto.randomUUID(),
+                  ...batch,
+                  channel: batch.channel as CodeBatch["channel"],
+                  exported: false,
+                },
+              };
+            },
+            exportBatch: async () => {
+              await wait(0);
+              return {
+                ok: true,
+                csv: "code,channel,kind,label\n",
+                filename: "participation-codes.csv",
+              };
+            },
           }}
         />
       </CampaignEditorParticipation>

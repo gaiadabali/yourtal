@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { Button } from "@yourtal/ui/button";
-import { PLAYER_BOX_CLASS } from "./checkpoint-overlay";
+import { LANDSCAPE_BOX_STYLE, VIDEO_BOX_CLASS } from "./video-box";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 export interface AudioStageProps {
@@ -47,7 +47,7 @@ export function AudioStage({
 
   return (
     <>
-      <div className={PLAYER_BOX_CLASS}>
+      <div className={VIDEO_BOX_CLASS} style={LANDSCAPE_BOX_STYLE}>
         {/* The cover is decoration; the title and transcript carry the meaning. */}
         <img src={coverUrl} alt="" className="h-full w-full object-cover" />
         <div

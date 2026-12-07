@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Button } from "@yourtal/ui/button";
 import type { QuizRetryStarted, QuizRetrySubmit } from "@yourtal/contracts/watch/quiz-retry";
 import { CheckpointOverlay, CheckpointStage, PLAYER_BOX_CLASS } from "./checkpoint-overlay";
+import { LANDSCAPE_BOX_STYLE } from "./video-box";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 export interface QuizRetryAttemptProps {
@@ -75,7 +76,7 @@ export function QuizRetryAttempt({
 
   return (
     <CheckpointStage>
-      <div className={PLAYER_BOX_CLASS} aria-hidden="true" />
+      <div className={PLAYER_BOX_CLASS} style={LANDSCAPE_BOX_STYLE} aria-hidden="true" />
       <CheckpointOverlay
         key={question.id}
         question={question}

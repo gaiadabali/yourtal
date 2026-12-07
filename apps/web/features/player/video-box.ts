@@ -55,6 +55,9 @@ export function videoBoxStyle(shape: VideoShape): CSSProperties {
   };
 }
 
+/** A box with no campaign shape (the audio cover, a retry, the lab): landscape 16:9. */
+export const LANDSCAPE_BOX_STYLE: CSSProperties = videoBoxStyle({ aspect: "16:9" });
+
 /** Classes every video box shares; the shape comes from `videoBoxStyle`. */
 export const VIDEO_BOX_CLASS = "relative overflow-hidden rounded-lg bg-fg";
 

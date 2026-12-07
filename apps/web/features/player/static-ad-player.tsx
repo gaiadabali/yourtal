@@ -53,11 +53,9 @@ export function StaticAdPlayer({
     phase.nonEarningReason === "already_earned";
   const timedOutBonus =
     terms.scoringRule === "base_plus_accuracy_bonus" && terms.accuracyBonusPoints > 0;
-  // The file's own URL (the API mirrors it into the session's manifest) once started; the poster before.
+  // The session's signed file once started (docs/16 AA7); the poster before, never the stored file URL.
   const sourceUrl =
-    hasSource || phase.kind === "resume_prompt"
-      ? phase.manifestUrl
-      : (campaign.mediaUrl ?? campaign.posterUrl);
+    hasSource || phase.kind === "resume_prompt" ? phase.manifestUrl : campaign.posterUrl;
   const overlays = (
     <StaticAdOverlays
       session={session}

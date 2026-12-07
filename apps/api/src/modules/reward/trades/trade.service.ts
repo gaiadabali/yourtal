@@ -124,7 +124,7 @@ export class TradeService {
       });
       return await this.view(offer, userId);
     } catch (error) {
-      if ((error as { code?: string }).code === "23505") return "item_already_offered";
+      if (isUniqueViolation(error)) return "item_already_offered";
       throw error;
     }
   }
@@ -344,3 +344,13 @@ export class TradeService {
 
 class InsufficientCash extends Error {}
 class ItemGone extends Error {}
+
+/** drizzle wraps the driver's error: the SQLSTATE is on `.code` or one `.cause` down. */
+function isUniqueViolation(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  if ((error as { code?: unknown }).code === "23505") return true;
+  const cause = (error as { cause?: unknown }).cause;
+  return (
+    typeof cause === "object" && cause !== null && (cause as { code?: unknown }).code === "23505"
+  );
+}

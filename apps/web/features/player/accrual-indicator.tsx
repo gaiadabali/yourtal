@@ -1,6 +1,7 @@
 "use client";
 
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
+import type { PlayerT } from "./player-format-i18n";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 export interface AccrualIndicatorProps {
@@ -10,6 +11,8 @@ export interface AccrualIndicatorProps {
   isBackgrounded: boolean;
   /** No default (6.1.c) — a caller that forgets this must fail to compile, not silently render the wrong region's language. */
   locale: SupportedLocale;
+  /** Worded for an image or audio clip; a video uses the base catalogue. */
+  t?: PlayerT;
 }
 
 /**
@@ -40,8 +43,9 @@ export function AccrualIndicator({
   isPlaying,
   isBackgrounded,
   locale,
+  t: translate,
 }: AccrualIndicatorProps) {
-  const t = getPlayerTranslator(locale);
+  const t = translate ?? getPlayerTranslator(locale);
   const isAccrualPaused = isPlaying && isBackgrounded;
   const percentComplete = totalPoints > 0 ? Math.min(100, (accruedPoints / totalPoints) * 100) : 0;
   const totalLabel = formatPointsIn(locale, asDisplayPoints(totalPoints));

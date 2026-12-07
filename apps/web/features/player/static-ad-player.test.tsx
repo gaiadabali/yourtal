@@ -288,8 +288,9 @@ describe("StaticAdPlayer", () => {
       });
       renderImage();
       fireEvent.click(screen.getByRole("button", { name: "View Test Ad" }));
-      expect(await screen.findByText(/won't earn points/)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Watch without earning" })).toBeInTheDocument();
+      expect(await screen.findByText("This image won't earn points")).toBeInTheDocument();
+      expect(screen.getByText(/You can still view it/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "View without earning" })).toBeInTheDocument();
     });
 
     it("falls back to the failed banner when the session cannot start", async () => {
@@ -299,7 +300,9 @@ describe("StaticAdPlayer", () => {
       });
       renderImage();
       fireEvent.click(screen.getByRole("button", { name: "View Test Ad" }));
-      expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't start/i);
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "This image couldn't open. Check your connection and try again.",
+      );
     });
   });
 
@@ -372,6 +375,56 @@ describe("StaticAdPlayer", () => {
       expect(await screen.findByRole("dialog")).toHaveTextContent("What did the ad offer?");
       fireEvent.click(screen.getByRole("radio", { name: "Fresh coffee" }));
       await waitFor(() => expect(completeWatchSessionActionMock).toHaveBeenCalledWith("session-1"));
+    });
+  });
+
+  describe("copy says what the viewer is looking at, never video", () => {
+    const CAPPED = "This campaign has given out all its rewards.";
+
+    function startWith(
+      format: "image" | "audio",
+      reason: string,
+      campaign: typeof imageCampaign,
+      locale: "en-AU" | "id-ID" = "en-AU",
+    ) {
+      const manifestUrl = `https://mock.yourtal.test/ad.${format === "image" ? "png" : "mp3"}`;
+      startWatchSessionActionMock.mockReset().mockResolvedValue({
+        ok: true,
+        data: {
+          ...startResolved(6, manifestUrl, format).data,
+          session: { ...session, nonEarning: true, nonEarningReason: reason },
+        },
+      });
+      return render(
+        <StaticAdPlayer campaign={campaign} terms={termsFor(campaign)} locale={locale} />,
+      );
+    }
+
+    it("tells an image viewer who already earned that it was this image", async () => {
+      const { container } = startWith("image", "already_earned", imageCampaign);
+      fireEvent.click(screen.getByRole("button", { name: "View Test Ad" }));
+      expect(
+        await screen.findByText(
+          "You've already earned the points for this image. You can view it again, but it won't earn more.",
+        ),
+      ).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/video|watch/i);
+    });
+
+    it("says listen for audio whose rewards ran out, and never video", async () => {
+      const { container } = startWith("audio", CAPPED, audioCampaign);
+      fireEvent.click(screen.getByRole("button", { name: "Listen to Test Ad" }));
+      expect(await screen.findByText("This audio won't earn points")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Listen without earning" })).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/video|watch/i);
+    });
+
+    it("reads in Indonesian without the word video", async () => {
+      startWith("audio", CAPPED, audioCampaign, "id-ID");
+      fireEvent.click(screen.getByRole("button", { name: /Dengarkan Test Ad/ }));
+      expect(await screen.findByText("Audio ini tidak memberi poin")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Dengarkan tanpa poin" })).toBeInTheDocument();
+      expect(document.body.textContent).not.toMatch(/video|menonton|tonton/i);
     });
   });
 });

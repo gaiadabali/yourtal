@@ -5,7 +5,9 @@ import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/identity-ch
 import { Button } from "@yourtal/ui/button";
 import { IdentityCheckPrompt } from "./identity-check-prompt";
 import { identityCheckKey, nonEarningReasonKey } from "./non-earning-reason";
-import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
+import { getFormatPlayerTranslator } from "./player-format-i18n";
+import type { SupportedLocale } from "./player-i18n";
 import { PlayIcon } from "./player-icons";
 import type { UseWatchEarnSession } from "./use-watch-earn-session";
 
@@ -17,6 +19,7 @@ export interface StaticAdOverlaysProps {
   session: Pick<UseWatchEarnSession, "phase" | "start" | "watchWithoutEarning" | "chooseResume">;
   /** Names the start button, e.g. "View <title>". */
   startLabel: string;
+  format: AdFormat;
   locale: SupportedLocale;
 }
 
@@ -25,8 +28,8 @@ export interface StaticAdOverlaysProps {
  * Sponsored label, the start button, the resume offer and the "this won't
  * earn" notice that comes before any content is shown.
  */
-export function StaticAdOverlays({ session, startLabel, locale }: StaticAdOverlaysProps) {
-  const t = getPlayerTranslator(locale);
+export function StaticAdOverlays({ session, startLabel, format, locale }: StaticAdOverlaysProps) {
+  const t = getFormatPlayerTranslator(locale, format);
   const { phase } = session;
   const showStart = phase.kind === "idle" || phase.kind === "starting" || phase.kind === "failed";
   return (
@@ -40,6 +43,7 @@ export function StaticAdOverlays({ session, startLabel, locale }: StaticAdOverla
           positionSeconds={phase.resumeAtSeconds}
           onChoose={session.chooseResume}
           locale={locale}
+          t={t}
         />
       ) : null}
 

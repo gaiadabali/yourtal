@@ -12,6 +12,8 @@ export interface CampaignBasketDepositProps {
   businessId: string;
   campaignId: string;
   disabled?: boolean;
+  /** A ledger already in hand (the rendered lab page): shown without reading it first. */
+  initialLedger?: CashPoolLedger;
 }
 
 /** A long campaign pays out per viewer; the list shows the latest only, the totals above are exact. */
@@ -29,12 +31,18 @@ export function CampaignBasketDeposit({
   businessId,
   campaignId,
   disabled,
+  initialLedger,
 }: CampaignBasketDepositProps) {
   const t = useTranslations("studio.campaignBuilder.basket.ledger");
   const locale = useLocale();
-  const [state, setState] = useState<State>({ status: "loading" });
+  const [state, setState] = useState<State>(
+    initialLedger
+      ? { status: "ready", ledger: initialLedger, payState: "idle" }
+      : { status: "loading" },
+  );
 
   useEffect(() => {
+    if (initialLedger) return;
     let live = true;
     getCashPoolLedgerLive(businessId, campaignId).then(
       (result) => {
@@ -52,6 +60,8 @@ export function CampaignBasketDeposit({
     return () => {
       live = false;
     };
+    // `initialLedger` only seeds the first render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [businessId, campaignId]);
 
   if (state.status !== "ready") {

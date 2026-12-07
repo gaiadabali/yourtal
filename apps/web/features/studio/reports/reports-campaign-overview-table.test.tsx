@@ -63,6 +63,7 @@ describe("ReportsCampaignOverviewTable", () => {
       [CAMPAIGN.id]: {
         campaignId: CAMPAIGN.id,
         suppressed: false as const,
+        channel: "print_code",
         rewardedViews: 1_240,
         completions: 860,
         completionRate: 860 / 1_240,
@@ -88,14 +89,15 @@ describe("ReportsCampaignOverviewTable", () => {
       />,
     );
     const busy = screen.getByRole("row", { name: /Kenali Produk Baru/ });
+    expect(within(busy).getByText("Print code")).toBeInTheDocument();
     expect(within(busy).getByText("1,240")).toBeInTheDocument();
     expect(within(busy).getByText("860")).toBeInTheDocument();
     expect(within(busy).getByText("42,000")).toBeInTheDocument();
     const quiet = screen.getByRole("row", { name: /Quiet one/ });
     expect(within(quiet).getAllByText("Under 10 viewers so far")).toHaveLength(3);
     const missing = screen.getByRole("row", { name: /No report/ });
-    // Format, views, completions and points spent: no report, so no figure in any of them.
-    expect(within(missing).getAllByText("—")).toHaveLength(4);
+    // Format, channel, views, completions and points spent: no report, so no figure in any of them.
+    expect(within(missing).getAllByText("—")).toHaveLength(5);
     expect(screen.getByText("Measured")).toBeInTheDocument();
   });
 });

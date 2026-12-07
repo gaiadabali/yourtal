@@ -4,6 +4,8 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import enAreas from "@/messages/en-AU/areas.json";
+import enParticipation from "@/messages/en-AU/participation.json";
+import enProfileLevels from "@/messages/en-AU/profileLevels.json";
 import enStudio from "@/messages/en-AU/studio.json";
 import enTaxonomy from "@/messages/en-AU/taxonomy.json";
 import { RegionProvider } from "@/features/region/region-context";
@@ -28,6 +30,14 @@ vi.mock("./campaign-builder-actions", () => ({
   submitCampaignDraftLive: vi.fn(),
 }));
 vi.mock("./media-upload-client", () => ({ uploadCampaignVideo: vi.fn() }));
+vi.mock("./campaign-channel-actions", () => ({
+  fetchAudienceEstimateAction: vi
+    .fn()
+    .mockResolvedValue({ ok: true, data: { reach: 1200, belowFloor: false, floor: 10 } }),
+  listCodeBatchesAction: vi.fn().mockResolvedValue({ ok: true, data: { batches: [] } }),
+  createCodeBatchAction: vi.fn(),
+  exportCodeBatchAction: vi.fn(),
+}));
 vi.mock("../question-bank/question-live-actions", async (importOriginal) => ({
   ...(await importOriginal<typeof QuestionLiveActions>()),
   listQuestionsLive: vi.fn().mockResolvedValue({ ok: true, value: [] }),
@@ -65,7 +75,13 @@ function renderLive(drafts: CampaignDraft[]) {
   return render(
     <NextIntlClientProvider
       locale="en-AU"
-      messages={{ studio: enStudio, areas: enAreas, taxonomy: enTaxonomy }}
+      messages={{
+        studio: enStudio,
+        areas: enAreas,
+        taxonomy: enTaxonomy,
+        participation: enParticipation,
+        profileLevels: enProfileLevels,
+      }}
     >
       <RegionProvider region="AU">
         <CampaignBuilderScreen
@@ -121,6 +137,43 @@ describe("Targeting saves (B2)", () => {
       { timeout: 4_000 },
     );
     expect(await screen.findByText("All changes saved.")).toBeInTheDocument();
+  });
+});
+
+describe("Profile targeting and channel save", () => {
+  it("saves a picked work group, a spending group and the channel with the details", async () => {
+    const user = userEvent.setup();
+    renderLive([liveDraft({ title: TITLE })]);
+    await openFirstDraft();
+
+    await user.click(screen.getByRole("tab", { name: "Targeting" }));
+    await user.click(await screen.findByRole("button", { name: "Professionals" }));
+    await user.click(
+      within(await screen.findByRole("group", { name: "Spending categories" })).getByRole(
+        "button",
+        {
+          name: "Travel",
+        },
+      ),
+    );
+    await user.selectOptions(await screen.findByLabelText("Participation channel"), "print_code");
+    expect(await screen.findByText(/About 1,200 members/)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Participation codes" })).toBeInTheDocument();
+
+    await waitFor(
+      () =>
+        expect(update).toHaveBeenCalledWith(
+          LIVE_BUSINESS_ID,
+          expect.any(String),
+          "Snap App",
+          expect.objectContaining({
+            targetOccupations: ["professionals"],
+            targetSpendCategories: ["travel"],
+            participationChannel: "print_code",
+          }),
+        ),
+      { timeout: 4_000 },
+    );
   });
 });
 

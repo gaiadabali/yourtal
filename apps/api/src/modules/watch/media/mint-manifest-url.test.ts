@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { verifyHlsUri } from "../../../shared/media-auth/hls-token";
-import { mintManifestUrl } from "./mint-manifest-url";
+import { mintManifestUrl, playbackUrl } from "./mint-manifest-url";
 
 const SECRET = "test-only-manifest-signing-secret-0123456789";
 const HLS_URL = "http://127.0.0.1:26900/yourtal-media/hls/attention-30s/index.m3u8";
@@ -67,5 +67,41 @@ describe("mintManifestUrl", () => {
     });
     expect(url).toMatch(/\/hls\.m3u8$/);
     expect(verifyHlsUri(SECRET, url, now)).toBe("ok");
+  });
+});
+
+describe("playbackUrl (docs/16 AA7)", () => {
+  const now = 1_800_000_000;
+  const base = { secret: SECRET, hlsUrl: HLS_URL, durationSeconds: 20, nowSeconds: now };
+
+  it("signs an image or audio file stored under hls/, verifiable by hls-auth", () => {
+    for (const [format, file] of [
+      ["image", "image.webp"],
+      ["audio", "audio.m4a"],
+    ] as const) {
+      const sessionId = randomUUID();
+      const url = playbackUrl({
+        ...base,
+        format,
+        mediaUrl: `http://127.0.0.1:26900/yourtal-media/hls/asset-1/${file}`,
+        sessionId,
+      });
+      expect(url.startsWith("/media/hls/")).toBe(true);
+      expect(url.endsWith(`/${sessionId}/asset-1/${file}`)).toBe(true);
+      expect(verifyHlsUri(SECRET, url, now)).toBe("ok");
+    }
+  });
+
+  it("returns a file processed before the move as stored", () => {
+    const legacy = "https://yourtal.example/media/posters/asset-1.display.webp";
+    expect(
+      playbackUrl({ ...base, format: "image", mediaUrl: legacy, sessionId: randomUUID() }),
+    ).toBe(legacy);
+  });
+
+  it("signs a video's manifest as before", () => {
+    const sessionId = randomUUID();
+    const url = playbackUrl({ ...base, format: "video", mediaUrl: null, sessionId });
+    expect(url).toBe(mintManifestUrl({ ...base, sessionId }));
   });
 });

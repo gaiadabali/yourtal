@@ -70,3 +70,32 @@ function hlsRelativePath(hlsUrl: string): string {
   const relative = index === -1 ? pathname : pathname.slice(index + marker.length);
   return relative.replace(/^\/+/, "");
 }
+
+export interface PlaybackUrlInput {
+  readonly secret: string;
+  readonly format: "video" | "image" | "audio";
+  /** The video's HLS manifest URL. */
+  readonly hlsUrl: string;
+  /** The image or audio file's stored URL (null for a video). */
+  readonly mediaUrl: string | null;
+  readonly sessionId: string;
+  readonly durationSeconds: number;
+  readonly nowSeconds?: number;
+}
+
+/**
+ * What a session plays (docs/16 AA7). A video is its signed manifest. An
+ * image or audio file stored under the bucket's `hls/` prefix
+ * (`adImageObjectKey`/`adAudioObjectKey`) is signed the same way, so it is
+ * only served to a session, never from a public prefix. A file processed
+ * before that move still sits under `posters/` or `teasers/` and is
+ * returned as stored.
+ */
+export function playbackUrl(input: PlaybackUrlInput): string {
+  if (input.format === "video") {
+    return mintManifestUrl(input);
+  }
+  const stored = input.mediaUrl ?? input.hlsUrl;
+  if (!new URL(stored).pathname.includes("/hls/")) return stored;
+  return mintManifestUrl({ ...input, hlsUrl: stored });
+}

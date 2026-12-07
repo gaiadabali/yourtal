@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { WalletHolding, WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
+import type { WalletActivity } from "@yourtal/contracts/reward/wallet-activity";
 import { WalletHoldingsSection } from "./wallet-holdings";
 import { walletTestTranslator } from "./wallet-test-translator";
 
@@ -41,8 +42,8 @@ function holding(overrides: Partial<WalletHolding>): WalletHolding {
   };
 }
 
-async function show(holdings: WalletHoldings) {
-  return render(<>{await WalletHoldingsSection({ holdings, locale, nowMs: NOW })}</>);
+async function show(holdings: WalletHoldings, activity: WalletActivity | null = null) {
+  return render(<>{await WalletHoldingsSection({ holdings, locale, nowMs: NOW, activity })}</>);
 }
 
 describe("WalletHoldingsSection (en-AU)", () => {
@@ -59,7 +60,11 @@ describe("WalletHoldingsSection (en-AU)", () => {
     ]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
-    expect(screen.queryByText("Cash rewards")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cash")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Top up" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Partner outlets" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Trades" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Prize vault" })).toBeInTheDocument();
   });
 
   it("lists what is held, with business, quantity, expiry and state", async () => {
@@ -96,17 +101,80 @@ describe("WalletHoldingsSection (en-AU)", () => {
     expect(screen.getByText("Bean Club · Bean Co")).toBeInTheDocument();
   });
 
-  it("shows simulated cash as a test balance in the region's currency", async () => {
+  it("shows cash in the region's currency with top up and cash-out, and no test wording", async () => {
     locale = "en-AU";
-    await show(
+    const { container } = await show(
       empty({
         cash: { simulated: true, currency: "AUD", availableMinor: 1_250, pendingMinor: 300 },
       } as Partial<WalletHoldings>),
     );
-    expect(screen.getByText("Cash rewards")).toBeInTheDocument();
-    expect(screen.getByText("Test balance")).toBeInTheDocument();
+    expect(screen.getByText("Cash")).toBeInTheDocument();
     expect(screen.getByText("$12.50")).toBeInTheDocument();
     expect(screen.getByText("$3.00 on hold")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Top up" })).toHaveAttribute(
+      "href",
+      "/wallet/cash?do=top_up",
+    );
+    expect(screen.getByRole("link", { name: "Cash out" })).toHaveAttribute(
+      "href",
+      "/wallet/cash?do=cash_out",
+    );
+    expect(screen.getByRole("link", { name: "Partner outlets" })).toHaveAttribute(
+      "href",
+      "/wallet/outlets",
+    );
+    expect(container.textContent).not.toMatch(/simulat|demo|test balance/i);
+  });
+
+  it("shows each holding's history newest first, cash lines signed, trades by avatar name", async () => {
+    locale = "en-AU";
+    const activity: WalletActivity = {
+      items: [
+        {
+          type: "cash",
+          kind: "top_up",
+          currency: "AUD",
+          amountMinor: 2_000,
+          at: "2026-12-02T00:00:00.000Z",
+        },
+        {
+          type: "cash",
+          kind: "outlet_spend",
+          currency: "AUD",
+          amountMinor: -500,
+          label: "Bean Co",
+          at: "2026-12-04T00:00:00.000Z",
+        },
+        {
+          type: "item",
+          itemKind: "prize",
+          event: "received",
+          title: "Weekend away",
+          quantity: 1,
+          counterpartAvatar: "Brave Otter",
+          at: "2026-12-03T00:00:00.000Z",
+        },
+      ],
+    };
+    const { container } = await show(
+      empty({
+        cash: { simulated: true, currency: "AUD", availableMinor: 1_500, pendingMinor: 0 },
+      } as Partial<WalletHoldings>),
+      activity,
+    );
+    const text = container.textContent ?? "";
+    expect(text).toContain("−$5.00");
+    expect(text).toContain("Spent at Bean Co");
+    expect(text.indexOf("Spent at Bean Co")).toBeLessThan(text.indexOf("+$20.00"));
+    expect(text).toContain("Received from Brave Otter");
+    // Kinds with nothing to show say so, each in its own card.
+    expect(screen.getAllByText("Nothing yet.").length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("draws no history, and no false 'nothing yet', when the activity read failed", async () => {
+    locale = "en-AU";
+    await show(empty(), null);
+    expect(screen.queryByText("History")).not.toBeInTheDocument();
   });
 
   it("never uses the banned money words", async () => {
@@ -130,7 +198,9 @@ describe("WalletHoldingsSection (id-ID)", () => {
       } as Partial<WalletHoldings>),
     );
     expect(screen.getByText("Isi dompetmu")).toBeInTheDocument();
-    expect(screen.getByText("Belum ada reward tunai.")).toBeInTheDocument();
+    expect(screen.getByText("Uang tunai")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Isi saldo" })).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/simulasi|uji coba|demo/i);
     expect(screen.getByText("Belum ada hadiah langsung.")).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\bNo \w+ yet\b|Everything you hold/);
   });

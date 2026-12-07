@@ -3,7 +3,8 @@
 import { Button } from "@yourtal/ui/button";
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
 import type { QuizRetryStatus } from "@yourtal/contracts/watch/quiz-retry";
-import { getPlayerExtrasTranslator } from "./player-extras-i18n";
+import type { AdFormat } from "@yourtal/contracts/campaign/ad-format";
+import { getFormatExtrasTranslator } from "./player-format-i18n";
 import type { SupportedLocale } from "./player-i18n";
 import { QuizRetryAttempt } from "./quiz-retry-attempt";
 import { QuizRetryCooldown } from "./quiz-retry-cooldown";
@@ -18,6 +19,8 @@ export interface QuizRetrySectionProps {
   retry: QuizRetryStatus | null;
   /** Plays the video again, for when retries ask for a fresh watch. */
   onWatchAgain: () => void;
+  /** What the viewer watched, so the copy says "listen" or "view" rather than "video". */
+  format?: AdFormat;
   locale: SupportedLocale;
 }
 
@@ -40,9 +43,10 @@ export function QuizRetrySection({
   points,
   retry,
   onWatchAgain,
+  format = "video",
   locale,
 }: QuizRetrySectionProps) {
-  const t = getPlayerExtrasTranslator(locale);
+  const t = getFormatExtrasTranslator(locale, format);
   const flow = useQuizRetry(sessionId, retry);
   const { status, stage } = flow;
   const pts = (value: number) => formatPointsIn(locale, asDisplayPoints(value));

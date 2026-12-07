@@ -39,7 +39,20 @@ describe("toPublicFeedTeaserItems (11.1.b)", () => {
       poster: "https://cdn.example.com/poster.jpg",
       teaser: "https://cdn.example.com/teaser.mp4",
       termsLabel: "18 min · 3 questions · up to 112 pts · ~120 MB · finish to earn",
+      format: "video",
+      formatLabel: null,
     });
+  });
+
+  it("labels an image or audio ad so the card does not pass for a video", () => {
+    const config = publicLocaleConfig("au");
+    const [image, audio] = toPublicFeedTeaserItems(
+      [feedItem({ format: "image" }), feedItem({ format: "audio" })],
+      "au",
+      config,
+    );
+    expect([image?.format, image?.formatLabel]).toEqual(["image", "Image"]);
+    expect([audio?.format, audio?.formatLabel]).toEqual(["audio", "Audio"]);
   });
 
   it("links into the id catalogue for the id locale", () => {

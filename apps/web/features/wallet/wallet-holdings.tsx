@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import type { WalletHolding, WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
+import type { WalletActivity } from "@yourtal/contracts/reward/wallet-activity";
 import {
   asDisplayIdr,
   asDisplayPoints,
@@ -8,15 +9,29 @@ import {
   formatPointsIn,
 } from "@yourtal/contracts/money/format";
 import { formatShortDate, type SupportedLocale } from "./wallet-format";
+import { HoldingHistory, type HistoryKind } from "./wallet-holding-history";
 
 export interface WalletHoldingsSectionProps {
   holdings: WalletHoldings;
   locale: SupportedLocale;
   nowMs: number;
+  /** `GET /api/wallet/activity`; null when it could not be read (no history is drawn). */
+  activity?: WalletActivity | null;
 }
 
 type Group = "freebies" | "prizes" | "entries" | "gifts";
 const GROUPS: readonly Group[] = ["freebies", "prizes", "entries", "gifts"];
+const HISTORY_KIND: Record<Group, HistoryKind> = {
+  freebies: "freebie",
+  prizes: "prize",
+  entries: "competition_entry",
+  gifts: "instant_gift",
+};
+const MORE_HREF = {
+  outlets: "/wallet/outlets",
+  trades: "/wallet/trades",
+  prizeVault: "/wallet/prizes",
+} as const;
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -39,12 +54,19 @@ export async function WalletHoldingsSection({
   holdings,
   locale,
   nowMs,
+  activity = null,
 }: WalletHoldingsSectionProps) {
   const t = await getTranslations("wallet");
   const number = new Intl.NumberFormat(locale);
   const pts = (n: number) => formatPointsIn(locale, asDisplayPoints(n));
   const { cash, vouchers } = holdings;
   const money = (n: number) => (cash ? formatMoney(asDisplayIdr(n), cash.currency) : "");
+  const moreLinks: readonly (keyof typeof MORE_HREF)[] = cash
+    ? ["outlets", "trades", "prizeVault"]
+    : ["trades", "prizeVault"];
+  const history = (kind: HistoryKind) => (
+    <HoldingHistory kind={kind} activity={activity} t={t} locale={locale} nowMs={nowMs} />
+  );
 
   const item = (h: WalletHolding) => (
     <li key={h.holdingId} className="flex flex-col text-body-sm font-sans">
@@ -81,23 +103,35 @@ export async function WalletHoldingsSection({
           {holdings.points.pendingPoints > 0 ? (
             <Empty text={t("holdings.onHold", { amount: pts(holdings.points.pendingPoints) })} />
           ) : null}
+          <a
+            href="#wallet-history"
+            className="w-fit text-label font-sans font-semibold text-accent-text hover:underline"
+          >
+            {t("holdings.seePointsHistory")}
+          </a>
         </Card>
 
         {cash ? (
           <Card title={t("holdings.cash")}>
-            <span className="w-fit rounded-full bg-canvas px-2 text-caption font-sans font-bold text-fg-muted">
-              {t("holdings.cashTest")}
-            </span>
-            {cash.availableMinor === 0 && cash.pendingMinor === 0 ? (
-              <Empty text={t("holdings.empty.cash")} />
-            ) : (
-              <>
-                <p className="text-body font-sans text-fg">{money(cash.availableMinor)}</p>
-                {cash.pendingMinor > 0 ? (
-                  <Empty text={t("holdings.onHold", { amount: money(cash.pendingMinor) })} />
-                ) : null}
-              </>
-            )}
+            <p className="text-body font-sans text-fg">{money(cash.availableMinor)}</p>
+            {cash.pendingMinor > 0 ? (
+              <Empty text={t("holdings.onHold", { amount: money(cash.pendingMinor) })} />
+            ) : null}
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <a
+                href="/wallet/cash?do=top_up"
+                className="text-label font-sans font-semibold text-accent-text hover:underline"
+              >
+                {t("holdings.topUp")}
+              </a>
+              <a
+                href="/wallet/cash?do=cash_out"
+                className="text-label font-sans font-semibold text-accent-text hover:underline"
+              >
+                {t("holdings.cashOut")}
+              </a>
+            </div>
+            {history("cash")}
           </Card>
         ) : null}
 
@@ -119,6 +153,7 @@ export async function WalletHoldingsSection({
               </a>
             </>
           )}
+          {history("voucher")}
         </Card>
 
         <Card title={t("holdings.businessPoints")}>
@@ -136,6 +171,7 @@ export async function WalletHoldingsSection({
               ))}
             </ul>
           )}
+          {history("business_points")}
         </Card>
 
         {GROUPS.map((group) => (
@@ -145,7 +181,24 @@ export async function WalletHoldingsSection({
             ) : (
               <ul className="flex flex-col gap-2">{holdings[group].map(item)}</ul>
             )}
+            {history(HISTORY_KIND[group])}
           </Card>
+        ))}
+      </ul>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {moreLinks.map((key) => (
+          <li
+            key={key}
+            className="flex flex-col gap-1 rounded-card border border-border-subtle bg-surface p-4"
+          >
+            <a
+              href={MORE_HREF[key]}
+              className="text-body font-sans font-semibold text-accent-text hover:underline"
+            >
+              {t(`holdings.more.${key}.title`)}
+            </a>
+            <p className="text-body-sm font-sans text-fg-muted">{t(`holdings.more.${key}.body`)}</p>
+          </li>
         ))}
       </ul>
     </section>

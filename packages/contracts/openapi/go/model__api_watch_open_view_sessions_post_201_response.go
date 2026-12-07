@@ -23,6 +23,9 @@ type ApiWatchOpenViewSessionsPost201Response struct {
 	SessionId NullableString `json:"sessionId"`
 	DurationSeconds int32 `json:"durationSeconds"`
 	ManifestUrl NullableString `json:"manifestUrl"`
+	Format string `json:"format"`
+	AltText NullableString `json:"altText,omitempty"`
+	Transcript NullableString `json:"transcript,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -32,11 +35,12 @@ type _ApiWatchOpenViewSessionsPost201Response ApiWatchOpenViewSessionsPost201Res
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiWatchOpenViewSessionsPost201Response(sessionId NullableString, durationSeconds int32, manifestUrl NullableString) *ApiWatchOpenViewSessionsPost201Response {
+func NewApiWatchOpenViewSessionsPost201Response(sessionId NullableString, durationSeconds int32, manifestUrl NullableString, format string) *ApiWatchOpenViewSessionsPost201Response {
 	this := ApiWatchOpenViewSessionsPost201Response{}
 	this.SessionId = sessionId
 	this.DurationSeconds = durationSeconds
 	this.ManifestUrl = manifestUrl
+	this.Format = format
 	return &this
 }
 
@@ -124,6 +128,114 @@ func (o *ApiWatchOpenViewSessionsPost201Response) SetManifestUrl(v string) {
 	o.ManifestUrl.Set(&v)
 }
 
+// GetFormat returns the Format field value
+func (o *ApiWatchOpenViewSessionsPost201Response) GetFormat() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.Format
+}
+
+// GetFormatOk returns a tuple with the Format field value
+// and a boolean to check if the value has been set.
+func (o *ApiWatchOpenViewSessionsPost201Response) GetFormatOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Format, true
+}
+
+// SetFormat sets field value
+func (o *ApiWatchOpenViewSessionsPost201Response) SetFormat(v string) {
+	o.Format = v
+}
+
+// GetAltText returns the AltText field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApiWatchOpenViewSessionsPost201Response) GetAltText() string {
+	if o == nil || IsNil(o.AltText.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.AltText.Get()
+}
+
+// GetAltTextOk returns a tuple with the AltText field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApiWatchOpenViewSessionsPost201Response) GetAltTextOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AltText.Get(), o.AltText.IsSet()
+}
+
+// HasAltText returns a boolean if a field has been set.
+func (o *ApiWatchOpenViewSessionsPost201Response) HasAltText() bool {
+	if o != nil && o.AltText.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAltText gets a reference to the given NullableString and assigns it to the AltText field.
+func (o *ApiWatchOpenViewSessionsPost201Response) SetAltText(v string) {
+	o.AltText.Set(&v)
+}
+// SetAltTextNil sets the value for AltText to be an explicit nil
+func (o *ApiWatchOpenViewSessionsPost201Response) SetAltTextNil() {
+	o.AltText.Set(nil)
+}
+
+// UnsetAltText ensures that no value is present for AltText, not even an explicit nil
+func (o *ApiWatchOpenViewSessionsPost201Response) UnsetAltText() {
+	o.AltText.Unset()
+}
+
+// GetTranscript returns the Transcript field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApiWatchOpenViewSessionsPost201Response) GetTranscript() string {
+	if o == nil || IsNil(o.Transcript.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Transcript.Get()
+}
+
+// GetTranscriptOk returns a tuple with the Transcript field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApiWatchOpenViewSessionsPost201Response) GetTranscriptOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Transcript.Get(), o.Transcript.IsSet()
+}
+
+// HasTranscript returns a boolean if a field has been set.
+func (o *ApiWatchOpenViewSessionsPost201Response) HasTranscript() bool {
+	if o != nil && o.Transcript.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTranscript gets a reference to the given NullableString and assigns it to the Transcript field.
+func (o *ApiWatchOpenViewSessionsPost201Response) SetTranscript(v string) {
+	o.Transcript.Set(&v)
+}
+// SetTranscriptNil sets the value for Transcript to be an explicit nil
+func (o *ApiWatchOpenViewSessionsPost201Response) SetTranscriptNil() {
+	o.Transcript.Set(nil)
+}
+
+// UnsetTranscript ensures that no value is present for Transcript, not even an explicit nil
+func (o *ApiWatchOpenViewSessionsPost201Response) UnsetTranscript() {
+	o.Transcript.Unset()
+}
+
 func (o ApiWatchOpenViewSessionsPost201Response) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -137,6 +249,13 @@ func (o ApiWatchOpenViewSessionsPost201Response) ToMap() (map[string]interface{}
 	toSerialize["sessionId"] = o.SessionId.Get()
 	toSerialize["durationSeconds"] = o.DurationSeconds
 	toSerialize["manifestUrl"] = o.ManifestUrl.Get()
+	toSerialize["format"] = o.Format
+	if o.AltText.IsSet() {
+		toSerialize["altText"] = o.AltText.Get()
+	}
+	if o.Transcript.IsSet() {
+		toSerialize["transcript"] = o.Transcript.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -153,6 +272,7 @@ func (o *ApiWatchOpenViewSessionsPost201Response) UnmarshalJSON(data []byte) (er
 		"sessionId",
 		"durationSeconds",
 		"manifestUrl",
+		"format",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -185,6 +305,9 @@ func (o *ApiWatchOpenViewSessionsPost201Response) UnmarshalJSON(data []byte) (er
 		delete(additionalProperties, "sessionId")
 		delete(additionalProperties, "durationSeconds")
 		delete(additionalProperties, "manifestUrl")
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "altText")
+		delete(additionalProperties, "transcript")
 		o.AdditionalProperties = additionalProperties
 	}
 

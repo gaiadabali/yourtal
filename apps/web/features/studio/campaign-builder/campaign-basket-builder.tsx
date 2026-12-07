@@ -23,6 +23,7 @@ import {
   type BasketFormProblem,
   type BasketLineDraft,
 } from "./campaign-basket-form";
+import { CampaignBasketDeposit } from "./campaign-basket-deposit";
 import { CampaignBasketLineFields } from "./campaign-basket-line-fields";
 
 export interface CampaignBasketBuilderProps {
@@ -250,6 +251,14 @@ export function CampaignBasketBuilder({
               <dt className="text-fg-muted">{t("campaignBuilder.basket.viewersLeftLabel")}</dt>
               <dd>{new Intl.NumberFormat(locale).format(cashViewersLeft(pool))}</dd>
             </dl>
+          ) : null}
+          {pool ? (
+            <CampaignBasketDeposit
+              key={`${String(pool.depositMinor)}-${String(pool.paidMinor)}`}
+              businessId={businessId}
+              campaignId={campaignId}
+              {...(disabled === undefined ? {} : { disabled })}
+            />
           ) : null}
         </fieldset>
       ) : null}

@@ -43,7 +43,9 @@
     "progress": "{watched} dari {total} ditonton",
     "sponsored": "Bersponsor",
     "brandVideo": "Video brand",
-    "signUpToEarn": "Daftar untuk dapat poin"
+    "signUpToEarn": "Daftar untuk dapat poin",
+    "brandImage": "Gambar brand",
+    "brandAudio": "Audio brand"
   },
   "earn": {
     "starting": "Memulai…",

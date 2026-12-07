@@ -91,6 +91,33 @@ describe("PublicCampaignContent", () => {
     expect(screen.getByText(/hanya tersedia untuk pengguna yang sudah masuk/i)).toBeInTheDocument();
   });
 
+  it("says image or listen, never video, for an image or audio campaign (English)", () => {
+    for (const [format, cta, link] of [
+      ["image", /View this 30 sec image/, "View without signing up"],
+      ["audio", /Listen to this 30 sec audio/, "Listen without signing up"],
+    ] as const) {
+      const campaign: Campaign = {
+        ...longMerchantNameCampaignFixture,
+        format,
+        openViewing: true,
+        audience: "all_ages",
+      };
+      const { unmount } = render(
+        <PublicCampaignContent
+          campaign={campaign}
+          accuracyBonusPoints={0}
+          locale={publicLocaleConfig("au")}
+          merchantHref="/au/m/x"
+          watchHref={`/au/c/${campaign.id}/watch`}
+        />,
+      );
+      expect(screen.getByText(cta)).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: link })).toBeInTheDocument();
+      expect(screen.queryByText(/video/i)).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
   it("still states a zero reward plainly rather than hiding the row", () => {
     render(
       <PublicCampaignContent

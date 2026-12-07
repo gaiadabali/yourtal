@@ -1,6 +1,4 @@
 import { Module, forwardRef } from "@nestjs/common";
-import { APP_CONFIG } from "../../config/app-config.module";
-import type { AppConfig } from "../../config/app-config";
 import type { AppDb } from "../../shared/persistence/drizzle-client";
 import { BusinessModule } from "../business/business.module";
 import { CAMPAIGN_DB, CampaignModule } from "../campaign/campaign.module";
@@ -14,8 +12,18 @@ import { BASKET_REPOSITORY } from "./persistence/basket.repository";
 import { DrizzleBasketRepository } from "./persistence/drizzle-basket.repository";
 import { DrizzleHoldingsRepository } from "./persistence/drizzle-holdings.repository";
 import { HOLDINGS_REPOSITORY } from "./persistence/holdings.repository";
-import { REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
+import { rewardCashSimProvider } from "./reward.tokens";
 import { WalletHoldingsController } from "./wallet-holdings.controller";
+import { EarningCheckModule } from "../auth/earning-check/earning-check.module";
+import { CashPoolController } from "./cash/cash-pool.controller";
+import { CashPoolService } from "./cash/cash-pool.service";
+import { CASH_RAIL, SimulatedCashRail } from "./cash/simulated-cash-rail";
+import { WalletCashService } from "./cash/wallet-cash.service";
+import { OutletSpends } from "./outlets/outlet-spends";
+import { TradeService } from "./trades/trade.service";
+import { PrizeVaultService } from "./vault/prize-vault.service";
+import { WalletActivityService } from "./vault/wallet-activity.service";
+import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complete.controller";
 
 /**
  * docs/16 X: the reward basket (Studio) and the all-holdings wallet read.
@@ -24,15 +32,21 @@ import { WalletHoldingsController } from "./wallet-holdings.controller";
  * `REWARD_CASH_SIM_ENABLED` (refused in production); cash-out is not wired.
  */
 @Module({
-  imports: [CampaignModule, IdentityModule, forwardRef(() => BusinessModule), WalletModule],
-  controllers: [BasketController, WalletHoldingsController],
+  imports: [
+    CampaignModule,
+    IdentityModule,
+    forwardRef(() => BusinessModule),
+    WalletModule,
+    EarningCheckModule,
+  ],
+  controllers: [
+    BasketController,
+    WalletHoldingsController,
+    CashPoolController,
+    WalletCompleteController,
+  ],
   providers: [
-    {
-      provide: REWARD_CASH_SIM_ENABLED,
-      useFactory: (config: AppConfig): boolean =>
-        config.appEnv !== "production" && config.rewardCashSim?.enabled === true,
-      inject: [APP_CONFIG],
-    },
+    rewardCashSimProvider,
     {
       provide: CAMPAIGN_DRAFT_REPOSITORY,
       useFactory: (db: AppDb) => new DrizzleCampaignDraftRepository(db),
@@ -49,6 +63,18 @@ import { WalletHoldingsController } from "./wallet-holdings.controller";
       inject: [CAMPAIGN_DB],
     },
     { provide: CASH_PAYOUT, useClass: NotWiredCashPayout },
+    // docs/16 AA: the only cash rail is the simulated one; every service below needs the flag on.
+    { provide: CASH_RAIL, useClass: SimulatedCashRail },
+    CashPoolService,
+    WalletCashService,
+    TradeService,
+    PrizeVaultService,
+    WalletActivityService,
+    {
+      provide: WALLET_OUTLET_SPENDS,
+      useFactory: (db: AppDb) => new OutletSpends(db),
+      inject: [CAMPAIGN_DB],
+    },
   ],
 })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS module classes carry only decorator metadata, YT-0100

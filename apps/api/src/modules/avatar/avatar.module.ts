@@ -30,8 +30,9 @@ export class AvatarDb implements OnApplicationShutdown {
 
 /**
  * The member's avatar: the name, email, phone and P.O. Box businesses deal with instead of them.
- * `AVATAR_CONTACTS_DRIVER` picks the contact provider (`off` until a vendor is contracted;
- * `simulated` for demos, refused in production). Exports the service so registration can make the
+ * `AVATAR_CONTACTS_DRIVER` picks the contact provider (`simulated` by default outside production,
+ * one phone and one P.O. Box per avatar; `off` leaves the slots empty; simulated is refused in
+ * production). Exports the service so registration can make the
  * avatar, and the provider so an account deletion can release its contacts.
  */
 @Module({

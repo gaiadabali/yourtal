@@ -38,5 +38,79 @@
       "refused": "Your higher score couldn't be added this time.",
       "done": "Continue"
     }
+  },
+  "byFormat": {
+    "image": {
+      "errors": {
+        "startFailed": "This image couldn't open. Check your connection and try again.",
+        "notFullyWatched": "This image needs {minutes, plural, =0 {} one {# minute} other {# minutes}}{minutes, plural, =0 {{seconds, plural, one {# second} other {# seconds}}} other {{seconds, plural, =0 {} one { # second} other { # seconds}}}} more on screen before it can earn points. Open it again to carry on.",
+        "questionsUnanswered": "You've viewed the image, but not every question has been answered, so it can't earn points yet. Open it again to answer the rest."
+      },
+      "earn": {
+        "notEarningGeneric": "This view didn't earn points.",
+        "alreadyEarnedNotice": "You've already earned the points for this image. You can view it again, but it won't earn more."
+      },
+      "checkpoint": {
+        "timedOut": "Time ran out on the question, so it counts as unanswered. You still earn your reward once you've answered the rest.",
+        "timedOutBonus": "Time ran out on the question, so it counts as unanswered. You still earn your reward once you've answered the rest, but not the accuracy bonus."
+      },
+      "accrual": {
+        "pendingUntilFinish": "You earn nothing until you've viewed the image for the full time and answered the questions. Then you earn {points}."
+      },
+      "refusal": {
+        "title": "This image won't earn points",
+        "noPoints": "You can still view it, but you won't earn any points for this view.",
+        "watchAnyway": "View without earning",
+        "reasons": {
+          "alreadyEarned": "You have already earned points for this image.",
+          "generic": "This image isn't giving out points right now."
+        }
+      },
+      "resume": {
+        "title": "Carry on viewing?",
+        "description": "You'd viewed it for {time} last time."
+      },
+      "quizRetry": {
+        "rewatch": "View the image again to unlock more tries.",
+        "watchAgain": "View again",
+        "disabled": "Trying again isn't available for this image."
+      }
+    },
+    "audio": {
+      "errors": {
+        "startFailed": "This audio couldn't start. Check your connection and try again.",
+        "notFullyWatched": "You haven't listened to {minutes, plural, =0 {} one {# minute} other {# minutes}}{minutes, plural, =0 {{seconds, plural, one {# second} other {# seconds}}} other {{seconds, plural, =0 {} one { # second} other { # seconds}}}} of this audio yet, so it can't earn points. Press play to hear the part you missed.",
+        "questionsUnanswered": "You've listened to the whole clip, but not every question has been answered, so it can't earn points yet. Press play to answer the rest."
+      },
+      "earn": {
+        "notEarningGeneric": "This listen didn't earn points.",
+        "alreadyEarnedNotice": "You've already earned the points for this audio. You can listen again, but it won't earn more."
+      },
+      "checkpoint": {
+        "timedOut": "Time ran out on the question, so it counts as unanswered. You still earn your reward once you've answered the rest.",
+        "timedOutBonus": "Time ran out on the question, so it counts as unanswered. You still earn your reward once you've answered the rest, but not the accuracy bonus."
+      },
+      "accrual": {
+        "pendingUntilFinish": "You earn nothing until you've listened to the whole clip and answered the questions. Then you earn {points}."
+      },
+      "refusal": {
+        "title": "This audio won't earn points",
+        "noPoints": "You can still listen to it, but you won't earn any points for this listen.",
+        "watchAnyway": "Listen without earning",
+        "reasons": {
+          "alreadyEarned": "You have already earned points for this audio.",
+          "generic": "This audio isn't giving out points right now."
+        }
+      },
+      "resume": {
+        "title": "Continue listening?",
+        "description": "You listened up to {time} last time."
+      },
+      "quizRetry": {
+        "rewatch": "Listen to the clip again to unlock more tries.",
+        "watchAgain": "Listen again",
+        "disabled": "Trying again isn't available for this audio."
+      }
+    }
   }
 }

@@ -313,7 +313,8 @@ export const envSchema = z.object({
    * stay empty. `simulated`: demo values that reach nobody, for demos and staging; refused in
    * production by the avatar module.
    */
-  AVATAR_CONTACTS_DRIVER: z.enum(["off", "simulated"]).default("off"),
+  // Unset: simulated outside production, off in production (docs/16 AA8).
+  AVATAR_CONTACTS_DRIVER: z.enum(["off", "simulated"]).optional(),
 
   /** Spambank (spambank/BUILD.md §5.8): its own file, `spambank-config.ts`. */
   ...spambankEnvShape,

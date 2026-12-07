@@ -511,8 +511,12 @@ export const WATCH_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
         sessionId: { type: "string" },
         durationSeconds: { type: "integer", minimum: 1 },
         manifestUrl: { type: "string" },
+        // docs/16 AA7: image and audio play logged out too; manifestUrl is then the signed file.
+        format: { type: "string", enum: ["video", "image", "audio"] },
+        altText: { type: "string" },
+        transcript: { type: "string" },
       },
-      required: ["sessionId", "durationSeconds", "manifestUrl"],
+      required: ["sessionId", "durationSeconds", "manifestUrl", "format"],
       additionalProperties: false,
     },
     errors: [

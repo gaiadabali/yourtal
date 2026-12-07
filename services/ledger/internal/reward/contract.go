@@ -37,6 +37,9 @@ type RewardRequest struct {
 	// AgeBand is 12.1.c's teen/adult cap selector (required by the contract's
 	// grantReward handler — see earning_routes.go).
 	AgeBand AgeBand
+	// AdFormat is the billed format (video, short, image, audio); empty
+	// from a caller that does not send it (docs/16 AA7).
+	AdFormat string
 }
 
 // GrantReward pays a completed campaign what its frozen terms promise, on a

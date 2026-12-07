@@ -1,3 +1,4 @@
+import type { ParticipationChannel } from "@yourtal/contracts/participation";
 import type { Region } from "@yourtal/contracts/region";
 import type { CampaignKind, CampaignScoringRule } from "@yourtal/contracts/campaign";
 import type { CampaignLifecycleState } from "@yourtal/contracts/campaign/lifecycle";
@@ -55,6 +56,10 @@ export interface CampaignDraft {
   readonly publishedAt: string | null;
   /** 14.2: the districts this campaign is shown in; empty is every district. */
   readonly targetDistricts: readonly string[];
+  /** Owner 2026-12-07: deeper-profile targets (empty is everyone) and the participation channel. */
+  readonly targetOccupations?: readonly string[];
+  readonly targetSpendCategories?: readonly string[];
+  readonly participationChannel?: ParticipationChannel;
   /** 14.2: the saved reward and budget (`campaign.reward_config`); null until `PUT .../reward`. */
   readonly rewardConfig: SavedRewardConfig | null;
 }
@@ -113,6 +118,9 @@ export interface UpdateCampaignDraftInput {
   readonly altText?: string | null | undefined;
   readonly transcript?: string | null | undefined;
   readonly targetDistricts?: readonly string[] | undefined;
+  readonly targetOccupations?: readonly string[] | undefined;
+  readonly targetSpendCategories?: readonly string[] | undefined;
+  readonly participationChannel?: ParticipationChannel | undefined;
 }
 
 export interface CampaignDraftRepository {

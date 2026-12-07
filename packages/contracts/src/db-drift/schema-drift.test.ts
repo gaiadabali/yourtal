@@ -287,6 +287,11 @@ const MAPPINGS: readonly Mapping[] = [
         "14.2 (20261020120826): the districts a campaign targets, an authoring input. The feed filters on it; a viewer never sees it, the same reasoning as declared_interests above.",
       poster_frame_seconds:
         "TASKS.md 7.3 (20260927140000, requested by C): an authoring input (which video second the poster is grabbed from), superseded for a viewer by the rendered posterUrl. Same reasoning as declared_interests above.",
+      target_occupations:
+        "Owner 2026-12-07 (20261207130000): hand-picked occupations, an authoring input the feed filters on. A viewer never sees it, the same reasoning as target_districts above.",
+      target_spend_categories: "Same as target_occupations above (spending categories).",
+      participation_channel:
+        "Owner 2026-12-07 (20261207140000): the channel a campaign runs in. An off-line channel keeps the campaign out of the feed (a code opens it), so no viewer-facing contract carries it; Studio and reports read it.",
     },
   },
   {
@@ -318,6 +323,10 @@ const MAPPINGS: readonly Mapping[] = [
         "11.5.f: set when the real DeliveryCoverageReader answers gap_detected at completion -- internal evidence for later fraud review, never a client-facing field. The verdict itself is returned inline as `complete`'s own `deliveryCoverage` (route-registry.b.ts), not mirrored on WatchSession.",
       retry_reserve_hold_id:
         "The live retry reserve hold (owner decision 2026-12-04): server-side bookkeeping for the next top-up, like holdId's own ledger reference -- never shown to a viewer.",
+      uplift_bps:
+        "Owner 2026-12-07 (20261207130000): the profile-level uplift frozen at session start, signed into the reward attestation. Server bookkeeping; the member sees their level on /api/me/profile.",
+      channel:
+        "Owner 2026-12-07 (20261207140000): the channel the session came from (online, or a redeemed code's channel). Read by reports, never by the player.",
     },
   },
   {
@@ -499,6 +508,18 @@ const MAPPINGS: readonly Mapping[] = [
  * business gap; it does not open new work in campaign or question-bank.
  */
 const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
+  "identity.profile_attribute":
+    "Owner 2026-12-07 (20261207130000): a member's profile codes per source. Read only through MyProfile (profile-api.ts), which is a derived view (level, switches), never a row.",
+  "identity.profile_intake":
+    "Owner 2026-12-07: the partner intake idempotency log (partner, intakeRef, outcome). Server-internal; PartnerProfileResult is what a partner sees.",
+  "platform.partner_profile_source":
+    "Owner 2026-12-07: which partner may send which profile source, and its OIDC sector. Configuration, never published.",
+  "campaign.participation_code_batch":
+    "Owner 2026-12-07 (20261207140000): code batches. CodeBatch (profile-api.ts) is a derived view with redemption counts, not a row.",
+  "campaign.participation_code":
+    "Owner 2026-12-07: hashed codes. Never published: plain codes leave the system once, in the CSV export.",
+  "campaign.participation_redemption":
+    "Owner 2026-12-07: a member's redemption of a code. RedeemResult is the member-facing view of it.",
   "ledger.account":
     "Internal ledger primitive (docs/13b, YT-0552/YT-0554). No public contract mirrors a row of this table 1:1 — balanceSchema and walletHistoryEntrySchema are the derived public views, computed from ledger.entry rather than read directly off any one ledger table.",
   "ledger.transfer": "Same ledger-internals note as ledger.account above.",
@@ -659,7 +680,7 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "Spambank T7 (20261128120000_spambank_autoreply.sql): which bounce, complaint or answer to the reply address was already counted, purged after 30 days. Server-internal.",
   "spambank.app_event_outbox":
     "Spambank T1: signed mail events waiting for SnapApp (B8). Leaves YourTal only as a Security Event Token, never as a row.",
-  // SpamBank pay-to-reach (20261207090000_spambank_pay_to_reach.sql). The member and
+  // SpamBank pay-to-reach (20261207150000_spambank_pay_to_reach.sql). The member and
   // sender APIs (packages/contracts/src/spambank/reach.ts) return derived views.
   "spambank.reach_rule":
     "Pay-to-reach: per-region price bounds, invoice lifetime and blocking thresholds. Returned only inside the member's derived settings view.",

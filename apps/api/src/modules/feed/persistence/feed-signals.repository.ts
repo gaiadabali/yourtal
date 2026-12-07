@@ -1,3 +1,5 @@
+import type { CampaignProfileTargets } from "../../profile/persistence/profile.repository";
+import type { ViewerProfileCodes } from "../ranking";
 import type { ConsentRecord } from "@yourtal/consent/consent-record";
 
 /**
@@ -11,6 +13,12 @@ import type { ConsentRecord } from "@yourtal/consent/consent-record";
  * `campaign.campaigns`/`watch.session`.
  */
 export interface FeedSignalsRepository {
+  /** Owner 2026-12-07: the viewer's targetable profile codes (adult, in GOD, consented). */
+  profileTargetCodes?(userId: string): Promise<ViewerProfileCodes | null>;
+  /** Each campaign's deeper-profile targets and participation channel. */
+  campaignProfileTargets?(
+    campaignIds: readonly string[],
+  ): Promise<Map<string, CampaignProfileTargets>>;
   followedBusinessIds(userId: string): Promise<ReadonlySet<string>>;
   declaredInterestNodeIds(userId: string): Promise<readonly string[]>;
   consentRecordsFor(userId: string): Promise<readonly ConsentRecord[]>;

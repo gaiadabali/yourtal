@@ -48,10 +48,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -126,10 +126,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -210,6 +210,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -234,6 +235,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -292,10 +294,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -392,6 +394,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -416,6 +419,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -474,10 +478,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -574,6 +578,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -598,6 +603,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -679,10 +685,6 @@
       "view_credential"
     ],
     "redemption-ID": [],
-    "report-AU": [
-      "view"
-    ],
-    "report-ID": [],
     "campaign-AU": [
       "create",
       "edit",
@@ -691,6 +693,10 @@
       "view"
     ],
     "campaign-ID": [],
+    "report-AU": [
+      "view"
+    ],
+    "report-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -806,6 +812,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -830,6 +837,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -911,16 +919,16 @@
       "rotate_credential",
       "view_credential"
     ],
-    "report-AU": [],
-    "report-ID": [
-      "view"
-    ],
     "campaign-AU": [],
     "campaign-ID": [
       "create",
       "edit",
       "edit_questions",
       "submit_for_review",
+      "view"
+    ],
+    "report-AU": [],
+    "report-ID": [
       "view"
     ],
     "spambank-AU": [
@@ -1010,10 +1018,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -1066,10 +1074,10 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -1134,6 +1142,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1158,6 +1167,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1200,16 +1210,16 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [
-      "view"
-    ],
-    "report-ID": [
-      "view"
-    ],
     "campaign-AU": [
       "view"
     ],
     "campaign-ID": [
+      "view"
+    ],
+    "report-AU": [
+      "view"
+    ],
+    "report-ID": [
       "view"
     ],
     "spambank-AU": [
@@ -1306,6 +1316,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1330,6 +1341,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1372,16 +1384,16 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [
-      "view"
-    ],
-    "report-ID": [
-      "view"
-    ],
     "campaign-AU": [
       "view"
     ],
     "campaign-ID": [
+      "view"
+    ],
+    "report-AU": [
+      "view"
+    ],
+    "report-ID": [
       "view"
     ],
     "spambank-AU": [
@@ -1478,6 +1490,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1502,6 +1515,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1544,14 +1558,14 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [
       "view"
     ],
     "campaign-ID": [
       "view"
     ],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1644,6 +1658,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1668,6 +1683,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1710,14 +1726,14 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [
       "view"
     ],
     "campaign-ID": [
       "view"
     ],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1810,6 +1826,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1834,6 +1851,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -1876,14 +1894,14 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1982,6 +2000,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2006,6 +2025,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2048,14 +2068,14 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2154,6 +2174,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2178,6 +2199,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2244,14 +2266,14 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2364,6 +2386,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2388,6 +2411,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2454,14 +2478,14 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2578,6 +2602,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2602,6 +2627,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2678,14 +2704,14 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2784,6 +2810,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2808,6 +2835,7 @@
       "create_link_code",
       "delete_account",
       "export_data",
+      "redeem_code",
       "remove_connected_app",
       "unlink_app",
       "update_consent",
@@ -2884,14 +2912,14 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "report-AU": [
       "view"
     ],
     "report-ID": [
       "view"
     ],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2982,10 +3010,10 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -3046,10 +3074,10 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "report-AU": [],
-    "report-ID": [],
     "campaign-AU": [],
     "campaign-ID": [],
+    "report-AU": [],
+    "report-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],

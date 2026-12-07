@@ -21,6 +21,7 @@ import { CampaignEditorStatusPanel } from "./campaign-editor-status-panel";
 import { CampaignSaveBar } from "./campaign-save-bar";
 import type { DetailsSaveState } from "./campaign-save-bar";
 import { CampaignEditorTargeting } from "./campaign-editor-targeting";
+import { LazyParticipation, LazyProfileTargeting } from "./campaign-editor-channels-lazy";
 import { CampaignEditorBoost } from "../boost/campaign-editor-boost";
 import { CampaignEditorUpload } from "./campaign-editor-upload";
 import { CampaignEditorAccessibleText } from "./campaign-editor-accessible-text";
@@ -227,11 +228,31 @@ export function CampaignEditor({
               />
             ) : null}
             {section === "targeting" ? (
-              <CampaignEditorTargeting
-                targeting={draft.targeting}
-                onChange={(targeting) => onChange({ ...draft, targeting })}
-                disabled={!editable}
-              />
+              <div className="flex flex-col gap-8">
+                <CampaignEditorTargeting
+                  targeting={draft.targeting}
+                  onChange={(targeting) => onChange({ ...draft, targeting })}
+                  disabled={!editable}
+                />
+                <LazyProfileTargeting
+                  businessId={draft.businessId}
+                  isLiveMode={isLiveMode}
+                  occupations={draft.targetOccupations}
+                  spendCategories={draft.targetSpendCategories}
+                  districts={draft.targeting.districts}
+                  onChange={(patch) => onChange({ ...draft, ...patch })}
+                  disabled={!editable}
+                />
+                <LazyParticipation
+                  businessId={draft.businessId}
+                  campaignId={draft.id}
+                  isLiveMode={isLiveMode}
+                  channel={draft.participationChannel}
+                  onChange={(participationChannel) => onChange({ ...draft, participationChannel })}
+                  disabled={!editable}
+                  codesReadOnly={!canEdit}
+                />
+              </div>
             ) : null}
             {section === "budget" ? (
               <CampaignEditorBudget

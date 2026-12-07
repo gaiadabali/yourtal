@@ -43,6 +43,7 @@ export function getCampaignReport(
           return okAsync<CampaignReportResult, GetCampaignReportError>({
             campaignId,
             format: campaign.format,
+            ...(campaign.channel === undefined ? {} : { channel: campaign.channel }),
             suppressed: true,
             floor,
             openViews,
@@ -75,6 +76,7 @@ export function getCampaignReport(
                 .map((captureStats): CampaignReportResult => ({
                   campaignId,
                   format: campaign.format,
+                  ...(campaign.channel === undefined ? {} : { channel: campaign.channel }),
                   suppressed: false,
                   rewardedViews: sessions.rewardedViews,
                   completions: sessions.completions,

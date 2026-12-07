@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@yourtal/ui/card";
 import { KeyValue } from "@yourtal/ui/key-value";
 import { PointsChip } from "@yourtal/ui/points-chip";
 import { getStudioTranslator, type SupportedLocale } from "../studio-i18n";
+import { reportChannel } from "./reports-channel";
 
 export interface ReportsCampaignMetricsPanelProps {
   /** `null`: the API has nothing for this campaign (7.6.a — not this business's own, or not found). `undefined`: no campaign is selected. */
@@ -41,6 +42,7 @@ export function ReportsCampaignMetricsPanel({ report, locale }: ReportsCampaignM
   const t = getStudioTranslator(locale);
 
   if (report === undefined) return null;
+  const channel = reportChannel(report);
 
   return (
     <Card>
@@ -50,6 +52,12 @@ export function ReportsCampaignMetricsPanel({ report, locale }: ReportsCampaignM
           <p className="flex items-center gap-2 text-body-sm text-fg-muted">
             {t("reports.metrics.formatLabel")}
             <Badge variant="outline">{t(`reports.format.${report.format}`)}</Badge>
+          </p>
+        ) : null}
+        {channel ? (
+          <p className="flex items-center gap-2 text-body-sm text-fg-muted">
+            {t("reports.metrics.channelLabel")}
+            <Badge variant="outline">{t(`reports.channel.${channel}`)}</Badge>
           </p>
         ) : null}
       </CardHeader>

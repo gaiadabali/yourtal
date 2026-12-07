@@ -86,6 +86,11 @@ export const campaigns = campaignPgSchema.table("campaigns", {
   posterFrameSeconds: integer("poster_frame_seconds"),
   // 14.2: the districts this campaign is shown in; empty is every district.
   targetDistricts: jsonb("target_districts").notNull().default([]),
+  // Owner 2026-12-07: hand-picking from deeper profiles; empty targets everyone.
+  targetOccupations: jsonb("target_occupations").notNull().default([]),
+  targetSpendCategories: jsonb("target_spend_categories").notNull().default([]),
+  // Every-channel participation: `online` is the in-app watch; the rest prove it by code.
+  participationChannel: text("participation_channel").notNull().default("online"),
 });
 
 export const campaignChapters = campaignPgSchema.table("chapter", {

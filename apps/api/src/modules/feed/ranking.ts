@@ -1,3 +1,4 @@
+import type { CampaignProfileTargets } from "../profile/persistence/profile.repository";
 import { questionsOwedFor } from "@yourtal/contracts/question/question-count";
 import { ancestorsOf } from "@yourtal/contracts/interest/taxonomy";
 import type { Campaign } from "@yourtal/contracts/campaign";
@@ -28,6 +29,8 @@ export interface CandidateCampaign {
   readonly allocationTotalPoints: number;
   /** 14.2: empty targets every district. */
   readonly targetDistricts: readonly string[];
+  /** Owner 2026-12-07: deeper-profile targets (empty is everyone) and the channel; absent is online and untargeted. */
+  readonly profileTargets?: CampaignProfileTargets | undefined;
   /** 14.2: what the ledger says the campaign can still pay; null when it did not answer. */
   readonly budget: {
     readonly remainingPoints: number;
@@ -55,6 +58,8 @@ export interface RankingContext {
   readonly anonymous: boolean;
   /** 14.2: the district the viewer is browsing in, or null when unknown. */
   readonly viewerDistrict: string | null;
+  /** The viewer's targetable profile codes (consented, adult, in GOD); null when there are none. */
+  readonly viewerProfile?: ViewerProfileCodes | null | undefined;
   /**
    * 11.5.d: `channelHandle`/`channelLogoUrl` for a business, backed by a
    * pre-fetched batch lookup -- kept a plain sync function so `buildFeed`
@@ -78,8 +83,33 @@ export function passesFilter(candidate: CandidateCampaign, ctx: RankingContext):
   if (!ctx.anonymous && ctx.alreadyEarnedCampaignIds.has(campaign.id)) return false;
   if (!canFundOneSession(candidate)) return false;
   if (!districtTargetMatches(candidate.targetDistricts, ctx.viewerDistrict)) return false;
+  if (!profileTargetMatches(candidate.profileTargets, ctx.viewerProfile ?? null)) return false;
   if (!ctx.canServe(campaign.id)) return false;
   return true;
+}
+
+export interface ViewerProfileCodes {
+  readonly occupations: ReadonlySet<string>;
+  readonly spendCategories: ReadonlySet<string>;
+}
+
+/**
+ * Owner 2026-12-07: an off-line (code) campaign is opened by its code, never
+ * offered in the feed; a hand-picked campaign reaches only viewers holding
+ * one of its codes for every list it sets.
+ */
+export function profileTargetMatches(
+  targets: CampaignProfileTargets | undefined,
+  viewer: ViewerProfileCodes | null,
+): boolean {
+  if (targets === undefined) return true;
+  if (targets.channel !== "online") return false;
+  const wantsWork = targets.occupations.length > 0;
+  const wantsSpend = targets.spendCategories.length > 0;
+  if (!wantsWork && !wantsSpend) return true;
+  if (viewer === null) return false;
+  if (wantsWork && !targets.occupations.some((code) => viewer.occupations.has(code))) return false;
+  return !wantsSpend || targets.spendCategories.some((code) => viewer.spendCategories.has(code));
 }
 
 /**

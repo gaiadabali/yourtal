@@ -279,7 +279,8 @@
         "creativeBlocked": "The title or synopsis breaks the content rules. Change it and submit again.",
         "notVerified": "Verify your business on the overview page before you can submit.",
         "notFound": "This campaign could not be found. Refresh the page.",
-        "generic": "The campaign could not be submitted. Try again in a moment."
+        "generic": "The campaign could not be submitted. Try again in a moment.",
+        "audienceBelowFloor": "Your picks on the Targeting tab reach too few members. Widen them, then submit again."
       },
       "heading": "Before you submit, this campaign needs:",
       "gap": {
@@ -587,7 +588,8 @@
       "vouchersRedeemed": "Your vouchers redeemed",
       "openViews": "Open views (no account)",
       "openViewsSuppressedInline": "Too few viewers so far to show",
-      "formatLabel": "Format"
+      "formatLabel": "Format",
+      "channelLabel": "Channel"
     },
     "filter": {
       "ariaLabel": "Filter reports by campaign",
@@ -616,7 +618,8 @@
       "spendHeader": "Points spent",
       "fewViewers": "Under {floor} viewers so far",
       "hiddenForRole": "{business}'s campaigns and their results are not shown to your role ({role}). Owners, Admins, Marketers and Analysts can see them here.",
-      "formatHeader": "Format"
+      "formatHeader": "Format",
+      "channelHeader": "Channel"
     },
     "legend": {
       "title": "How to read these numbers",
@@ -694,6 +697,15 @@
       "formatHeader": "Format",
       "campaignsHeader": "Campaigns",
       "participantsHeader": "People"
+    },
+    "channel": {
+      "online": "Online",
+      "text_reply": "Text reply",
+      "print_code": "Print code",
+      "direct_mail": "Direct mail",
+      "event_scan": "Event scan",
+      "sampling": "Sampling",
+      "broadcast_response": "TV or radio"
     }
   },
   "team": {

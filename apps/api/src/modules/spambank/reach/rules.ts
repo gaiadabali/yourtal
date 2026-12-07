@@ -8,7 +8,7 @@ import {
 /**
  * Pay-to-reach rules with no I/O: price bounds, the invoice and payment state machines, the floored
  * counts members see, invoice references and the signed pay link. The database repeats the state machine
- * as a trigger (20261207090000_spambank_pay_to_reach.sql), so neither half can be skipped.
+ * as a trigger (20261207150000_spambank_pay_to_reach.sql), so neither half can be skipped.
  */
 
 export interface PriceRule {

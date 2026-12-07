@@ -18,6 +18,7 @@ import { StubDeliveryCoverageReader } from "./delivery-coverage";
 import { NoopWatchCompletionHook } from "./watch-completion-hook";
 import { WatchController } from "./watch.controller";
 import { retryServicesFor } from "./retry/testing/retry-services";
+import { watchExtrasStubs } from "./testing-extras";
 
 /** A profile for whatever userId this suite invents — none of these are real registered accounts. */
 class FakeProfiles implements UserProfileRepository {
@@ -103,6 +104,7 @@ const controller = new WatchController(
   // The identity check (F126) is off here; auth/earning-check/earning-identity-check.e2e.test.ts covers it.
   { verdictFor: () => Promise.resolve({ mayEarn: true }) },
   ...retrySpread(),
+  ...watchExtrasStubs(),
 );
 
 /** The retry collaborators, positional after the identity check. */
@@ -373,6 +375,7 @@ describe("12.2.b: a teen's quiet hours refuse a new reward session", () => {
     new NoopWatchCompletionHook(),
     { verdictFor: () => Promise.resolve({ mayEarn: true }) },
     ...retrySpread(),
+    ...watchExtrasStubs(),
   );
 
   afterEach(() => {
@@ -484,6 +487,7 @@ describe("the identity check at completion says what is missing", () => {
       new NoopWatchCompletionHook(),
       { verdictFor: () => Promise.resolve(verdict) },
       ...retrySpread(),
+      ...watchExtrasStubs(),
     );
   }
 

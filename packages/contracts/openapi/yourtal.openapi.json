@@ -4124,6 +4124,813 @@
         }
       }
     },
+    "/api/me/profile": {
+      "get": {
+        "summary": "The caller's profile level, sources and pay uplift",
+        "tags": [
+          "me",
+          "profile"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Level 1-4, each source's switch, the occupation and the uplift.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfile"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/profile/occupation": {
+      "put": {
+        "summary": "Set or clear the caller's occupation",
+        "tags": [
+          "me",
+          "profile"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "A known occupation code, or null to clear it.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetOccupation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The profile after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "`teen_not_profiled`: teen accounts are never profiled. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`god_consent_required`: the member has not joined the GOD group notice. `source_off`: the occupation source is switched off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/profile/sources/{source}": {
+      "put": {
+        "summary": "Switch one profile source on or off (records consent; off erases its data)",
+        "tags": [
+          "me",
+          "profile"
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "description": "The profile source to switch: occupation, spending or inbox.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "occupation",
+                "spending",
+                "inbox"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Whether the source is switched on.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The profile after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "`teen_not_profiled`: teen accounts are never profiled. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such campaign, batch, redemption or source for this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`god_consent_required`: the member has not joined the GOD group notice. `source_off`: the occupation source is switched off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/partners/profile/attributes": {
+      "post": {
+        "summary": "A sister app sends profile codes for a linked member (occupation, spending, inbox)",
+        "tags": [
+          "partners"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Signed with `Authorization: Partner <id>:<hex hmac-sha256 of the raw body>`. Replaces that source's codes; a repeated intakeRef is answered as a duplicate.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerProfileAttributes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`stored` when the member is in GOD and the source is on; `consent_required` otherwise.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerProfileResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "401": {
+            "description": "No valid partner signature presented (partners/partner-auth.ts).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`not_a_profile_source`: this partner sends no profile data. `teen_not_allowed`: the member is a teen and is never profiled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`unknown_link` or `unknown_member`: no member matches the link id or subject.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`link_revoked`: the member ended this link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/audience-estimate": {
+      "get": {
+        "summary": "How many consenting adults a profile-targeted campaign would reach",
+        "tags": [
+          "studio",
+          "campaign"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "occupations",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated occupation codes; empty or absent means no filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "spend",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated spending category codes; empty or absent means no filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "districts",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated district codes; empty or absent means no filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The reach, or null with belowFloor when under the privacy floor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudienceEstimate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such business.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/campaigns/{campaignId}/participation-codes": {
+      "get": {
+        "summary": "A campaign's participation code batches with redemption counts",
+        "tags": [
+          "studio",
+          "campaign"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "description": "The campaign the codes open, scoped to the tenant's own business.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every batch, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "batches": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CodeBatch"
+                      }
+                    }
+                  },
+                  "required": [
+                    "batches"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such campaign, batch, redemption or source for this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Make a batch of one-use codes, or one shared per-member code",
+        "tags": [
+          "studio",
+          "campaign"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "description": "The campaign the codes open, scoped to the tenant's own business.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Kind, channel, count (1 for per_member) and a label.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCodeBatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new batch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeBatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such campaign, batch, redemption or source for this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/campaigns/{campaignId}/participation-codes/{batchId}/export": {
+      "post": {
+        "summary": "Export a batch's plain codes as CSV, once",
+        "tags": [
+          "studio",
+          "campaign"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "description": "The campaign the codes open, scoped to the tenant's own business.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "description": "A code batch of this campaign.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV with the header `code,channel,kind,label`.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such campaign, batch, redemption or source for this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`already_exported`: plain codes leave the system once; make a new batch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/campaigns/{campaignId}/participation-redemptions/{redemptionId}/void": {
+      "post": {
+        "summary": "Void a redemption that has not been rewarded",
+        "tags": [
+          "studio",
+          "campaign"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "description": "The campaign the codes open, scoped to the tenant's own business.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "redemptionId",
+            "in": "path",
+            "required": true,
+            "description": "A member's redemption of one of this campaign's codes.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The redemption is voided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "const": "voided"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such campaign, batch, redemption or source for this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`already_completed`: this participation was already rewarded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/participation/redeem": {
+      "post": {
+        "summary": "A member enters a code from print, mail, a text, an event, sampling or broadcast",
+        "tags": [
+          "participation"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The code as printed; spaces, dashes and case are ignored.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemCode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A verified redemption; opening the campaign then starts its session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedeemResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "`not_for_teens`: the campaign is not open to teen accounts. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`invalid_code`: the code matches no campaign in the member's region.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`code_used` (a one-use code someone redeemed), `already_redeemed` (this member already took part with it) or `campaign_not_running`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/businesses": {
       "post": {
         "summary": "Create a business and its founding owner",
@@ -34531,6 +35338,40 @@
           "parents"
         ]
       },
+      "AudienceEstimate": {
+        "description": "How many consenting adults a targeting would reach; null with belowFloor when under the privacy floor.",
+        "type": "object",
+        "properties": {
+          "reach": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "belowFloor": {
+            "type": "boolean"
+          },
+          "floor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "reach",
+          "belowFloor",
+          "floor"
+        ],
+        "additionalProperties": false
+      },
       "AuState": {
         "description": "TASKS.md 7.1.a: an Australian state or territory, for an AU business's address.",
         "type": "string",
@@ -36226,6 +37067,18 @@
               "audio"
             ]
           },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "online",
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
+            ]
+          },
           "suppressed": {
             "type": "boolean",
             "const": false
@@ -36411,6 +37264,18 @@
               "short",
               "image",
               "audio"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "online",
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
             ]
           },
           "suppressed": {
@@ -37173,6 +38038,90 @@
         ],
         "additionalProperties": false
       },
+      "CodeBatch": {
+        "description": "A batch of participation codes with its redemption counts.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "one_use",
+              "per_member"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "label": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "exported": {
+            "type": "boolean"
+          },
+          "redemptions": {
+            "type": "object",
+            "properties": {
+              "verified": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              "voided": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              }
+            },
+            "required": [
+              "verified",
+              "completed",
+              "voided"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "kind",
+          "count",
+          "label",
+          "createdAt",
+          "exported",
+          "redemptions"
+        ],
+        "additionalProperties": false
+      },
       "CompleteMediaUploadPart": {
         "description": "One part's ETag, as the object store returned it from the client's PUT.",
         "type": "object",
@@ -37210,6 +38159,15 @@
           "parts"
         ],
         "additionalProperties": false
+      },
+      "ConsentedSource": {
+        "description": "A profile source a member switches on: occupation, spending or inbox.",
+        "type": "string",
+        "enum": [
+          "occupation",
+          "spending",
+          "inbox"
+        ]
       },
       "ContinueWatchingResponse": {
         "description": "GET /api/watch/sessions: the caller's unfinished sessions on campaigns still in the catalogue, most recently watched first.",
@@ -37514,6 +38472,47 @@
           "remainingValueMinor",
           "currency",
           "partialRedemptionPolicy"
+        ],
+        "additionalProperties": false
+      },
+      "CreateCodeBatch": {
+        "description": "A new batch of participation codes for an off-line channel.",
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "one_use",
+              "per_member"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+          },
+          "label": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "channel",
+          "kind",
+          "count",
+          "label"
         ],
         "additionalProperties": false
       },
@@ -38019,6 +39018,24 @@
         "minimum": 0,
         "maximum": 10000000000,
         "format": "int64"
+      },
+      "InboxCode": {
+        "description": "An inbox interest code SpamBank sends.",
+        "type": "string",
+        "enum": [
+          "retail_offers",
+          "travel_deals",
+          "food_delivery",
+          "tech_gadgets",
+          "entertainment_events",
+          "sport",
+          "fashion",
+          "home_living",
+          "auto",
+          "education_courses",
+          "parenting",
+          "pets"
+        ]
       },
       "InitiateMediaUploadRequest": {
         "description": "Starts a presigned multipart upload of a campaign's video, to the object store's raw/ prefix.",
@@ -39112,6 +40129,121 @@
         ],
         "additionalProperties": false
       },
+      "MyProfile": {
+        "description": "The member's profile level (1-4), each source's switch, the occupation and the pay uplift the level earns.",
+        "type": "object",
+        "properties": {
+          "eligible": {
+            "type": "boolean"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "upliftBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "levelUpliftBps": {
+            "type": "object",
+            "properties": {
+              "2": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              "3": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              },
+              "4": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "format": "int64"
+              }
+            },
+            "required": [
+              "2",
+              "3",
+              "4"
+            ],
+            "additionalProperties": false
+          },
+          "hasInterestsOrDistrict": {
+            "type": "boolean"
+          },
+          "inGod": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "$ref": "#/components/schemas/ConsentedSource"
+                },
+                "level": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": 2
+                    },
+                    {
+                      "type": "number",
+                      "const": 3
+                    },
+                    {
+                      "type": "number",
+                      "const": 4
+                    }
+                  ]
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "codes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "from": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "source",
+                "level",
+                "enabled",
+                "codes",
+                "from"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "eligible",
+          "level",
+          "upliftBps",
+          "levelUpliftBps",
+          "hasInterestsOrDistrict",
+          "inGod",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
       "PackageTierKey": {
         "description": "14.13 (F122): a point package's key in its region's catalogue, e.g. starter, grow, scale.",
         "type": "string",
@@ -39133,6 +40265,78 @@
           "single_use_forfeit",
           "minimum_spend"
         ]
+      },
+      "PartnerProfileAttributes": {
+        "description": "A sister app's profile codes for one linked member. Replaces that source's codes; intakeRef makes a resend a duplicate.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - Exactly one of linkId and subject is given.",
+        "type": "object",
+        "properties": {
+          "linkId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "intakeRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "occupation",
+              "spend_category",
+              "inbox_interest"
+            ]
+          },
+          "codes": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40
+            }
+          }
+        },
+        "required": [
+          "intakeRef",
+          "kind",
+          "codes"
+        ],
+        "additionalProperties": false
+      },
+      "PartnerProfileResult": {
+        "description": "Whether the codes were stored, or the member's consent is needed first, and whether this was a resend.",
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "stored",
+              "consent_required"
+            ]
+          },
+          "codeCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "outcome",
+          "codeCount",
+          "duplicate"
+        ],
+        "additionalProperties": false
       },
       "PayoutAccount": {
         "description": "Where a brand or charity is paid. available is false outside Australia (F104). Only the bank's last four digits ever leave the server.",
@@ -39557,6 +40761,64 @@
             "additionalProperties": false
           }
         ]
+      },
+      "ProfileTargets": {
+        "description": "The occupations and spending categories a campaign hand-picks.",
+        "type": "object",
+        "properties": {
+          "targetOccupations": {
+            "maxItems": 13,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "managers",
+                "professionals",
+                "technicians_trades",
+                "community_personal_service",
+                "clerical_admin",
+                "sales",
+                "machinery_operators_drivers",
+                "labourers",
+                "self_employed",
+                "student",
+                "retired",
+                "home_duties",
+                "looking_for_work"
+              ]
+            }
+          },
+          "targetSpendCategories": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "groceries",
+                "dining_out",
+                "takeaway_delivery",
+                "fuel_transport",
+                "household_utilities",
+                "clothing_fashion",
+                "electronics",
+                "home_garden",
+                "travel",
+                "entertainment",
+                "kids_family",
+                "pets",
+                "education",
+                "personal_care",
+                "sport_fitness",
+                "auto"
+              ]
+            }
+          }
+        },
+        "required": [
+          "targetOccupations",
+          "targetSpendCategories"
+        ],
+        "additionalProperties": false
       },
       "ProvedDay": {
         "description": "One day's Merkle root over that day's ledger entries and voucher chain heads (4.6.h) -- recomputable by anyone from their own copy of that day's data, without a blockchain.",
@@ -40666,6 +41928,77 @@
         ],
         "additionalProperties": false
       },
+      "RedeemCode": {
+        "description": "A code a member enters; spaces, dashes and case are ignored.",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "RedeemResult": {
+        "description": "A member's redemption: verified until the session completes it, or voided by the business.",
+        "type": "object",
+        "properties": {
+          "redemptionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "campaignId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "online",
+              "text_reply",
+              "print_code",
+              "direct_mail",
+              "event_scan",
+              "sampling",
+              "broadcast_response"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "completed",
+              "voided"
+            ]
+          },
+          "sessionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "redemptionId",
+          "campaignId",
+          "channel",
+          "state",
+          "sessionId"
+        ],
+        "additionalProperties": false
+      },
       "Region": {
         "description": "AU or ID — the region a user account belongs to, chosen once at registration. Determines locale, currency, and tax/regulatory setup; Australia is the real market, Indonesia is the proving ground.",
         "type": "string",
@@ -41032,6 +42365,41 @@
         ],
         "additionalProperties": false
       },
+      "SetOccupation": {
+        "description": "Set the member's own occupation, or null to clear it.",
+        "type": "object",
+        "properties": {
+          "occupation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "managers",
+                  "professionals",
+                  "technicians_trades",
+                  "community_personal_service",
+                  "clerical_admin",
+                  "sales",
+                  "machinery_operators_drivers",
+                  "labourers",
+                  "self_employed",
+                  "student",
+                  "retired",
+                  "home_duties",
+                  "looking_for_work"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "occupation"
+        ],
+        "additionalProperties": false
+      },
       "SetRewardBasket": {
         "description": "A full replacement of a draft campaign's cash pool and non-cash lines.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - Each lineNo is used once.",
         "type": "object",
@@ -41057,6 +42425,19 @@
         "required": [
           "cash",
           "lines"
+        ],
+        "additionalProperties": false
+      },
+      "SetSource": {
+        "description": "Switch one profile source on or off; off erases that source's data.",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
         ],
         "additionalProperties": false
       },

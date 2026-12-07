@@ -61,3 +61,25 @@ func TestTheSharedVector(t *testing.T) {
 		t.Fatalf("Sign = %s", got)
 	}
 }
+
+// An uplifted completion signs its own "v3-uplift" string: the bps is signed,
+// and a v1 signature never verifies an uplifted completion or the reverse.
+func TestTheUpliftIsSigned(t *testing.T) {
+	uplifted := completion()
+	uplifted.UpliftBps = 2000
+	signature := Sign(secret, uplifted)
+	if err := Verify(secret, uplifted, signature); err != nil {
+		t.Fatalf("the genuine uplifted attestation: %v", err)
+	}
+	if err := Verify(secret, completion(), signature); !errors.Is(err, ErrInvalid) {
+		t.Errorf("an uplifted signature verified a plain completion: %v", err)
+	}
+	more := uplifted
+	more.UpliftBps = 3000
+	if err := Verify(secret, more, signature); !errors.Is(err, ErrInvalid) {
+		t.Errorf("a changed uplift verified: %v", err)
+	}
+	if got := Sign(secret, uplifted); got != "46cbe618619d4c35b892225154228b8f3b8289c4b6cc61ec8fa941b736af3ddd" {
+		t.Fatalf("Sign = %s", got)
+	}
+}

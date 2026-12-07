@@ -16,10 +16,18 @@ import {
 } from "./ingest/ingest-machine.controller";
 import { SpambankMachineService } from "./ingest/machine.service";
 import { SpambankDb } from "./spambank-db";
+import { SpambankReachService } from "./reach/reach.service";
 import type { OptoutContext } from "./autoreply/mount-optout";
-import { SPAMBANK_CONFIG, SPAMBANK_DRIVER, SPAMBANK_OPTOUT_CONTEXT } from "./spambank.tokens";
+import type { ReachContext } from "./reach/mount-reach";
+import { SimulatedReachPaymentProvider } from "./reach/simulated-payments";
+import {
+  SPAMBANK_CONFIG,
+  SPAMBANK_DRIVER,
+  SPAMBANK_OPTOUT_CONTEXT,
+  SPAMBANK_REACH_CONTEXT,
+} from "./spambank.tokens";
 
-export { SPAMBANK_CONFIG, SPAMBANK_DRIVER, SPAMBANK_OPTOUT_CONTEXT };
+export { SPAMBANK_CONFIG, SPAMBANK_DRIVER, SPAMBANK_OPTOUT_CONTEXT, SPAMBANK_REACH_CONTEXT };
 
 /**
  * Spambank (spambank/BUILD.md B1): the mail service inside the YourTal API. This is the skeleton the
@@ -57,6 +65,17 @@ function spambankConfig(config: AppConfig): SpambankConfig {
       inject: [SpambankDb, SPAMBANK_CONFIG],
     },
     {
+      provide: SPAMBANK_REACH_CONTEXT,
+      useFactory: (db: SpambankDb, config: SpambankConfig, app: AppConfig): ReachContext => ({
+        pool: db.pool,
+        optoutKey: config.optoutKey,
+        // The only provider there is, and it refuses production itself (as does the config).
+        provider:
+          config.payToReach === "simulated" ? new SimulatedReachPaymentProvider(app.appEnv) : null,
+      }),
+      inject: [SpambankDb, SPAMBANK_CONFIG, APP_CONFIG],
+    },
+    {
       provide: SPAMBANK_JOB_QUEUE,
       useFactory: (config: AppConfig) => new PgBossSpambankJobQueue(config.databaseUrl),
       inject: [APP_CONFIG],
@@ -65,8 +84,16 @@ function spambankConfig(config: AppConfig): SpambankConfig {
     SpambankMachineService,
     SpambankIngestClientGuard,
     OidcClientRateLimitGuard,
+    SpambankReachService,
   ],
-  exports: [SPAMBANK_DRIVER, SPAMBANK_CONFIG, SpambankDb, SPAMBANK_OPTOUT_CONTEXT],
+  exports: [
+    SPAMBANK_DRIVER,
+    SPAMBANK_CONFIG,
+    SpambankDb,
+    SPAMBANK_OPTOUT_CONTEXT,
+    SPAMBANK_REACH_CONTEXT,
+    SpambankReachService,
+  ],
 })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS module classes carry only decorator metadata
 export class SpambankModule {}

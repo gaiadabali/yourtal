@@ -237,6 +237,18 @@ function methodResult(
       return { accountId: "A1", ids: script.recent ?? [], total: (script.recent ?? []).length };
     case "Mailbox/get":
       return { accountId: "A1", state: "m0", list: script.mailboxes, notFound: [] };
+    case "Email/set": {
+      // Moves only (pay-to-reach): `update: { id: { mailboxIds } }` replaces the message's folders.
+      const update = (args["update"] ?? {}) as Record<string, { mailboxIds?: Record<string, boolean> }>;
+      const updated: Record<string, null> = {};
+      for (const [id, patch] of Object.entries(update)) {
+        const email = script.emails[id];
+        if (email === undefined || patch.mailboxIds === undefined) continue;
+        script.emails[id] = { ...email, mailboxIds: patch.mailboxIds };
+        updated[id] = null;
+      }
+      return { accountId: "A1", updated };
+    }
     default:
       return { error: "unknownMethod" };
   }

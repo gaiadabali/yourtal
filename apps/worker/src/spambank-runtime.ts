@@ -139,6 +139,7 @@ export function spambankAutoreplyDeps(config: WorkerConfig): AutoreplyDeps {
         publicOrigin: settings.sender.publicOrigin,
         abn: settings.sender.abn,
         contactEmail: settings.sender.contactEmail,
+        payToReach: settings.payToReach ?? "off",
       },
     };
   }

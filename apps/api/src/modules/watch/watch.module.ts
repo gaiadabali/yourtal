@@ -1,3 +1,9 @@
+import { ProfileModule } from "../profile/profile.module";
+import { ParticipationModule } from "../participation/participation.module";
+import {
+  DrizzleSessionExtrasRepository,
+  SESSION_EXTRAS_REPOSITORY,
+} from "./persistence/session-extras.repository";
 import { Module } from "@nestjs/common";
 import { createPool } from "../../shared/persistence/create-pool";
 import { AuthzModule } from "../../shared/authz/authz.module";
@@ -64,6 +70,9 @@ import {
 @Module({
   imports: [
     AuthzModule,
+    // Owner 2026-12-07: the profile uplift at session start, and code-channel sessions.
+    ProfileModule,
+    ParticipationModule,
     PdpClientModule,
     CampaignModule,
     IdentityModule,
@@ -106,6 +115,11 @@ import {
       inject: [CAMPAIGN_DB],
     },
     CampaignViewAttributeLoader,
+    {
+      provide: SESSION_EXTRAS_REPOSITORY,
+      useFactory: (db: AppDb) => new DrizzleSessionExtrasRepository(db),
+      inject: [CAMPAIGN_DB],
+    },
     {
       provide: REWARD_ATTESTATION_SECRET,
       useFactory: (config: AppConfig): string => {

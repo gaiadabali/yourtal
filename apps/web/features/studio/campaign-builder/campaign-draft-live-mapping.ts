@@ -119,6 +119,9 @@ export function apiDraftToWebDraft(api: ApiCampaignDraft, merchantName: string):
     rewardPoints: api.rewardPoints ?? 0,
     scoringRule: bonusRuleFor(api),
     targeting: { interests: [...api.declaredInterests], districts: [...api.targetDistricts] },
+    targetOccupations: [...api.targetOccupations],
+    targetSpendCategories: [...api.targetSpendCategories],
+    participationChannel: api.participationChannel,
     budget: {
       totalBudgetPoints: api.rewardConfig?.maxPointsForCampaign ?? 0,
       dailyCapPoints: api.rewardConfig?.dailyCapPoints ?? null,

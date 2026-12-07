@@ -279,7 +279,8 @@
         "creativeBlocked": "Judul atau sinopsis melanggar aturan konten. Ubah lalu kirim lagi.",
         "notVerified": "Verifikasi bisnis Anda di halaman ringkasan sebelum dapat mengirim.",
         "notFound": "Kampanye ini tidak ditemukan. Muat ulang halaman.",
-        "generic": "Kampanye tidak dapat dikirim. Coba lagi sebentar lagi."
+        "generic": "Kampanye tidak dapat dikirim. Coba lagi sebentar lagi.",
+        "audienceBelowFloor": "Pilihanmu di tab Target menjangkau terlalu sedikit anggota. Perluas pilihannya, lalu ajukan lagi."
       },
       "heading": "Sebelum dikirim, kampanye ini memerlukan:",
       "gap": {
@@ -619,7 +620,8 @@
       "vouchersRedeemed": "Voucher Anda yang ditukarkan",
       "openViews": "Tontonan tanpa akun",
       "openViewsSuppressedInline": "Masih terlalu sedikit untuk ditampilkan",
-      "formatLabel": "Format"
+      "formatLabel": "Format",
+      "channelLabel": "Saluran"
     },
     "filter": {
       "ariaLabel": "Filter laporan berdasarkan kampanye",
@@ -648,7 +650,8 @@
       "spendHeader": "Poin terpakai",
       "fewViewers": "Di bawah {floor} penonton sejauh ini",
       "hiddenForRole": "Kampanye {business} dan hasilnya tidak ditampilkan untuk peran Anda ({role}). Pemilik, Admin, Pemasar, dan Analis dapat melihatnya di sini.",
-      "formatHeader": "Format"
+      "formatHeader": "Format",
+      "channelHeader": "Saluran"
     },
     "legend": {
       "title": "Cara membaca angka-angka ini",
@@ -726,6 +729,15 @@
       "formatHeader": "Format",
       "campaignsHeader": "Kampanye",
       "participantsHeader": "Orang"
+    },
+    "channel": {
+      "online": "Online",
+      "text_reply": "Balasan SMS",
+      "print_code": "Kode cetak",
+      "direct_mail": "Surat langsung",
+      "event_scan": "Pindai di acara",
+      "sampling": "Sampling",
+      "broadcast_response": "TV atau radio"
     }
   },
   "team": {

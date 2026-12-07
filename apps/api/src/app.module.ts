@@ -21,6 +21,8 @@ import { CheckoutModule } from "./modules/checkout/checkout.module";
 import { MeModule } from "./modules/me/me.module";
 import { DevicesModule } from "./modules/devices/devices.module";
 import { PartnersModule } from "./modules/partners/partners.module";
+import { ProfileModule } from "./modules/profile/profile.module";
+import { ParticipationModule } from "./modules/participation/participation.module";
 import { ProofModule } from "./modules/proof/proof.module";
 import { StudioModule } from "./modules/studio/studio.module";
 import { StaffModule } from "./modules/staff/staff.module";
@@ -82,6 +84,8 @@ import { RateLimitModule } from "./shared/rate-limit/rate-limit.module";
     MeModule,
     DevicesModule,
     PartnersModule,
+    ProfileModule,
+    ParticipationModule,
     StaffModule,
     ProofModule,
     AuctionModule,

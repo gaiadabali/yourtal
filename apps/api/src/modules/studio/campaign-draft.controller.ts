@@ -1,3 +1,5 @@
+import { ConflictException } from "@nestjs/common";
+import { AudienceReach } from "../profile/audience-estimate.controller";
 import { Body, Controller, Get, Inject, Param, Patch, Post } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 import { Authorize } from "../../shared/authz/authorize.decorator";
@@ -45,6 +47,7 @@ export class CampaignDraftController {
     @Inject(CAMPAIGN_PUBLISHED_PUBLISHER) private readonly publisher: CampaignPublishedPublisher,
     @Inject(MODERATION_DRIVER) private readonly moderation: ModerationDriver,
     @Inject(QUESTION_BANK_REPOSITORY) private readonly bank: QuestionBankRepository,
+    private readonly audience: AudienceReach,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -131,6 +134,23 @@ export class CampaignDraftController {
   })
   @Post(":campaignId/submit")
   async submit(@Param("tenantId") tenantId: string, @Param("campaignId") campaignId: string) {
+    // Owner 2026-12-07: a hand-picked audience must reach at least the region's floor.
+    const draft = await this.drafts.findById(tenantId, campaignId);
+    const occupations = draft?.targetOccupations ?? [];
+    const spendCategories = draft?.targetSpendCategories ?? [];
+    if (draft !== null && occupations.length + spendCategories.length > 0) {
+      const estimate = await this.audience.estimate(draft.region, {
+        occupations,
+        spendCategories,
+        districts: draft.targetDistricts,
+      });
+      if (estimate.belowFloor) {
+        throw new ConflictException({
+          code: "audience_below_floor",
+          message: `This audience reaches fewer than ${String(estimate.floor)} members.`,
+        });
+      }
+    }
     const result = await submitCampaign(
       {
         businesses: this.businesses,

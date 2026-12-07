@@ -52,6 +52,8 @@ export const rewardAttestationSchema = z.object({
   completedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
   asked: z.number().int().min(0),
   correct: z.number().int().min(0),
+  /** Owner 2026-12-07: the profile-level uplift frozen at session start, in bps; absent is 0. */
+  upliftBps: z.number().int().min(1).max(10_000).optional(),
   signature: z.string().regex(/^[0-9a-f]{64}$/),
 });
 export type RewardAttestation = z.infer<typeof rewardAttestationSchema>;

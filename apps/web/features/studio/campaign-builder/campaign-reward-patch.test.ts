@@ -131,6 +131,9 @@ describe("apiDraftToWebDraft (14.2)", () => {
       scoringRule: "base_plus_accuracy_bonus",
       publishedAt: null,
       targetDistricts: ["Bondi"],
+      targetOccupations: [],
+      targetSpendCategories: [],
+      participationChannel: "online",
       rewardConfig: {
         allocationId: "alloc-1",
         rewardPointsPerCompletion: 100,

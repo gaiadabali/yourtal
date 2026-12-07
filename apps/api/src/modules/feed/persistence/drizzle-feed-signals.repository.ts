@@ -1,3 +1,9 @@
+import { GOD_GROUP_NOTICE, godPolicyVersionId } from "@yourtal/consent/god-group-notice";
+import {
+  DrizzleProfileRepository,
+  type CampaignProfileTargets,
+} from "../../profile/persistence/profile.repository";
+import type { ViewerProfileCodes } from "../ranking";
 import { sql } from "drizzle-orm";
 import { Logger } from "@nestjs/common";
 import { consentRecordSchema } from "@yourtal/consent/consent-record";
@@ -9,6 +15,21 @@ const logger = new Logger("DrizzleFeedSignalsRepository");
 
 export class DrizzleFeedSignalsRepository implements FeedSignalsRepository {
   constructor(private readonly db: AppDb) {}
+
+  async profileTargetCodes(userId: string): Promise<ViewerProfileCodes | null> {
+    const codes = await new DrizzleProfileRepository(this.db).targetableCodes(
+      userId,
+      godPolicyVersionId(GOD_GROUP_NOTICE.id, GOD_GROUP_NOTICE.version),
+      GOD_GROUP_NOTICE.version,
+    );
+    return codes.occupations.size + codes.spendCategories.size === 0 ? null : codes;
+  }
+
+  campaignProfileTargets(
+    campaignIds: readonly string[],
+  ): Promise<Map<string, CampaignProfileTargets>> {
+    return new DrizzleProfileRepository(this.db).campaignTargets(campaignIds);
+  }
 
   async followedBusinessIds(userId: string): Promise<ReadonlySet<string>> {
     const result = await this.db.execute<{ business_id: string }>(sql`

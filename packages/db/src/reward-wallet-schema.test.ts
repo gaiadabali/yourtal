@@ -4,7 +4,7 @@ import pg from "pg";
 import { APP_URL, OWNER_URL } from "./database-urls";
 
 /**
- * docs/16 AA, migrations 20261207090000 and 20261207100000: the funded-pool
+ * docs/16 AA, migrations 20261207150000 and 20261207160000: the funded-pool
  * rule and its reconciliation rows, the wider cash ledger, the business-funded
  * outlet uplift, trades and the prize vault, against real Postgres as the app.
  */

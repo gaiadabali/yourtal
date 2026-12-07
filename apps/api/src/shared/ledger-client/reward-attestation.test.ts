@@ -2,6 +2,23 @@ import { describe, expect, it } from "vitest";
 import { attestationTime, signRewardAttestation, signTopUpAttestation } from "./reward-attestation";
 
 describe("signRewardAttestation (4.4.c)", () => {
+  it("signs an uplift as v3-uplift: the vector attest_test.go's TestTheUpliftIsSigned asserts", () => {
+    const attestation = signRewardAttestation("test-only-reward-attestation-secret-32", {
+      sessionId: "s1",
+      userId: "u1",
+      campaignId: "c1",
+      termsVersion: 2,
+      completedAt: new Date("2026-09-26T10:00:00Z"),
+      asked: 3,
+      correct: 2,
+      upliftBps: 2000,
+    });
+    expect(attestation.upliftBps).toBe(2000);
+    expect(attestation.signature).toBe(
+      "46cbe618619d4c35b892225154228b8f3b8289c4b6cc61ec8fa941b736af3ddd",
+    );
+  });
+
   it("matches the ledger's canonical string: the vector attest_test.go asserts", () => {
     const attestation = signRewardAttestation("test-only-reward-attestation-secret-32", {
       sessionId: "s1",

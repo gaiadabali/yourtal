@@ -104,7 +104,10 @@
     "./identity/sign-in-methods": "./src/identity/sign-in-methods.ts",
     "./mock-source": "./src/mock-source.ts",
     "./mock-seed": "./src/mock-seed.ts",
-    "./*": "./src/*.ts"
+    "./*": "./src/*.ts",
+    "./profile/levels": "./src/profile/profile-levels.ts",
+    "./participation": "./src/participation/participation.ts",
+    "./profile/api": "./src/profile/profile-api.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

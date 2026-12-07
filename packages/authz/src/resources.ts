@@ -332,6 +332,7 @@ export const RESOURCE_ACTIONS = {
     "unlink_app",
     "view_connected_apps",
     "remove_connected_app",
+    "redeem_code",
     "view_settings",
     "update_settings",
   ],

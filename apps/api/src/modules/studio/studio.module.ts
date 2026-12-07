@@ -1,3 +1,4 @@
+import { ProfileModule } from "../profile/profile.module";
 import { Injectable, Module, type OnApplicationShutdown } from "@nestjs/common";
 import type { PgBoss } from "pg-boss";
 import { createApiQueueClient } from "../../shared/queue/create-api-queue-client";
@@ -81,7 +82,15 @@ class StudioQueueShutdown implements OnApplicationShutdown {
  * already uses it through.
  */
 @Module({
-  imports: [AuthzModule, PdpClientModule, BusinessModule, CampaignModule, WalletModule],
+  imports: [
+    // Owner 2026-12-07: the audience floor on submit.
+    ProfileModule,
+    AuthzModule,
+    PdpClientModule,
+    BusinessModule,
+    CampaignModule,
+    WalletModule,
+  ],
   controllers: [
     MediaController,
     MediaInternalController,

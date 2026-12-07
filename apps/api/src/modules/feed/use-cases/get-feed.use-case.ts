@@ -144,7 +144,13 @@ export async function getFeed(
   const candidates =
     region === undefined
       ? []
-      : await fetchFundedCampaigns(campaigns, ledger, suspendedBusinesses, region);
+      : await fetchFundedCampaigns(
+          campaigns,
+          ledger,
+          suspendedBusinesses,
+          region,
+          signals.campaignProfileTargets?.bind(signals),
+        );
 
   const canServeMap = await pacing.canServeMany(
     candidates.map((candidate) => candidate.campaign.id),
@@ -198,6 +204,7 @@ export async function getFeed(
     demoted,
     minSegmentSetting,
     viewerDistrict,
+    viewerProfile,
   ] = await Promise.all([
     signals.followedBusinessIds(principal.id),
     signals.declaredInterestNodeIds(principal.id),
@@ -206,6 +213,10 @@ export async function getFeed(
     signals.demotedCampaignIds(principal.id),
     settings.getSetting<number>(region, "interest_targeting_min_segment"),
     resolveViewerDistrict(signals, principal, browse.district),
+    // Teens are never profiled: no codes, so no hand-picked campaign reaches them.
+    ageBand === "adult" && signals.profileTargetCodes !== undefined
+      ? signals.profileTargetCodes(principal.id)
+      : Promise.resolve(null),
   ]);
 
   const interestTargetingAllowed = mayUseSignalFor({
@@ -267,6 +278,7 @@ export async function getFeed(
     canServe: (id) => canServeMap.get(id) ?? true,
     anonymous: false,
     viewerDistrict,
+    viewerProfile,
     channelOf,
   });
   return {

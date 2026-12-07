@@ -1,3 +1,4 @@
+import type { ParticipationChannel } from "@yourtal/contracts/participation";
 import { sql } from "drizzle-orm";
 import { audienceSchema } from "@yourtal/contracts/audience/audience";
 import {
@@ -35,8 +36,9 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
       audience: string;
       ad_format: AdFormat;
       kind: string;
+      channel: ParticipationChannel;
     }>(sql`
-      SELECT audience, ad_format, kind FROM campaign.campaigns
+      SELECT audience, ad_format, kind, participation_channel AS channel FROM campaign.campaigns
        WHERE id = ${campaignId} AND business_id = ${businessId}
     `);
     const row = result.rows[0];
@@ -45,6 +47,7 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
       campaignId,
       audience: audienceSchema.parse(row.audience),
       format: reportFormatOf(row.ad_format, row.kind === "quick" ? "quick" : "long_form"),
+      channel: row.channel,
     };
   }
 

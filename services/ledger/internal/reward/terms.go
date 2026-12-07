@@ -72,6 +72,20 @@ func QuestionShare(reward int64, n, correct int) int64 {
 	return reward * int64(k) / int64(n)
 }
 
+// MaxUpliftBps is the most a profile level may add to a campaign reward
+// (+100%); apps/api's MAX_UPLIFT_BPS matches. A larger attested uplift is refused.
+const MaxUpliftBps = 10_000
+
+// ApplyUplift adds the profile-level uplift (owner 2026-12-07):
+// points + floor(points*bps/10000). apps/api's applyUplift must agree: both
+// run the uplift vectors in packages/contracts/src/watch/reward-vectors.json.
+func ApplyUplift(points int64, bps int) int64 {
+	if points <= 0 || bps <= 0 {
+		return points
+	}
+	return points + points*int64(bps)/10_000
+}
+
 // TopUpPoints is what a retry adds over the best score already paid, never
 // negative; a run of attempts always sums to QuestionShare(best) <= reward.
 func TopUpPoints(reward int64, n, priorBest, correct int) int64 {
@@ -103,7 +117,14 @@ func (e *Engine) campaignGrant(ctx context.Context, req RewardRequest) (GrantReq
 		return GrantRequest{}, fmt.Errorf("%w: %d questions asked, the terms ask %d",
 			ErrPointsMismatch, c.Asked, terms.QuestionCount)
 	}
-	points := TermsPoints(terms.RewardPoints, terms.AccuracyBonusPoints, terms.ScoringRule, c.Asked, c.Correct)
+	if c.UpliftBps > MaxUpliftBps {
+		return GrantRequest{}, fmt.Errorf("%w: an uplift of %d bps is above the %d cap",
+			ErrPointsMismatch, c.UpliftBps, MaxUpliftBps)
+	}
+	// The uplift is paid from the campaign's own allocation, like the rest.
+	points := ApplyUplift(
+		TermsPoints(terms.RewardPoints, terms.AccuracyBonusPoints, terms.ScoringRule, c.Asked, c.Correct),
+		c.UpliftBps)
 	if req.Points != points {
 		return GrantRequest{}, fmt.Errorf("%w: %d asked, the terms pay %d", ErrPointsMismatch, req.Points, points)
 	}

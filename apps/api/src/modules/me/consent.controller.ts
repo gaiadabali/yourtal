@@ -5,7 +5,7 @@ import { z } from "zod";
 import { latestPerPurpose } from "@yourtal/consent/consent-record";
 import { processingPurposeSchema } from "@yourtal/consent/purpose";
 import { currentPolicyVersion } from "@yourtal/consent/policy-version";
-import { TEEN_CONSENT_NOT_ALLOWED } from "@yourtal/consent/consent-query";
+import { PROFILE_LEVEL_PURPOSES, TEEN_CONSENT_NOT_ALLOWED } from "@yourtal/consent/consent-query";
 import { Authorize } from "../../shared/authz/authorize.decorator";
 import { NotValueMoving } from "../../shared/idempotency/idempotent.decorator";
 import { AsyncPrincipalResolver } from "../../shared/authz/async-principal-resolver";
@@ -85,6 +85,15 @@ export class ConsentController {
       throw new BadRequestException({
         code: "god_consent_not_here",
         message: "The GOD Group Privacy Notice is accepted or withdrawn on its own screen.",
+      });
+    }
+
+    // The levelled profile's consents are given per source on Your profile,
+    // against the GOD notice, and a withdrawal there also deletes that source's data.
+    if (PROFILE_LEVEL_PURPOSES.includes(parsed.data.purpose)) {
+      throw new BadRequestException({
+        code: "profile_consent_not_here",
+        message: "Profile sources are turned on and off on Your profile.",
       });
     }
 

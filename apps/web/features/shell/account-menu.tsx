@@ -6,9 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Briefcase,
   CircleUserRound,
+  Handshake,
   HeartHandshake,
   LogOut,
   ShieldCheck,
+  Trophy,
   Wallet,
 } from "lucide-react";
 import type { ThemeSetting } from "@yourtal/contracts/me/theme-setting";
@@ -27,7 +29,7 @@ export interface AccountSummary {
   email: string | null;
   hasStudio: boolean;
   hasStaff: boolean;
-  /** F86: adults only. */
+  /** F86: adults only. Also gates Competitions and Tenders, which are adults only too. */
   hasAuctions: boolean;
   /** Spambank: a Mail row, with the unread badge when `on`. Omitted, no row. */
   mail?: { on: boolean };
@@ -160,6 +162,18 @@ export function AccountMenu({ locale, account, theme: initialTheme }: AccountMen
             <Link href="/auctions" className={ROW}>
               <HeartHandshake aria-hidden="true" className="h-5 w-5 text-fg-muted" />
               {t("auctions")}
+            </Link>
+          ) : null}
+          {account.hasAuctions ? (
+            <Link href="/competitions" className={ROW}>
+              <Trophy aria-hidden="true" className="h-5 w-5 text-fg-muted" />
+              {t("competitions")}
+            </Link>
+          ) : null}
+          {account.hasAuctions ? (
+            <Link href="/tenders" className={ROW}>
+              <Handshake aria-hidden="true" className="h-5 w-5 text-fg-muted" />
+              {t("tenders")}
             </Link>
           ) : null}
           {account.hasStudio ? (

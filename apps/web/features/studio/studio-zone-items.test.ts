@@ -20,6 +20,18 @@ describe("buildStudioNavItems", () => {
     expect(items.every((item) => item.blurb.length > 0)).toBe(true);
   });
 
+  it("lists Competitions and Tenders, named in both languages", () => {
+    const items = buildStudioNavItems(["competitions", "tenders"], t);
+    expect(items.map(({ href, label }) => ({ href, label }))).toEqual([
+      { href: "/studio/competitions", label: "Competitions" },
+      { href: "/studio/tenders", label: "Tenders" },
+    ]);
+    expect(buildStudioNavItems(["competitions", "tenders"], tId).map((i) => i.label)).toEqual([
+      "Kompetisi",
+      "Tender",
+    ]);
+  });
+
   it("returns nothing for an empty zone list", () => {
     expect(buildStudioNavItems([], t)).toEqual([]);
   });

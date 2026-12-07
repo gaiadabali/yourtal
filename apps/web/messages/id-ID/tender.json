@@ -1,0 +1,151 @@
+{
+  "title": "Tender",
+  "intro": "Beri tahu bisnis apa yang mau kamu beli. Mereka mengirim penawaran, kamu pilih satu, dan hasilnya jadi voucher di dompetmu.",
+  "back": "Semua tender",
+  "newCta": "Pasang tender",
+  "newTitle": "Pasang tender",
+  "newIntro": "Bisnis melihat apa yang kamu cari dan berapa anggaranmu. Mereka tidak pernah tahu siapa kamu.",
+  "unavailable": {
+    "title": "Tender belum tersedia",
+    "body": "Tender hanya untuk akun dewasa."
+  },
+  "loadFailed": {
+    "title": "Tendermu gagal dimuat",
+    "body": "Coba lagi sebentar lagi."
+  },
+  "notFound": {
+    "title": "Tender tidak ditemukan",
+    "body": "Mungkin sudah dihapus."
+  },
+  "empty": {
+    "title": "Belum ada tender",
+    "body": "Pasang apa yang mau kamu beli, lalu bisnis akan mengirim penawaran."
+  },
+  "category": {
+    "food_drink": "Makanan dan minuman",
+    "health_beauty": "Kesehatan dan kecantikan",
+    "fashion": "Fesyen",
+    "sport_outdoors": "Olahraga dan outdoor",
+    "home_garden": "Rumah dan taman",
+    "electronics": "Elektronik",
+    "travel": "Perjalanan",
+    "services": "Jasa",
+    "other": "Lainnya"
+  },
+  "state": {
+    "open": "Dibuka",
+    "accepted": "Sudah dipilih",
+    "expired": "Kedaluwarsa",
+    "withdrawn": "Ditarik"
+  },
+  "budget": "Anggaran {min} sampai {max}",
+  "area": "Area: {area}",
+  "closes": "Ditutup {date}",
+  "offerCount": "{count, plural, =0 {Belum ada penawaran} other {# penawaran}}",
+  "form": {
+    "title": "Kamu mau beli apa?",
+    "category": "Kategori",
+    "budgetMin": "Anggaran mulai dari ({currency})",
+    "budgetMax": "Anggaran sampai ({currency})",
+    "budgetHelp": "Tulis dalam dolar dan sen, misalnya 12.50.",
+    "budgetHelpWhole": "Tulis jumlah utuh, misalnya 50000.",
+    "area": "Area (opsional)",
+    "areaHelp": "Membantu bisnis di sekitarmu menemukan tendermu.",
+    "closesIn": "Ditutup dalam (hari)",
+    "closesInHelp": "Antara 1 sampai {max} hari.",
+    "submit": "Pasang tender",
+    "submitting": "Memasang...",
+    "invalidTitle": "Beri judul singkat, minimal 3 karakter.",
+    "invalidBudget": "Isi anggaran, dengan batas atas minimal sama dengan batas bawah.",
+    "invalidDays": "Pilih antara 1 sampai {max} hari.",
+    "errors": {
+      "tender_limit_reached": "Kamu sudah mencapai batas tender terbuka atau batas pasang tender hari ini. Coba lagi nanti.",
+      "failed": "Tendermu belum bisa dipasang. Coba lagi sebentar lagi."
+    }
+  },
+  "offers": {
+    "heading": "Penawaran",
+    "lowestFirst": "Harga terendah di atas.",
+    "none": "Belum ada penawaran. Bisnis masih punya waktu sampai tender ditutup.",
+    "validUntil": "Berlaku sampai {date}",
+    "noNote": "Tanpa catatan.",
+    "accept": "Pilih penawaran ini",
+    "accepted": "Dipilih",
+    "confirmTitle": "Pilih penawaran {business} seharga {price}?",
+    "confirmBody": "Penawaran ini jadi voucher simulasi di dompetmu. Tidak ada pembayaran yang dipotong, dan bisnis lain diberi tahu.",
+    "confirm": "Ya, pilih",
+    "cancel": "Nanti dulu",
+    "accepting": "Memilih...",
+    "errors": {
+      "tender_closed": "Tender ini sudah ditutup.",
+      "tender_bid_expired": "Penawaran itu sudah kedaluwarsa.",
+      "tender_bid_not_found": "Penawaran itu sudah tidak ada.",
+      "failed": "Penawaran belum bisa dipilih. Coba lagi sebentar lagi."
+    }
+  },
+  "voucher": {
+    "heading": "Vouchermu",
+    "simulated": "Voucher simulasi — tidak ada pembayaran yang dipotong",
+    "worth": "Senilai {value}",
+    "code": "Kode",
+    "useBy": "Pakai sebelum {date}",
+    "from": "Dari {business}",
+    "state": {
+      "ready": "Siap dipakai",
+      "used": "Terpakai",
+      "expired": "Kedaluwarsa"
+    }
+  },
+  "wallet": {
+    "heading": "Voucher tender",
+    "intro": "Voucher dari penawaran yang kamu pilih. Ini voucher simulasi, jadi tidak ada pembayaran yang dipotong.",
+    "empty": "Belum ada voucher tender.",
+    "cta": "Pasang tender"
+  },
+  "studio": {
+    "title": "Tender",
+    "intro": "Member memasang apa yang mau mereka beli. Anda bisa mengirim satu penawaran untuk tiap tender, dan Anda tidak pernah tahu siapa pemasangnya.",
+    "notCounter": "Hanya bisnis yang punya konter yang bisa mengirim penawaran untuk tender.",
+    "loadFailed": "Tender gagal dimuat. Coba lagi sebentar lagi.",
+    "filter": {
+      "category": "Kategori",
+      "all": "Semua kategori",
+      "apply": "Terapkan"
+    },
+    "empty": {
+      "title": "Belum ada tender yang dibuka",
+      "body": "Tender baru dari member akan muncul di sini."
+    },
+    "listHeading": "Daftar tender",
+    "closed": "Ditutup",
+    "myOffer": "Penawaran Anda: {price}",
+    "myOfferState": {
+      "active": "Aktif",
+      "won": "Dipilih",
+      "lost": "Tidak dipilih",
+      "withdrawn": "Ditarik",
+      "expired": "Kedaluwarsa"
+    },
+    "validUntil": "Berlaku sampai {date}",
+    "commission": "Komisi: {amount}",
+    "noOffer": "Anda belum mengirim penawaran.",
+    "bid": {
+      "heading": "Kirim penawaran",
+      "price": "Harga penawaran Anda ({currency})",
+      "priceHelp": "Kalau member memilihnya, penawaran ini jadi voucher simulasi dengan harga tersebut.",
+      "note": "Catatan (opsional)",
+      "noteHelp": "Maksimal 280 karakter.",
+      "validDays": "Penawaran berlaku selama (hari)",
+      "submit": "Kirim penawaran",
+      "sending": "Mengirim...",
+      "sent": "Penawaran terkirim.",
+      "invalid": "Isi harga, dan masa berlaku antara 1 sampai 90 hari.",
+      "errors": {
+        "tender_bid_exists": "Anda sudah mengirim penawaran untuk tender ini.",
+        "tender_closed": "Tender ini sudah ditutup.",
+        "tender_not_a_counter_business": "Hanya bisnis yang punya konter yang bisa mengirim penawaran untuk tender.",
+        "failed": "Penawaran Anda belum bisa dikirim. Coba lagi sebentar lagi."
+      }
+    }
+  }
+}

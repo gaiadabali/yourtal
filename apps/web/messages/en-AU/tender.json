@@ -1,0 +1,151 @@
+{
+  "title": "Tenders",
+  "intro": "Tell businesses what you're about to buy. They send you offers, you pick one, and it becomes a voucher in your wallet.",
+  "back": "All tenders",
+  "newCta": "Post a tender",
+  "newTitle": "Post a tender",
+  "newIntro": "Businesses see what you want and what you'd spend. They never see who you are.",
+  "unavailable": {
+    "title": "Tenders aren't available",
+    "body": "Tenders are only open to adult accounts."
+  },
+  "loadFailed": {
+    "title": "Couldn't load your tenders",
+    "body": "Try again in a minute."
+  },
+  "notFound": {
+    "title": "Tender not found",
+    "body": "It may have been removed."
+  },
+  "empty": {
+    "title": "No tenders yet",
+    "body": "Post what you're about to buy and businesses will send you offers."
+  },
+  "category": {
+    "food_drink": "Food and drink",
+    "health_beauty": "Health and beauty",
+    "fashion": "Fashion",
+    "sport_outdoors": "Sport and outdoors",
+    "home_garden": "Home and garden",
+    "electronics": "Electronics",
+    "travel": "Travel",
+    "services": "Services",
+    "other": "Other"
+  },
+  "state": {
+    "open": "Open",
+    "accepted": "Accepted",
+    "expired": "Expired",
+    "withdrawn": "Withdrawn"
+  },
+  "budget": "Budget {min} to {max}",
+  "area": "Area: {area}",
+  "closes": "Closes {date}",
+  "offerCount": "{count, plural, =0 {No offers yet} one {# offer} other {# offers}}",
+  "form": {
+    "title": "What do you want to buy?",
+    "category": "Category",
+    "budgetMin": "Budget from ({currency})",
+    "budgetMax": "Budget up to ({currency})",
+    "budgetHelp": "Type dollars and cents, like 12.50.",
+    "budgetHelpWhole": "Type the whole amount, like 50000.",
+    "area": "Area (optional)",
+    "areaHelp": "Helps nearby businesses find your tender.",
+    "closesIn": "Closes in (days)",
+    "closesInHelp": "Between 1 and {max} days.",
+    "submit": "Post tender",
+    "submitting": "Posting...",
+    "invalidTitle": "Give it a short title, at least 3 characters.",
+    "invalidBudget": "Enter a budget, with the top at least as high as the bottom.",
+    "invalidDays": "Choose between 1 and {max} days.",
+    "errors": {
+      "tender_limit_reached": "You've reached today's limit for open tenders or posts. Try again later.",
+      "failed": "Couldn't post your tender. Try again in a minute."
+    }
+  },
+  "offers": {
+    "heading": "Offers",
+    "lowestFirst": "Lowest price first.",
+    "none": "No offers yet. Businesses have until the tender closes.",
+    "validUntil": "Valid until {date}",
+    "noNote": "No note.",
+    "accept": "Accept this offer",
+    "accepted": "Accepted",
+    "confirmTitle": "Accept {business}'s offer of {price}?",
+    "confirmBody": "It becomes a simulated voucher in your wallet. No payment is taken, and the other businesses are told.",
+    "confirm": "Yes, accept",
+    "cancel": "Not yet",
+    "accepting": "Accepting...",
+    "errors": {
+      "tender_closed": "This tender has closed.",
+      "tender_bid_expired": "That offer has expired.",
+      "tender_bid_not_found": "That offer is no longer there.",
+      "failed": "Couldn't accept the offer. Try again in a minute."
+    }
+  },
+  "voucher": {
+    "heading": "Your voucher",
+    "simulated": "Simulated voucher — no payment is taken",
+    "worth": "Worth {value}",
+    "code": "Code",
+    "useBy": "Use by {date}",
+    "from": "From {business}",
+    "state": {
+      "ready": "Ready to use",
+      "used": "Used",
+      "expired": "Expired"
+    }
+  },
+  "wallet": {
+    "heading": "Tender vouchers",
+    "intro": "Vouchers from offers you accepted. They're simulated, so no payment is taken.",
+    "empty": "No tender vouchers yet.",
+    "cta": "Post a tender"
+  },
+  "studio": {
+    "title": "Tenders",
+    "intro": "Members post what they're about to buy. You can make one offer on each, and you never see who posted it.",
+    "notCounter": "Only businesses with a counter can make offers on tenders.",
+    "loadFailed": "Couldn't load the tenders. Try again in a minute.",
+    "filter": {
+      "category": "Category",
+      "all": "All categories",
+      "apply": "Filter"
+    },
+    "empty": {
+      "title": "No open tenders",
+      "body": "New ones from members will show up here."
+    },
+    "listHeading": "Tenders",
+    "closed": "Closed",
+    "myOffer": "Your offer: {price}",
+    "myOfferState": {
+      "active": "Active",
+      "won": "Won",
+      "lost": "Lost",
+      "withdrawn": "Withdrawn",
+      "expired": "Expired"
+    },
+    "validUntil": "Valid until {date}",
+    "commission": "Commission: {amount}",
+    "noOffer": "You haven't made an offer yet.",
+    "bid": {
+      "heading": "Make an offer",
+      "price": "Your price ({currency})",
+      "priceHelp": "If the member accepts, this becomes a simulated voucher at this price.",
+      "note": "Note (optional)",
+      "noteHelp": "Up to 280 characters.",
+      "validDays": "Offer valid for (days)",
+      "submit": "Send offer",
+      "sending": "Sending...",
+      "sent": "Offer sent.",
+      "invalid": "Enter a price, and a validity between 1 and 90 days.",
+      "errors": {
+        "tender_bid_exists": "You've already made an offer on this tender.",
+        "tender_closed": "This tender has closed.",
+        "tender_not_a_counter_business": "Only businesses with a counter can make offers on tenders.",
+        "failed": "Couldn't send your offer. Try again in a minute."
+      }
+    }
+  }
+}

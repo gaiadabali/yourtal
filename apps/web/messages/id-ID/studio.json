@@ -1362,7 +1362,9 @@
     "team": "Tim",
     "redemptions": "Penukaran",
     "developers": "Pengembang",
-    "channel": "Pengaturan kanal"
+    "channel": "Pengaturan kanal",
+    "competitions": "Kompetisi",
+    "tenders": "Tender"
   },
   "zoneBlurbs": {
     "campaigns": "Kampanye video, bab, bank pertanyaan, penargetan, dan anggaran.",
@@ -1373,7 +1375,9 @@
     "team": "Anggota, peran, undangan, dan jejak audit.",
     "redemptions": "Voucher yang diterima hari ini dan baru-baru ini, per lokasi dan perangkat.",
     "developers": "Kredensial API, webhook, dan dokumentasi integrasi.",
-    "channel": "Logo, gambar sampul, dan nama pengguna publik Anda."
+    "channel": "Logo, gambar sampul, dan nama pengguna publik Anda.",
+    "competitions": "Adakan kompetisi dengan hadiah dan undian yang adil.",
+    "tenders": "Penawaran untuk apa yang mau dibeli member."
   },
   "roles": {
     "label": {

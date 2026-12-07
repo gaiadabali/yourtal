@@ -10,7 +10,9 @@ import { zoneLabel } from "./studio-zone-access";
 export type ZonePath =
   | "/studio"
   | "/studio/campaigns"
+  | "/studio/competitions"
   | "/studio/inventory"
+  | "/studio/tenders"
   | "/studio/reports"
   | "/studio/billing"
   | "/studio/billing/invoices"
@@ -21,7 +23,9 @@ export type ZonePath =
 
 const ZONE_PATHS: Record<StudioZone, ZonePath> = {
   campaigns: "/studio/campaigns",
+  competitions: "/studio/competitions",
   inventory: "/studio/inventory",
+  tenders: "/studio/tenders",
   reports: "/studio/reports",
   billing: "/studio/billing",
   team: "/studio/team",

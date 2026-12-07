@@ -32,6 +32,8 @@ const PROTECTED_PREFIXES = [
   "/wallet",
   "/me",
   "/mail",
+  "/competitions",
+  "/tenders",
   "/onboarding",
   "/quick",
   "/business",

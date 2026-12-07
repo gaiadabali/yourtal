@@ -1,0 +1,174 @@
+{
+  "title": "Kompetisi",
+  "intro": "Kompetisi ini diadakan oleh bisnis. Kamu ikut lewat avatar, jadi bisnis hanya melihat nama dan kontak avatarmu, bukan datamu.",
+  "back": "Semua kompetisi",
+  "sections": {
+    "open": "Sedang dibuka",
+    "closed": "Sudah ditutup",
+    "mine": "Kompetisi yang kuikuti"
+  },
+  "empty": {
+    "openTitle": "Belum ada kompetisi",
+    "openBody": "Begitu ada bisnis yang membukanya, kompetisinya muncul di sini.",
+    "mineTitle": "Belum ikut kompetisi apa pun",
+    "mineBody": "Kompetisi yang kamu ikuti tampil di sini, lengkap dengan hasilnya setelah diundi."
+  },
+  "unavailable": {
+    "title": "Kompetisi belum tersedia",
+    "body": "Kompetisi hanya untuk akun dewasa."
+  },
+  "loadFailed": {
+    "title": "Kompetisi gagal dimuat",
+    "body": "Coba lagi sebentar lagi."
+  },
+  "notFound": {
+    "title": "Kompetisi tidak ditemukan",
+    "body": "Mungkin sudah dihapus, atau tidak dibuka di wilayahmu."
+  },
+  "simulationBadge": "Simulasi staging: bukan undian dan izin sungguhan",
+  "by": "Dari {business}",
+  "prize": "Hadiah",
+  "terms": "Syarat dan ketentuan",
+  "opens": "Dibuka {date}",
+  "closes": "Ditutup {date}",
+  "view": "Lihat detail",
+  "status": {
+    "open": "Dibuka",
+    "upcoming": "Belum dibuka",
+    "closed": "Ditutup",
+    "drawn": "Sudah diundi",
+    "cancelled": "Dibatalkan",
+    "entered": "Kamu ikut",
+    "won": "Kamu menang",
+    "lost": "Belum beruntung"
+  },
+  "result": {
+    "heading": "Hasil undian",
+    "won": "Kamu menang! Hadiahmu sudah ada di dompet.",
+    "lost": "Belum beruntung kali ini. Terima kasih sudah ikut.",
+    "waiting": "Bisnis belum mengundi pemenangnya.",
+    "drawnOf": "{count, plural, =0 {Diundi tanpa peserta.} other {Diundi dari # peserta.}}",
+    "revealedSeed": "Seed yang dibuka"
+  },
+  "fairness": {
+    "heading": "Pemeriksaan keadilan",
+    "commitment": "Komitmen seed",
+    "explainer": "Ditetapkan sebelum pendaftaran dibuka, lalu dicek saat undian."
+  },
+  "entry": {
+    "heading": "Ikut dengan avatarmu",
+    "intro": "Kamu tidak perlu mengetik apa pun. Datanya kami isi dari avatarmu, dan bisnis hanya melihat data ini.",
+    "avatarName": "Nama avatar",
+    "email": "Email",
+    "phone": "Telepon",
+    "poBox": "Kotak Pos",
+    "demo": "Demo",
+    "notIssued": "Belum tersedia",
+    "notAllowed": "Tidak tersedia",
+    "contactViaAvatarEmail": "Bisnis akan menghubungi avatarmu lewat email.",
+    "contactViaAvatarContacts": "Bisnis bisa menghubungi avatarmu lewat data ini.",
+    "demoNote": "Data demo tidak tersambung ke siapa pun.",
+    "cta": "Ikut dengan avatarku",
+    "entering": "Mendaftarkan...",
+    "done": "Kamu sudah terdaftar. Semoga beruntung!",
+    "enteredAt": "Ikut sejak {date}",
+    "blocked": {
+      "closed": "Kompetisi ini sudah ditutup.",
+      "not_open_yet": "Kompetisi ini belum dibuka.",
+      "already_entered": "Kamu sudah ikut kompetisi ini.",
+      "not_permitted": "Kompetisi ini tidak tersedia untukmu."
+    },
+    "errors": {
+      "competition_closed": "Kompetisi ini sudah ditutup.",
+      "competition_not_open_yet": "Kompetisi ini belum dibuka.",
+      "competition_already_entered": "Kamu sudah ikut kompetisi ini.",
+      "failed": "Kamu belum bisa didaftarkan. Coba lagi sebentar lagi."
+    }
+  },
+  "studio": {
+    "title": "Kompetisi",
+    "intro": "Adakan kompetisi lengkap dengan hadiah dan undian. Member ikut lewat avatar, dan Anda hanya melihat avatar.",
+    "notPermitted": "Di sini, kompetisi baru bisa dijalankan setelah ada izinnya.",
+    "permitted": "Izin yang tercatat: {places}.",
+    "permittedNone": "Belum ada izin yang tercatat.",
+    "loadFailed": "Kompetisi Anda gagal dimuat. Coba lagi sebentar lagi.",
+    "empty": {
+      "title": "Belum ada kompetisi",
+      "body": "Buat satu di bawah. Member bisa mulai ikut begitu kompetisinya dibuka."
+    },
+    "create": {
+      "heading": "Kompetisi baru",
+      "intro": "Seed undian dikunci saat kompetisi dibuat, jadi tidak ada yang bisa mengubahnya nanti.",
+      "title": "Judul kompetisi",
+      "prizeTitle": "Hadiah",
+      "prizeDescription": "Detail hadiah (opsional)",
+      "prizeValidDays": "Hadiah berlaku selama (hari)",
+      "terms": "Syarat dan ketentuan",
+      "termsHelp": "Minimal 20 karakter. Member membacanya sebelum ikut.",
+      "opensAt": "Dibuka",
+      "closesAt": "Ditutup",
+      "timeHelp": "Mengikuti zona waktu perangkat Anda.",
+      "jurisdiction": "Yurisdiksi izin",
+      "jurisdictionHelp": "Negara bagian, wilayah, atau negara yang izinnya dipakai kompetisi ini.",
+      "submit": "Buat kompetisi",
+      "creating": "Membuat...",
+      "created": "Kompetisi sudah dibuat.",
+      "invalid": "Periksa kolom yang ditandai. Waktu tutup harus setelah waktu buka, dan kompetisi berjalan paling lama setahun.",
+      "errors": {
+        "competitions_not_permitted": "Di sini, kompetisi baru bisa dijalankan setelah ada izinnya.",
+        "competition_jurisdiction_region": "Yurisdiksi itu tidak sesuai dengan wilayah bisnis Anda.",
+        "failed": "Kompetisi belum bisa dibuat. Coba lagi sebentar lagi."
+      }
+    },
+    "jurisdiction": {
+      "NSW": "New South Wales (NSW)",
+      "VIC": "Victoria (VIC)",
+      "QLD": "Queensland (QLD)",
+      "WA": "Western Australia (WA)",
+      "SA": "South Australia (SA)",
+      "TAS": "Tasmania (TAS)",
+      "ACT": "Australian Capital Territory (ACT)",
+      "NT": "Northern Territory (NT)",
+      "ID": "Indonesia"
+    },
+    "list": {
+      "heading": "Kompetisi Anda",
+      "window": "{opens} sampai {closes}",
+      "prize": "Hadiah: {prize}",
+      "entries": "{count, plural, =0 {Belum ada peserta} other {# peserta}}",
+      "viewEntries": "Lihat peserta",
+      "hideEntries": "Sembunyikan peserta",
+      "winner": "Pemenang: {name}",
+      "noWinner": "Tidak ada pemenang karena tidak ada peserta."
+    },
+    "entries": {
+      "caption": "Peserta {title}",
+      "avatarName": "Nama avatar",
+      "avatarEmail": "Email avatar",
+      "contactVia": "Dihubungi lewat",
+      "viaAvatarContacts": "Kontak avatar",
+      "viaAvatarEmail": "Email avatar",
+      "none": "Belum ada peserta.",
+      "loading": "Memuat peserta...",
+      "failed": "Daftar peserta gagal dimuat. Coba lagi sebentar lagi.",
+      "avatarsOnly": "Member ikut sebagai avatar. Anda tidak akan tahu siapa orang di baliknya."
+    },
+    "draw": {
+      "cta": "Undi pemenang",
+      "drawing": "Mengundi...",
+      "waitUntilClose": "Undian baru bisa dilakukan setelah kompetisi ditutup.",
+      "recordHeading": "Catatan undian",
+      "algorithm": "Metode",
+      "seed": "Seed (sudah dibuka)",
+      "entriesDigest": "Digest peserta",
+      "entryCount": "Peserta",
+      "drawnAt": "Diundi pada",
+      "errors": {
+        "competition_not_closed": "Kompetisi belum ditutup, jadi belum bisa diundi.",
+        "competition_already_drawn": "Kompetisi ini sudah diundi.",
+        "competitions_not_permitted": "Di sini, kompetisi baru bisa dijalankan setelah ada izinnya.",
+        "failed": "Pemenang belum bisa diundi. Coba lagi sebentar lagi."
+      }
+    }
+  }
+}

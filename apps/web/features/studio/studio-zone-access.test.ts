@@ -7,7 +7,9 @@ describe("studio-zone-access", () => {
   it("shows owner and admin every zone when the business holds all three relationships", () => {
     expect(getVisibleZones("owner", ALL_RELATIONSHIPS)).toEqual([
       "campaigns",
+      "competitions",
       "inventory",
+      "tenders",
       "reports",
       "billing",
       "team",
@@ -17,7 +19,9 @@ describe("studio-zone-access", () => {
     ]);
     expect(getVisibleZones("admin", ALL_RELATIONSHIPS)).toEqual([
       "campaigns",
+      "competitions",
       "inventory",
+      "tenders",
       "reports",
       "billing",
       "team",
@@ -32,7 +36,9 @@ describe("studio-zone-access", () => {
     const relationships = ["advertiser", "supplier"] as const;
     expect(getVisibleZones("owner", relationships)).toEqual([
       "campaigns",
+      "competitions",
       "inventory",
+      "tenders",
       "reports",
       "billing",
       "team",
@@ -79,6 +85,18 @@ describe("studio-zone-access", () => {
     expect(canEditZone("campaigns", "analyst", ALL_RELATIONSHIPS)).toBe(false);
     expect(canViewZone("inventory", "analyst", ALL_RELATIONSHIPS)).toBe(true);
     expect(canEditZone("inventory", "analyst", ALL_RELATIONSHIPS)).toBe(false);
+  });
+
+  it("gates Competitions like Campaigns and Tenders like Inventory (the resources they run through)", () => {
+    expect(canEditZone("competitions", "marketer", ALL_RELATIONSHIPS)).toBe(true);
+    expect(canViewZone("competitions", "analyst", ALL_RELATIONSHIPS)).toBe(true);
+    expect(canEditZone("competitions", "analyst", ALL_RELATIONSHIPS)).toBe(false);
+    expect(canViewZone("competitions", "merchandiser", ALL_RELATIONSHIPS)).toBe(false);
+    expect(canEditZone("tenders", "merchandiser", ALL_RELATIONSHIPS)).toBe(true);
+    expect(canViewZone("tenders", "marketer", ALL_RELATIONSHIPS)).toBe(false);
+    // Each follows the relationship its resource needs.
+    expect(canViewZone("competitions", "owner", ["supplier"])).toBe(false);
+    expect(canViewZone("tenders", "owner", ["advertiser"])).toBe(false);
   });
 
   it("gives marketer campaigns edit but no inventory access at all", () => {

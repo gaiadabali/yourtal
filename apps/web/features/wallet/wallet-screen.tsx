@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import type { PublicListing } from "@yourtal/contracts/listing";
 import type { Region } from "@yourtal/contracts/region";
@@ -32,6 +33,8 @@ export interface WalletScreenProps {
   gifts?: readonly WalletGift[];
   /** docs/16 X: every kind held. Omitted when the read failed. */
   holdings?: WalletHoldings | null;
+  /** The tender vouchers, streamed in by the page behind its own Suspense boundary. */
+  tenderSection?: ReactNode;
   view: WalletView;
   region: Region;
   nowMs: number;
@@ -69,6 +72,7 @@ export async function WalletScreen({
   affordable,
   gifts = [],
   holdings = null,
+  tenderSection = null,
   view,
   region,
   nowMs,
@@ -113,6 +117,7 @@ export async function WalletScreen({
       <h1 className="font-display text-headline font-bold text-fg">{t("screen.title")}</h1>
       {top}
       {holdingsSection}
+      {tenderSection}
       {inbox}
       {voucherSection}
       {giftSection}

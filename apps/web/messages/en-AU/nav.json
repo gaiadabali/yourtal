@@ -25,6 +25,8 @@
   "themeSaveFailed": "Your theme couldn't be saved. Try again.",
   "streak": "{count}-day streak",
   "auctions": "Charity auctions",
+  "competitions": "Competitions",
+  "tenders": "Tenders",
   "mail": "Mail",
   "godApps": "GOD apps",
   "mailUnread": "{count, plural, one {# unread message} other {# unread messages}}"

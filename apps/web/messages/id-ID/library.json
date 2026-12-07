@@ -1,0 +1,27 @@
+{
+  "title": "Pustaka diskon",
+  "intro": "Ketik apa yang mau kamu beli, nanti kami tampilkan kupon yang cocok, dengan nilai tiap kupon di bagian paling atas.",
+  "openLink": "Cari diskon",
+  "searchLabel": "Kamu mau beli apa?",
+  "searchPlaceholder": "Misalnya sepatu lari",
+  "searchCta": "Cari",
+  "resultsHeading": "{count, plural, other {# kupon untuk “{query}”}}",
+  "worth": "Senilai {value}",
+  "inYourArea": "Di areamu",
+  "viewCoupon": "Lihat kupon",
+  "viewCouponFor": "Lihat kupon: {title}",
+  "from": "Dari {merchant}",
+  "emptyNoQuery": {
+    "title": "Kamu mau beli apa?",
+    "body": "Ketik di atas, misalnya “sepatu lari” atau “potong rambut”, nanti kami carikan kupon yang cocok."
+  },
+  "emptyNoMatch": {
+    "title": "Tidak ada kupon untuk “{query}”",
+    "body": "Coba kata yang lebih sederhana, atau cek ejaannya."
+  },
+  "tooShort": "Ketik minimal 2 huruf.",
+  "failed": {
+    "title": "Pencarian sedang bermasalah",
+    "body": "Coba lagi sebentar lagi."
+  }
+}

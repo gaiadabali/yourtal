@@ -29,6 +29,11 @@ import { WalletAttributeLoader } from "./modules/wallet/wallet-attribute-loader"
 import { AreasModule } from "./modules/areas/areas.module";
 import { AuctionModule } from "./modules/auction/auction.module";
 import { AuctionAttributeLoader } from "./modules/auction/auction-attribute-loader";
+import { OffersModule } from "./modules/offers/offers.module";
+import {
+  CompetitionAttributeLoader,
+  TenderAttributeLoader,
+} from "./modules/offers/offers-attribute-loaders";
 import { OidcModule } from "./modules/oidc/oidc.module";
 import { SpambankManagementModule } from "./modules/spambank/spambank-management.module";
 import { SpambankModule } from "./modules/spambank/spambank.module";
@@ -85,6 +90,7 @@ import { RateLimitModule } from "./shared/rate-limit/rate-limit.module";
     StaffModule,
     ProofModule,
     AuctionModule,
+    OffersModule,
     AreasModule,
     OidcModule,
     SpambankModule,
@@ -126,12 +132,16 @@ import { RateLimitModule } from "./shared/rate-limit/rate-limit.module";
         userAccount: UserAccountAttributeLoader,
         charity: CharityAttributeLoader,
         auction: AuctionAttributeLoader,
+        competition: CompetitionAttributeLoader,
+        tender: TenderAttributeLoader,
       ): readonly ResourceAttributeLoader[] => [
         campaignView,
         wallet,
         userAccount,
         charity,
         auction,
+        competition,
+        tender,
       ],
       inject: [
         CampaignViewAttributeLoader,
@@ -139,6 +149,8 @@ import { RateLimitModule } from "./shared/rate-limit/rate-limit.module";
         UserAccountAttributeLoader,
         CharityAttributeLoader,
         AuctionAttributeLoader,
+        CompetitionAttributeLoader,
+        TenderAttributeLoader,
       ],
     },
   ],

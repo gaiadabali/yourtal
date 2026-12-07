@@ -67,7 +67,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         await expect(async () => {
           await input.fill("AAAAA22222");
           await page.getByRole("button", { name: "Check code" }).click();
-          await expect(page.getByRole("alert")).toContainText("already been used", {
+          await expect(page.getByText("That code has already been used.")).toBeVisible({
             timeout: 2_000,
           });
         }).toPass({ timeout: 20_000 });

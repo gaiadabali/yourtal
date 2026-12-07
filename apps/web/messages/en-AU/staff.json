@@ -16,7 +16,8 @@
     "charities": "Charities",
     "auctions": "Auctions",
     "spambankLeads": "Spambank leads",
-    "spambankAutoreply": "Auto-reply"
+    "spambankAutoreply": "Auto-reply",
+    "spambankBlocks": "Group blocks"
   },
   "overview": {
     "title": "Overview",
@@ -743,6 +744,38 @@
       "unavailable": "We cannot confirm this right now. Try again in a few minutes.",
       "error": "That did not go through. Try again.",
       "sender": "Sent by Global Omni Data (GOD), the company behind YourTal."
+    },
+    "blocks": {
+      "title": "Group blocks",
+      "intro": "Senders that SpamBank members in your region voted to block, with any appeal they filed. Lifting a block lets the sender pay to reach members again; upholding keeps it. No member is named.",
+      "unavailable": "Pay to reach is not available right now, so there are no blocks to show. Try again later.",
+      "empty": "No sender has been blocked in your region yet.",
+      "caption": "Senders blocked by members in your region, with votes, appeal and decision",
+      "columnSender": "Sender",
+      "columnStatus": "Status",
+      "columnVotes": "Votes",
+      "columnAppeal": "Appeal",
+      "columnDecision": "Decision",
+      "status": {
+        "watch": "Watching",
+        "blocked": "Blocked",
+        "appealed": "Appeal filed",
+        "lifted": "Lifted"
+      },
+      "votes": "{count, plural, one {# vote} other {# votes}}",
+      "threshold": "Threshold when blocked: {count}",
+      "blockedOn": "Blocked {date}",
+      "noAppeal": "No appeal",
+      "appealedOn": "Filed {date} by {contact}",
+      "decidedOn": "Decided {date}.",
+      "lift": "Lift block",
+      "liftAria": "Lift block on {domain}",
+      "liftTitle": "Lift the block on {domain}?",
+      "liftBody": "The sender can pay to reach members again. Your reason is recorded.",
+      "uphold": "Uphold block",
+      "upholdAria": "Uphold block on {domain}",
+      "upholdTitle": "Uphold the block on {domain}?",
+      "upholdBody": "The block stays in place. Your reason is recorded."
     }
   }
 }

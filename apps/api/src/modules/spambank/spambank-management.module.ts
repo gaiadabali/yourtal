@@ -10,6 +10,7 @@ import { SpambankClientGuard } from "../oidc/teen-invite-client.guard";
 import { SpambankClientPersonResolver } from "./client-person";
 import { SpambankClientsController } from "./controllers/oidc-clients.controller";
 import { SpambankMeController } from "./controllers/me.controller";
+import { SpambankReachMeController } from "./reach/reach-me.controller";
 import { SPAMBANK_LOCK_POOL, SPAMBANK_MAILBOX_STORE, SPAMBANK_PG_POOL } from "./management.tokens";
 import { createPgMailboxStore } from "./persistence/mailbox.store";
 import { SpambankManagementService } from "./spambank-management.service";
@@ -24,7 +25,7 @@ import { SpambankModule } from "./spambank.module";
  */
 @Module({
   imports: [SpambankModule, OidcModule],
-  controllers: [SpambankMeController, SpambankClientsController],
+  controllers: [SpambankMeController, SpambankClientsController, SpambankReachMeController],
   providers: [
     {
       provide: SPAMBANK_PG_POOL,

@@ -40,6 +40,7 @@ import {
 import { SPAMBANK_INGEST_ROUTE_DEFINITIONS } from "./route-registry.a-spambank-ingest";
 import { AVATAR_ROUTE_DEFINITIONS } from "./route-registry.a-avatar";
 import { SPAMBANK_STAFF_ROUTE_DEFINITIONS } from "./route-registry.a-spambank-staff";
+import { SPAMBANK_REACH_ROUTE_DEFINITIONS } from "./route-registry.a-spambank-reach";
 import { COUNTER_ROUTE_DEFINITIONS } from "./route-registry.c-counter";
 import { DEVELOPERS_ROUTE_DEFINITIONS } from "./route-registry.c-developers";
 import { PARTNERS_ROUTE_DEFINITIONS } from "./route-registry.c-partners";
@@ -157,6 +158,7 @@ export const ALL_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
   ...SPAMBANK_MACHINE_ROUTE_DEFINITIONS,
   ...SPAMBANK_INGEST_ROUTE_DEFINITIONS,
   ...SPAMBANK_STAFF_ROUTE_DEFINITIONS,
+  ...SPAMBANK_REACH_ROUTE_DEFINITIONS,
   ...AVATAR_ROUTE_DEFINITIONS,
 ];
 

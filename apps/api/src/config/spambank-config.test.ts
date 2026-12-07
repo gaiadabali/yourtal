@@ -194,3 +194,36 @@ describe("mode live (owner decision 2026-11-27)", () => {
     expect(() => spambank({ SPAMBANK_CORS_ORIGINS: origin })).toThrow();
   });
 });
+
+describe("SPAMBANK_PAY_TO_REACH", () => {
+  it("is off unless set", () => {
+    expect(spambank().payToReach).toBe("off");
+  });
+
+  it("runs simulated outside production, with a key to sign the pay links", () => {
+    expect(
+      spambank({
+        APP_ENV: "dev",
+        SPAMBANK_PAY_TO_REACH: "simulated",
+        SPAMBANK_OPTOUT_KEY: key("o"),
+      }).payToReach,
+    ).toBe("simulated");
+    expect(() => spambank({ APP_ENV: "dev", SPAMBANK_PAY_TO_REACH: "simulated" })).toThrow(
+      /SPAMBANK_OPTOUT_KEY/,
+    );
+  });
+
+  it("refuses the simulated payments in production", () => {
+    expect(() =>
+      spambank({
+        APP_ENV: "production",
+        SPAMBANK_PAY_TO_REACH: "simulated",
+        SPAMBANK_OPTOUT_KEY: key("o"),
+      }),
+    ).toThrow(/refused on APP_ENV=production/);
+  });
+
+  it("refuses a value it does not know", () => {
+    expect(() => spambank({ SPAMBANK_PAY_TO_REACH: "live" })).toThrow();
+  });
+});

@@ -14,7 +14,12 @@ import type { AutoreplyDecision } from "./decide";
 import { QUEUED, SENDING, preCheck } from "./decide";
 import type { SystemMailer } from "./mailer";
 import { autoreplyMessageId, buildAutoreplyMessage } from "./message";
-import { optoutLinks } from "./optout";
+import { isOptedOut, optoutLinks } from "./optout";
+import { isShutOut, issueInvoice } from "../reach/invoices.store";
+import type { IssuedInvoice } from "../reach/invoices.store";
+import { moveMessage } from "../reach/move";
+import { buildNoticeMessage, noticeGuardrails } from "../reach/notice";
+import { reachPayPage } from "../reach/rules";
 
 /**
  * One `spambank.autoreply {mailboxId, emailId}` job (BUILD.md F4, §4.6). Ingest settled checks 0-7 once and
@@ -33,6 +38,11 @@ export interface AutoreplySettings {
   /** 11 digits, or null for the mock line. */
   readonly abn: string | null;
   readonly contactEmail: string;
+  /**
+   * Pay-to-reach (theme 8): with `simulated`, an eligible message is held in Junk under an invoice and the
+   * reply is the invoice-style notice instead of the pitch. Absent is `off`.
+   */
+  readonly payToReach?: "off" | "simulated";
 }
 
 export interface AutoreplyDeps {
@@ -113,6 +123,7 @@ export async function runAutoreply(
   let email: ReturnType<typeof parseEmail>;
   let original: Original;
   let folder: ReturnType<typeof folderOf>;
+  let junkId: string | null;
   try {
     const accountId = await jmapAccountId(client);
     const responses = await call(client, [
@@ -140,6 +151,7 @@ export async function runAutoreply(
       mailbox.junk_mailbox_id,
     );
     folder = email === null ? "other" : folderOf(email, folders);
+    junkId = folders.junkId;
   } catch (error) {
     if (!(error instanceof JmapProblem)) throw error;
     log(`[spambank] autoreply: mailbox ${mailboxId} unreadable (${error.code}); left queued`);
@@ -157,6 +169,33 @@ export async function runAutoreply(
     now,
   });
   if (!check.ok) return decide(deps, mailboxId, emailId, check.decision);
+
+  // Pay-to-reach: a sender the group shut out goes to Spam with no notice; anyone else's message is held
+  // in Junk under an invoice (an opted-out domain gets neither invoice nor notice: the claim records it).
+  let invoice: IssuedInvoice | undefined;
+  if (settings.payToReach === "simulated") {
+    try {
+      if (await isShutOut(deps.pool, mailbox.region, check.orgDomain)) {
+        await moveMessage(client, mailbox.junk_mailbox_id, emailId, "spam");
+        return await decide(deps, mailboxId, emailId, "sender_blocked");
+      }
+      if (!(await isOptedOut(deps.pool, check.orgDomain))) {
+        invoice = await issueInvoice(deps.pool, {
+          mailbox,
+          emailId,
+          orgDomain: check.orgDomain,
+          now,
+        });
+        if (folder === "inbox" && junkId !== null) {
+          await moveMessage(client, mailbox.junk_mailbox_id, emailId, "junk");
+        }
+      }
+    } catch (error) {
+      if (!(error instanceof JmapProblem)) throw error;
+      log(`[spambank] reach: mailbox ${mailboxId} unreadable (${error.code}); left queued`);
+      return { status: "skipped", reason: "unavailable" };
+    }
+  }
 
   const sends = settings.mode === "redirect" || settings.mode === "live";
   const to = settings.mode === "redirect" ? settings.redirectTo : check.target;
@@ -179,6 +218,39 @@ export async function runAutoreply(
 
   const id = (deps.newId ?? randomUUID)();
   const messageId = autoreplyMessageId(id, settings.replyDomain);
+  // Built and checked before any slot is claimed, so a refused notice spends nothing.
+  let message: ReturnType<typeof buildAutoreplyMessage> | undefined;
+  if (sends) {
+    if (to === undefined || settings.optoutKey === undefined) throw new Error("unreachable");
+    const common = {
+      id,
+      replyDomain: settings.replyDomain,
+      to,
+      ...(settings.mode === "redirect" ? { redirectedFrom: check.target } : {}),
+      originalMessageIds: original.messageIds,
+      originalReferences: original.references,
+      optout: optoutLinks(settings.publicOrigin, settings.optoutKey, check.orgDomain),
+      abnLine: abnLine(settings.abn),
+      contactEmail: settings.contactEmail,
+      date: now,
+    };
+    message =
+      invoice === undefined
+        ? buildAutoreplyMessage(common)
+        : buildNoticeMessage({
+            ...common,
+            payPage: reachPayPage(settings.publicOrigin, settings.optoutKey, check.orgDomain),
+            invoice,
+          });
+    if (invoice !== undefined) {
+      // Spam Act / ACL guardrails (PLAN.md section 6) on the exact bytes about to leave.
+      const problems = noticeGuardrails(message.raw, {
+        memberAddress: `${mailbox.local_part}@${mailbox.domain}`,
+      });
+      if (problems.length > 0)
+        throw new Error(`pay-to-reach notice refused: ${problems.join(", ")}`);
+    }
+  }
   const db = await deps.pool.connect();
   let broken = false;
   let claim: Awaited<ReturnType<typeof claimAutoreply>>;
@@ -199,21 +271,9 @@ export async function runAutoreply(
   }
   if (claim.status === "not_queued") return { status: "skipped", reason: "not_queued" };
   if (claim.status === "decided") return { status: "decided", decision: claim.decision };
-  if (to === undefined || settings.optoutKey === undefined) throw new Error("unreachable");
+  if (to === undefined || message === undefined) throw new Error("unreachable");
 
-  // Claimed: build and send exactly once.
-  const message = buildAutoreplyMessage({
-    id,
-    replyDomain: settings.replyDomain,
-    to,
-    ...(settings.mode === "redirect" ? { redirectedFrom: check.target } : {}),
-    originalMessageIds: original.messageIds,
-    originalReferences: original.references,
-    optout: optoutLinks(settings.publicOrigin, settings.optoutKey, check.orgDomain),
-    abnLine: abnLine(settings.abn),
-    contactEmail: settings.contactEmail,
-    date: now,
-  });
+  // Claimed: send exactly once.
   const sent = await deps.mailer.send(message.raw, [to]);
   const decision: AutoreplyDecision = sent.ok
     ? settings.mode === "redirect"

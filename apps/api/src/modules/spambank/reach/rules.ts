@@ -94,7 +94,8 @@ const REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export function newInvoiceRef(random: (n: number) => Buffer = randomBytes): string {
   const bytes = random(10);
   let out = "";
-  for (const byte of bytes) out += REF_ALPHABET[byte % REF_ALPHABET.length] ?? "A";
+  // 32 symbols: the low 5 bits of each byte pick one uniformly (no modulo bias).
+  for (const byte of bytes) out += REF_ALPHABET[byte & 0x1f] ?? "A";
   return `SB-${out}`;
 }
 

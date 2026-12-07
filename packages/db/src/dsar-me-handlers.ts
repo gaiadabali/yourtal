@@ -33,7 +33,7 @@ function callErase(pool: pg.Pool, fn: string): DomainHandler {
  * reward holdings and simulated cash (docs/16 X): what the viewer was given beyond points
  * and vouchers, which no other domain owns. Also the levelled profile (occupation, spending
  * and inbox categories, and the partner intake log), participation-code redemptions, and
- * competition entries and tenders (docs/16 AA).
+ * competition entries and tenders (docs/16 AB).
  */
 export function eraseMeData(pool: pg.Pool): DomainHandler {
   const me = callErase(pool, "platform.erase_me_subject");

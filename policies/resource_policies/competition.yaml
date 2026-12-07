@@ -1,7 +1,7 @@
 ---
 apiVersion: api.cerbos.dev/v1
 description: |-
-  docs/16 AA: competitions a business runs, entered with the member's avatar.
+  docs/16 AB: competitions a business runs, entered with the member's avatar.
   Adults in the competition's own region browse and enter; teens, anonymous
   visitors and the other region do neither. A business runs its own
   competitions through the campaign resource (Studio); GOD's audit and the

@@ -20,7 +20,7 @@ import { TenderService } from "./tender/tender.service";
 import { TenderStore } from "./tender/tender.store";
 
 /**
- * docs/16 AA: competitions (avatar-filled entries, the business's draw, GOD's audit), the
+ * docs/16 AB: competitions (avatar-filled entries, the business's draw, GOD's audit), the
  * discount library's purchase-intent search, and the tender. Rewards reach the wallet through
  * the existing `reward.holding` kinds; the tender's voucher is a simulation of its own.
  * `COMPETITIONS_STAGING_MODE` (refused in production) runs competitions without a permit.

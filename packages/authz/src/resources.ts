@@ -143,10 +143,10 @@ export const RESOURCE_ACTIONS = {
    */
   auction: ["view", "bid", "review", "cancel", "view_card", "update_card"],
 
-  /** docs/16 AA: a business's competition, as members see it. Adults in its region enter once. */
+  /** docs/16 AB: a business's competition, as members see it. Adults in its region enter once. */
   competition: ["view", "enter"],
 
-  /** docs/16 AA: a member's tender (a purchase put up for offers). Adults only; the poster accepts. */
+  /** docs/16 AB: a member's tender (a purchase put up for offers). Adults only; the poster accepts. */
   tender: ["view", "post", "accept"],
 
   /**

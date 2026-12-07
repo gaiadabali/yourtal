@@ -1,7 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 
 /**
- * docs/16 AA: the competition draw, commit-reveal. A 32-byte seed is made when the competition is
+ * docs/16 AB: the competition draw, commit-reveal. A 32-byte seed is made when the competition is
  * created and only its sha256 (the commitment) is shown; the draw reveals the seed. The winner
  * index depends on the seed AND the exact ordered entry list, so neither the business (who never
  * sees the seed before the draw) nor GOD (who cannot change entries) can steer it, and anyone with

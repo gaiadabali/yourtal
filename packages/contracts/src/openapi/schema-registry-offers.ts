@@ -28,7 +28,7 @@ import {
 import { libraryMatchSchema, librarySearchResultSchema } from "../library/library-search";
 import type { ContractComponent } from "./schema-registry";
 
-/** Competitions, the tender and the discount library's search (docs/16 AA, 2026-12-07). */
+/** Competitions, the tender and the discount library's search (docs/16 AB, 2026-12-07). */
 export const OFFERS_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
   {
     id: "CreateCompetition",

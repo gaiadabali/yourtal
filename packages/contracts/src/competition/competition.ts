@@ -4,7 +4,7 @@ import { AU_STATES } from "../business/business";
 import { regionSchema } from "../region/region";
 
 /**
- * docs/16 AA: competitions. A business runs one (prize, dates, terms), members enter once with
+ * docs/16 AB: competitions. A business runs one (prize, dates, terms), members enter once with
  * their avatar, the business draws a winner from a seed committed at creation, and GOD audits it.
  * Adults only. A chance draw needs a permit: production runs one only for a business whose permit
  * for that jurisdiction an admin has recorded; elsewhere it runs as a named staging simulation.

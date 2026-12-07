@@ -805,22 +805,22 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
   "reward.holding":
     "docs/16 X6: WalletHolding is a projection (id as holdingId, external_ref/line_no/user_id/region server-internal, businessName joined from the business), and business_points rows are summed into WalletBusinessPoints.",
   "competition.business_permit":
-    "docs/16 AA: a business's permit per jurisdiction, set by an admin. CompetitionPermit is the projection (set_by is server-internal).",
+    "docs/16 AB: a business's permit per jurisdiction, set by an admin. CompetitionPermit is the projection (set_by is server-internal).",
   "competition.competition":
-    "docs/16 AA: StudioCompetition/MemberCompetition are projections (id as competitionId; seed_secret never leaves until the draw publishes it as CompetitionDraw.seed; created_by is server-internal).",
+    "docs/16 AB: StudioCompetition/MemberCompetition are projections (id as competitionId; seed_secret never leaves until the draw publishes it as CompetitionDraw.seed; created_by is server-internal).",
   "competition.entry":
-    "docs/16 AA: BusinessCompetitionEntry is the avatar-only projection (user_id and region never leave the server).",
+    "docs/16 AB: BusinessCompetitionEntry is the avatar-only projection (user_id and region never leave the server).",
   "competition.draw":
-    "docs/16 AA: CompetitionDraw is the projection, inlined in StudioCompetition/MemberCompetition; winner_entry_id and drawn_by are server-internal.",
+    "docs/16 AB: CompetitionDraw is the projection, inlined in StudioCompetition/MemberCompetition; winner_entry_id and drawn_by are server-internal.",
   "competition.audit":
-    "docs/16 AA: CompetitionAuditRow is the projection, read only by GOD's staff audit.",
+    "docs/16 AB: CompetitionAuditRow is the projection, read only by GOD's staff audit.",
   "tender.tender":
-    "docs/16 AA: MemberTender/OpenTender are projections (user_id never reaches a bidder; accepted_bid_id is shown as the won offer's state).",
+    "docs/16 AB: MemberTender/OpenTender are projections (user_id never reaches a bidder; accepted_bid_id is shown as the won offer's state).",
   "tender.bid":
-    "docs/16 AA: TenderOffer (member side) and OpenTender.myBid (business side) are projections; placed_by and region are server-internal.",
+    "docs/16 AB: TenderOffer (member side) and OpenTender.myBid (business side) are projections; placed_by and region are server-internal.",
   "tender.award":
-    "docs/16 AA: TenderAward is the projection of the simulated voucher (user_id, bid_id, commission_minor server-internal).",
-  "tender.audit": "docs/16 AA: the tender's audit trail; server-internal, no contract.",
+    "docs/16 AB: TenderAward is the projection of the simulated voucher (user_id, bid_id, commission_minor server-internal).",
+  "tender.audit": "docs/16 AB: the tender's audit trail; server-internal, no contract.",
   "reward.cash_sim_entry":
     "docs/16 X5: the simulated cash ledger. Never returned as rows; WalletCash is its sum (available vs held back) for one member.",
   "campaign.question_response":

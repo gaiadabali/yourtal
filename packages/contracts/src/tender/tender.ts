@@ -4,7 +4,7 @@ import { currencySchema } from "../money/money-value";
 import { regionSchema } from "../region/region";
 
 /**
- * docs/16 AA: the tender. A member posts something they are about to buy; businesses that run a
+ * docs/16 AB: the tender. A member posts something they are about to buy; businesses that run a
  * counter bid; the member sees each offer with the bidder's business name only, accepts one, and
  * that offer becomes a SIMULATED voucher at the bid price in their wallet. Open 3 days by default
  * (owner, 2026-12-07). Commission is recorded and 0. Adults only. Members are never named to a

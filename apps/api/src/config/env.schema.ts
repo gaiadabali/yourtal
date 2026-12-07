@@ -273,7 +273,7 @@ export const envSchema = z.object({
    */
   REWARD_CASH_SIM_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
-   * docs/16 AA: run competitions without a permit, labelled as a staging simulation. Off by
+   * docs/16 AB: run competitions without a permit, labelled as a staging simulation. Off by
    * default; boot refuses it on APP_ENV=production, where only admin-permitted ones run.
    */
   COMPETITIONS_STAGING_MODE: z.enum(["true", "false"]).default("false"),

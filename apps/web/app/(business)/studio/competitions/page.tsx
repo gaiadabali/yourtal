@@ -12,7 +12,7 @@ import { offeredJurisdictions } from "@/features/studio/competitions/competition
 import { CompetitionsScreen } from "@/features/studio/competitions/competitions-screen";
 
 /**
- * `/studio/competitions` (docs/16 AA). Gated like Campaigns: competitions run through the campaign
+ * `/studio/competitions` (docs/16 AB). Gated like Campaigns: competitions run through the campaign
  * resource. The server enforces it; this only spares a role a page that would refuse them.
  */
 export default async function StudioCompetitionsPage(props: PageProps<"/studio/competitions">) {

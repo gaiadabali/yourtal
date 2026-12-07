@@ -38,7 +38,7 @@ export interface CompetitionDeps {
 
 const ENTRY_PAGE = 500;
 
-/** docs/16 AA: competitions, from Studio's create to the business's draw and GOD's audit. */
+/** docs/16 AB: competitions, from Studio's create to the business's draw and GOD's audit. */
 export class CompetitionService {
   private readonly now: () => Date;
 

@@ -13,7 +13,7 @@ import { resolveCatalogueScope } from "../../store/catalogue-scope";
 import { OffersDb } from "../offers-db";
 import { searchLibrary } from "./library-search";
 
-/** docs/16 AA: "tell it what you're about to buy". Same public surface and scope as the catalogue. */
+/** docs/16 AB: "tell it what you're about to buy". Same public surface and scope as the catalogue. */
 @Controller("api/store/library")
 export class LibraryController {
   constructor(

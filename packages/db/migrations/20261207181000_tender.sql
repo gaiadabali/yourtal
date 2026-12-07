@@ -1,4 +1,4 @@
--- Owner requirement 2026-12-05/07 (docs/16 AA): the tender. A member posts a purchase; businesses
+-- Owner requirement 2026-12-05/07 (docs/16 AB): the tender. A member posts a purchase; businesses
 -- that run a counter (role `redeemer`) bid; the member sees competing offers (business name and
 -- offer only), accepts one, the rest are told, and the winner's offer becomes a simulated voucher
 -- in the member's wallet at the bid price. Open 3 days by default. Commission is recorded and 0.

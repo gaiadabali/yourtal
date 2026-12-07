@@ -39,7 +39,7 @@ export function awardCode(random: (max: number) => number = randomInt): string {
   return `${block()}-${block()}`;
 }
 
-/** docs/16 AA: the tender, from a member's post to the simulated voucher of the accepted offer. */
+/** docs/16 AB: the tender, from a member's post to the simulated voucher of the accepted offer. */
 export class TenderService {
   private readonly now: () => Date;
 

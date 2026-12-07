@@ -6,7 +6,7 @@ import path from "node:path";
 import { gotoSettled } from "./settle";
 
 /**
- * Competitions, the tender and the discount library (docs/16 AA): the member screens and the two
+ * Competitions, the tender and the discount library (docs/16 AB): the member screens and the two
  * Studio pages, on fixture data at `/lab/offers/<screen>` (no API). Axe at WCAG 2.1 AA, 390 and
  * 1280 px, light and dark, plus the facts the unit tests cannot see in a real browser.
  *

@@ -30,7 +30,7 @@ import { sessionFor } from "../../shared/testing/session-for";
 import { seedBusinessMembership } from "../../shared/testing/seed-business-membership";
 
 /**
- * docs/16 AA over HTTP and Postgres: a competition from Studio create to the business's draw
+ * docs/16 AB over HTTP and Postgres: a competition from Studio create to the business's draw
  * (staging simulation), entered with the avatar, the prize in the winner's wallet and the
  * audit rows; the tender from post to accepted offer and its simulated voucher; the library
  * search's scope. Staging mode is switched on for this file only.

@@ -1,4 +1,4 @@
--- Owner requirement 2026-12-05/07 (docs/16 AA): competitions a business runs, entered with the
+-- Owner requirement 2026-12-05/07 (docs/16 AB): competitions a business runs, entered with the
 -- member's avatar, drawn by the business and audited by GOD. Add-only: a new `competition` schema.
 --
 -- Permits: a chance draw needs a state permit in AU (NSW, ACT, SA, NT issue them per promotion)

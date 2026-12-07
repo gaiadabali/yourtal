@@ -4,7 +4,7 @@ import { currencySchema } from "../money/money-value";
 import { regionSchema } from "../region/region";
 
 /**
- * docs/16 AA: the discount library. A member types what they are about to buy ("running shoes")
+ * docs/16 AB: the discount library. A member types what they are about to buy ("running shoes")
  * and gets the coupons that fit, ranked by relevance, then their area, then the points price.
  * Each result shows its worth first (face value), then its price in points. Postgres full text
  * and trigram similarity only: no external AI.

@@ -18,7 +18,7 @@ function first(value: string | string[] | undefined): string | undefined {
 }
 
 /**
- * `/studio/tenders` (docs/16 AA). Gated like Inventory: bids run through the listing resource, and
+ * `/studio/tenders` (docs/16 AB). Gated like Inventory: bids run through the listing resource, and
  * only a business with a counter may bid (the API answers 403 `tender_not_a_counter_business`).
  */
 export default async function StudioTendersPage(props: PageProps<"/studio/tenders">) {

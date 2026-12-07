@@ -9,7 +9,7 @@ import {
   type RoutePathParam,
 } from "./route-registry-shared";
 
-/** Competitions, the tender and the discount library's search, docs/16 AA. */
+/** Competitions, the tender and the discount library's search, docs/16 AB. */
 const COMPETITION_ID: RoutePathParam = {
   name: "competitionId",
   description: "The competition.",

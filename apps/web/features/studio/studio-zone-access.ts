@@ -76,7 +76,7 @@ export const ZONE_ACCESS: Record<StudioZone, ZoneAccessRule> = {
     view: ["owner", "admin", "merchandiser", "analyst"],
     edit: ["owner", "admin", "merchandiser"],
   },
-  // docs/16 AA: a business runs competitions through the campaign resource and bids on tenders
+  // docs/16 AB: a business runs competitions through the campaign resource and bids on tenders
   // through the listing resource (competition.controller.ts, tender.controller.ts).
   competitions: {
     relationship: "advertiser",

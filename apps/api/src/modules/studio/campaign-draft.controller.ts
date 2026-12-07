@@ -49,7 +49,9 @@ export class CampaignDraftController {
   ) {}
 
   /** docs/16 AA7: an image or audio preview is a signed URL, like the watch player's. */
-  private signed<T extends { readonly id: string; readonly mediaUrl?: string | null }>(draft: T): T {
+  private signed<T extends { readonly id: string; readonly mediaUrl?: string | null }>(
+    draft: T,
+  ): T {
     return withSignedPreview(this.config.hlsSigningSecret, draft, draft.id);
   }
 

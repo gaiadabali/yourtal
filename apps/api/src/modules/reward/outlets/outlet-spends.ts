@@ -54,7 +54,8 @@ const hashCode = (code: string): string =>
 
 function newCode(): string {
   let code = "";
-  for (let i = 0; i < CODE_LENGTH; i += 1) code += CODE_ALPHABET.charAt(randomInt(CODE_ALPHABET.length));
+  for (let i = 0; i < CODE_LENGTH; i += 1)
+    code += CODE_ALPHABET.charAt(randomInt(CODE_ALPHABET.length));
   return code;
 }
 

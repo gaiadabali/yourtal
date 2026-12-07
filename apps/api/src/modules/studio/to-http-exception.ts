@@ -243,9 +243,7 @@ export function mapStudioErrorToHttpException(error: StudioDomainError): HttpExc
   }
 }
 
-function adFormatReasonText(
-  reason: "view_time" | "audio_length" | "not_long_form",
-): string {
+function adFormatReasonText(reason: "view_time" | "audio_length" | "not_long_form"): string {
   switch (reason) {
     case "view_time":
       return "An image must stay in view for 5 to 60 seconds before the questions.";

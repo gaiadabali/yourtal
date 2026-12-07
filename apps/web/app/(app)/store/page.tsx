@@ -18,7 +18,11 @@ export default async function StorePage(props: PageProps<"/store">) {
     getDisplayLocale(),
   ]);
   const t = getStoreTranslator(locale);
-  const tLibrary = await getTranslations("library");
+  const [tLibrary, tCompetitions, tTender] = await Promise.all([
+    getTranslations("library"),
+    getTranslations("competitions"),
+    getTranslations("tender"),
+  ]);
 
   return (
     <div className="flex flex-col gap-5 px-gutter-sm py-5 md:px-gutter-md">
@@ -29,6 +33,18 @@ export default async function StorePage(props: PageProps<"/store">) {
           className="text-label font-sans font-semibold text-accent-text hover:underline"
         >
           {tLibrary("openLink")}
+        </Link>
+        <Link
+          href="/competitions"
+          className="text-label font-sans font-semibold text-accent-text hover:underline"
+        >
+          {tCompetitions("title")}
+        </Link>
+        <Link
+          href="/tenders"
+          className="text-label font-sans font-semibold text-accent-text hover:underline"
+        >
+          {tTender("title")}
         </Link>
         {balance.ok ? (
           <StoreBalanceChip points={balance.data.availablePoints} locale={locale} />

@@ -154,13 +154,15 @@ export const PROFILE_LEVELS_FALLBACK: ProfileLevelsSetting = {
 /** The ledger refuses anything above this (services/ledger reward.MaxUpliftBps). */
 export const MAX_UPLIFT_BPS = 10_000;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /** Parses a stored setting, falling back field by field to "off". */
 export function parseProfileLevelsSetting(raw: unknown): ProfileLevelsSetting {
-  if (typeof raw !== "object" || raw === null) return PROFILE_LEVELS_FALLBACK;
-  const value = raw as Record<string, unknown>;
-  const uplift = (
-    typeof value["upliftBps"] === "object" && value["upliftBps"] !== null ? value["upliftBps"] : {}
-  ) as Record<string, unknown>;
+  if (!isRecord(raw)) return PROFILE_LEVELS_FALLBACK;
+  const value = raw;
+  const uplift: Record<string, unknown> = isRecord(value["upliftBps"]) ? value["upliftBps"] : {};
   const bps = (key: "2" | "3" | "4"): number => {
     const n = uplift[key];
     return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= MAX_UPLIFT_BPS ? n : 0;
@@ -178,5 +180,6 @@ export function parseProfileLevelsSetting(raw: unknown): ProfileLevelsSetting {
 /** The uplift a level earns under a setting; level 1, and a disabled setting, earn none. */
 export function upliftBpsFor(level: ProfileLevel, setting: ProfileLevelsSetting): number {
   if (!setting.enabled || level === 1) return 0;
-  return setting.upliftBps[String(level) as "2" | "3" | "4"];
+  const key = level === 2 ? "2" : level === 3 ? "3" : "4";
+  return setting.upliftBps[key];
 }

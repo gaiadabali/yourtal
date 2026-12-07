@@ -63,7 +63,7 @@ describe("ReportsCampaignOverviewTable", () => {
       [CAMPAIGN.id]: {
         campaignId: CAMPAIGN.id,
         suppressed: false as const,
-        channel: "print_code",
+        channel: "print_code" as const,
         rewardedViews: 1_240,
         completions: 860,
         completionRate: 860 / 1_240,

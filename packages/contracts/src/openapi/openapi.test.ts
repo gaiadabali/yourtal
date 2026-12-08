@@ -68,6 +68,8 @@ const LEDGER_AND_VOUCHER_INTERNAL_REASON =
   "ledger-internal/voucher-internal (1.2.a-c): an internal service-to-service operation type, not a public/business-facing HTTP contract -- see this file's comment above NOT_PUBLISHED.";
 
 const NOT_PUBLISHED: Readonly<Record<string, string>> = {
+  rewardCashSchema:
+    "docs/16 AC: inlined into the feed item, campaign and quiz-complete responses where it is used.",
   reportFormatSchema:
     "docs/16 Y: a leaf enum (video, short, image, audio) of the campaign and brand reports, which are documented inline.",
   brandFormatRowSchema:

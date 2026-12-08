@@ -79,7 +79,7 @@ const push = createSimulatedPush();
 export async function warnExpiringVouchers(
   db: Pool,
   mode: "fake" | "live",
-  now: Date = new Date(),
+  _now: Date = new Date(),
   pageSize = PAGE_SIZE,
 ): Promise<number> {
   const sql = claimSql(mode === "live" ? LIVE_VOUCHERS : FAKE_VOUCHERS);

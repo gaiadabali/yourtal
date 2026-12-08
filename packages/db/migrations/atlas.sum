@@ -1,4 +1,4 @@
-h1:1VvzlLsqlfVBUZSHv5hj8qHqyuuil6YvLRdd8boGwFw=
+h1:GLYKoF84TVMXL4JFoYldv7tXYIdaTwiuGnGJkLBitpw=
 20260919000001_platform_idempotency.sql h1:a6DOQb78gFNpsPfOSotJz00xW9E/KvU68wz+YFExR/4=
 20260919000002_ledger.sql h1:fzkehY+GATt6eTrratr1+A70mvf1Fxo96TQ0BUQOVD4=
 20260919000003_business.sql h1:j3D1BFG1EciQm2kgCpy4bkHOPywRG1Dih4oG7ASBpKQ=
@@ -170,3 +170,4 @@ h1:1VvzlLsqlfVBUZSHv5hj8qHqyuuil6YvLRdd8boGwFw=
 20261207190000_competitions.sql h1:gwumGnIFiheH+XUfgT79xu5dKAF7Jy89OnBVmo+qGlU=
 20261207191000_tender.sql h1:mpIxokfPnlLVF5ZRYU3UhGJxbpj8RyTEB+d8jejlsZg=
 20261207192000_library_search_trgm.sql h1:4JiZ3HPJrB3DNJD12bmkoPOpUMEeuTnnS4L2HPGX374=
+20261208100000_adults_only.sql h1:xiBxsOgnjJ7NIntO4bFneZd6VGXzY3/x+YylWVInrwc=

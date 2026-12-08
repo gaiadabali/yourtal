@@ -276,6 +276,8 @@ const MAPPINGS: readonly Mapping[] = [
       tags: "13.11 (F84): stored in declared_interests (below), the column the feed already matched on.",
       format:
         "docs/16 Y (20261205090000): stored as ad_format (below). Absent means video, the value of every row from before ad formats.",
+      rewardCash:
+        "docs/16 AC: read from reward.campaign_basket's cash pool when the campaign is served, not a campaign column.",
     },
     columnsWithNoField: {
       legacy_audience:

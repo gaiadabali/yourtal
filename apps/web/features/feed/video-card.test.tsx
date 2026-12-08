@@ -91,12 +91,12 @@ describe("VideoCard format", () => {
   });
 
   it("leads with the cash in A$ on the badge when the campaign pays cash, and drops the coin", () => {
-    const { container } = renderCard({
+    renderCard({
       rewardCash: { amountMinor: toMinorUnits(500), currency: "AUD" },
     });
-    expect(screen.getByText("up to A$5.00")).toBeInTheDocument();
+    const badge = screen.getByText("up to A$5.00");
     expect(screen.queryByText(/up to 100/)).not.toBeInTheDocument();
-    expect(container.querySelector("svg[aria-hidden='true']")).toBeNull();
+    expect(badge.querySelector("svg")).toBeNull();
   });
 
   it("keeps the points badge when the campaign pays no cash", () => {

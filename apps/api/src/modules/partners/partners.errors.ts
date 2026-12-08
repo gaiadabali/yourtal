@@ -20,10 +20,7 @@ export interface LinkRevokedError {
 }
 
 export type PartnerLinkError =
-  | PersistenceFailedError
-  | InvalidLinkCodeError
-  | UnknownLinkError
-  | LinkRevokedError;
+  PersistenceFailedError | InvalidLinkCodeError | UnknownLinkError | LinkRevokedError;
 
 /** F126: the account has not passed the identity check (a verified, permanent email), so it earns nothing yet. */
 export interface IdentityCheckRequiredError {

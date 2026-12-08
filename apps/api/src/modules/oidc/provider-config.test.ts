@@ -255,10 +255,7 @@ describe("authorization requests", () => {
   it("transfer is a uuid, and never rides with prompt=create", async () => {
     const id = "6f1c2a4e-8b7d-4e5f-9a0b-1c2d3e4f5a6b";
     expect((await authorize({ transfer: id })).headers.location ?? "").toContain("/connect/");
-    for (const params of [
-      { transfer: "not-a-uuid" },
-      { transfer: id, prompt: "create" },
-    ]) {
+    for (const params of [{ transfer: "not-a-uuid" }, { transfer: id, prompt: "create" }]) {
       expect(errorOf((await authorize(params)).headers.location)).toBe("invalid_request");
     }
   });

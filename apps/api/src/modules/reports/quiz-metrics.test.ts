@@ -92,16 +92,14 @@ describe("buildQuestionFunnel", () => {
 
 describe("rollUpBrand", () => {
   it("leaves out a campaign under its floor", () => {
-    const report = rollUpBrand(
-      [
-        {
-          audience: "all_ages",
-          format: "video",
-          aggregates: agg({ people: 12, retriedPeople: 0, attempts: 12 }),
-        },
-        { audience: "all_ages", format: "video", aggregates: agg({ people: 9 }) },
-      ],
-    );
+    const report = rollUpBrand([
+      {
+        audience: "all_ages",
+        format: "video",
+        aggregates: agg({ people: 12, retriedPeople: 0, attempts: 12 }),
+      },
+      { audience: "all_ages", format: "video", aggregates: agg({ people: 9 }) },
+    ]);
     if (report.suppressed) throw new Error("expected a roll-up");
     expect(report.campaigns).toBe(1);
     expect(report.participants).toBe(12);
@@ -115,14 +113,12 @@ describe("rollUpBrand", () => {
   });
 
   it("splits the roll-up by format, each from its own included campaigns", () => {
-    const report = rollUpBrand(
-      [
-        { audience: "all_ages", format: "video", aggregates: agg() },
-        { audience: "all_ages", format: "image", aggregates: agg({ firstCorrect: 38 }) },
-        { audience: "all_ages", format: "image", aggregates: agg({ firstCorrect: 38 }) },
-        { audience: "all_ages", format: "audio", aggregates: agg({ people: 4 }) },
-      ],
-    );
+    const report = rollUpBrand([
+      { audience: "all_ages", format: "video", aggregates: agg() },
+      { audience: "all_ages", format: "image", aggregates: agg({ firstCorrect: 38 }) },
+      { audience: "all_ages", format: "image", aggregates: agg({ firstCorrect: 38 }) },
+      { audience: "all_ages", format: "audio", aggregates: agg({ people: 4 }) },
+    ]);
     if (report.suppressed) throw new Error("expected a roll-up");
     expect(report.campaigns).toBe(3);
     expect(report.byFormat?.map((row) => [row.format, row.campaigns, row.participants])).toEqual([
@@ -137,12 +133,10 @@ describe("rollUpBrand", () => {
   });
 
   it("sums the included campaigns", () => {
-    const report = rollUpBrand(
-      [
-        { audience: "all_ages", format: "video", aggregates: agg() },
-        { audience: "all_ages", format: "video", aggregates: agg({ firstCorrect: 38 }) },
-      ],
-    );
+    const report = rollUpBrand([
+      { audience: "all_ages", format: "video", aggregates: agg() },
+      { audience: "all_ages", format: "video", aggregates: agg({ firstCorrect: 38 }) },
+    ]);
     if (report.suppressed) throw new Error("expected a roll-up");
     expect(report.participants).toBe(40);
     expect(report.firstAttemptAccuracy).toBeCloseTo(0.5);

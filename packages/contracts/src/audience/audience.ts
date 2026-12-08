@@ -36,7 +36,8 @@ export interface AudienceReachContext {
  */
 export function reachesAudience(
   audience: Audience,
-  context: Pick<AudienceReachContext, "ageBand">,
+  // No ageBand (anonymous, or a legacy under-18 account) reaches only all_ages.
+  context: { readonly ageBand: AgeBand | undefined },
 ): boolean {
   switch (audience) {
     case "all_ages":
@@ -71,9 +72,5 @@ export function reachableAudiences(ageBand: AgeBand | undefined): readonly Audie
  * sees `parents` content, just unboosted.
  */
 export function isBoostedForParents(context: AudienceReachContext): boolean {
-  return (
-    context.ageBand === "adult" &&
-    context.hasParentOfYoungChildrenInterest &&
-    context.hasAdTargetingConsent
-  );
+  return context.hasParentOfYoungChildrenInterest && context.hasAdTargetingConsent;
 }

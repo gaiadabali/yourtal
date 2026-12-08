@@ -84,12 +84,7 @@ export const PARTNERS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     successDescription:
       "The link. A user already linked to this partner gets their existing link back.",
     successSchema: inlineSchema(partnerLinkResultSchema),
-    errors: [
-      VALIDATION_400,
-      INVALID_LINK_CODE,
-      INVALID_PARTNER_SIGNATURE,
-      SERVICE_UNAVAILABLE,
-    ],
+    errors: [VALIDATION_400, INVALID_LINK_CODE, INVALID_PARTNER_SIGNATURE, SERVICE_UNAVAILABLE],
   },
   {
     method: "post",

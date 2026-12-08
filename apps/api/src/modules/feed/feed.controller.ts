@@ -115,7 +115,11 @@ export class FeedController {
         message: "an anonymous request must state a region query param",
       });
     }
-    const items = await attachRewardCash(result.result.items, (i) => i.campaignId, this.cashRewards);
+    const items = await attachRewardCash(
+      result.result.items,
+      (i) => i.campaignId,
+      this.cashRewards,
+    );
     return { ...result.result, items };
   }
 

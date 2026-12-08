@@ -207,9 +207,7 @@ export class WatchController {
         started.holdId === null);
     if (needsEarningDecision) {
       const upliftBps =
-        profile === null
-          ? 0
-          : (await this.levels.levelFor(userId, profile.region)).upliftBps;
+        profile === null ? 0 : (await this.levels.levelFor(userId, profile.region)).upliftBps;
       const outcome = identity.mayEarn
         ? await this.decideEarningOutcome(
             userId,

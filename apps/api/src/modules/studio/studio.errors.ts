@@ -86,10 +86,7 @@ export interface PredictionRequestError {
 }
 
 export type CreateQuestionError =
-  | CampaignNotFoundError
-  | PiiRequestError
-  | PredictionRequestError
-  | PersistenceFailedError;
+  CampaignNotFoundError | PiiRequestError | PredictionRequestError | PersistenceFailedError;
 
 export interface QuestionNotFoundError {
   readonly type: "question_not_found";

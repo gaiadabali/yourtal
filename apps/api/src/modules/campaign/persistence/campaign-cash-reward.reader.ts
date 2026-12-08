@@ -33,9 +33,7 @@ export class DrizzleCampaignCashRewardReader implements CampaignCashRewardReader
     private readonly enabled: boolean,
   ) {}
 
-  async cashRewardsFor(
-    campaignIds: readonly string[],
-  ): Promise<ReadonlyMap<string, RewardCash>> {
+  async cashRewardsFor(campaignIds: readonly string[]): Promise<ReadonlyMap<string, RewardCash>> {
     if (!this.enabled || campaignIds.length === 0) return new Map();
     const result = await this.db.execute<PoolRow>(sql`
       SELECT campaign_id::text AS campaign_id, region, cash_currency, cash_deposit_minor,

@@ -52,7 +52,9 @@ export function feedTermsLine(
 ): string {
   const parts = [formatFeedDuration(t, item.durationSeconds)];
   if (item.questionCount === 0) {
-    parts.push(rewardWithCash(item.rewardCash, formatFeedPoints(locale, item.rewardPoints), locale));
+    parts.push(
+      rewardWithCash(item.rewardCash, formatFeedPoints(locale, item.rewardPoints), locale),
+    );
   } else {
     parts.push(t("terms.questions", { count: item.questionCount }));
     const maxPoints = formatFeedPoints(locale, item.maxRewardPoints);

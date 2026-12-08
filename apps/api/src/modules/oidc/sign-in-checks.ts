@@ -105,8 +105,7 @@ function consentCovers(input: SignInInput): boolean {
 }
 
 export type SignInCheck =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly block: "verify_email" | SignInRefusal };
+  { readonly ok: true } | { readonly ok: false; readonly block: "verify_email" | SignInRefusal };
 
 /**
  * docs/26 §1.5 checks 1 to 3, in order: email verified, not on hold (an

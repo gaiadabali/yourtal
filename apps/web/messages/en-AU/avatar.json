@@ -8,6 +8,7 @@
   "poBoxLabel": "P.O. Box",
   "emailNotIssued": "Switch on Mail to get your avatar's email address.",
   "openMailCta": "Go to Mail",
+  "contactNotAllowed": "Not available while your account is on hold",
   "notIssued": "Not issued yet",
   "demoBadge": "Demo",
   "demoNote": "Demo details for testing. They don't reach anyone.",

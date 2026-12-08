@@ -51,6 +51,13 @@ export function AvatarCard({ initialAvatar }: AvatarCardProps) {
   const time = (iso: string) => format.dateTime(new Date(iso), { timeStyle: "short" });
 
   function contactValue(contact: AvatarContact, notIssued: React.ReactNode) {
+    if (contact.state === "not_allowed") {
+      return (
+        <Text as="span" tone="muted">
+          {t("contactNotAllowed")}
+        </Text>
+      );
+    }
     if (contact.state === "not_issued") return notIssued;
     return (
       <span className="inline-flex flex-wrap items-center gap-2">

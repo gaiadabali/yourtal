@@ -69,8 +69,7 @@ const INVALID_PARTNER_SIGNATURE: RouteErrorResponse = {
 
 const PARTNER_FORBIDDEN: RouteErrorResponse = {
   status: 403,
-  description:
-    "`not_a_profile_source`: this partner sends no profile data.",
+  description: "`not_a_profile_source`: this partner sends no profile data.",
   documented: true,
 };
 
@@ -158,13 +157,7 @@ export const LEVELS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     successStatus: 200,
     successDescription: "The profile after the change.",
     successSchema: ref("MyProfile"),
-    errors: [
-      VALIDATION_400,
-      NOT_FOUND,
-      PROFILE_REFUSED,
-      FORBIDDEN,
-      PDP_UNAVAILABLE,
-    ],
+    errors: [VALIDATION_400, NOT_FOUND, PROFILE_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
   },
   {
     method: "post",
@@ -272,12 +265,6 @@ export const LEVELS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     successStatus: 200,
     successDescription: "A verified redemption; opening the campaign then starts its session.",
     successSchema: ref("RedeemResult"),
-    errors: [
-      VALIDATION_400,
-      REDEEM_NOT_FOUND,
-      REDEEM_REFUSED,
-      FORBIDDEN,
-      PDP_UNAVAILABLE,
-    ],
+    errors: [VALIDATION_400, REDEEM_NOT_FOUND, REDEEM_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
   },
 ];

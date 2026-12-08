@@ -39,9 +39,7 @@ export function TermsCard({ terms, locale, rewardCash }: TermsCardProps) {
       ) : null}
       <p
         className={
-          rewardCash
-            ? "text-sm font-sans text-fg-muted"
-            : "text-sm font-sans font-semibold text-fg"
+          rewardCash ? "text-sm font-sans text-fg-muted" : "text-sm font-sans font-semibold text-fg"
         }
       >
         {terms.accuracyBonusPoints > 0
@@ -85,9 +83,7 @@ function PerQuestionTerms({ terms, locale, rewardCash }: TermsCardProps) {
       ) : null}
       <p
         className={
-          rewardCash
-            ? "text-sm font-sans text-fg-muted"
-            : "text-sm font-sans font-semibold text-fg"
+          rewardCash ? "text-sm font-sans text-fg-muted" : "text-sm font-sans font-semibold text-fg"
         }
       >
         {t("terms.perQuestionPoints", {

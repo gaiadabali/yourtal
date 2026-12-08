@@ -151,9 +151,7 @@ export class WalletGiftController {
 
 function isEligible(party: GiftParty | null): party is GiftParty {
   return (
-    party !== null &&
-    !party.suspended &&
-    isAdultAge(ageYearsFrom(party.dateOfBirth, new Date()))
+    party !== null && !party.suspended && isAdultAge(ageYearsFrom(party.dateOfBirth, new Date()))
   );
 }
 

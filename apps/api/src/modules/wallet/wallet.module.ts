@@ -24,11 +24,7 @@ export const WALLET_DB = Symbol("WALLET_DB");
  * checkout (4.7) imports them from here rather than opening a second pair.
  */
 @Module({
-  imports: [
-    IdentityModule,
-    forwardRef(() => BusinessModule),
-    forwardRef(() => CheckoutModule),
-  ],
+  imports: [IdentityModule, forwardRef(() => BusinessModule), forwardRef(() => CheckoutModule)],
   controllers: [WalletController, WalletGiftController],
   providers: [
     {

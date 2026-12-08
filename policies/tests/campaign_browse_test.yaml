@@ -18,14 +18,7 @@ description: |-
 tests:
   - name: browse is granted to every signed-in principal and to anonymous, regardless of age band or suspension
     input:
-      principals:
-        [
-          anon,
-          wina,
-          wina_suspended,
-          adi_adult,
-          wina_no_ageband,
-        ]
+      principals: [anon, wina, wina_suspended, adi_adult, wina_no_ageband]
       resources: [campaign_view_list]
       actions: [browse]
     expected:

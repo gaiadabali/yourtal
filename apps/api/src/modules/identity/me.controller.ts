@@ -45,12 +45,7 @@ export class MeController {
   @Get()
   async getMe(@Req() request: FastifyRequest) {
     const userId = (await this.principals.resolve(request)).id;
-    const result = await getMe(
-      this.profiles,
-      this.businessMemberships,
-      this.staffRoles,
-      userId,
-    );
+    const result = await getMe(this.profiles, this.businessMemberships, this.staffRoles, userId);
     if (result.isErr()) throw mapMeErrorToHttpException(result.error);
     return { ...result.value, ...(await this.emailFields(userId)) };
   }
@@ -72,12 +67,7 @@ export class MeController {
     });
     if (result.isErr()) throw mapMeErrorToHttpException(result.error);
 
-    const refreshed = await getMe(
-      this.profiles,
-      this.businessMemberships,
-      this.staffRoles,
-      userId,
-    );
+    const refreshed = await getMe(this.profiles, this.businessMemberships, this.staffRoles, userId);
     if (refreshed.isErr()) throw mapMeErrorToHttpException(refreshed.error);
     return { ...refreshed.value, ...(await this.emailFields(userId)) };
   }

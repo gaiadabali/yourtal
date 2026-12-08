@@ -249,17 +249,11 @@ export function CampaignBasketBuilder({
           {pool ? (
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-sans">
               <dt className="text-fg-muted">{t("campaignBuilder.basket.deposit")}</dt>
-              <dd>
-                {cashText(pool.depositMinor)}
-              </dd>
+              <dd>{cashText(pool.depositMinor)}</dd>
               <dt className="text-fg-muted">{t("campaignBuilder.basket.paid")}</dt>
-              <dd>
-                {cashText(pool.paidMinor)}
-              </dd>
+              <dd>{cashText(pool.paidMinor)}</dd>
               <dt className="text-fg-muted">{t("campaignBuilder.basket.refundable")}</dt>
-              <dd>
-                {cashText(cashRefundableMinor(pool))}
-              </dd>
+              <dd>{cashText(cashRefundableMinor(pool))}</dd>
               <dt className="text-fg-muted">{t("campaignBuilder.basket.viewersLeftLabel")}</dt>
               <dd>{new Intl.NumberFormat(locale).format(cashViewersLeft(pool))}</dd>
             </dl>

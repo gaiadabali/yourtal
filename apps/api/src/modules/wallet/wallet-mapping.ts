@@ -10,10 +10,7 @@ import { publicVoucherStatusOf } from "@yourtal/contracts/voucher/voucher-lifecy
  * The ledger's balance as the viewer reads it: pending summed, soonest
  * unlock first.
  */
-export function toWalletSummary(
-  region: Region,
-  balance: LedgerBalance,
-): WalletSummary {
+export function toWalletSummary(region: Region, balance: LedgerBalance): WalletSummary {
   const pending = [...balance.pending].sort((a, b) => a.unlockAt.localeCompare(b.unlockAt));
   return {
     region,

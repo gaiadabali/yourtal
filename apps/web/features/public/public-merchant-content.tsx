@@ -62,8 +62,7 @@ export function PublicMerchantContent({
                       formatPointsIn(localeConfig.intlLocale, campaign.rewardPoints),
                       localeConfig.intlLocale,
                     )}{" "}
-                    ·{" "}
-                    {formatDuration(campaign.durationSeconds, localeConfig.intlLocale)}
+                    · {formatDuration(campaign.durationSeconds, localeConfig.intlLocale)}
                   </span>
                 </li>
               ))}

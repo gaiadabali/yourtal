@@ -15,9 +15,7 @@ import { z } from "zod";
 import { Authorize } from "../../shared/authz/authorize.decorator";
 import { NotValueMoving } from "../../shared/idempotency/idempotent.decorator";
 import { AsyncPrincipalResolver } from "../../shared/authz/async-principal-resolver";
-import {
-  NOTIFICATION_REPOSITORY,
-} from "./persistence/notification.repository";
+import { NOTIFICATION_REPOSITORY } from "./persistence/notification.repository";
 import type { NotificationRepository } from "./persistence/notification.repository";
 
 const DEFAULT_LIMIT = 30;

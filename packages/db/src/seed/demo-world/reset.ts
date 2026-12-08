@@ -57,13 +57,7 @@ export async function resetDemoWorld(
        ON CONFLICT (email) DO UPDATE SET user_id = EXCLUDED.user_id, region = EXCLUDED.region,
          role = EXCLUDED.role, is_staff = EXCLUDED.is_staff,
          guardian_link = NULL, reset_at = now()`,
-      [
-        login.email,
-        login.userId,
-        login.region,
-        roleOf(login.email),
-        staff.has(login.email),
-      ],
+      [login.email, login.userId, login.region, roleOf(login.email), staff.has(login.email)],
     );
   }
   return {

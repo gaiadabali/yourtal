@@ -48,9 +48,7 @@ describe("12.1.b parity: campaign_view's audience-wall rule vs reachesAudience",
         // fail-closed behaviour for a MISSING one is "all_ages only" --
         // restated here as the expectation, not imported.
         const expectedWatchOpen =
-          ageBand === undefined
-            ? audience === "all_ages"
-            : reachesAudience(audience, { ageBand });
+          ageBand === undefined ? audience === "all_ages" : reachesAudience(audience, { ageBand });
 
         const campaignId = `camp-${randomUUID()}`;
         const resource = {

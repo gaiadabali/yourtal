@@ -2,18 +2,12 @@
 
 import type { MouseEvent, ReactNode } from "react";
 import type { DisplayLocale } from "@yourtal/contracts/identity/user-profile";
-import { Button } from "@yourtal/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@yourtal/ui/dialog";
-import { getAuthPopupTranslator } from "./auth-popup-i18n";
+import dynamic from "next/dynamic";
 import { popupDonePath } from "./god-auth-popup";
 import { useAuthPopup } from "./use-auth-popup";
+
+// The modal is fetched only once a window opens, so the top bar on every page stays light.
+const AuthPopupDialog = dynamic(() => import("./auth-popup-dialog"), { ssr: false });
 
 export interface AuthPopupLinkProps {
   /** `/login` or `/register`: the page the window opens, and the full page without one. */
@@ -49,7 +43,6 @@ export function AuthPopupLink({
   className,
   children,
 }: AuthPopupLinkProps) {
-  const t = getAuthPopupTranslator(locale);
   const { phase, start, reopen, cancel } = useAuthPopup();
   const fullPage = fullPageHref ?? href(pathname, next, app);
 
@@ -66,29 +59,16 @@ export function AuthPopupLink({
       <a href={fullPage} onClick={onClick} className={className}>
         {children}
       </a>
-      <Dialog open={phase !== "idle"} onOpenChange={(open) => (open ? undefined : cancel())}>
-        <DialogContent hideClose data-testid="auth-popup-dialog">
-          <DialogHeader>
-            <DialogTitle>{closed ? t("closedTitle") : t("waitingTitle")}</DialogTitle>
-            <DialogDescription aria-live="polite">
-              {closed ? t("closedBody") : t("waitingBody")}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="mt-4 flex flex-wrap gap-2">
-            <Button
-              type="button"
-              onClick={() => {
-                if (!reopen()) window.location.assign(fullPage);
-              }}
-            >
-              {closed ? t("openAgain") : t("show")}
-            </Button>
-            <Button type="button" variant="ghost" onClick={cancel}>
-              {t("cancel")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {phase === "idle" ? null : (
+        <AuthPopupDialog
+          closed={closed}
+          locale={locale}
+          onShow={() => {
+            if (!reopen()) window.location.assign(fullPage);
+          }}
+          onCancel={cancel}
+        />
+      )}
     </>
   );
 }

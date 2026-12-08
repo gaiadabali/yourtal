@@ -20,7 +20,12 @@ export interface AuthPopupDialogProps {
 }
 
 /** "Continue in the window that opened", with Show and Cancel. Loaded only once a window opens. */
-export default function AuthPopupDialog({ closed, locale, onShow, onCancel }: AuthPopupDialogProps) {
+export default function AuthPopupDialog({
+  closed,
+  locale,
+  onShow,
+  onCancel,
+}: AuthPopupDialogProps) {
   const t = getAuthPopupTranslator(locale);
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onCancel())}>

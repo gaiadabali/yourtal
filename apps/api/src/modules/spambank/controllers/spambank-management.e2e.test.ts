@@ -1,4 +1,3 @@
-import { randomBytes, randomUUID } from "node:crypto";
 import { FastifyAdapter } from "@nestjs/platform-fastify";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { Test } from "@nestjs/testing";
@@ -11,13 +10,12 @@ import { verifyMailToken } from "../mail-token";
 /**
  * Spambank's session routes end to end (spambank/BUILD.md 5.1): the real app, real Postgres and the
  * real Cerbos policy, with the simulated driver (so no mail server). What the policy decides is
- * asserted through HTTP: an adult switches on, opens, manages app passwords and deletes; a teen, a
- * signed-out caller and a mailbox of someone else get nothing. Own `app`, with `TEEN_ACCOUNTS` and the
+ * asserted through HTTP: an adult switches on, opens, manages app passwords and deletes; a legacy
+ * under-18 account, a signed-out caller and a mailbox of someone else get nothing. Own `app`, with the
  * token key set for this moduleRef only.
  */
 const KEY = "e2e-spambank-token-key-0123456789abcdef-not-a-real-key";
 const saved = {
-  teen: process.env["TEEN_ACCOUNTS"],
   key: process.env["SPAMBANK_TOKEN_KEY"],
   driver: process.env["SPAMBANK_DRIVER"],
   enabled: process.env["SPAMBANK_ENABLED"],
@@ -28,7 +26,6 @@ const users: string[] = [];
 const retiredNames: string[] = [];
 
 beforeAll(async () => {
-  process.env["TEEN_ACCOUNTS"] = "true";
   process.env["SPAMBANK_TOKEN_KEY"] = KEY;
   delete process.env["SPAMBANK_DRIVER"];
   delete process.env["SPAMBANK_ENABLED"];
@@ -53,7 +50,6 @@ afterAll(async () => {
   await owner.end();
   await pool.end();
   for (const [name, value] of [
-    ["TEEN_ACCOUNTS", saved.teen],
     ["SPAMBANK_TOKEN_KEY", saved.key],
     ["SPAMBANK_DRIVER", saved.driver],
     ["SPAMBANK_ENABLED", saved.enabled],
@@ -63,34 +59,20 @@ afterAll(async () => {
   }
 });
 
-/** A distinct source per call: REGISTER_RATE_LIMIT is per-IP. */
-function randomTestIp(): string {
-  const [a, b, c] = randomBytes(3);
-  return `10.${String(a)}.${String(b)}.${String(c)}`;
-}
-
-async function registerTeen(): Promise<{ cookie: string; userId: string }> {
-  const register = await app.inject({
-    method: "POST",
-    url: "/api/auth/register",
-    remoteAddress: randomTestIp(),
-    headers: { "idempotency-key": randomUUID() },
-    payload: {
-      email: `spambank-teen+${randomUUID()}@example.test`,
-      password: "not-a-real-secret-12-2-a",
-      region: "AU" as const,
-      locale: "en-AU" as const,
-      displayName: "Spambank Teen",
-      dateOfBirth: "2012-01-01",
-      timezone: "Australia/Sydney",
-      acceptGodNotice: true,
-      guardianEmail: `guardian+${randomUUID()}@example.test`,
-    },
-  });
-  expect(register.statusCode).toBeLessThan(300);
-  const { token, userId } = register.json<{ userId: string; token: string }>();
-  users.push(userId);
-  return { cookie: `yt_session=${token}`, userId };
+/** An account whose date of birth was set under 18 after registration: a legacy profile every policy denies. */
+async function legacyMinor(): Promise<{ cookie: string; userId: string }> {
+  const session = await sessionFor(app, { jurisdiction: "AU" });
+  const owner = new Pool({ connectionString: process.env["DATABASE_OWNER_URL"] });
+  try {
+    await owner.query(
+      `UPDATE identity.user_profile SET date_of_birth = '2012-01-01' WHERE user_id = $1`,
+      [session.userId],
+    );
+  } finally {
+    await owner.end();
+  }
+  users.push(session.userId);
+  return { cookie: session.cookie, userId: session.userId };
 }
 
 describe("GET/POST /api/spambank/me, an adult", () => {
@@ -212,10 +194,10 @@ describe("GET/POST /api/spambank/me, an adult", () => {
   });
 });
 
-describe("a teen and a signed-out caller", () => {
+describe("a legacy under-18 account and a signed-out caller", () => {
   it("is told it is not allowed (view) and refused everything else by the policy", async () => {
-    const teen = await registerTeen();
-    const headers = { cookie: teen.cookie };
+    const minor = await legacyMinor();
+    const headers = { cookie: minor.cookie };
     const status = await app.inject({ method: "GET", url: "/api/spambank/me", headers });
     expect(status.statusCode).toBe(200);
     expect(status.json()).toEqual({ available: true, state: "not_allowed" });
@@ -236,7 +218,7 @@ describe("a teen and a signed-out caller", () => {
       expect(response.statusCode, `${method} ${url}`).toBe(403);
     }
     const rows = await pool.query(`SELECT 1 FROM spambank.mailbox WHERE user_id = $1`, [
-      teen.userId,
+      minor.userId,
     ]);
     expect(rows.rowCount).toBe(0);
   });

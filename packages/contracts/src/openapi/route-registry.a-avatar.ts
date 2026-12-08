@@ -12,7 +12,7 @@ export const AVATAR_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     successStatus: 200,
     successDescription:
       "Made on the first read if registration did not make it. Each contact is issued, not yet " +
-      "issued (a slot waiting for a provider or a mailbox), or not allowed (teen accounts).",
+      "issued (a slot waiting for a provider or a mailbox), or not allowed (an account under 18).",
     successSchema: inlineSchema(avatarSchema),
     errors: [FORBIDDEN],
   },

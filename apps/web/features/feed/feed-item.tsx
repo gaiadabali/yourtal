@@ -118,7 +118,12 @@ export function FeedItem({
             </Button>
           </div>
         ) : inFeed ? (
-          <QuickEarnAction earn={earn} rewardPoints={item.rewardPoints} locale={locale} />
+          <QuickEarnAction
+            earn={earn}
+            rewardPoints={item.rewardPoints}
+            rewardCash={item.rewardCash}
+            locale={locale}
+          />
         ) : (
           <div>
             <Button asChild size="lg">

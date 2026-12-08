@@ -38,7 +38,7 @@ const MOCK_CONTENT_CATEGORIES: readonly ContentCategory[] = [
   "services",
 ];
 
-/** Skewed toward the common case; TEEN_ACCOUNTS is off everywhere today (1.1.c), so this never picks "teen". */
+/** Skewed toward the common case. */
 const MOCK_AUDIENCES: readonly { value: Audience; weight: number }[] = [
   { value: "all_ages", weight: 6 },
   { value: "adult", weight: 2 },

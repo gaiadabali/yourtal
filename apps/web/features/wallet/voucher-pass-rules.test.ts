@@ -4,7 +4,7 @@ import { passOptions, type PassInput } from "./voucher-pass-rules";
 const NOW = Date.parse("2026-10-21T00:00:00.000Z");
 const base: PassInput = {
   redeemable: true,
-  ageBand: "adult",
+  signedIn: true,
   giftable: true,
   giftBlock: undefined,
   expiresAt: "2027-10-01T00:00:00.000Z",
@@ -33,13 +33,12 @@ describe("passOptions", () => {
     expect(passOptions({ ...base, giftable: undefined }).notice).toBe("unavailable");
   });
 
-  it("tells a teen it is for members 18 and over, and an unknown age nothing more than the general line", () => {
-    expect(passOptions({ ...base, ageBand: "teen" })).toEqual({
+  it("offers nothing, with the general line, when the profile could not be read", () => {
+    expect(passOptions({ ...base, signedIn: false })).toEqual({
       canGift: false,
       canList: false,
-      notice: "teen",
+      notice: "unavailable",
     });
-    expect(passOptions({ ...base, ageBand: undefined }).notice).toBe("unavailable");
   });
 
   it("still offers Gift, but not the charity listing, within 4 days of expiry", () => {

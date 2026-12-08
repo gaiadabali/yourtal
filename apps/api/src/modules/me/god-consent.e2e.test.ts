@@ -10,7 +10,7 @@ import { sessionFor } from "../../shared/testing/session-for";
 import type { TestSession } from "../../shared/testing/session-for";
 
 /**
- * god/TASKS.md 9.1.b/9.1.c/9.1.f, against the real app, Postgres and PDP: each
+ * god/TASKS.md 9.1.b/9.1.f, against the real app, Postgres and PDP: each
  * HTTP round trip plus the `identity.god_group_consent` row it writes.
  *
  * An "existing user" (an account from before the notice) is made by clearing
@@ -22,10 +22,8 @@ const DATABASE_URL = process.env["TEST_DATABASE_URL"] ?? process.env["DATABASE_U
 
 let app: NestFastifyApplication;
 let pool: pg.Pool;
-const originalTeenAccounts = process.env["TEEN_ACCOUNTS"];
 
 beforeAll(async () => {
-  process.env["TEEN_ACCOUNTS"] = "true";
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   app.useGlobalPipes(new ZodValidationPipe());
@@ -37,11 +35,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await app.close();
   await pool.end();
-  if (originalTeenAccounts === undefined) {
-    delete process.env["TEEN_ACCOUNTS"];
-  } else {
-    process.env["TEEN_ACCOUNTS"] = originalTeenAccounts;
-  }
 });
 
 function randomTestIp(): string {
@@ -50,8 +43,7 @@ function randomTestIp(): string {
 }
 
 interface StatusBody {
-  notice: { id: string; version: string; url: string; teensUrl: string };
-  ageBand: "adult" | "teen";
+  notice: { id: string; version: string; url: string };
   current: {
     noticeVersion: string;
     decision: string;
@@ -139,7 +131,6 @@ describe("9.1.b: new registration", () => {
       noticeVersion: "1.1",
       decision: "accepted",
       method: "registration",
-      track: "adult",
     });
     expect(body.ask).toBe(false);
     expect(body.inGod).toBe(true);
@@ -304,130 +295,5 @@ describe("9.1.f: the withdrawal request", () => {
     );
     expect(rows).toHaveLength(0);
     expect(await logFor(session.userId)).toHaveLength(1);
-  });
-});
-
-describe("9.1.c: a teen and their guardian", () => {
-  async function registerTeen() {
-    const guardianEmail = `god-guardian+${randomUUID()}@example.test`;
-    const session = await sessionFor(app, {
-      dateOfBirth: "2012-01-01",
-      guardianEmail,
-    });
-    const { rows } = await pool.query<{ metadata: { token?: string } }>(
-      `SELECT metadata FROM platform.sim_outbox
-        WHERE category = 'guardian_consent' AND recipient = $1
-        ORDER BY created_at DESC LIMIT 1`,
-      [guardianEmail],
-    );
-    const token = rows[0]?.metadata.token;
-    if (typeof token !== "string") throw new Error("no guardian email found");
-    return { session, token };
-  }
-
-  const approve = (token: string, payload: Record<string, unknown>) =>
-    app.inject({
-      method: "POST",
-      url: `/api/guardian/${token}/approve`,
-      remoteAddress: randomTestIp(),
-      headers: { "idempotency-key": randomUUID() },
-      payload,
-    });
-
-  it("the teen is never asked and cannot decide; nothing is recorded at registration", async () => {
-    const { session } = await registerTeen();
-    const body = await status(session);
-    expect(body).toMatchObject({ ageBand: "teen", current: null, ask: false, inGod: false });
-
-    const own = await app.inject({
-      method: "POST",
-      url: "/api/me/god-consent",
-      headers: { cookie: session.cookie },
-      payload: { decision: "accepted", noticeVersion: "1.1" },
-    });
-    expect(own.statusCode).toBe(403);
-    expect(await logFor(session.userId)).toEqual([]);
-  });
-
-  it("the guardian must tick the teen notice to approve, and it is recorded on the teen track", async () => {
-    const { session, token } = await registerTeen();
-
-    expect((await approve(token, { confirmAdult: true })).statusCode).toBe(400);
-
-    const approved = await approve(token, { confirmAdult: true, acceptGodNotice: true });
-    expect(approved.statusCode, approved.body).toBe(201);
-
-    expect(await logFor(session.userId)).toEqual([
-      {
-        notice_id: "god-group-notice",
-        notice_version: "1.1",
-        decision: "accepted",
-        method: "guardian",
-        track: "teen",
-      },
-    ]);
-    expect(await status(session)).toMatchObject({ ask: false, inGod: true });
-  });
-
-  it("a guardian of a teen approved before the notice is asked on their link, and may say not now", async () => {
-    const { session, token } = await registerTeen();
-    await approve(token, { confirmAdult: true, acceptGodNotice: true });
-    await pool.query("SELECT identity.forget_god_group_status($1)", [session.userId]);
-
-    const view = await app.inject({
-      method: "GET",
-      url: `/api/guardian/${token}`,
-      remoteAddress: randomTestIp(),
-    });
-    expect(view.json<{ godNotice: unknown }>().godNotice).toEqual({ ask: true, decision: null });
-
-    const declined = await app.inject({
-      method: "POST",
-      url: `/api/guardian/${token}/god-notice`,
-      remoteAddress: randomTestIp(),
-      headers: { "idempotency-key": randomUUID() },
-      payload: { decision: "declined" },
-    });
-    expect(declined.statusCode, declined.body).toBe(201);
-    expect(await status(session)).toMatchObject({ inGod: false, ask: false });
-    expect((await logFor(session.userId)).at(-1)).toMatchObject({
-      decision: "declined",
-      method: "guardian",
-      track: "teen",
-    });
-  });
-
-  it("withdrawing approval also withdraws the GOD notice", async () => {
-    const { session, token } = await registerTeen();
-    await approve(token, { confirmAdult: true, acceptGodNotice: true });
-
-    const revoked = await app.inject({
-      method: "POST",
-      url: `/api/guardian/${token}/revoke`,
-      remoteAddress: randomTestIp(),
-      headers: { "idempotency-key": randomUUID() },
-    });
-    expect(revoked.statusCode, revoked.body).toBe(201);
-    expect((await logFor(session.userId)).map((row) => row.decision)).toEqual([
-      "accepted",
-      "withdrawn",
-    ]);
-  });
-
-  it("a teen may ask to stop through the request form", async () => {
-    const { session, token } = await registerTeen();
-    await approve(token, { confirmAdult: true, acceptGodNotice: true });
-
-    const withdrawn = await app.inject({
-      method: "POST",
-      url: "/api/me/god-consent/withdraw",
-      headers: { cookie: session.cookie },
-    });
-    expect(withdrawn.statusCode, withdrawn.body).toBeLessThan(300);
-    expect((await logFor(session.userId)).at(-1)).toMatchObject({
-      decision: "withdrawn",
-      method: "request",
-      track: "teen",
-    });
   });
 });

@@ -1,5 +1,5 @@
 import type { WalletActivity, WalletActivityItem } from "@yourtal/contracts/reward/wallet-activity";
-import { formatMoney, asDisplayIdr } from "@yourtal/contracts/money/format";
+import { formatMinor } from "./wallet-money";
 import { formatShortDate, type SupportedLocale } from "./wallet-format";
 
 export type HistoryT = (key: string, values?: Record<string, string | number>) => string;
@@ -38,7 +38,7 @@ function describe(
   locale: SupportedLocale,
 ): { title: string; detail: string } {
   if (item.type === "cash") {
-    const amount = formatMoney(asDisplayIdr(Math.abs(item.amountMinor)), item.currency);
+    const amount = formatMinor(Math.abs(item.amountMinor), item.currency, locale);
     const label =
       item.label !== undefined && (item.kind === "earn" || item.kind === "outlet_spend")
         ? t(`holdings.history.cash.${item.kind}Label`, { label: item.label })

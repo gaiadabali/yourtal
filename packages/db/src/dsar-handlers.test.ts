@@ -219,8 +219,8 @@ describe("erasing identity: profile, credential, session, guardian consent and b
        VALUES ($1, $2, 'analyst', $2)`,
       [businessId, subjectId],
     );
-    // 12.4.b (#4): a teen's guardian consent row -- not every subject has
-    // one, but this fixture proves the case that does.
+    // A legacy guardian consent row: not every subject has one, but this
+    // fixture proves the case that does.
     await pool.query(
       `INSERT INTO identity.guardian_consent (user_id, token_hash, guardian_email, region)
        VALUES ($1, $2, 'dsar-test-guardian@example.test', 'AU')`,

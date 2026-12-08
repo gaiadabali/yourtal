@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { NotEarningMoment } from "./earn-moment";
+import { EarnMoment, NotEarningMoment } from "./earn-moment";
 
 describe("the not-earning moment and the identity check (5.9.f)", () => {
   it("does not ask a verified person on a disposable address to verify their email", () => {
@@ -36,5 +36,39 @@ describe("the not-earning moment and the identity check (5.9.f)", () => {
     expect(
       screen.getByRole("button", { name: "Send me the verification email" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("the earn moment with cash", () => {
+  it("leads with the cash in A$ and keeps the points chip after it", () => {
+    render(
+      <EarnMoment
+        points={120}
+        unlockAt={null}
+        locale="en-AU"
+        cash={{ amountMinor: 500, currency: "AUD" }}
+      />,
+    );
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("A$5.00 earned");
+    const text = status.textContent ?? "";
+    expect(text.indexOf("A$5.00")).toBeLessThan(text.indexOf("120"));
+  });
+
+  it("names rupiah for an Indonesian viewer", () => {
+    render(
+      <EarnMoment
+        points={120}
+        unlockAt={null}
+        locale="id-ID"
+        cash={{ amountMinor: 25000, currency: "IDR" }}
+      />,
+    );
+    expect(screen.getByRole("status").textContent).toMatch(/Rp\s?25\.000 didapat/);
+  });
+
+  it("shows only the points when the campaign paid no cash", () => {
+    render(<EarnMoment points={120} unlockAt={null} locale="en-AU" />);
+    expect(screen.getByRole("status").textContent).not.toMatch(/A\$|earned/);
   });
 });

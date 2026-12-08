@@ -133,19 +133,6 @@ describe("12.4.c: store listing category policy on create", () => {
     expect(created.json<{ code: string }>().code).toBe("audience_must_be_adult");
   });
 
-  it("refuses an adult_only category for a teen audience too, since a teen reaches all_ages/teen only", async () => {
-    const owner = await sessionFor(app, { jurisdiction: "AU" });
-    const businessId = await createBusiness(owner.cookie);
-    const locationId = await createLocation(owner.cookie, businessId);
-
-    const created = await createListing(owner.cookie, businessId, locationId, {
-      contentCategory: "gambling",
-      audience: "teen",
-    });
-    expect(created.statusCode).toBe(400);
-    expect(created.json<{ code: string }>().code).toBe("audience_must_be_adult");
-  });
-
   it("allows an adult_only category when the audience is adult", async () => {
     const owner = await sessionFor(app, { jurisdiction: "AU" });
     const businessId = await createBusiness(owner.cookie);

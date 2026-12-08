@@ -24,7 +24,7 @@ type ApiCounterLookupPost200Response struct {
 	MerchantName string `json:"merchantName"`
 	OfferTitle string `json:"offerTitle"`
 	RemainingValueMinor int64 `json:"remainingValueMinor"`
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	PartialRedemptionPolicy string `json:"partialRedemptionPolicy"`
 	AdditionalProperties map[string]interface{}
 }
@@ -35,7 +35,7 @@ type _ApiCounterLookupPost200Response ApiCounterLookupPost200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiCounterLookupPost200Response(voucherId string, merchantName string, offerTitle string, remainingValueMinor int64, currency string, partialRedemptionPolicy string) *ApiCounterLookupPost200Response {
+func NewApiCounterLookupPost200Response(voucherId string, merchantName string, offerTitle string, remainingValueMinor int64, currency NullableString, partialRedemptionPolicy string) *ApiCounterLookupPost200Response {
 	this := ApiCounterLookupPost200Response{}
 	this.VoucherId = voucherId
 	this.MerchantName = merchantName
@@ -151,27 +151,29 @@ func (o *ApiCounterLookupPost200Response) SetRemainingValueMinor(v int64) {
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiCounterLookupPost200Response) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiCounterLookupPost200Response) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiCounterLookupPost200Response) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 // GetPartialRedemptionPolicy returns the PartialRedemptionPolicy field value
@@ -212,7 +214,7 @@ func (o ApiCounterLookupPost200Response) ToMap() (map[string]interface{}, error)
 	toSerialize["merchantName"] = o.MerchantName
 	toSerialize["offerTitle"] = o.OfferTitle
 	toSerialize["remainingValueMinor"] = o.RemainingValueMinor
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["partialRedemptionPolicy"] = o.PartialRedemptionPolicy
 
 	for key, value := range o.AdditionalProperties {

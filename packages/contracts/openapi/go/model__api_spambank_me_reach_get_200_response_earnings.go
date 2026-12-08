@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiSpambankMeReachGet200ResponseEarnings{}
 
 // ApiSpambankMeReachGet200ResponseEarnings struct for ApiSpambankMeReachGet200ResponseEarnings
 type ApiSpambankMeReachGet200ResponseEarnings struct {
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	TotalMinor int64 `json:"totalMinor"`
 	PaidInvoices int64 `json:"paidInvoices"`
 	AdditionalProperties map[string]interface{}
@@ -32,7 +32,7 @@ type _ApiSpambankMeReachGet200ResponseEarnings ApiSpambankMeReachGet200ResponseE
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiSpambankMeReachGet200ResponseEarnings(currency string, totalMinor int64, paidInvoices int64) *ApiSpambankMeReachGet200ResponseEarnings {
+func NewApiSpambankMeReachGet200ResponseEarnings(currency NullableString, totalMinor int64, paidInvoices int64) *ApiSpambankMeReachGet200ResponseEarnings {
 	this := ApiSpambankMeReachGet200ResponseEarnings{}
 	this.Currency = currency
 	this.TotalMinor = totalMinor
@@ -49,27 +49,29 @@ func NewApiSpambankMeReachGet200ResponseEarningsWithDefaults() *ApiSpambankMeRea
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiSpambankMeReachGet200ResponseEarnings) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiSpambankMeReachGet200ResponseEarnings) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiSpambankMeReachGet200ResponseEarnings) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 // GetTotalMinor returns the TotalMinor field value
@@ -130,7 +132,7 @@ func (o ApiSpambankMeReachGet200ResponseEarnings) MarshalJSON() ([]byte, error) 
 
 func (o ApiSpambankMeReachGet200ResponseEarnings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["totalMinor"] = o.TotalMinor
 	toSerialize["paidInvoices"] = o.PaidInvoices
 

@@ -32,7 +32,7 @@ export function withReturnTo(path: string, returnTo: string | null): string {
  * A sign-up that an app started (`prompt=create`, docs/26 §1.7) comes back
  * here as `/connect/<uid>` (`connectPath`). That person is on their way to the
  * app, so onboarding ends after its consent step and `/connect` carries on
- * with what YourTal needs before it issues a code (email, region, teen rules).
+ * with what YourTal needs before it issues a code (email, region).
  */
 export function isAppSignUpReturn(returnTo: string | null): returnTo is string {
   const [, root, uid, ...rest] = returnTo?.split("/") ?? [];

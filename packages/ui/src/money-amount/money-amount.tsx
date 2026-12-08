@@ -21,6 +21,30 @@ export function formatMoneyAmount(
   }).format(amountMinor / 10 ** exponent);
 }
 
+/** The symbol cash is written with: Australian dollars as "A$" (never a bare "$"), rupiah as "Rp". */
+const CASH_SYMBOL: Record<Currency, string> = { AUD: "A$", IDR: "Rp" };
+
+/**
+ * Cash for member copy ("Earn A$12.50", "Dapat Rp25.000"). Same digits and grouping as
+ * `formatMoneyAmount`, with the currency symbol swapped so AUD never reads as a bare "$".
+ */
+export function formatCashAmount(
+  amountMinor: number,
+  currency: Currency,
+  locale = "en-AU",
+): string {
+  const exponent = EXPONENT[currency];
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: exponent,
+    maximumFractionDigits: exponent,
+  })
+    .formatToParts(amountMinor / 10 ** exponent)
+    .map((part) => (part.type === "currency" ? CASH_SYMBOL[currency] : part.value))
+    .join("");
+}
+
 export interface MoneyAmountProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
   /** Integer minor units (cents for AUD, whole rupiah for IDR). Never a float. */
   amountMinor: number;

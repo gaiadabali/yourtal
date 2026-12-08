@@ -14,7 +14,6 @@ import {
   listLinkedApps,
   listConnectedApps,
 } from "@/features/me/me-data";
-import { earnedToday, getWalletBalance } from "@/features/wallet/wallet-data";
 import { LogoutButton } from "@/features/me/logout-button";
 import { MeProfileSection } from "@/features/me/me-profile-section";
 import { MeEmailVerificationSection } from "@/features/me/email-verification";
@@ -33,7 +32,6 @@ import { MeAuthenticatorSection, MePasskeysSection } from "@/features/me/me-sign
 import { MeNotificationsSection } from "@/features/me/me-notifications-section";
 import { MeConnectedAppsSection, MeLinkedAppsSection } from "@/features/me/me-apps-lazy";
 import { MeDataExportSection, MeDeleteAccountSection } from "@/features/me/me-account-end-lazy";
-import { MeTeenCapSection } from "@/features/me/me-teen-cap-section";
 import { MeSectionError } from "@/features/me/me-section-states";
 import { LazyMeMailSection } from "@/features/spambank/me-mail-lazy";
 import { getMailboxStatus } from "@/features/spambank/spambank-data";
@@ -88,15 +86,10 @@ export default async function MePage() {
     getMyLevels(),
   ]);
 
-  // 12.2.b: the teen daily-cap meter is its own, teen-only read -- most
-  // viewers are adults and never pay for this round trip at all.
-  const isTeen = profile.ok && profile.data.profile.ageBand === "teen";
-  // F116: "my area" is for adults. A teen never sees it (nor is it fetched: the API
-  // refuses one), and neither does anyone whose age band could not be read.
-  const isAdult = profile.ok && profile.data.profile.ageBand === "adult";
-  const area = isAdult ? await getViewerArea() : null;
-  // Spambank mail settings: adults only, and only where the feature is on (the API says so).
-  const mailbox = isAdult ? await getMailboxStatus() : null;
+  // F116: "my area" and the mail settings are only asked for once the profile has read.
+  const area = profile.ok ? await getViewerArea() : null;
+  // Spambank mail settings: only where the feature is on (the API says so).
+  const mailbox = profile.ok ? await getMailboxStatus() : null;
   const mailSection =
     mailbox?.ok === true &&
     mailbox.data.available &&
@@ -106,9 +99,6 @@ export default async function MePage() {
         quota={mailbox.data.quota}
       />
     ) : null;
-  const [wallet, todayPoints] = isTeen
-    ? await Promise.all([getWalletBalance(), earnedToday(profile.data.profile.region)])
-    : [null, 0];
 
   return (
     <PageContainer width="narrow">
@@ -155,13 +145,6 @@ export default async function MePage() {
 
         {mailSection}
 
-        {isTeen && wallet?.ok === true && wallet.data.dailyCapPoints !== undefined ? (
-          <MeTeenCapSection
-            earnedTodayPoints={todayPoints}
-            dailyCapPoints={wallet.data.dailyCapPoints}
-          />
-        ) : null}
-
         {levels.ok ? (
           <MeLevelsSection initialProfile={levels.data} />
         ) : (
@@ -171,10 +154,7 @@ export default async function MePage() {
         <MeRedeemSection />
 
         {interests.ok ? (
-          <MeInterestsSection
-            initialNodeIds={interests.data.nodeIds}
-            ageBand={profile.ok ? profile.data.profile.ageBand : "adult"}
-          />
+          <MeInterestsSection initialNodeIds={interests.data.nodeIds} />
         ) : (
           <MeSectionError title={t("interests.heading")} error={interests.error} />
         )}
@@ -227,12 +207,12 @@ export default async function MePage() {
         )}
 
         {connectedApps.ok ? (
-          <MeConnectedAppsSection initialApps={connectedApps.data.connectedApps} isTeen={isTeen} />
+          <MeConnectedAppsSection initialApps={connectedApps.data.connectedApps} />
         ) : (
           <MeSectionError title={t("connectedApps.heading")} error={connectedApps.error} />
         )}
         {linkedApps.ok ? (
-          <MeLinkedAppsSection initialLinkedApps={linkedApps.data.linkedApps} isTeen={isTeen} />
+          <MeLinkedAppsSection initialLinkedApps={linkedApps.data.linkedApps} />
         ) : (
           <MeSectionError title={t("linkedApps.heading")} error={linkedApps.error} />
         )}

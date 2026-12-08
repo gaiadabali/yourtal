@@ -251,7 +251,9 @@ CREATE TABLE store.listings (
   -- FK to platform.partner_credential and the bound-listing CHECK are not mirrored.
   redeem_partner_id         text,
   -- Added by 20261111090000 (group 2.8.g), mirrored for the drift guard only; CHECK not mirrored.
-  min_price_points          bigint
+  min_price_points          bigint,
+  -- Added by 20261208100000 (adults only), mirrored for the drift guard only.
+  legacy_audience           text
 );
 
 CREATE TABLE store.listing_location (

@@ -36,7 +36,7 @@ export async function createDraftCampaign(
   app: NestFastifyApplication,
   businessId: string,
   cookie: string,
-  audience: "all_ages" | "teen" | "adult" | "parents" = "all_ages",
+  audience: "all_ages" | "adult" | "parents" = "all_ages",
 ): Promise<string> {
   const now = Date.now();
   const response = await app.inject({

@@ -2,7 +2,7 @@
 name: OffersSuite
 description: |-
   docs/16 AB: competitions and the tender are for adults in the row's own
-  region. Teens, anonymous visitors, suspended accounts (for entering,
+  region. Anonymous visitors, suspended accounts (for entering,
   posting and accepting) and the other region are refused.
 tests:
   - name: an adult in the region browses and enters competitions, and posts and accepts tenders
@@ -24,21 +24,15 @@ tests:
         resource: tender_au
         actions: { view: EFFECT_DENY, post: EFFECT_DENY, accept: EFFECT_DENY }
 
-  - name: teens and anonymous visitors take no part
+  - name: anonymous visitors take no part
     input:
-      principals: [teo_granted, anon]
+      principals: [anon]
       resources: [competition_id, tender_id]
       actions: [view, enter, post, accept]
     expected:
-      - principal: teo_granted
-        resource: competition_id
-        actions: { view: EFFECT_DENY, enter: EFFECT_DENY }
       - principal: anon
         resource: competition_id
         actions: { view: EFFECT_DENY, enter: EFFECT_DENY }
-      - principal: teo_granted
-        resource: tender_id
-        actions: { view: EFFECT_DENY, post: EFFECT_DENY, accept: EFFECT_DENY }
       - principal: anon
         resource: tender_id
         actions: { view: EFFECT_DENY, post: EFFECT_DENY, accept: EFFECT_DENY }

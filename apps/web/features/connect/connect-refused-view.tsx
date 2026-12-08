@@ -21,15 +21,11 @@ export function ConnectRefusedView({ details }: ConnectRefusedViewProps) {
   const app = details.client.name;
   // The API only sends `refused` with a reason; if one were ever missing, the neutral "on hold" wording is the safest.
   const reason = details.refusal ?? "account_on_hold";
-  // docs/26 §3.4: a teen at SnapApp hears what is wrong with the invite, when it is more than "none".
-  const problem = reason === "teen_invite_required" ? details.inviteProblem : null;
   // docs/30 §5: a refused send says which check failed; "expired" is the neutral one if it were ever missing.
   const body =
     reason === "send_refused"
       ? t(`send_refused.problem.${details.sendProblem ?? "expired"}`, { app })
-      : problem === null || problem === "no_invite"
-        ? t(`${reason}.body`, { app })
-        : t(`teen_invite_required.problem.${problem}`, { app });
+      : t(`${reason}.body`, { app });
 
   return (
     <AuthCard title={t(`${reason}.title`, { app })}>

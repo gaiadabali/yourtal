@@ -9,12 +9,10 @@ import { FakeLedgerClient } from "./fake-ledger-client";
 import { signTopUpAttestation } from "./reward-attestation";
 
 /**
- * 12.1.c: `withAgeBandEnrichment` is the ONE place a grant's `ageBand` is
+ * `withAgeBandEnrichment` is the ONE place a grant's `ageBand` is
  * derived — this proves it derives the REAL value from the user's own
- * profile DOB (never trusting a caller), refuses rather than defaults when
- * no profile exists, and that a teen wrapped this way is actually capped by
- * AU's real `teen_daily_earn_cap` (250, migration
- * 20260925193000_platform_region_setting.sql) while an adult is not.
+ * profile DOB (never trusting a caller), and refuses rather than defaults when
+ * no profile exists or the profile is under 18.
  */
 const db = testDb();
 const profiles = new DrizzleUserProfileRepository(db);
@@ -107,48 +105,29 @@ describe("withAgeBandEnrichment (12.1.c)", () => {
     expect(asked).toEqual([]);
   });
 
-  it("a teen crossing AU's real 250-point teen daily cap is refused; the identical sequence succeeds for an adult", async () => {
+  it("a profile under 18 is refused before the inner client is asked", async () => {
     await fundAuMarketing();
-    const client = withAgeBandEnrichment(new FakeLedgerClient(db), db);
+    const asked: unknown[] = [];
+    const inner = new FakeLedgerClient(db);
+    const spy = Object.create(inner) as FakeLedgerClient;
+    spy.grantAction = (request) => {
+      asked.push(request);
+      return inner.grantAction(request);
+    };
+    const client = withAgeBandEnrichment(spy, db);
+    const minor = randomUUID();
+    await seedProfile(minor, "2013-06-01");
 
-    const teen = randomUUID();
-    await seedProfile(teen, "2013-06-01"); // a young teen throughout 2026
-    for (let i = 0; i < 4; i++) {
-      // 4 x 60 = 240, under the 250 teen cap
-      const granted = await client.grantAction({
-        kind: "goodwill",
-        userId: teen,
-        region: "AU",
-        points: toPoints(60),
-        trustTier: 3,
-        idempotencyKey: randomUUID(),
-      });
-      expect(granted.isOk()).toBe(true);
-    }
     const refused = await client.grantAction({
       kind: "goodwill",
-      userId: teen,
+      userId: minor,
       region: "AU",
       points: toPoints(60),
       trustTier: 3,
       idempotencyKey: randomUUID(),
     });
     expect(refused.isErr()).toBe(true);
-    expect(refused._unsafeUnwrapErr().code).toBe("velocity_capped");
-
-    const adult = randomUUID();
-    await seedProfile(adult, "1990-01-01");
-    for (let i = 0; i < 5; i++) {
-      // 5 x 60 = 300 — over the TEEN cap but comfortably under the 500 adult one
-      const granted = await client.grantAction({
-        kind: "goodwill",
-        userId: adult,
-        region: "AU",
-        points: toPoints(60),
-        trustTier: 3,
-        idempotencyKey: randomUUID(),
-      });
-      expect(granted.isOk()).toBe(true);
-    }
+    expect(refused._unsafeUnwrapErr().code).toBe("audience_blocked");
+    expect(asked).toEqual([]);
   });
 });

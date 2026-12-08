@@ -16,8 +16,8 @@ import type { SignInClient } from "./clients";
 import { clientById, isSignInClient, returnHostFor } from "./clients";
 import { OIDC_RUNTIME, OidcRuntime } from "./oidc-runtime";
 import type { OidcStore } from "./oidc-store";
-import type { SendCheck, SignInState, TeenInviteChecker } from "./sign-in-checks";
-import { TEEN_INVITE_CHECKER, decideSignIn, signInTooOld } from "./sign-in-checks";
+import type { SendCheck, SignInState } from "./sign-in-checks";
+import { decideSignIn, signInTooOld } from "./sign-in-checks";
 
 /** YourTal's session, with how and when the person signed in to it (`SessionService`). */
 export interface SignInSessions {
@@ -101,7 +101,6 @@ export class InteractionService {
   constructor(
     @Inject(OIDC_RUNTIME) private readonly runtime: OidcRuntime,
     @Inject(SIGN_IN_SESSIONS) private readonly sessions: SignInSessions,
-    @Inject(TEEN_INVITE_CHECKER) private readonly teenInvites: TeenInviteChecker,
   ) {}
 
   async details(http: RawHttp, uid: string, sessionToken: string): Promise<InteractionDetails> {
@@ -117,9 +116,6 @@ export class InteractionService {
           : null,
       sharing: "sharing" in state ? state.sharing : null,
       refusal: state.screen === "refused" ? state.refusal : null,
-      inviteProblem: state.screen === "refused" ? state.inviteProblem : null,
-      teenInvite:
-        "invite" in state && state.invite !== null ? { parentName: state.invite.parentName } : null,
       send: state.screen === "send" ? state.send : null,
       sendProblem: state.screen === "refused" ? state.sendProblem : null,
       uiLocales: words(loaded.params["ui_locales"]),
@@ -161,25 +157,14 @@ export class InteractionService {
       const policyVersionId = currentPolicyVersion(account.region)?.id;
       if (policyVersionId === undefined)
         throw new Error("oidc: no consent wording for this region");
-      const { invite } = state;
-      const granted = await loaded.store.grantAppConsent({
+      await loaded.store.grantAppConsent({
         userId: account.userId,
         sector: loaded.client.sector,
         scopes: loaded.scopes,
         policyVersionId,
         jurisdiction: account.region,
         now,
-        // A teen agrees under their guardian's invite, and a pending one is used up here.
-        ...(invite === null ? {} : { invite: { id: invite.inviteId, accept: invite.pending } }),
       });
-      if (!granted) {
-        await loaded.store.logSignIn(
-          account.userId,
-          loaded.client.clientId,
-          "teen_invite_required",
-        );
-        throw new InteractionError("sign_in_refused", "teen_invite_required");
-      }
     }
 
     if (state.screen === "send") await this.approveSend(loaded, account.userId, now);
@@ -325,7 +310,6 @@ export class InteractionService {
   ): Promise<{ state: SignInState; signedIn: SignedIn | null }> {
     const signedIn = await this.signedIn(loaded.store, sessionToken, now);
     const account = signedIn?.account ?? null;
-    const inviteCode = loaded.params["teen_invite"];
     const maxAge = loaded.params["max_age"];
     const state = await decideSignIn({
       account,
@@ -337,8 +321,6 @@ export class InteractionService {
           ? null
           : await loaded.store.findAppConsent(account.userId, loaded.client.sector),
       policyVersionId: account === null ? undefined : currentPolicyVersion(account.region)?.id,
-      teenInviteCode: typeof inviteCode === "string" ? inviteCode : undefined,
-      teenInvites: this.teenInvites,
       demoSession: signedIn !== null && signedIn.amr.includes("demo"),
       signInAgain:
         signedIn !== null &&

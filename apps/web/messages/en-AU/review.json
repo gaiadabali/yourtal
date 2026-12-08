@@ -19,14 +19,6 @@
         "who": "Regular viewer",
         "try": "Has points and vouchers: gift one, list one for charity, bid."
       },
-      "teen": {
-        "who": "Teen, 14",
-        "try": "Teen feed only, no streaks, no gifts or auctions, a daily cap."
-      },
-      "guardian": {
-        "who": "Guardian",
-        "try": "Approves the teen; the consent email is in the inbox below."
-      },
       "owner": {
         "who": "Business owner",
         "try": "Studio: campaigns, boost, inventory, billing, team and the counter."
@@ -61,7 +53,7 @@
   "tools": {
     "heading": "Tools",
     "clock": "Clock: move time forward to unlock pending points, end auctions or expire vouchers.",
-    "inbox": "Inbox: the emails and texts the app would have sent you (verification, guardian consent, receipts). Sign in as the person first; you see only their messages."
+    "inbox": "Inbox: the emails and texts the app would have sent you (verification, receipts). Sign in as the person first; you see only their messages."
   },
   "simulated": {
     "heading": "What is simulated",

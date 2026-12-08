@@ -73,30 +73,17 @@ if (process.argv[2] === "reset") {
 
 for (const region of ["AU", "ID"]) {
   const r = region.toLowerCase();
-  for (const who of ["viewer", "adult", "teen", "guardian"]) {
+  for (const who of ["viewer", "adult", "guardian"]) {
     const email = `${who}.${r}@demo.yourtal.test`;
     const cookie = await login(email);
     record(email, "login", cookie !== null, "");
     if (cookie === null) continue;
-    const feed = await expectList(email, cookie, "/api/feed", "items", "home feed");
-    if (who === "teen") {
-      const wrong = feed.filter((i) => i.audience && !["teen", "all_ages"].includes(i.audience));
-      record(email, "teen feed only teen/all_ages", wrong.length === 0, `${wrong.length} other`);
-    }
+    await expectList(email, cookie, "/api/feed", "items", "home feed");
     await expectList(email, cookie, "/api/store/listings", "data", "store");
     const wallet = await call("GET", "/api/wallet", cookie);
     record(email, "wallet", wallet.status === 200, `${wallet.status}`);
-    if (who !== "teen") {
-      await expectList(email, cookie, "/api/auctions", "auctions", "open auctions");
-      await expectList(
-        email,
-        cookie,
-        `/api/charities?region=${region}`,
-        "charities",
-        "charities",
-        2,
-      );
-    }
+    await expectList(email, cookie, "/api/auctions", "auctions", "open auctions");
+    await expectList(email, cookie, `/api/charities?region=${region}`, "charities", "charities", 2);
     if (who === "adult" || who === "guardian") {
       await expectList(email, cookie, "/api/wallet/gifts", "gifts", "gifts");
     }

@@ -32,7 +32,7 @@ const logger = new Logger("BidderCard");
  * 5.1.d (F86): the card a bid holds, for the signed-in adult only. Where the region's processor
  * charges a saved card (AU on Stripe) a bid needs one; saving opens the processor's own page, or is
  * done in the request on the simulated driver. Only brand, last four and expiry leave the server.
- * `auction.yaml` refuses teens, suspended accounts and the other region.
+ * `auction.yaml` refuses suspended accounts and the other region.
  */
 @Controller("api/me/payment-card")
 export class BidderCardController {

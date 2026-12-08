@@ -6,9 +6,9 @@ import { GOD_GROUP_NOTICE } from "./god-group-notice-constants";
 /**
  * The GOD Group Privacy Notice (god/TASKS.md 9.1). YourTal, SnapApp and Free
  * Tax Returns belong to one group, GOD; nobody's data enters GOD until they
- * (or, for a teen, their guardian) accept this notice. The id, version,
- * decisions and methods below are the shared contract: identical in all
- * three apps, so GOD can read one shape from each.
+ * accept this notice. The id, version, decisions and methods below are the
+ * shared contract: identical in all three apps, so GOD can read one shape
+ * from each.
  *
  * A new version re-asks everyone: a decision recorded against an older
  * version no longer counts, the same "material change" rule
@@ -21,32 +21,21 @@ export interface GodGroupNotice {
   readonly version: string;
   readonly effectiveFrom: string;
   readonly url: string;
-  readonly teensUrl: string;
 }
 
 export const godConsentDecisionSchema = z.enum(["accepted", "declined", "withdrawn"]);
 export type GodConsentDecision = z.infer<typeof godConsentDecisionSchema>;
 
 /**
- * How the decision was made. `request` is the withdrawal asked for through
- * the request form (founder, Q4); it is the one value beyond the three the
- * group contract names, and only ever records `withdrawn`.
+ * How a new decision is made. `request` is the withdrawal asked for through
+ * the request form (founder, Q4); it only ever records `withdrawn`.
  */
-export const godConsentMethodSchema = z.enum([
-  "registration",
-  "next_sign_in",
-  "guardian",
-  "request",
-]);
+export const godConsentMethodSchema = z.enum(["registration", "next_sign_in", "request"]);
 export type GodConsentMethod = z.infer<typeof godConsentMethodSchema>;
 
-/**
- * The sealed teen track (9.7.d) marker: every decision about a 13-17 account
- * carries `teen`, so GOD can route that person into group-only processing
- * without ever reading a date of birth.
- */
-export const godConsentTrackSchema = z.enum(["adult", "teen"]);
-export type GodConsentTrack = z.infer<typeof godConsentTrackSchema>;
+/** Stored rows can still carry the retired `guardian` method and `teen` track. */
+const storedMethodSchema = z.enum(["registration", "next_sign_in", "guardian", "request"]);
+const storedTrackSchema = z.enum(["adult", "teen"]);
 
 /** One append-only row of `identity.god_group_consent`, or the current one per person. */
 export const godConsentRecordSchema = z
@@ -56,10 +45,8 @@ export const godConsentRecordSchema = z
     noticeId: z.string().min(1),
     noticeVersion: z.string().min(1),
     decision: godConsentDecisionSchema,
-    method: godConsentMethodSchema,
-    track: godConsentTrackSchema,
-    /** Only when a guardian with a YourTal account decided. A YourTal guardian has none (the email link is the credential). */
-    guardianUserId: z.string().min(1).nullable(),
+    method: storedMethodSchema,
+    track: storedTrackSchema,
     recordedAt: z.iso.datetime({ offset: true }),
   })
   .strict();
@@ -67,44 +54,30 @@ export const godConsentRecordSchema = z
 export type GodConsentRecord = z.infer<typeof godConsentRecordSchema>;
 
 /**
- * Whether to show an adult the notice box (Accept / Not now) now. Never for a
- * teen: their guardian decides. Asked again only when the version changes,
- * or when the decision on file was a guardian's and the person is now an
- * adult and it is theirs to make.
+ * Whether to show the person the notice box (Accept / Not now) now. Asked
+ * again only when the version changes; a decision left on a retired track
+ * is not theirs and counts as none.
  */
-export function adultShouldBeAsked(
+export function shouldBeAsked(
   current: GodConsentRecord | null,
-  ageBand: "adult" | "teen",
   notice: GodGroupNotice = GOD_GROUP_NOTICE,
 ): boolean {
-  if (ageBand === "teen") return false;
   if (current === null) return true;
   if (current.noticeVersion !== notice.version) return true;
-  return current.track === "teen";
-}
-
-/** Whether a teen's guardian still has to decide on the current version. */
-export function guardianShouldBeAsked(
-  current: GodConsentRecord | null,
-  notice: GodGroupNotice = GOD_GROUP_NOTICE,
-): boolean {
-  return current === null || current.noticeVersion !== notice.version || current.track !== "teen";
+  return current.track !== "adult";
 }
 
 /**
  * Whether this person's data may enter GOD. Only an acceptance of the current
- * version counts, made on the person's own track; a teen's counts only when
- * their guardian gave it. Everything else (none, declined, withdrawn, stale)
- * keeps them out.
+ * version counts, made on the adult track. Everything else (none, declined,
+ * withdrawn, stale, a legacy teen-track row) keeps them out.
  */
 export function isInGod(
   current: GodConsentRecord | null,
-  ageBand: "adult" | "teen",
   notice: GodGroupNotice = GOD_GROUP_NOTICE,
 ): boolean {
   if (current === null || current.decision !== "accepted") return false;
-  if (current.noticeVersion !== notice.version || current.track !== ageBand) return false;
-  return ageBand === "adult" || current.method === "guardian";
+  return current.noticeVersion === notice.version && current.track === "adult";
 }
 
 /** The `policyVersionId` a GOD decision is recorded against in `ConsentRecord` terms. */
@@ -112,7 +85,7 @@ export function godPolicyVersionId(noticeId: string, noticeVersion: string): str
   return `${noticeId}@${noticeVersion}`;
 }
 
-const SOURCE_FOR_METHOD: Readonly<Record<GodConsentMethod, ConsentSource>> = {
+const SOURCE_FOR_METHOD: Readonly<Record<GodConsentRecord["method"], ConsentSource>> = {
   registration: "onboarding",
   next_sign_in: "contextual_prompt",
   guardian: "guardian_consent",

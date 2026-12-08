@@ -1,15 +1,19 @@
 import { getTranslations } from "next-intl/server";
 import type { PublicListing } from "@yourtal/contracts/listing";
 import type { WalletSummary } from "@yourtal/contracts/wallet/wallet";
+import type { WalletCash } from "@yourtal/contracts/reward/wallet-holdings";
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
 import { CoinMark } from "@yourtal/ui/brand/coin-mark";
 import { Progress } from "@yourtal/ui/progress";
 import { formatWalletDate, type SupportedLocale } from "./wallet-format";
+import { formatMinor } from "./wallet-money";
 
 export interface WalletHeroProps {
   balance: WalletSummary;
   nextReward: PublicListing | null;
   locale: SupportedLocale;
+  /** The member's cash while the cash simulation is on (docs/16 X5); leads the hero, with points second. */
+  cash?: WalletCash | null;
 }
 
 const NUMBER: Record<SupportedLocale, Intl.NumberFormat> = {
@@ -20,8 +24,9 @@ const NUMBER: Record<SupportedLocale, Intl.NumberFormat> = {
 /**
  * 13.19.a: what the viewer can spend now, what is still on its way and when
  * it lands, and the next reward within reach with how far there is to go.
+ * Cash, when the member holds any, comes first in their own currency and points follow.
  */
-export async function WalletHero({ balance, nextReward, locale }: WalletHeroProps) {
+export async function WalletHero({ balance, nextReward, locale, cash = null }: WalletHeroProps) {
   const t = await getTranslations("wallet");
   const pts = (n: number) => formatPointsIn(locale, asDisplayPoints(n));
   const toGo = nextReward ? nextReward.priceInPoints - balance.availablePoints : 0;
@@ -38,13 +43,45 @@ export async function WalletHero({ balance, nextReward, locale }: WalletHeroProp
       />
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
+          {cash ? (
+            <div className="mb-3 flex flex-col gap-1">
+              <p className="text-label font-sans font-semibold text-fg-muted">
+                {t("holdings.cash")}
+              </p>
+              <p
+                data-testid="wallet-cash-balance"
+                className="font-display text-display-lg font-extrabold tabular-nums text-fg"
+              >
+                {formatMinor(cash.availableMinor, cash.currency, locale)}
+              </p>
+              {cash.pendingMinor > 0 ? (
+                <p className="text-body-sm font-sans text-fg-muted">
+                  {t("holdings.onHold", {
+                    amount: formatMinor(cash.pendingMinor, cash.currency, locale),
+                  })}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           <p id="wallet-available" className="text-label font-sans font-semibold text-fg-muted">
             {t("overview.available")}
           </p>
-          <p className="flex items-center gap-3 font-display text-display-lg font-extrabold tabular-nums text-fg">
-            <CoinMark size={44} className="shrink-0" />
+          <p
+            className={
+              cash
+                ? "flex items-center gap-2 font-display text-headline font-bold tabular-nums text-fg"
+                : "flex items-center gap-3 font-display text-display-lg font-extrabold tabular-nums text-fg"
+            }
+          >
+            <CoinMark size={cash ? 28 : 44} className="shrink-0" />
             {NUMBER[locale].format(balance.availablePoints)}
-            <span className="self-end pb-2 text-title font-sans font-semibold text-fg-muted">
+            <span
+              className={
+                cash
+                  ? "self-end pb-0.5 text-body font-sans font-semibold text-fg-muted"
+                  : "self-end pb-2 text-title font-sans font-semibold text-fg-muted"
+              }
+            >
               {t("overview.pointsUnit")}
             </span>
           </p>

@@ -22,6 +22,7 @@ import type { CredentialRepository } from "./persistence/credential.repository";
 import { SecondFactorGate } from "./factors/second-factor-gate";
 import { passwordSignInBody } from "./auth.controller";
 import { normalizeEmail } from "./email";
+import { mapAuthErrorToHttpException } from "./to-http-exception";
 import { PASSWORDLESS_DEMO_PEOPLE, isPasswordlessDemoEmail } from "./passwordless-demo";
 import { DEMO_AMR } from "./session/amr";
 
@@ -34,7 +35,7 @@ class DemoSignInDto extends createZodDto(demoSignInSchema) {}
  * unset APP_ENV is off); everywhere else both routes are 404. After the
  * allow-list check it is the password path from "password correct" on
  * (`SecondFactorGate.afterPassword`), so an authenticator app is still asked
- * for and every session-time guard (teen, guardian, suspension) still applies.
+ * for, an under-18 account is refused, and every session-time guard still applies.
  * The session's amr is `demo`: it cannot change sign-in methods or the
  * password, and OIDC refuses it for every client but SnapApp's staging ones.
  */
@@ -80,9 +81,11 @@ export class DemoSignInController {
       });
     }
     // amr `demo`, never `pwd`: no password was checked (see session/amr.ts).
-    return passwordSignInBody(
-      await this.secondFactor.afterPassword(credential.userId, new Date(), DEMO_AMR),
-    );
+    const signIn = await this.secondFactor.afterPassword(credential.userId, new Date(), DEMO_AMR);
+    if (signIn.kind === "refused") {
+      throw mapAuthErrorToHttpException({ type: "invalid_credentials" });
+    }
+    return passwordSignInBody(signIn);
   }
 
   private assertStaging(): void {

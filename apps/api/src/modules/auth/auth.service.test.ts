@@ -15,7 +15,6 @@ import type { AppConfig } from "../../config/app-config";
 import { DrizzleUserProfileRepository } from "../identity/persistence/drizzle-user-profile.repository";
 import type { UserProfileRepository } from "../identity/persistence/user-profile.repository";
 import { DrizzleStaffRoleReader } from "../identity/persistence/drizzle-staff-role-reader";
-import { DrizzleGuardianConsentRepository } from "../identity/persistence/drizzle-guardian-consent.repository";
 import { DrizzleGodConsentRepository } from "../identity/persistence/god-consent.repository";
 import type { RegisterProfile } from "./auth.service";
 import { AuthService } from "./auth.service";
@@ -40,6 +39,7 @@ import { DrizzleSessionRepository } from "./persistence/drizzle-session.reposito
 import { DrizzleVerificationTokenRepository } from "./persistence/drizzle-verification-token.repository";
 import { sessions as sessionsTable } from "./persistence/schema/session.table";
 import { verificationTokens as verificationTokensTable } from "./persistence/schema/verification-token.table";
+import { hashPassword } from "./crypto/password-hash";
 import { hashOpaqueToken, issueOpaqueToken } from "./crypto/opaque-token";
 
 /**
@@ -68,7 +68,6 @@ const REDIS_URL = process.env["REDIS_URL"] ?? "redis://127.0.0.1:26379";
 
 const CONFIG = {
   nodeEnv: "test",
-  teenAccounts: false,
   // 1.5.e / F12: real values, not just cast around — SessionService reads
   // these at runtime now, so a fixture that only satisfied the TYPE and
   // not the SHAPE would crash the moment a test actually issued a session.
@@ -87,12 +86,11 @@ const sessionRepo = new DrizzleSessionRepository(db);
 const verificationTokens = new DrizzleVerificationTokenRepository(db);
 const profiles = new DrizzleUserProfileRepository(db);
 const staffRoles = new DrizzleStaffRoleReader(db);
-const guardianConsents = new DrizzleGuardianConsentRepository(db);
 const godConsents = new DrizzleGodConsentRepository(db);
 const sessionService = new SessionService(sessionRepo, CONFIG);
 const throttle = new ThrottleService(redis);
 const devTokenAccess = new DevTokenAccess();
-const sessionIssuer = new SessionIssuer(staffRoles, sessionService, db);
+const sessionIssuer = new SessionIssuer(staffRoles, sessionService, db, profiles);
 const secondFactor = new SecondFactorGate(
   new TotpService(CONFIG, credentials, new InMemoryFactorStore(), throttle),
   sessionIssuer,
@@ -112,7 +110,6 @@ const auth = new AuthService(
   verificationTokens,
   profiles,
   sessionIssuer,
-  guardianConsents,
   sessionService,
   throttle,
   devTokenAccess,
@@ -237,7 +234,6 @@ describe("register — 2.5/F31: credential and profile are one transaction", () 
       verificationTokens,
       failingProfiles,
       sessionIssuer,
-      guardianConsents,
       sessionService,
       throttle,
       devTokenAccess,
@@ -310,40 +306,107 @@ describe("9.1.b: the GOD Group Privacy Notice at registration", () => {
       decision: "accepted",
       method: "registration",
       track: "adult",
-      guardianUserId: null,
     });
   });
+});
 
-  it("records nothing for a teen: their guardian decides", async () => {
-    const teenAuth = new AuthService(
-      { ...CONFIG, teenAccounts: true },
-      db,
-      credentials,
-      verificationTokens,
-      profiles,
-      sessionIssuer,
-      guardianConsents,
-      sessionService,
-      throttle,
-      devTokenAccess,
-      emailDriver,
-      secondFactor,
-      godConsents,
-    );
-    const result = await teenAuth.register(
-      freshEmail(),
+describe("registration is 18+ only", () => {
+  const underAge = (years: number): string =>
+    `${String(new Date().getUTCFullYear() - years)}-06-15`;
+
+  it("refuses a 16-year-old with below_minimum_age and writes nothing", async () => {
+    const email = freshEmail();
+    const result = await auth.register(
+      email,
       "the-original-password",
-      {
-        ...ADULT_PROFILE,
-        dateOfBirth: `${String(new Date().getUTCFullYear() - 15)}-06-15`,
-        guardianEmail: `guardian-${randomUUID()}@example.com`,
-      },
+      { ...ADULT_PROFILE, dateOfBirth: underAge(16) },
       new Date(),
     );
-    if (result.isErr()) throw new Error(`register failed: ${result.error.type}`);
+    expect(result.isErr() && result.error.type).toBe("below_minimum_age");
+    expect(await credentials.findByKindAndIdentifier(PASSWORD_CREDENTIAL_KIND, email)).toBeNull();
+  });
 
-    expect(await godConsents.current(result.value.userId)).toBeNull();
-    expect(await godConsents.history(result.value.userId)).toEqual([]);
+  it("refuses the day before the 18th birthday and accepts the 18th birthday itself", async () => {
+    const now = new Date("2026-12-08T10:00:00Z");
+    const dayBefore = await auth.register(
+      freshEmail(),
+      "the-original-password",
+      { ...ADULT_PROFILE, dateOfBirth: "2008-12-09" },
+      now,
+    );
+    expect(dayBefore.isErr() && dayBefore.error.type).toBe("below_minimum_age");
+
+    const onTheDay = await auth.register(
+      freshEmail(),
+      "the-original-password",
+      { ...ADULT_PROFILE, dateOfBirth: "2008-12-08" },
+      now,
+    );
+    expect(onTheDay.isOk()).toBe(true);
+  });
+
+  it("refuses under 18 before the notice tick is even looked at", async () => {
+    const { acceptGodNotice: _tick, ...withoutTick } = ADULT_PROFILE;
+    const result = await auth.register(
+      freshEmail(),
+      "the-original-password",
+      { ...withoutTick, dateOfBirth: underAge(15) },
+      new Date(),
+    );
+    expect(result.isErr() && result.error.type).toBe("below_minimum_age");
+  });
+});
+
+describe("a legacy under-18 account cannot sign in", () => {
+  /** An account made before the 18+ rule: a credential and a profile with a 16-year-old's date of birth. */
+  async function legacyUnderAge(password: string): Promise<{ email: string; userId: string }> {
+    const email = freshEmail();
+    const userId = randomUUID();
+    await credentials.create({
+      userId,
+      kind: PASSWORD_CREDENTIAL_KIND,
+      identifier: email,
+      secretHash: await hashPassword(password),
+    });
+    await profiles.create({
+      userId,
+      region: "AU",
+      displayLocale: "en-AU",
+      displayName: "Legacy Under",
+      dateOfBirth: `${String(new Date().getUTCFullYear() - 16)}-06-15`,
+      timezone: "Australia/Sydney",
+    });
+    return { email, userId };
+  }
+
+  it("refuses a correct password with the same answer as a wrong one, and issues no session", async () => {
+    const password = "correct-horse-battery-staple";
+    const { email, userId } = await legacyUnderAge(password);
+
+    const result = await auth.login(email, password, randomIp(), new Date());
+    expect(result.isErr() && result.error.type).toBe("invalid_credentials");
+    const rows = await db.select().from(sessionsTable).where(eq(sessionsTable.userId, userId));
+    expect(rows).toEqual([]);
+  });
+
+  it("refuses to reset the password of an under-18 account", async () => {
+    const { userId } = await legacyUnderAge("correct-horse-battery-staple");
+    const { token, hash } = issueOpaqueToken();
+    await verificationTokens.create({
+      id: hash,
+      userId,
+      purpose: "password_reset",
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    const result = await auth.confirmPasswordReset(token, "a-brand-new-password", new Date());
+    expect(result.isErr() && result.error.type).toBe("token_invalid");
+  });
+
+  it("an adult account still signs in", async () => {
+    const email = freshEmail();
+    await registerOk(email, "correct-horse-battery-staple");
+    const result = await auth.login(email, "correct-horse-battery-staple", randomIp(), new Date());
+    expect(result.isOk()).toBe(true);
   });
 });
 
@@ -736,7 +799,6 @@ describe("1.6.a: deliver() actually sends, against the real platform.sim_outbox"
       verificationTokens,
       profiles,
       sessionIssuer,
-      guardianConsents,
       sessionService,
       throttle,
       devTokenAccess,
@@ -941,21 +1003,19 @@ describe("the raw token never reaches a logger", () => {
 });
 
 describe("1.3.c: the emails registration sends, and what is logged when one fails", () => {
-  const TEEN_CONFIG = {
+  const WEB_CONFIG = {
     ...CONFIG,
-    teenAccounts: true,
     webOrigin: "https://staging.example.test",
   } as AppConfig;
 
   function authWith(driver: EmailDriver): AuthService {
     return new AuthService(
-      TEEN_CONFIG,
+      WEB_CONFIG,
       db,
       credentials,
       verificationTokens,
       profiles,
       sessionIssuer,
-      guardianConsents,
       sessionService,
       throttle,
       devTokenAccess,
@@ -982,13 +1042,6 @@ describe("1.3.c: the emails registration sends, and what is logged when one fail
       },
     };
   }
-
-  const TEEN_PROFILE: RegisterProfile = {
-    ...ADULT_PROFILE,
-    displayName: "Teen Test",
-    // 15 or 16 years old whenever this runs, inside 13-17.
-    dateOfBirth: `${String(new Date().getUTCFullYear() - 16)}-06-15`,
-  };
 
   it("an adult registration sends the sign-up verification email, to the new account's address", async () => {
     const { driver, sent } = recordingDriver(() =>
@@ -1045,35 +1098,7 @@ describe("1.3.c: the emails registration sends, and what is logged when one fail
     expect(message?.body).toContain("expires in 1 hour");
   });
 
-  it("a teen registration sends the guardian approval email to the guardian and the verification email to the teen", async () => {
-    const { driver, sent } = recordingDriver(() =>
-      Promise.resolve(ok({ id: "m1", route: "live" })),
-    );
-    const email = freshEmail();
-    const guardianEmail = `guardian-${randomUUID()}@example.test`;
-    const result = await authWith(driver).register(
-      email,
-      "the-original-password",
-      { ...TEEN_PROFILE, guardianEmail },
-      new Date(),
-    );
-    expect(result.isOk()).toBe(true);
-    expect(sent.map((message) => [message.category, message.to])).toEqual([
-      ["guardian_consent", guardianEmail],
-      ["email_verification", email],
-    ]);
-    const guardianMessage = sent[0];
-    const guardianToken = String(guardianMessage?.metadata?.["token"]);
-    expect(guardianMessage?.body).toContain(
-      `https://staging.example.test/guardian/${encodeURIComponent(guardianToken)}`,
-    );
-    expect(guardianMessage?.body).toContain("Teen Test");
-    expect(guardianMessage?.subject).toBe("A YourTal account is waiting for your OK");
-    expect(guardianMessage?.subject).not.toContain("Teen");
-  });
-
-  it("a refused guardian send is logged with its failure kind and the provider's reason, never the address", async () => {
-    const guardianEmail = `guardian-${randomUUID()}@example.test`;
+  it("a refused send is logged with its failure kind and the provider's reason, never the address", async () => {
     const email = freshEmail();
     const { driver } = recordingDriver(() =>
       Promise.resolve(
@@ -1090,21 +1115,18 @@ describe("1.3.c: the emails registration sends, and what is logged when one fail
       const result = await authWith(driver).register(
         email,
         "the-original-password",
-        { ...TEEN_PROFILE, guardianEmail },
+        ADULT_PROFILE,
         new Date(),
       );
       // Best-effort: the account exists and the caller is signed in regardless.
       expect(result.isOk()).toBe(true);
 
       const lines = errorLog.mock.calls.map((call) => String(call[0]));
-      const guardianLine = lines.find((line) => line.startsWith("guardian_consent email not sent"));
-      expect(guardianLine).toContain("kind=declined");
-      expect(guardianLine).toContain("mayHaveSucceeded=false");
-      expect(guardianLine).toContain("422 validation_error");
-      expect(lines.some((line) => line.startsWith("email_verification email not sent"))).toBe(true);
-      const everything = lines.join(" | ");
-      expect(everything).not.toContain(guardianEmail);
-      expect(everything).not.toContain(email);
+      const line = lines.find((l) => l.startsWith("email_verification email not sent"));
+      expect(line).toContain("kind=declined");
+      expect(line).toContain("mayHaveSucceeded=false");
+      expect(line).toContain("422 validation_error");
+      expect(lines.join(" | ")).not.toContain(email);
     } finally {
       errorLog.mockRestore();
     }
@@ -1112,16 +1134,15 @@ describe("1.3.c: the emails registration sends, and what is logged when one fail
 
   it("a driver that throws does not fail a registration that already committed, and is logged by name only", async () => {
     const email = freshEmail();
-    const guardianEmail = `guardian-${randomUUID()}@example.test`;
     const { driver } = recordingDriver(() =>
-      Promise.reject(new TypeError(`connection refused for ${guardianEmail}`)),
+      Promise.reject(new TypeError(`connection refused for ${email}`)),
     );
     const errorLog = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
     try {
       const result = await authWith(driver).register(
         email,
         "the-original-password",
-        { ...TEEN_PROFILE, guardianEmail },
+        ADULT_PROFILE,
         new Date(),
       );
       expect(result.isOk()).toBe(true);
@@ -1129,8 +1150,8 @@ describe("1.3.c: the emails registration sends, and what is logged when one fail
       expect(credential).not.toBeNull();
 
       const lines = errorLog.mock.calls.map((call) => String(call[0]));
-      expect(lines).toContain("guardian_consent email threw before it could be sent: TypeError");
-      expect(lines.join(" | ")).not.toContain(guardianEmail);
+      expect(lines).toContain("email_verification email threw before it could be sent: TypeError");
+      expect(lines.join(" | ")).not.toContain(email);
     } finally {
       errorLog.mockRestore();
     }

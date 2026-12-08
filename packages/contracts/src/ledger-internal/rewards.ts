@@ -9,18 +9,12 @@ export const trustTierSchema = z.union([z.literal(0), z.literal(1), z.literal(2)
 export type TrustTier = z.infer<typeof trustTierSchema>;
 
 /**
- * 12.1.c: F12's teen earn cap needs the principal's real age band on every
- * grant. `services/ledger` refuses a grant whose `ageBand` is missing or not
- * one of these two values — an unknown age must never fall back to the
- * (larger) adult cap. Optional here (not on the Go side — see
- * `earning_routes.go`'s `ageBandFor`): a caller like
- * `watch.controller.ts`/`streak.service.ts` never sets this field itself,
- * because `apps/api/src/shared/ledger-client`'s enrichment layer derives it
- * from the user's own profile date of birth and sets it centrally, on every
- * `grantReward`/`grantAction`, before the request reaches the wire — the
- * server owns the truth, never a caller further up.
+ * Every account is 18+. `services/ledger` refuses a grant whose `ageBand` is
+ * missing or not "adult". `apps/api/src/shared/ledger-client`'s enrichment
+ * layer sets it centrally on every grant from the user's profile date of
+ * birth, so callers never set it themselves.
  */
-export const ageBandSchema = z.enum(["teen", "adult"]);
+export const ageBandSchema = z.enum(["adult"]);
 export type AgeBand = z.infer<typeof ageBandSchema>;
 
 /**

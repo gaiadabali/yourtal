@@ -60,7 +60,7 @@ function randomIp(): string {
 
 interface SeedOptions {
   readonly openViewing?: boolean;
-  readonly audience?: "all_ages" | "teen" | "adult" | "parents";
+  readonly audience?: "all_ages" | "adult" | "parents";
   readonly status?: "live" | "paused";
 }
 

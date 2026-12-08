@@ -46,7 +46,7 @@ export default async function WalletVoucherDetailPage(
   // When it says no, the page says which rule it was.
   const pass = passOptions({
     redeemable: isRedeemable,
-    ageBand: me.ok ? me.data.profile.ageBand : undefined,
+    signedIn: me.ok,
     giftable: voucher.giftable,
     giftBlock: voucher.giftBlock,
     expiresAt: voucher.expiresAt,

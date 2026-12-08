@@ -2,10 +2,9 @@ import { describe, expect, it } from "vitest";
 import { mayUseSignalFor } from "./consent-query";
 import {
   GOD_GROUP_NOTICE,
-  adultShouldBeAsked,
   godConsentRecordSchema,
-  guardianShouldBeAsked,
   isInGod,
+  shouldBeAsked,
   toConsentRecord,
 } from "./god-group-notice";
 import type { GodConsentRecord } from "./god-group-notice";
@@ -21,7 +20,6 @@ function decided(over: Partial<GodConsentRecord> = {}): GodConsentRecord {
     decision: "accepted",
     method: "registration",
     track: "adult",
-    guardianUserId: null,
     recordedAt: "2026-11-27T00:00:00Z",
     ...over,
   });
@@ -36,21 +34,20 @@ describe("the notice", () => {
       version: "1.1",
       effectiveFrom: "2026-11-27",
       url: "https://god.gaiada.com/privacy-notice/",
-      teensUrl: "https://god.gaiada.com/privacy-notice/#teens",
     });
   });
 });
 
-describe("asking an adult", () => {
+describe("asking the person", () => {
   it("asks someone who has never decided", () => {
-    expect(adultShouldBeAsked(null, "adult")).toBe(true);
+    expect(shouldBeAsked(null)).toBe(true);
   });
 
   it.each(["accepted", "declined", "withdrawn"] as const)(
     "does not ask again after %s at the current version",
     (decision) => {
       const method = decision === "withdrawn" ? "request" : "next_sign_in";
-      expect(adultShouldBeAsked(decided({ decision, method }), "adult")).toBe(false);
+      expect(shouldBeAsked(decided({ decision, method }))).toBe(false);
     },
   );
 
@@ -58,53 +55,34 @@ describe("asking an adult", () => {
     "asks again after %s once the version changes",
     (decision) => {
       const method = decision === "withdrawn" ? "request" : "next_sign_in";
-      expect(adultShouldBeAsked(decided({ decision, method }), "adult", NEXT_VERSION)).toBe(true);
+      expect(shouldBeAsked(decided({ decision, method }), NEXT_VERSION)).toBe(true);
     },
   );
 
-  it("never asks a teen: their guardian decides", () => {
-    expect(adultShouldBeAsked(null, "teen")).toBe(false);
-  });
-
-  it("asks a former teen whose guardian decided for them", () => {
-    const byGuardian = decided({ method: "guardian", track: "teen" });
-    expect(adultShouldBeAsked(byGuardian, "adult")).toBe(true);
-  });
-});
-
-describe("asking a guardian", () => {
-  it("asks when nothing is on file, and again when the version changes", () => {
-    expect(guardianShouldBeAsked(null)).toBe(true);
-    const accepted = decided({ method: "guardian", track: "teen" });
-    expect(guardianShouldBeAsked(accepted)).toBe(false);
-    expect(guardianShouldBeAsked(accepted, NEXT_VERSION)).toBe(true);
-  });
-
-  it("does not re-ask after the teen asked to stop", () => {
-    const withdrawn = decided({ decision: "withdrawn", method: "request", track: "teen" });
-    expect(guardianShouldBeAsked(withdrawn)).toBe(false);
+  it("asks when the decision on file is a legacy one on the retired teen track", () => {
+    expect(shouldBeAsked(decided({ method: "guardian", track: "teen" }))).toBe(true);
   });
 });
 
 describe("who is in GOD", () => {
   it("only an acceptance of the current version counts", () => {
-    expect(isInGod(decided(), "adult")).toBe(true);
-    expect(isInGod(decided(), "adult", NEXT_VERSION)).toBe(false);
-    expect(isInGod(decided({ decision: "declined", method: "next_sign_in" }), "adult")).toBe(false);
-    expect(isInGod(decided({ decision: "withdrawn", method: "request" }), "adult")).toBe(false);
-    expect(isInGod(null, "adult")).toBe(false);
+    expect(isInGod(decided())).toBe(true);
+    expect(isInGod(decided(), NEXT_VERSION)).toBe(false);
+    expect(isInGod(decided({ decision: "declined", method: "next_sign_in" }))).toBe(false);
+    expect(isInGod(decided({ decision: "withdrawn", method: "request" }))).toBe(false);
+    expect(isInGod(null)).toBe(false);
   });
 
   it("an acceptance of v1.0 (before the Indonesia hosting correction) no longer counts", () => {
     const v10 = decided({ noticeVersion: "1.0" });
-    expect(isInGod(v10, "adult")).toBe(false);
-    expect(adultShouldBeAsked(v10, "adult")).toBe(true);
+    expect(isInGod(v10)).toBe(false);
+    expect(shouldBeAsked(v10)).toBe(true);
   });
 
-  it("a teen counts only through their guardian, on the teen track", () => {
-    expect(isInGod(decided({ method: "guardian", track: "teen" }), "teen")).toBe(true);
-    expect(isInGod(decided({ track: "teen" }), "teen")).toBe(false);
-    expect(isInGod(decided(), "teen")).toBe(false);
+  it("a legacy teen-track row still parses and never counts as in GOD", () => {
+    const legacy = decided({ method: "guardian", track: "teen" });
+    expect(legacy.track).toBe("teen");
+    expect(isInGod(legacy)).toBe(false);
   });
 });
 
@@ -115,7 +93,6 @@ describe("god_group_insights through mayUseSignalFor", () => {
       jurisdiction: "AU",
       records: [toConsentRecord(decided())],
       currentPhase: "P1",
-      ageBand: "adult",
     });
     expect(decision).toEqual({
       allowed: true,
@@ -131,26 +108,6 @@ describe("god_group_insights through mayUseSignalFor", () => {
       currentPhase: "P1",
     });
     expect(decision.allowed).toBe(false);
-  });
-
-  it("allows a teen only when the guardian accepted", () => {
-    const byGuardian = mayUseSignalFor({
-      purpose: "god_group_insights",
-      jurisdiction: "AU",
-      records: [toConsentRecord(decided({ method: "guardian", track: "teen" }))],
-      currentPhase: "P1",
-      ageBand: "teen",
-    });
-    expect(byGuardian.allowed).toBe(true);
-
-    const bySelf = mayUseSignalFor({
-      purpose: "god_group_insights",
-      jurisdiction: "AU",
-      records: [toConsentRecord(decided({ method: "next_sign_in", track: "teen" }))],
-      currentPhase: "P1",
-      ageBand: "teen",
-    });
-    expect(bySelf).toEqual({ allowed: false, reason: { type: "teen_consent_not_allowed" } });
   });
 
   it("treats an acceptance of an older notice as stale", () => {

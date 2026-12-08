@@ -8,7 +8,9 @@ import { APP_URL, OWNER_URL } from "./database-urls";
 /**
  * Group 3.7 Y1 (docs/29 §5): oidc.forget_subject and oidc.end_app_access
  * against real Postgres. Fixtures are written as the owner; the functions run
- * as the app, inside a transaction, as their callers will.
+ * as the app, inside a transaction, as their callers will. The teen invite and
+ * guardian cases are legacy data: no code writes them any more, but a person who
+ * has them must still be erasable.
  */
 const { Pool } = pg;
 let app: pg.Pool;

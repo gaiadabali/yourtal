@@ -13,7 +13,6 @@ package contracts
 import (
 	"encoding/json"
 	"time"
-	"bytes"
 	"fmt"
 )
 
@@ -26,12 +25,13 @@ type Campaign struct {
 	Kind CampaignKind `json:"kind"`
 	Title string `json:"title"`
 	MerchantId string `json:"merchantId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
-	MerchantName string `json:"merchantName"`
+	MerchantName NullableString `json:"merchantName"`
 	Synopsis string `json:"synopsis"`
 	DurationSeconds int32 `json:"durationSeconds"`
 	EstimatedDataMb float32 `json:"estimatedDataMb"`
 	// Platform points. Always a whole number; there is no fractional point.
 	RewardPoints int64 `json:"rewardPoints"`
+	RewardCash *CampaignRewardCash `json:"rewardCash,omitempty"`
 	QuestionCount int32 `json:"questionCount"`
 	ScoringRule CampaignScoringRule `json:"scoringRule"`
 	Status CampaignStatus `json:"status"`
@@ -63,6 +63,7 @@ type Campaign struct {
 	Transcript NullableString `json:"transcript,omitempty"`
 	ImageWidth NullableInt64 `json:"imageWidth,omitempty"`
 	ImageHeight NullableInt64 `json:"imageHeight,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _Campaign Campaign
@@ -71,7 +72,7 @@ type _Campaign Campaign
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCampaign(id string, kind CampaignKind, title string, merchantId string, merchantName string, synopsis string, durationSeconds int32, estimatedDataMb float32, rewardPoints int64, questionCount int32, scoringRule CampaignScoringRule, status CampaignStatus, publishedAt time.Time, chapters []CampaignChapter, videoSource CampaignVideoSource, businessId string, region Region, audience Audience, contentCategory string, tags []string, posterUrl string, posterVariants []PosterVariant, teaserUrl string, hlsUrl string, captionsUrl NullableString, aspect string, estimatedBytes int64, startsAt time.Time, endsAt time.Time, openViewing bool, teaserStartSeconds int64) *Campaign {
+func NewCampaign(id string, kind CampaignKind, title string, merchantId string, merchantName NullableString, synopsis string, durationSeconds int32, estimatedDataMb float32, rewardPoints int64, questionCount int32, scoringRule CampaignScoringRule, status CampaignStatus, publishedAt time.Time, chapters []CampaignChapter, videoSource CampaignVideoSource, businessId string, region Region, audience Audience, contentCategory string, tags []string, posterUrl string, posterVariants []PosterVariant, teaserUrl string, hlsUrl string, captionsUrl NullableString, aspect string, estimatedBytes int64, startsAt time.Time, endsAt time.Time, openViewing bool, teaserStartSeconds int64) *Campaign {
 	this := Campaign{}
 	this.Id = id
 	this.Kind = kind
@@ -216,27 +217,29 @@ func (o *Campaign) SetMerchantId(v string) {
 }
 
 // GetMerchantName returns the MerchantName field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *Campaign) GetMerchantName() string {
-	if o == nil {
+	if o == nil || o.MerchantName.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.MerchantName
+	return *o.MerchantName.Get()
 }
 
 // GetMerchantNameOk returns a tuple with the MerchantName field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *Campaign) GetMerchantNameOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.MerchantName, true
+	return o.MerchantName.Get(), o.MerchantName.IsSet()
 }
 
 // SetMerchantName sets field value
 func (o *Campaign) SetMerchantName(v string) {
-	o.MerchantName = v
+	o.MerchantName.Set(&v)
 }
 
 // GetSynopsis returns the Synopsis field value
@@ -333,6 +336,38 @@ func (o *Campaign) GetRewardPointsOk() (*int64, bool) {
 // SetRewardPoints sets field value
 func (o *Campaign) SetRewardPoints(v int64) {
 	o.RewardPoints = v
+}
+
+// GetRewardCash returns the RewardCash field value if set, zero value otherwise.
+func (o *Campaign) GetRewardCash() CampaignRewardCash {
+	if o == nil || IsNil(o.RewardCash) {
+		var ret CampaignRewardCash
+		return ret
+	}
+	return *o.RewardCash
+}
+
+// GetRewardCashOk returns a tuple with the RewardCash field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Campaign) GetRewardCashOk() (*CampaignRewardCash, bool) {
+	if o == nil || IsNil(o.RewardCash) {
+		return nil, false
+	}
+	return o.RewardCash, true
+}
+
+// HasRewardCash returns a boolean if a field has been set.
+func (o *Campaign) HasRewardCash() bool {
+	if o != nil && !IsNil(o.RewardCash) {
+		return true
+	}
+
+	return false
+}
+
+// SetRewardCash gets a reference to the given CampaignRewardCash and assigns it to the RewardCash field.
+func (o *Campaign) SetRewardCash(v CampaignRewardCash) {
+	o.RewardCash = &v
 }
 
 // GetQuestionCount returns the QuestionCount field value
@@ -1205,11 +1240,14 @@ func (o Campaign) ToMap() (map[string]interface{}, error) {
 	toSerialize["kind"] = o.Kind
 	toSerialize["title"] = o.Title
 	toSerialize["merchantId"] = o.MerchantId
-	toSerialize["merchantName"] = o.MerchantName
+	toSerialize["merchantName"] = o.MerchantName.Get()
 	toSerialize["synopsis"] = o.Synopsis
 	toSerialize["durationSeconds"] = o.DurationSeconds
 	toSerialize["estimatedDataMb"] = o.EstimatedDataMb
 	toSerialize["rewardPoints"] = o.RewardPoints
+	if !IsNil(o.RewardCash) {
+		toSerialize["rewardCash"] = o.RewardCash
+	}
 	toSerialize["questionCount"] = o.QuestionCount
 	toSerialize["scoringRule"] = o.ScoringRule
 	toSerialize["status"] = o.Status
@@ -1256,6 +1294,11 @@ func (o Campaign) ToMap() (map[string]interface{}, error) {
 	if o.ImageHeight.IsSet() {
 		toSerialize["imageHeight"] = o.ImageHeight.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1313,15 +1356,59 @@ func (o *Campaign) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaign := _Campaign{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaign)
+	err = json.Unmarshal(data, &varCampaign)
 
 	if err != nil {
 		return err
 	}
 
 	*o = Campaign(varCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "merchantId")
+		delete(additionalProperties, "merchantName")
+		delete(additionalProperties, "synopsis")
+		delete(additionalProperties, "durationSeconds")
+		delete(additionalProperties, "estimatedDataMb")
+		delete(additionalProperties, "rewardPoints")
+		delete(additionalProperties, "rewardCash")
+		delete(additionalProperties, "questionCount")
+		delete(additionalProperties, "scoringRule")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "chapters")
+		delete(additionalProperties, "videoSource")
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "region")
+		delete(additionalProperties, "audience")
+		delete(additionalProperties, "contentCategory")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "posterUrl")
+		delete(additionalProperties, "posterVariants")
+		delete(additionalProperties, "teaserUrl")
+		delete(additionalProperties, "hlsUrl")
+		delete(additionalProperties, "captionsUrl")
+		delete(additionalProperties, "aspect")
+		delete(additionalProperties, "videoWidth")
+		delete(additionalProperties, "videoHeight")
+		delete(additionalProperties, "estimatedBytes")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "openViewing")
+		delete(additionalProperties, "teaserStartSeconds")
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "altText")
+		delete(additionalProperties, "transcript")
+		delete(additionalProperties, "imageWidth")
+		delete(additionalProperties, "imageHeight")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

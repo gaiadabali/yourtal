@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageBandFrom, ageYearsFrom } from "./age";
+import { ageYearsFrom, isAdultAge } from "./age";
 
 describe("ageYearsFrom", () => {
   it("counts a birthday that already happened this year", () => {
@@ -15,14 +15,14 @@ describe("ageYearsFrom", () => {
   });
 });
 
-describe("ageBandFrom", () => {
-  it("is teen for 13-17", () => {
-    expect(ageBandFrom(13)).toBe("teen");
-    expect(ageBandFrom(17)).toBe("teen");
+describe("isAdultAge", () => {
+  it("is false under 18", () => {
+    expect(isAdultAge(13)).toBe(false);
+    expect(isAdultAge(17)).toBe(false);
   });
 
-  it("is adult for 18+", () => {
-    expect(ageBandFrom(18)).toBe("adult");
-    expect(ageBandFrom(99)).toBe("adult");
+  it("is true for 18+", () => {
+    expect(isAdultAge(18)).toBe(true);
+    expect(isAdultAge(99)).toBe(true);
   });
 });

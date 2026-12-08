@@ -67,6 +67,7 @@ import { LinkedAppsController } from "./linked-apps.controller";
 import { ConnectedAppsController } from "./connected-apps.controller";
 import { SettingsController } from "./settings.controller";
 import { StreakService } from "./streak.service";
+import { UnderAgeAccountSweepJob } from "./under-age-account-sweep.job";
 
 export const ME_DB = Symbol("ME_DB");
 
@@ -191,6 +192,7 @@ export const ME_DB = Symbol("ME_DB");
       inject: [VIEWER_SETTING_REPOSITORY],
     },
     StreakService,
+    UnderAgeAccountSweepJob,
   ],
   // `StreakService` is exported for `WatchCompletionHookModule` (5.5.d) —
   // the neutral module `WatchModule` will import instead of providing

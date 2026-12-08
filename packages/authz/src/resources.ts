@@ -138,7 +138,7 @@ export const RESOURCE_ACTIONS = {
   wallet: ["view", "view_history", "redeem", "transfer", "receive_voucher"],
 
   /**
-   * 13.22 (F86): a charity auction in the caller's region. Teens take no part.
+   * 13.22 (F86): a charity auction in the caller's region.
    * `view_card` and `update_card` are the bidder's own saved card (no auction named: the caller's region).
    */
   auction: ["view", "bid", "review", "cancel", "view_card", "update_card"],
@@ -403,8 +403,8 @@ export const RESOURCE_ACTIONS = {
   /**
    * Spambank (spambank/BUILD.md section 5.1): the caller's own mailbox. Same "caller IS the resource"
    * shape as `me`: no route names a `:userId`, so the resource carries no attributes and the policy
-   * reads the principal. `view` is open to any signed-in identity, so a screen can say why a teen
-   * has no mailbox; every other action is for an adult in good standing only
+   * reads the principal. `view` is open to any signed-in identity, so a screen can say why a
+   * member has no mailbox; every other action is for an adult in good standing only
    * (`policies/resource_policies/spambank.yaml`).
    */
   spambank: ["view", "enable", "open", "manage_app_passwords", "delete"],

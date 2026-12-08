@@ -1,6 +1,6 @@
 import type { Currency } from "@yourtal/contracts/money/currency";
 import { minorUnitExponent } from "@yourtal/contracts/money/minor-unit";
-import { formatMoneyAmount } from "@yourtal/ui/money-amount";
+import { formatCashAmount } from "@yourtal/ui/money-amount";
 
 /**
  * Money for the wallet's client leaves. No Zod and no contract schema here, so it
@@ -41,7 +41,7 @@ export function upliftPreviewMinor(
   return Math.max(0, Math.min(raw, budgetLeftMinor));
 }
 
-/** "$1" and "$2": what the base amount is worth at the outlet's rate, for "Every $1 is worth up to $2". */
+/** "A$1" and "A$2": what the base amount is worth at the outlet's rate, for "Every A$1 is worth up to A$2". */
 export function outletWorth(
   upliftBps: number,
   currency: Currency,
@@ -49,14 +49,15 @@ export function outletWorth(
 ): { base: string; worth: string } {
   const base = outletLabelBase(currency);
   const worth = base + upliftPreviewMinor(base, upliftBps, Number.MAX_SAFE_INTEGER);
-  // "$1.00" reads as "$1"; Rupiah has no decimals to drop.
+  // "A$1.00" reads as "A$1"; Rupiah has no decimals to drop.
   const compact = (n: number) =>
     minorUnitExponent(currency) === 0
-      ? formatMoneyAmount(n, currency, locale)
-      : formatMoneyAmount(n, currency, locale).replace(/[.,]0+$/, "");
+      ? formatCashAmount(n, currency, locale)
+      : formatCashAmount(n, currency, locale).replace(/[.,]0+$/, "");
   return { base: compact(base), worth: compact(worth) };
 }
 
+/** Cash anywhere in the wallet: "A$12.50" for AUD, "Rp25.000" for IDR. */
 export function formatMinor(amountMinor: number, currency: Currency, locale: string): string {
-  return formatMoneyAmount(amountMinor, currency, locale);
+  return formatCashAmount(amountMinor, currency, locale);
 }

@@ -6,7 +6,7 @@ import { APP_CONFIG } from "../../config/app-config.module";
 import { createPool } from "../../shared/persistence/create-pool";
 import { OidcClientRateLimitGuard } from "../oidc/client-rate-limit.guard";
 import { OidcModule } from "../oidc/oidc.module";
-import { SpambankClientGuard } from "../oidc/teen-invite-client.guard";
+import { SpambankClientGuard } from "../oidc/oidc-client.guard";
 import { SpambankClientPersonResolver } from "./client-person";
 import { SpambankClientsController } from "./controllers/oidc-clients.controller";
 import { SpambankMeController } from "./controllers/me.controller";

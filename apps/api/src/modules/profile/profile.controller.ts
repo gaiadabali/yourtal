@@ -46,7 +46,7 @@ export class ProfileController {
   @Get()
   async get(@Req() request: FastifyRequest): Promise<MyProfile> {
     const member = await this.member(request);
-    return this.levels.view(member.userId, member.region, member.dateOfBirth);
+    return this.levels.view(member.userId, member.region);
   }
 
   @Authorize({ kind: "me", action: "update_consent" })
@@ -58,7 +58,7 @@ export class ProfileController {
     const member = await this.member(request);
     const refusal = await this.levels.setOccupation(member, parsed.data.occupation);
     if (refusal !== null) throw refusalToHttp(refusal);
-    return this.levels.view(member.userId, member.region, member.dateOfBirth);
+    return this.levels.view(member.userId, member.region);
   }
 
   @Authorize({ kind: "me", action: "update_consent" })
@@ -79,7 +79,7 @@ export class ProfileController {
     const member = await this.member(request);
     const refusal = await this.levels.setSource(member, which.data, parsed.data.enabled);
     if (refusal !== null) throw refusalToHttp(refusal);
-    return this.levels.view(member.userId, member.region, member.dateOfBirth);
+    return this.levels.view(member.userId, member.region);
   }
 
   private async member(request: FastifyRequest) {
@@ -92,11 +92,6 @@ export class ProfileController {
 
 export function refusalToHttp(refusal: ProfileRefusal): HttpException {
   switch (refusal) {
-    case "teen_not_profiled":
-      return new ForbiddenException({
-        code: refusal,
-        message: "Teen accounts are never profiled.",
-      });
     case "god_consent_required":
       return new ConflictException({
         code: refusal,

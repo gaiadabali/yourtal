@@ -12,7 +12,6 @@ import {
 } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
-import { isQuietHours } from "@yourtal/contracts/me/quiet-hours";
 import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/earning-check";
 import type { WatchSession } from "@yourtal/contracts/watch/session";
 import {
@@ -21,7 +20,6 @@ import {
   type QuizRetryStarted,
   type QuizRetryStatus,
 } from "@yourtal/contracts/watch/quiz-retry";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
 import { Authorize } from "../../../shared/authz/authorize.decorator";
 import { PrincipalService } from "../../../shared/authz/principal.service";
 import type { PrincipalResolver } from "../../../shared/authz/principal-resolver";
@@ -86,15 +84,7 @@ export class QuizRetryController {
   ): Promise<QuizRetryStarted> {
     const { session, terms, profile } = await this.load(request, sessionId);
     const now = new Date();
-    // The same checks a new reward session gets (watch.controller.ts `start`).
-    const ageBand = ageBandFrom(ageYearsFrom(profile.dateOfBirth, now));
-    if (ageBand === "teen" && isQuietHours(now, profile.timezone)) {
-      throw new ForbiddenException({
-        code: "teen_quiet_hours",
-        message:
-          "Reward sessions pause during quiet hours (21:00-07:00). Try again in the morning.",
-      });
-    }
+    // The same identity check a new reward session gets (watch.controller.ts `start`).
     const identity = await this.identityCheck.verdictFor(session.userId, profile.region);
     if (!identity.mayEarn) {
       throw new ForbiddenException({

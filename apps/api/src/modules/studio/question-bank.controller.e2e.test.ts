@@ -65,7 +65,7 @@ async function makeSubmittable(campaignId: string): Promise<void> {
 async function createDraftCampaign(
   cookie: string,
   businessId: string,
-  audience: "all_ages" | "teen" | "adult" | "parents" = "all_ages",
+  audience: "all_ages" | "adult" | "parents" = "all_ages",
 ): Promise<string> {
   const now = Date.now();
   const response = await app.inject({
@@ -119,7 +119,7 @@ async function createQuestion(cookie: string, businessId: string, campaignId: st
   return response.json<{ question: { id: string } }>().question.id;
 }
 
-/** Same POST, but with an arbitrary prompt and the raw response left to the caller -- 12.3.a's teen-personal-question tests need to assert on a refusal, not a 201. */
+/** Same POST, but with an arbitrary prompt and the raw response left to the caller -- the plain-prompt tests need the raw status. */
 function postQuestion(cookie: string, businessId: string, campaignId: string, prompt: string) {
   return app.inject({
     method: "POST",
@@ -241,21 +241,10 @@ describe("PATCH /api/:tenantId/studio/campaigns/:campaignId/questions/:questionI
   });
 });
 
-describe("POST /api/:tenantId/studio/campaigns/:campaignId/questions (12.3.a teen personal-question guard)", () => {
-  it("refuses a personal question on a teen-audience campaign, in plain language", async () => {
+describe("POST /api/:tenantId/studio/campaigns/:campaignId/questions (all_ages guard)", () => {
+  it("allows an ordinary comprehension question on an all_ages campaign", async () => {
     const { cookie, businessId } = await ownerAt();
-    const campaignId = await createDraftCampaign(cookie, businessId, "teen");
-
-    const response = await postQuestion(cookie, businessId, campaignId, "How old are you?");
-    expect(response.statusCode).toBe(400);
-    const body = response.json<{ code: string; message: string }>();
-    expect(body.code).toBe("teen_personal_question");
-    expect(body.message.length).toBeGreaterThan(0);
-  });
-
-  it("allows an ordinary comprehension question on a teen-audience campaign", async () => {
-    const { cookie, businessId } = await ownerAt();
-    const campaignId = await createDraftCampaign(cookie, businessId, "teen");
+    const campaignId = await createDraftCampaign(cookie, businessId, "all_ages");
 
     const response = await postQuestion(
       cookie,
@@ -266,36 +255,13 @@ describe("POST /api/:tenantId/studio/campaigns/:campaignId/questions (12.3.a tee
     expect(response.statusCode).toBe(201);
   });
 
-  it("refuses the same personal question on an all_ages campaign too, since a teen reaches it", async () => {
+  it("does not add an audience-specific personal-question refusal on all_ages or adult campaigns", async () => {
     const { cookie, businessId } = await ownerAt();
-    const campaignId = await createDraftCampaign(cookie, businessId, "all_ages");
-
-    const response = await postQuestion(cookie, businessId, campaignId, "How old are you?");
-    expect(response.statusCode).toBe(400);
-    expect(response.json<{ code: string }>().code).toBe("teen_personal_question");
-  });
-
-  it("does not refuse the same personal-style prompt on an adult-only campaign, which a teen cannot reach", async () => {
-    const { cookie, businessId } = await ownerAt();
-    const campaignId = await createDraftCampaign(cookie, businessId, "adult");
-
-    const response = await postQuestion(cookie, businessId, campaignId, "How old are you?");
-    expect(response.statusCode).toBe(201);
-  });
-
-  it("re-checks the teen guard on PATCH: an edit into a personal question is refused", async () => {
-    const { cookie, businessId } = await ownerAt();
-    const campaignId = await createDraftCampaign(cookie, businessId, "teen");
-    const questionId = await createQuestion(cookie, businessId, campaignId);
-
-    const response = await app.inject({
-      method: "PATCH",
-      url: `/api/${businessId}/studio/campaigns/${campaignId}/questions/${questionId}`,
-      headers: { cookie },
-      payload: multipleChoicePayload("What school do you go to?"),
-    });
-    expect(response.statusCode).toBe(400);
-    expect(response.json<{ code: string }>().code).toBe("teen_personal_question");
+    for (const audience of ["all_ages", "adult"] as const) {
+      const campaignId = await createDraftCampaign(cookie, businessId, audience);
+      const response = await postQuestion(cookie, businessId, campaignId, "How old are you?");
+      expect(response.statusCode).toBe(201);
+    }
   });
 });
 

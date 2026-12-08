@@ -6,7 +6,7 @@ import { ok } from "neverthrow";
 import type { CampaignPublishedEvent } from "@yourtal/contracts/studio/campaign-published-event";
 import { loadWorkerConfig } from "../config";
 
-/** 12.4.b (#8): see points-unlocked-notify.test.ts's own header for why this mock exists. */
+/** See points-unlocked-notify.test.ts's own header for why this mock exists. */
 const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
 vi.mock("@yourtal/drivers/push", () => ({
   createSimulatedPush: () => ({ mode: "simulated", send: sendMock }),
@@ -129,28 +129,22 @@ describe("campaign-published-notify job", () => {
     expect(sendMock).not.toHaveBeenCalled();
   });
 
-  // 12.4.b (#8): the DPIA's own default -- a teen follower with no explicit
-  // preference row gets no push, an adult follower with no row does.
-  it("a teen follower with no preference row gets no push; an adult follower with no row does", async () => {
+  it("a follower with no preference row gets the in-app row and the push", async () => {
     const businessId = randomUUID();
     const campaignId = randomUUID();
-    const teenFollower = randomUUID();
-    const adultFollower = randomUUID();
+    const follower = randomUUID();
 
     await pool.query(
       `INSERT INTO identity.user_profile (user_id, region, display_name, date_of_birth, timezone)
-       VALUES ($1, 'AU', 'Push Default Teen', '2012-01-01', 'Australia/Sydney'),
-              ($2, 'AU', 'Push Default Adult', '1990-01-01', 'Australia/Sydney')`,
-      [teenFollower, adultFollower],
+       VALUES ($1, 'AU', 'Push Default Adult', '1990-01-01', 'Australia/Sydney')`,
+      [follower],
     );
-    await pool.query(
-      `INSERT INTO me.follow (user_id, business_id, region) VALUES ($1, $2, 'AU'), ($3, $2, 'AU')`,
-      [teenFollower, businessId, adultFollower],
-    );
+    await pool.query(`INSERT INTO me.follow (user_id, business_id, region) VALUES ($1, $2, 'AU')`, [
+      follower,
+      businessId,
+    ]);
 
     try {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2026-07-01T00:00:00.000Z")); // 10:00 AEST -- not quiet hours
       await job.handle(
         fakeJob({
           campaignId,
@@ -161,44 +155,35 @@ describe("campaign-published-notify job", () => {
         { boss: undefined as never, config },
       );
 
-      const rows = await pool.query<{ user_id: string }>(
-        `SELECT user_id FROM me.notification WHERE user_id = ANY($1)`,
-        [[teenFollower, adultFollower]],
-      );
-      // Both get the in-app row -- only the push differs.
-      expect(rows.rows.map((row) => row.user_id).sort()).toStrictEqual(
-        [teenFollower, adultFollower].sort(),
-      );
+      const rows = await pool.query(`SELECT 1 FROM me.notification WHERE user_id = $1`, [follower]);
+      expect(rows.rows).toHaveLength(1);
       expect(sendMock).toHaveBeenCalledTimes(1);
-      expect(sendMock).toHaveBeenCalledWith(expect.objectContaining({ to: adultFollower }));
+      expect(sendMock).toHaveBeenCalledWith(expect.objectContaining({ to: follower }));
     } finally {
-      vi.useRealTimers();
-      await pool.query(`DELETE FROM identity.user_profile WHERE user_id = ANY($1)`, [
-        [teenFollower, adultFollower],
-      ]);
+      await pool.query(`DELETE FROM identity.user_profile WHERE user_id = $1`, [follower]);
     }
   });
 
   // 12.1.b: the audience wall reaches this fan-out too. Minimal
   // `campaign.campaigns` row, same columns `feed.controller.e2e.test.ts`'s
   // own `seedCampaign` helper inserts.
-  it("skips a follower whose age band the campaign's audience does not reach", async () => {
+  it("skips a follower the campaign's audience does not reach: a legacy under-18 account, or no profile", async () => {
     const businessId = randomUUID();
     const campaignId = randomUUID();
     const adultFollower = randomUUID();
-    const teenFollower = randomUUID();
-    // No `identity.user_profile` row at all -- an ageBand nobody can prove.
+    const minorFollower = randomUUID();
+    // No `identity.user_profile` row at all -- nobody can prove an adult.
     const noProfileFollower = randomUUID();
 
     await pool.query(
       `INSERT INTO identity.user_profile (user_id, region, display_name, date_of_birth, timezone)
        VALUES ($1, 'AU', 'Adult Follower', '1990-01-01', 'Australia/Sydney'),
-              ($2, 'AU', 'Teen Follower', $3, 'Australia/Sydney')`,
-      [adultFollower, teenFollower, fifteenYearsAgo()],
+              ($2, 'AU', 'Minor Follower', $3, 'Australia/Sydney')`,
+      [adultFollower, minorFollower, fifteenYearsAgo()],
     );
     await pool.query(
       `INSERT INTO me.follow (user_id, business_id, region) VALUES ($1, $2, 'AU'), ($3, $2, 'AU'), ($4, $2, 'AU')`,
-      [adultFollower, businessId, teenFollower, noProfileFollower],
+      [adultFollower, businessId, minorFollower, noProfileFollower],
     );
     await pool.query(
       `INSERT INTO campaign.campaigns
@@ -230,72 +215,11 @@ describe("campaign-published-notify job", () => {
 
       const rows = await pool.query<{ user_id: string }>(
         `SELECT user_id FROM me.notification WHERE user_id = ANY($1)`,
-        [[adultFollower, teenFollower, noProfileFollower]],
+        [[adultFollower, minorFollower, noProfileFollower]],
       );
       expect(rows.rows.map((row) => row.user_id)).toStrictEqual([adultFollower]);
     } finally {
       await pool.query(`DELETE FROM campaign.campaigns WHERE id = $1`, [campaignId]);
-    }
-  });
-
-  // 12.2.b / 12.2.d's Check: a teen follower gets no notification between
-  // 21:00 and 07:00 in THEIR OWN profile timezone, even though the same
-  // audience wall above would otherwise let this campaign reach them.
-  it("silences a teen follower during quiet hours, but not the same teen outside them, and not an adult follower either way", async () => {
-    const businessId = randomUUID();
-    const campaignId = randomUUID();
-    const teenFollower = randomUUID();
-    const adultFollower = randomUUID();
-
-    await pool.query(
-      `INSERT INTO identity.user_profile (user_id, region, display_name, date_of_birth, timezone)
-       VALUES ($1, 'AU', 'Quiet Hours Teen', '2012-01-01', 'Australia/Sydney'),
-              ($2, 'AU', 'Quiet Hours Adult', '1990-01-01', 'Australia/Sydney')`,
-      [teenFollower, adultFollower],
-    );
-    await pool.query(
-      `INSERT INTO me.follow (user_id, business_id, region) VALUES ($1, $2, 'AU'), ($3, $2, 'AU')`,
-      [teenFollower, businessId, adultFollower],
-    );
-
-    const event = {
-      campaignId,
-      businessId,
-      region: "AU" as const,
-      idempotencyKey: `campaign_published_${campaignId}`,
-    };
-
-    try {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2026-07-01T11:00:00.000Z")); // 21:00 AEST
-      await job.handle(fakeJob(event), { boss: undefined as never, config });
-
-      const duringQuietHours = await pool.query<{ user_id: string }>(
-        `SELECT user_id FROM me.notification WHERE user_id = ANY($1)`,
-        [[teenFollower, adultFollower]],
-      );
-      // The adult is notified; the teen, mid quiet-hours, is not.
-      expect(duringQuietHours.rows.map((row) => row.user_id)).toStrictEqual([adultFollower]);
-
-      vi.setSystemTime(new Date("2026-07-01T00:00:00.000Z")); // 10:00 AEST, next day
-      await job.handle(fakeJob({ ...event, idempotencyKey: `${event.idempotencyKey}_2` }), {
-        boss: undefined as never,
-        config,
-      });
-      const outsideQuietHours = await pool.query<{ user_id: string }>(
-        `SELECT DISTINCT user_id FROM me.notification WHERE user_id = ANY($1)`,
-        [[teenFollower, adultFollower]],
-      );
-      // Now both have been notified at least once -- the teen's silence
-      // during the first run was quiet-hours, not a permanent refusal.
-      expect(outsideQuietHours.rows.map((row) => row.user_id).sort()).toStrictEqual(
-        [teenFollower, adultFollower].sort(),
-      );
-    } finally {
-      vi.useRealTimers();
-      await pool.query(`DELETE FROM identity.user_profile WHERE user_id = ANY($1)`, [
-        [teenFollower, adultFollower],
-      ]);
     }
   });
 });

@@ -14,29 +14,12 @@ import { financialYearSchema, transferProblemSchema } from "./transfer";
 export const signInRefusalSchema = z.enum([
   "account_on_hold",
   "region_not_supported",
-  "teen_not_allowed",
-  "teen_invite_required",
   // docs/30 §5: the app's send cannot go ahead; `sendProblem` says why.
   "send_refused",
   // Staging test kit: a password-less demo sign-in reaches only SnapApp's staging apps.
   "demo_sign_in_not_allowed",
 ]);
 export type SignInRefusal = z.infer<typeof signInRefusalSchema>;
-
-/**
- * Why a teen's invite does not open SnapApp (docs/26 §3.4), on `teen_invite_required`:
- * - `no_invite`: none was sent, and none stands;
- * - `not_approved`: the guardian has not approved the YourTal account yet;
- * - `wrong_inviter`: the invite was not made by the guardian who approved it;
- * - `invite_expired`: expired, already used, ended or unknown.
- */
-export const teenInviteProblemSchema = z.enum([
-  "no_invite",
-  "not_approved",
-  "wrong_inviter",
-  "invite_expired",
-]);
-export type TeenInviteProblem = z.infer<typeof teenInviteProblemSchema>;
 
 /**
  * What the screen shows:
@@ -87,7 +70,7 @@ export type InteractionClient = z.infer<typeof interactionClientSchema>;
 /** What the app will get, for the consent screen's list. Never the date of birth. */
 export const interactionSharingSchema = z.object({
   claims: z.array(z.enum(["name", "email", "age_band", "region"])),
-  ageBand: z.enum(["adult", "teen"]),
+  ageBand: z.enum(["adult"]),
   region: z.enum(["AU", "ID"]),
 });
 export type InteractionSharing = z.infer<typeof interactionSharingSchema>;
@@ -115,16 +98,6 @@ export const interactionDetailsSchema = z.object({
   sharing: interactionSharingSchema.nullable(),
   /** Set on `refused` only. */
   refusal: signInRefusalSchema.nullable(),
-  /** Set on `refused` with `teen_invite_required` only. Defaults to null, so an older API still parses. */
-  inviteProblem: teenInviteProblemSchema.nullable().default(null),
-  /**
-   * Set for a teen on `consent` and `continue`: the invite that lets them in.
-   * `parentName` is the inviting guardian's YourTal name ("Join SnapApp with {parent}'s invite").
-   */
-  teenInvite: z
-    .object({ parentName: z.string().min(1) })
-    .nullable()
-    .default(null),
   /** Set on `send` only. Defaults to null, so an older API still parses. */
   send: interactionSendSchema.nullable().default(null),
   /**

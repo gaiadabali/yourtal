@@ -799,13 +799,6 @@ async function stepAuction() {
     "the first bidder leads after raising; the second is outbid",
     `A ${viewA.viewer.bidStatus}, B ${viewB.viewer.bidStatus}, current ${viewA.currentAmountMinor}`,
   );
-  const teen = await login(demo("teen")).catch(() => null);
-  if (teen) {
-    const refused = await call("POST", `/api/auctions/${auctionId}/bids`, teen, {
-      amountMinor: viewA.minimumNextBidMinor,
-    });
-    expect(refused.status === 403, "a teen cannot bid", `HTTP ${refused.status}`);
-  }
   writeFileSync(
     STATE_FILE,
     JSON.stringify({

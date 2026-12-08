@@ -18,15 +18,13 @@ import { removeConnectedAppAction } from "./me-actions";
 
 export interface MeConnectedAppsSectionProps {
   initialApps: readonly ConnectedApp[];
-  isTeen: boolean;
 }
 
 /**
  * Docs/29 Y5, docs/26 §3.5: the apps this person signs in to with YourTal, each
- * with Remove. The server ends the consent (an adult's, or a teen's, which
- * also deletes their space after 30 days) and the list is then re-read.
+ * with Remove. The server ends the consent and the list is then re-read.
  */
-export function MeConnectedAppsSection({ initialApps, isTeen }: MeConnectedAppsSectionProps) {
+export function MeConnectedAppsSection({ initialApps }: MeConnectedAppsSectionProps) {
   const t = useTranslations("me.connectedApps");
   const format = useFormatter();
   const [apps, setApps] = useState<readonly ConnectedApp[]>(initialApps);
@@ -88,9 +86,7 @@ export function MeConnectedAppsSection({ initialApps, isTeen }: MeConnectedAppsS
           {removing ? (
             <>
               <DialogTitle>{t("removeTitle", { app: removing.name })}</DialogTitle>
-              <DialogDescription>
-                {t(isTeen ? "teenBody" : "adultBody", { app: removing.name })}
-              </DialogDescription>
+              <DialogDescription>{t("adultBody", { app: removing.name })}</DialogDescription>
               {failed ? (
                 <Text size="body-sm" tone="danger" role="alert">
                   {t("failed")}

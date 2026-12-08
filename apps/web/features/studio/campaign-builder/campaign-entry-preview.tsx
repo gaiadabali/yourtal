@@ -5,6 +5,7 @@ import { Button } from "@yourtal/ui/button";
 import { Card, CardContent } from "@yourtal/ui/card";
 import { formatMoneyAmount } from "@yourtal/ui/money-amount";
 import { useRegion } from "@/features/region/use-region";
+import { formatRewardCash, type CashAmount } from "@/features/campaign/campaign-reward-cash";
 import { CampaignFormatBadge } from "./campaign-format-badge";
 import { perAnswerShare } from "@/features/player/question-schedule";
 import type { CampaignDraft } from "./campaign-draft";
@@ -27,6 +28,8 @@ export interface CampaignEntryPreviewProps {
    * worked out from a placeholder that then changes.
    */
   durationPending?: boolean;
+  /** The cash per viewer set on the basket: the preview then says what viewers earn in cash, ahead of the points. */
+  rewardCash?: CashAmount | null;
 }
 
 /**
@@ -53,6 +56,7 @@ export interface CampaignEntryPreviewProps {
 export function CampaignEntryPreview({
   draft,
   durationPending = false,
+  rewardCash = null,
 }: CampaignEntryPreviewProps) {
   const t = useTranslations("studio");
   const locale = useLocale() === "id-ID" ? "id-ID" : "en-AU";
@@ -113,6 +117,15 @@ export function CampaignEntryPreview({
             label={t("campaignBuilder.preview.dataCost")}
             value={durationPending ? pending : formatPreviewDataCost(estimatedDataMb, t)}
           />
+          {rewardCash ? (
+            <PreviewFact
+              label={t("campaignBuilder.preview.viewersEarn")}
+              value={t("campaignBuilder.preview.upToCash", {
+                amount: formatRewardCash(rewardCash, locale),
+              })}
+              valueClassName="text-reward"
+            />
+          ) : null}
           <PreviewFact
             label={t("campaignBuilder.preview.baseReward")}
             value={

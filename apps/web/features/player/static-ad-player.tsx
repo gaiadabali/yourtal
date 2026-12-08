@@ -1,7 +1,6 @@
 "use client";
 
 import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
-import { Button } from "@yourtal/ui/button";
 import { AccrualIndicator } from "./accrual-indicator";
 import { AudioStage } from "./audio-stage";
 import { CheckpointOverlay, CheckpointStage } from "./checkpoint-overlay";
@@ -15,7 +14,6 @@ import { TermsCard } from "./terms-card";
 import { UpNextCard } from "./up-next-card";
 import { useWatchEarnSession } from "./use-watch-earn-session";
 import type { VideoPlayerProps } from "./video-player";
-import { useWatchTimeReminder } from "@/features/feed/use-watch-time-reminder";
 
 /**
  * The watch page's player for an image or audio ad. It runs the same reward
@@ -30,14 +28,12 @@ export function StaticAdPlayer({
   locale,
   upNext = null,
   vouchers = [],
-  isTeen = false,
 }: VideoPlayerProps) {
   const format = adFormatOf(campaign);
   const t = getFormatPlayerTranslator(locale, format);
   const tx = getFormatExtrasTranslator(locale, format);
   const session = useWatchEarnSession(campaign.id);
   const { phase, questionTimedOut, videoRef, answer, finish, keepPlayed, watchAgain } = session;
-  const watchTimeReminder = useWatchTimeReminder(isTeen);
   const isAudio = format === "audio";
 
   const hasSource = phase.kind === "watching" || phase.kind === "checkpoint";
@@ -69,18 +65,6 @@ export function StaticAdPlayer({
 
   return (
     <div className="flex flex-col gap-4">
-      {watchTimeReminder.show ? (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-sunken px-4 py-3"
-        >
-          <p className="text-sm font-sans text-fg-muted">{t("watchTimeReminder.body")}</p>
-          <Button type="button" size="sm" variant="secondary" onClick={watchTimeReminder.dismiss}>
-            {t("watchTimeReminder.dismiss")}
-          </Button>
-        </div>
-      ) : null}
-
       <CheckpointStage>
         {isAudio ? (
           <AudioStage
@@ -153,12 +137,6 @@ export function StaticAdPlayer({
         </p>
       ) : null}
 
-      {phase.kind === "quiet_hours" ? (
-        <p role="status" className="text-sm font-sans text-fg-muted">
-          {t("quietHours.message")}
-        </p>
-      ) : null}
-
       {phase.kind === "watching" && phase.earning ? (
         <AccrualIndicator
           accruedPoints={
@@ -178,7 +156,12 @@ export function StaticAdPlayer({
         </p>
       ) : null}
       {phase.kind === "earned" ? (
-        <EarnMoment points={phase.points} unlockAt={phase.unlockAt} locale={locale} />
+        <EarnMoment
+          points={phase.points}
+          unlockAt={phase.unlockAt}
+          cash={phase.cash}
+          locale={locale}
+        />
       ) : null}
       {phase.kind === "earned" && phase.firstAttempt !== undefined ? (
         <QuizRetrySection
@@ -200,7 +183,9 @@ export function StaticAdPlayer({
         />
       ) : null}
 
-      {notEarning ? null : <TermsCard terms={terms} locale={locale} />}
+      {notEarning ? null : (
+        <TermsCard terms={terms} locale={locale} rewardCash={campaign.rewardCash} />
+      )}
 
       {phase.kind === "earned" || phase.kind === "not_earning" ? (
         <>

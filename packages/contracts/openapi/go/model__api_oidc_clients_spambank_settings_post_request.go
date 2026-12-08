@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiOidcClientsSpambankSettingsPostRequest{}
 
 // ApiOidcClientsSpambankSettingsPostRequest struct for ApiOidcClientsSpambankSettingsPostRequest
 type ApiOidcClientsSpambankSettingsPostRequest struct {
-	Sub NullableString `json:"sub"`
+	Sub string `json:"sub"`
 	StatementsToSnapApp *bool `json:"statementsToSnapApp,omitempty"`
 	NewMailAlerts *bool `json:"newMailAlerts,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -32,7 +32,7 @@ type _ApiOidcClientsSpambankSettingsPostRequest ApiOidcClientsSpambankSettingsPo
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiOidcClientsSpambankSettingsPostRequest(sub NullableString) *ApiOidcClientsSpambankSettingsPostRequest {
+func NewApiOidcClientsSpambankSettingsPostRequest(sub string) *ApiOidcClientsSpambankSettingsPostRequest {
 	this := ApiOidcClientsSpambankSettingsPostRequest{}
 	this.Sub = sub
 	return &this
@@ -47,29 +47,27 @@ func NewApiOidcClientsSpambankSettingsPostRequestWithDefaults() *ApiOidcClientsS
 }
 
 // GetSub returns the Sub field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiOidcClientsSpambankSettingsPostRequest) GetSub() string {
-	if o == nil || o.Sub.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Sub.Get()
+	return o.Sub
 }
 
 // GetSubOk returns a tuple with the Sub field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiOidcClientsSpambankSettingsPostRequest) GetSubOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Sub.Get(), o.Sub.IsSet()
+	return &o.Sub, true
 }
 
 // SetSub sets field value
 func (o *ApiOidcClientsSpambankSettingsPostRequest) SetSub(v string) {
-	o.Sub.Set(&v)
+	o.Sub = v
 }
 
 // GetStatementsToSnapApp returns the StatementsToSnapApp field value if set, zero value otherwise.
@@ -146,7 +144,7 @@ func (o ApiOidcClientsSpambankSettingsPostRequest) MarshalJSON() ([]byte, error)
 
 func (o ApiOidcClientsSpambankSettingsPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["sub"] = o.Sub.Get()
+	toSerialize["sub"] = o.Sub
 	if !IsNil(o.StatementsToSnapApp) {
 		toSerialize["statementsToSnapApp"] = o.StatementsToSnapApp
 	}

@@ -8,5 +8,4 @@ export const GOD_GROUP_NOTICE = {
   version: "1.1",
   effectiveFrom: "2026-11-27",
   url: "https://god.gaiada.com/privacy-notice/",
-  teensUrl: "https://god.gaiada.com/privacy-notice/#teens",
 } as const;

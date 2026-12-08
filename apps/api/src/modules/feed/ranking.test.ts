@@ -76,7 +76,6 @@ function baseContext(overrides: Partial<RankingContext> = {}): RankingContext {
     now: NOW,
     viewerRegion: "AU",
     audiences: ["all_ages"],
-    ageBand: undefined,
     hasParentBoost: false,
     followedBusinessIds: new Set(),
     declaredInterestNodeIds: new Set(),
@@ -211,16 +210,6 @@ describe("buildFeed", () => {
     const items = buildFeed([stranger, followed], ctx);
     expect(items[0]?.campaignId).toBe(followed.campaign.id);
     expect(items[0]?.why).toContain("follow");
-  });
-
-  it("12.2.a: ranks a teen-audience campaign above an equivalent all_ages one for a teen viewer", () => {
-    const teenItem = candidate({ campaign: campaign({ audience: "teen" }) });
-    const allAgesItem = candidate({ campaign: campaign({ audience: "all_ages" }) });
-    const ctx = baseContext({ audiences: ["all_ages", "teen"], ageBand: "teen" });
-
-    const items = buildFeed([allAgesItem, teenItem], ctx);
-    expect(items[0]?.campaignId).toBe(teenItem.campaign.id);
-    expect(items[0]?.whyReason).toBe("audience");
   });
 
   it("does not boost a matching declared interest without consent, even above the segment floor", () => {
@@ -368,22 +357,6 @@ describe("buildFeed", () => {
     });
     const items = buildFeed([soon], baseContext());
     expect(items[0]?.endingSoon).toBe(true);
-  });
-
-  // 12.4.d/#7: no scarcity nudge for a teen, ever -- not the per-item flag,
-  // not the "Ending soon" why reason, regardless of how close the campaign
-  // actually is to ending.
-  it("never marks a campaign ending soon for a teen viewer, even one that genuinely is", () => {
-    const soon = candidate({
-      campaign: campaign({
-        audience: "all_ages",
-        endsAt: new Date(NOW.getTime() + 60 * 60 * 1000).toISOString(),
-      }),
-    });
-    const ctx = baseContext({ audiences: ["all_ages", "teen"], ageBand: "teen" });
-    const items = buildFeed([soon], ctx);
-    expect(items[0]?.endingSoon).toBe(false);
-    expect(items[0]?.whyReason).not.toBe("ending_soon");
   });
 
   it("carries the honest terms line: kind, questions, data and base plus the maximum bonus (F78)", () => {

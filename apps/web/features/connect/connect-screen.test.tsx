@@ -180,16 +180,19 @@ describe("consent", () => {
     expect(screen.getByText("You'll go back to snapapps.gaiada.com.")).toBeInTheDocument();
   });
 
-  it("shows the teen line and the Indonesia line from sharing", () => {
+  it("shows the 18-or-over line and the Indonesia line from sharing", () => {
     renderScreen(
       details({
-        sharing: { claims: ["name", "email", "age_band", "region"], ageBand: "teen", region: "ID" },
+        sharing: {
+          claims: ["name", "email", "age_band", "region"],
+          ageBand: "adult",
+          region: "ID",
+        },
       }),
     );
     const items = screen.getAllByRole("listitem").map((li) => li.textContent);
-    expect(items).toContain("that you're under 18");
+    expect(items).toContain("that you're 18 or over");
     expect(items).toContain("that your YourTal account is for Indonesia");
-    expect(items).not.toContain("that you're 18 or over");
   });
 
   it("lists only the claims the app is given", () => {
@@ -363,8 +366,6 @@ describe("refused", () => {
   const cases = [
     ["account_on_hold", "Your YourTal account is on hold", /Contact YourTal support/],
     ["region_not_supported", "SnapApps isn't available for your account", /doesn't support/],
-    ["teen_not_allowed", "SnapApps is for people 18 and over", /teen account/],
-    ["teen_invite_required", "You need an invite from your parent", /parent or guardian/],
   ] as const;
 
   it.each(cases)("%s", async (refusal, title, body) => {
@@ -536,61 +537,6 @@ describe("send", () => {
       expect(screen.getByText(/Tidak ada yang terkirim\.$/)).toBeInTheDocument();
       unmount();
     }
-  });
-});
-
-describe("a teen at SnapApps", () => {
-  const teen: InteractionDetails["sharing"] = {
-    claims: ["name", "email", "age_band", "region"],
-    ageBand: "teen",
-    region: "AU",
-  };
-
-  it("with the guardian's invite: who can see what, and Continue records consent", async () => {
-    consentContinueAction.mockResolvedValueOnce({
-      kind: "redirect",
-      redirectTo: "https://y.test/oidc/auth/t",
-    });
-    renderScreen(details({ sharing: teen, teenInvite: { parentName: "Pat" } }));
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Join SnapApps with Pat's invite" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Pat can see everything you add to SnapApps/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/that you're under 18, and that your YourTal account is for Australia/),
-    ).toBeInTheDocument();
-    expect(screen.getByText("You won't earn YourTal points for receipts.")).toBeInTheDocument();
-    // The same disclosures as an adult gets.
-    expect(
-      screen.getByText(/SnapApps is run by Gaiada Pty Ltd\. Its privacy policy/),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
-      "href",
-      "https://snapapps.gaiada.com/privacy",
-    );
-    expect(screen.getByRole("link", { name: "Terms" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith("https://y.test/oidc/auth/t"));
-    expect(consentContinueAction).toHaveBeenCalledWith("uid_123-abc");
-    expect(screen.getByRole("button", { name: "Not now" })).toBeInTheDocument();
-  });
-
-  it("renders from the id-ID catalogue", () => {
-    renderScreen(details({ sharing: teen, teenInvite: { parentName: "Pat" } }), "id-ID");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Bergabung dengan SnapApps lewat undangan Pat",
-    );
-  });
-
-  it.each([
-    ["not_approved", /hasn't approved your YourTal account yet/],
-    ["wrong_inviter", /wasn't made by the parent or guardian/],
-    ["invite_expired", /expired or has already been used/],
-  ] as const)("refused for %s says why", (inviteProblem, body) => {
-    renderScreen(
-      details({ screen: "refused", sharing: null, refusal: "teen_invite_required", inviteProblem }),
-    );
-    expect(screen.getByText(body)).toBeInTheDocument();
   });
 });
 

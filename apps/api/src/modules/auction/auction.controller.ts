@@ -24,8 +24,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * 13.22 (F86): list a voucher for a charity, browse, bid, and the caller's
- * own bids and listings. Teens, anonymous visitors and the other region are
- * refused by `auction.yaml` (and listing by `wallet.yaml`'s teen rule).
+ * own bids and listings. Anonymous visitors and the other region are
+ * refused by `auction.yaml`.
  */
 @Controller("api")
 export class AuctionController {

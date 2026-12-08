@@ -6,6 +6,8 @@
   "entry": {
     "duration": "Duration",
     "dataCost": "Estimated data",
+    "cashReward": "Cash",
+    "upToCash": "Up to {amount}",
     "baseReward": "Base reward",
     "accuracyBonus": "Accuracy bonus",
     "upToBonus": "Up to +{amount}",

@@ -1,7 +1,7 @@
 ---
 name: AuctionSuite
 description: |-
-  13.22 (F86): adults in the region browse and bid; teens, anonymous
+  13.22 (F86): adults in the region browse and bid; anonymous
   visitors and the other region do neither; a seller cannot bid on their
   own auction.
 tests:
@@ -21,22 +21,19 @@ tests:
         resource: auction_au
         actions: { view: EFFECT_DENY, bid: EFFECT_DENY }
 
-  - name: a teen and an anonymous visitor take no part
+  - name: an anonymous visitor takes no part
     input:
-      principals: [teo_granted, anon]
+      principals: [anon]
       resources: [auction_id]
       actions: [view, bid]
     expected:
-      - principal: teo_granted
-        resource: auction_id
-        actions: { view: EFFECT_DENY, bid: EFFECT_DENY }
       - principal: anon
         resource: auction_id
         actions: { view: EFFECT_DENY, bid: EFFECT_DENY }
 
   - name: only a verified adult in good standing keeps a bidding card, in their own region
     input:
-      principals: [adi_adult, adi_suspended, adi_adult_au, teo_granted, anon]
+      principals: [adi_adult, adi_suspended, adi_adult_au, wina_no_ageband, anon]
       resources: [auction_id]
       actions: [view_card, update_card]
     expected:
@@ -49,7 +46,7 @@ tests:
       - principal: adi_adult_au
         resource: auction_id
         actions: { view_card: EFFECT_DENY, update_card: EFFECT_DENY }
-      - principal: teo_granted
+      - principal: wina_no_ageband
         resource: auction_id
         actions: { view_card: EFFECT_DENY, update_card: EFFECT_DENY }
       - principal: anon

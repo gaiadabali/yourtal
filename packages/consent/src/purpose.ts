@@ -61,7 +61,7 @@ export const processingPurposeSchema = z.enum([
    * god/TASKS.md 9.1: combining the person's activity across YourTal, SnapApp
    * and Free Tax Returns into one GOD profile, used only for reports about
    * groups. Recorded against the GOD Group Privacy Notice (`god-group-notice.ts`),
-   * not a per-jurisdiction policy, and for a teen only their guardian can grant it.
+   * not a per-jurisdiction policy.
    */
   "god_group_insights",
   /**
@@ -69,7 +69,7 @@ export const processingPurposeSchema = z.enum([
    * be stopped on its own: occupation (level 2, from Me or Free Tax Returns),
    * spending categories (level 3, from SnapApps receipts) and inbox interest
    * categories (level 4, from SpamBank, never mail content). Agreed under the
-   * GOD Group Privacy Notice, adults only.
+   * GOD Group Privacy Notice.
    */
   "profile_occupation",
   "profile_spending",

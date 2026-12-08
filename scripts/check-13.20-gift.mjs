@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 // TASKS.md 13.20.d's Check: gifting over the real HTTP stack, in AU and ID,
 // against a live voucher service. Per region it registers a sender, a
-// recipient, a teen and an adult in the other region; gives the sender one
+// recipient and an adult in the other region; gives the sender one
 // voucher on a transferable listing (batch + reserve + activate on the
 // voucher service, the state checkout leaves it in); then over the public
-// API: gifts to the teen and the other-region adult (refused), gifts to the
+// API: a gift to the other-region adult (refused), a gift to the
 // recipient, shows the old code refused at a paired counter, accepts,
 // refuses a second gift, and redeems the new voucher at the counter.
 // Finally reads the voucher rows, the gift row and both event chains.
 //
 // Env: API_BASE (default http://127.0.0.1:26481), DATABASE_OWNER_URL,
 // VOUCHER_BASE_URL, VOUCHER_SERVICE_SECRET. Fixtures (businesses, listings,
-// email verification, the teen's birth date) are written by SQL.
+// email verification) are written by SQL.
 // Prints one "RESULT:" line; non-zero exit on the first failure.
 import { randomUUID } from "node:crypto";
 import { api, counter, db, events, expect, person, shop, voucher } from "./check-fixtures.mjs";
@@ -19,10 +19,9 @@ import { api, counter, db, events, expect, person, shop, voucher } from "./check
 const RUN = randomUUID().slice(0, 8);
 
 async function region(code, other) {
-  const [sender, recipient, teen, owner, abroad] = [
+  const [sender, recipient, owner, abroad] = [
     await person(code, "sender"),
     await person(code, "recipient"),
-    await person(code, "teen"),
     await person(code, "owner"),
     await person(other, "abroad"),
   ];
@@ -44,22 +43,10 @@ async function region(code, other) {
 
   const gift = (to) =>
     api("POST", `/api/wallet/vouchers/${oldId}/gift`, sender.token, { recipientEmail: to });
-  const toTeen = await gift(teen.email);
-  expect(
-    toTeen.status === 409 && toTeen.json.code === "gift_recipient_ineligible",
-    `teen recipient: ${toTeen.status} ${JSON.stringify(toTeen.json)}`,
-  );
   const toAbroad = await gift(abroad.email);
   expect(
     toAbroad.status === 409 && toAbroad.json.code === "gift_recipient_ineligible",
     `cross-region recipient: ${toAbroad.status} ${JSON.stringify(toAbroad.json)}`,
-  );
-  const teenSends = await api("POST", `/api/wallet/vouchers/${oldId}/gift`, teen.token, {
-    recipientEmail: recipient.email,
-  });
-  expect(
-    teenSends.status === 403 || teenSends.status === 404,
-    `a teen sending: ${teenSends.status}`,
   );
 
   const sent = await gift(recipient.email);
@@ -75,8 +62,6 @@ async function region(code, other) {
   const oldQr = await api("GET", `/api/wallet/vouchers/${oldId}/qr`, sender.token);
   expect(oldQr.status === 409, `the old voucher still shows a QR: ${oldQr.status}`);
 
-  const teenAccepts = await api("POST", `/api/wallet/gifts/${giftId}/accept`, teen.token);
-  expect(teenAccepts.status === 403, `a teen accepting: ${teenAccepts.status}`);
   const inbox = await api("GET", "/api/wallet/gifts", recipient.token);
   const received = inbox.json.gifts?.find((g) => g.giftId === giftId);
   expect(

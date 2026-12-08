@@ -60,7 +60,7 @@ describe("the GOD app switcher", () => {
     expect(current).toHaveTextContent("You are here");
   });
 
-  it("hides Spambank when the person is not an adult who may use it (teen, visitor)", async () => {
+  it("hides Spambank when the person is not an adult who may use it (a visitor, or Mail off)", async () => {
     await openPanel(false);
     expect(screen.queryByText("Spambank")).toBeNull();
     expect(screen.getByRole("link", { name: /SnapApps/ })).toBeInTheDocument();

@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiOidcClientsSpambankStatusPostRequest{}
 
 // ApiOidcClientsSpambankStatusPostRequest struct for ApiOidcClientsSpambankStatusPostRequest
 type ApiOidcClientsSpambankStatusPostRequest struct {
-	Sub NullableString `json:"sub"`
+	Sub string `json:"sub"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -30,7 +30,7 @@ type _ApiOidcClientsSpambankStatusPostRequest ApiOidcClientsSpambankStatusPostRe
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiOidcClientsSpambankStatusPostRequest(sub NullableString) *ApiOidcClientsSpambankStatusPostRequest {
+func NewApiOidcClientsSpambankStatusPostRequest(sub string) *ApiOidcClientsSpambankStatusPostRequest {
 	this := ApiOidcClientsSpambankStatusPostRequest{}
 	this.Sub = sub
 	return &this
@@ -45,29 +45,27 @@ func NewApiOidcClientsSpambankStatusPostRequestWithDefaults() *ApiOidcClientsSpa
 }
 
 // GetSub returns the Sub field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiOidcClientsSpambankStatusPostRequest) GetSub() string {
-	if o == nil || o.Sub.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Sub.Get()
+	return o.Sub
 }
 
 // GetSubOk returns a tuple with the Sub field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiOidcClientsSpambankStatusPostRequest) GetSubOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Sub.Get(), o.Sub.IsSet()
+	return &o.Sub, true
 }
 
 // SetSub sets field value
 func (o *ApiOidcClientsSpambankStatusPostRequest) SetSub(v string) {
-	o.Sub.Set(&v)
+	o.Sub = v
 }
 
 func (o ApiOidcClientsSpambankStatusPostRequest) MarshalJSON() ([]byte, error) {
@@ -80,7 +78,7 @@ func (o ApiOidcClientsSpambankStatusPostRequest) MarshalJSON() ([]byte, error) {
 
 func (o ApiOidcClientsSpambankStatusPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["sub"] = o.Sub.Get()
+	toSerialize["sub"] = o.Sub
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value

@@ -73,7 +73,7 @@ afterAll(async () => {
 
 interface SeedCampaignOptions {
   readonly region: "AU" | "ID";
-  readonly audience?: "all_ages" | "teen" | "adult" | "parents";
+  readonly audience?: "all_ages" | "adult" | "parents";
   readonly openViewing?: boolean;
   readonly contentCategory?: string;
   readonly businessId?: string;

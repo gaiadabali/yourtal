@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, NotFoundException, Param, Req } from "@nestjs/common";
+import { Controller, Get, Inject, NotFoundException, Optional, Param, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 import { PublicRoute } from "../../shared/authz/authorize.decorator";
 import { AsyncPrincipalResolver } from "../../shared/authz/async-principal-resolver";
@@ -8,6 +8,11 @@ import { LISTING_REPOSITORY } from "../store/persistence/listing.repository";
 import type { ListingRepository } from "../store/persistence/listing.repository";
 import { CAMPAIGN_REPOSITORY } from "./persistence/campaign.repository";
 import type { CampaignRepository } from "./persistence/campaign.repository";
+import {
+  CAMPAIGN_CASH_REWARD_READER,
+  attachRewardCash,
+  type CampaignCashRewardReader,
+} from "./persistence/campaign-cash-reward.reader";
 import { CHANNEL_LOOKUP_REPOSITORY } from "./persistence/channel-lookup.repository";
 import type {
   ChannelLookupRepository,
@@ -39,6 +44,9 @@ export class ChannelController {
     @Inject(CAMPAIGN_REPOSITORY) private readonly campaigns: CampaignRepository,
     @Inject(LISTING_REPOSITORY) private readonly listings: ListingRepository,
     private readonly principals: AsyncPrincipalResolver,
+    @Optional()
+    @Inject(CAMPAIGN_CASH_REWARD_READER)
+    private readonly cashRewards?: CampaignCashRewardReader,
   ) {}
 
   @PublicRoute(
@@ -78,7 +86,7 @@ export class ChannelController {
 
     const [campaigns, listingPage] = await Promise.all([
       // 12.1.b: same audience wall the listings call below already had --
-      // this campaign grid is public browse too, so a teen/anonymous
+      // this campaign grid is public browse too, so an anonymous
       // visitor must not see an adult-only campaign here that
       // `GET /api/campaigns` already hides.
       this.campaigns.listVisibleByBusiness(channel.businessId, CAMPAIGN_LIMIT, audiences),
@@ -90,6 +98,10 @@ export class ChannelController {
       }),
     ]);
 
-    return { channel, campaigns, listings: listingPage.listings };
+    return {
+      channel,
+      campaigns: await attachRewardCash(campaigns, (c) => c.id, this.cashRewards),
+      listings: listingPage.listings,
+    };
   }
 }

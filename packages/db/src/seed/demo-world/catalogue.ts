@@ -4,10 +4,10 @@ import type { ContentCategory } from "@yourtal/jurisdiction/content-category";
 
 /**
  * 13.1: the demo world beside snap-app, in each region: six brands (café,
- * fashion, games and books for teens, kids' products for parents, fitness,
+ * fashion, games and books, kids' products for parents, fitness,
  * electronics), their campaigns across both kinds and 45 s to 15 min, and
  * their vouchers. Plain data; `world.ts` makes it real and `demo-world.test.ts`
- * holds the counts the task asks for (≥ 8 teen, ≥ 4 parents, ≥ 6 teen listings).
+ * holds the counts the task asks for (≥ 4 parents campaigns, ≥ 6 all-ages listings).
  */
 export type Region = "AU" | "ID";
 
@@ -119,13 +119,13 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
     ["fashion", "retail"],
     "Melbourne",
     [
-      ["drop", 45, "teen", "The new drop"],
-      ["styling", 90, "teen", "Three ways to wear it"],
+      ["drop", 45, "all_ages", "The new drop"],
+      ["styling", 90, "all_ages", "Three ways to wear it"],
       ["studio", 180, "all_ages", "Made in our studio"],
     ],
     [
-      ["tee", "teen", "$10 off a graphic tee", 1_000],
-      ["hoodie", "teen", "$20 off any hoodie", 2_000],
+      ["tee", "all_ages", "$10 off a graphic tee", 1_000],
+      ["hoodie", "all_ages", "$20 off any hoodie", 2_000],
       ["gift", "all_ages", "$25 gift card", 2_500],
     ],
   ),
@@ -136,14 +136,14 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
     ["games", "digital_goods"],
     "Brisbane",
     [
-      ["new-release", 45, "teen", "This week's new release"],
-      ["book-club", 90, "teen", "Teen book club picks"],
-      ["board-games", 180, "teen", "Board games worth a weekend"],
-      ["speedrun", 300, "teen", "How a speedrun works"],
+      ["new-release", 45, "all_ages", "This week's new release"],
+      ["book-club", 90, "all_ages", "Book club picks"],
+      ["board-games", 180, "all_ages", "Board games worth a weekend"],
+      ["speedrun", 300, "all_ages", "How a speedrun works"],
     ],
     [
-      ["book", "teen", "$10 off any paperback", 1_000],
-      ["game-credit", "teen", "$15 game store credit", 1_500],
+      ["book", "all_ages", "$10 off any paperback", 1_000],
+      ["game-credit", "all_ages", "$15 game store credit", 1_500],
       ["family-game", "all_ages", "$20 off a family board game", 2_000],
     ],
   ),
@@ -170,12 +170,12 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
     ["fitness", "services"],
     "Adelaide",
     [
-      ["stretch", 45, "teen", "A 45-second stretch"],
+      ["stretch", 45, "all_ages", "A 45-second stretch"],
       ["class", 90, "all_ages", "Try a class with us"],
       ["strength", 300, "adult", "Strength training basics"],
     ],
     [
-      ["pass", "teen", "A free youth class pass", 1_200],
+      ["pass", "all_ages", "A free class pass", 1_200],
       ["month", "adult", "$30 off a month's membership", 3_000],
     ],
   ),
@@ -186,12 +186,12 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
     ["electronics", "retail"],
     "Canberra",
     [
-      ["earbuds", 90, "teen", "Earbuds that fit"],
+      ["earbuds", 90, "all_ages", "Earbuds that fit"],
       ["setup", 180, "parents", "Setting up a family tablet"],
       ["deep-dive", 900, "all_ages", "How a phone is made"],
     ],
     [
-      ["cable", "teen", "$10 off chargers and cables", 1_000],
+      ["cable", "all_ages", "$10 off chargers and cables", 1_000],
       ["speaker", "all_ages", "$25 off a smart speaker", 2_500],
     ],
   ),
@@ -222,13 +222,13 @@ const ID_BRANDS: readonly DemoBrandSpec[] = [
     ["fashion", "retail"],
     "Bandung",
     [
-      ["koleksi", 45, "teen", "Koleksi terbaru"],
-      ["padu-padan", 90, "teen", "Tiga cara memakainya"],
+      ["koleksi", 45, "all_ages", "Koleksi terbaru"],
+      ["padu-padan", 90, "all_ages", "Tiga cara memakainya"],
       ["studio", 180, "all_ages", "Dibuat di studio kami"],
     ],
     [
-      ["kaos", "teen", "Potongan Rp40.000 untuk kaos", 40_000],
-      ["jaket", "teen", "Potongan Rp75.000 untuk jaket", 75_000],
+      ["kaos", "all_ages", "Potongan Rp40.000 untuk kaos", 40_000],
+      ["jaket", "all_ages", "Potongan Rp75.000 untuk jaket", 75_000],
       ["hadiah", "all_ages", "Kartu hadiah Rp100.000", 100_000],
     ],
   ),
@@ -239,14 +239,14 @@ const ID_BRANDS: readonly DemoBrandSpec[] = [
     ["games", "digital_goods"],
     "Surabaya",
     [
-      ["rilis-baru", 45, "teen", "Rilisan minggu ini"],
-      ["klub-buku", 90, "teen", "Pilihan klub buku remaja"],
-      ["permainan-papan", 180, "teen", "Permainan papan untuk akhir pekan"],
-      ["speedrun", 300, "teen", "Cara kerja speedrun"],
+      ["rilis-baru", 45, "all_ages", "Rilisan minggu ini"],
+      ["klub-buku", 90, "all_ages", "Pilihan klub buku"],
+      ["permainan-papan", 180, "all_ages", "Permainan papan untuk akhir pekan"],
+      ["speedrun", 300, "all_ages", "Cara kerja speedrun"],
     ],
     [
-      ["buku", "teen", "Potongan Rp30.000 untuk buku", 30_000],
-      ["saldo-game", "teen", "Saldo toko game Rp50.000", 50_000],
+      ["buku", "all_ages", "Potongan Rp30.000 untuk buku", 30_000],
+      ["saldo-game", "all_ages", "Saldo toko game Rp50.000", 50_000],
       ["game-keluarga", "all_ages", "Potongan Rp75.000 untuk permainan keluarga", 75_000],
     ],
   ),
@@ -273,12 +273,12 @@ const ID_BRANDS: readonly DemoBrandSpec[] = [
     ["fitness", "services"],
     "Denpasar",
     [
-      ["peregangan", 45, "teen", "Peregangan 45 detik"],
+      ["peregangan", 45, "all_ages", "Peregangan 45 detik"],
       ["kelas", 90, "all_ages", "Coba satu kelas"],
       ["latihan-kekuatan", 300, "adult", "Dasar latihan kekuatan"],
     ],
     [
-      ["kelas-remaja", "teen", "Satu kelas remaja gratis", 40_000],
+      ["kelas-remaja", "all_ages", "Satu kelas gratis", 40_000],
       ["bulanan", "adult", "Potongan Rp100.000 untuk keanggotaan bulanan", 100_000],
     ],
   ),
@@ -289,12 +289,12 @@ const ID_BRANDS: readonly DemoBrandSpec[] = [
     ["electronics", "retail"],
     "Medan",
     [
-      ["earbuds", 90, "teen", "Earbuds yang pas"],
+      ["earbuds", 90, "all_ages", "Earbuds yang pas"],
       ["tablet-keluarga", 180, "parents", "Menyiapkan tablet keluarga"],
       ["pabrik", 900, "all_ages", "Bagaimana ponsel dibuat"],
     ],
     [
-      ["kabel", "teen", "Potongan Rp30.000 untuk pengisi daya", 30_000],
+      ["kabel", "all_ages", "Potongan Rp30.000 untuk pengisi daya", 30_000],
       ["speaker", "all_ages", "Potongan Rp100.000 untuk speaker pintar", 100_000],
     ],
   ),

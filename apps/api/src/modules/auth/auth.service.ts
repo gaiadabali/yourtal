@@ -2,11 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { err, ok } from "neverthrow";
 import type { Result } from "neverthrow";
-import { ageYearsFrom } from "@yourtal/jurisdiction/age";
-import {
-  meetsMinimumAge,
-  meetsMinimumAgeWithParentalConsent,
-} from "@yourtal/jurisdiction/policy-query";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
+import { meetsMinimumAge } from "@yourtal/jurisdiction/policy-query";
 import type { EmailDriver, EmailSent } from "@yourtal/drivers/email";
 import type { BoundaryFailure } from "@yourtal/drivers/fault-engine";
 import { APP_CONFIG } from "../../config/app-config.module";
@@ -16,13 +13,10 @@ import { EMAIL_DRIVER } from "../../shared/drivers/email-driver.module";
 import { AUTH_DB } from "./persistence/auth-db.token";
 import { USER_PROFILE_REPOSITORY } from "../identity/persistence/user-profile.repository";
 import type { UserProfileRepository } from "../identity/persistence/user-profile.repository";
-import { GUARDIAN_CONSENT_REPOSITORY } from "../identity/persistence/guardian-consent.repository";
-import type { GuardianConsentRepository } from "../identity/persistence/guardian-consent.repository";
 import { GOD_CONSENT_REPOSITORY } from "../identity/persistence/god-consent.repository";
 import type { GodConsentRepository } from "../identity/persistence/god-consent.repository";
 import { AvatarService } from "../avatar/avatar.service";
 import { accountEmailContent, describeTtl } from "./account-email";
-import { guardianConsentEmailContent } from "./guardian-consent-email";
 import { hashPassword, verifyPassword } from "./crypto/password-hash";
 import { hashOpaqueToken, issueOpaqueToken } from "./crypto/opaque-token";
 import { DevTokenAccess } from "./dev-token-access";
@@ -65,12 +59,7 @@ export interface RegisterProfile {
   /** `YYYY-MM-DD`. */
   readonly dateOfBirth: string;
   readonly timezone: string;
-  readonly guardianEmail?: string;
-  /**
-   * god/TASKS.md 9.1.b: the GOD Group Privacy Notice tick box. Required for an
-   * adult; a teen's own tick is not consent (their guardian decides), so it is
-   * ignored for them.
-   */
+  /** god/TASKS.md 9.1.b: the GOD Group Privacy Notice tick box. Required. */
   readonly acceptGodNotice?: boolean;
 }
 
@@ -108,8 +97,6 @@ export class AuthService {
     private readonly verificationTokens: VerificationTokenRepository,
     @Inject(USER_PROFILE_REPOSITORY) private readonly profiles: UserProfileRepository,
     private readonly sessionIssuer: SessionIssuer,
-    @Inject(GUARDIAN_CONSENT_REPOSITORY)
-    private readonly guardianConsents: GuardianConsentRepository,
     private readonly sessions: SessionService,
     private readonly throttle: ThrottleService,
     private readonly devTokenAccess: DevTokenAccess,
@@ -121,22 +108,10 @@ export class AuthService {
   ) {}
 
   /**
-   * 1.4.b/1.4.c's age policy, applied before anything is written. Three
-   * outcomes, checked in order from most to least restrictive:
-   *
-   *   1. Under 13, in EITHER region, regardless of `TEEN_ACCOUNTS`: refused,
-   *      with no age disclosed anywhere in the response — `too_young`
-   *      carries no fields for `to-http-exception.ts` to expose.
-   *   2. `TEEN_ACCOUNTS` off (the default everywhere except staging, F4):
-   *      the jurisdiction's ordinary adult minimum applies, full stop.
-   *   3. `TEEN_ACCOUNTS` on and the caller is 13-17: allowed, but only with
-   *      a `guardianEmail` — the account is created `pending` consent
-   *      (`identity.user_profile.parent_consent_status`).
-   *
-   * A profile is created for every outcome that returns `ok` here, never
-   * for `too_young`: the caller's date of birth is used to compute this
-   * decision and then discarded, exactly as 1.4.b asks — there is no path
-   * from here into `identity.user_profile` for an under-13 date of birth.
+   * Accounts exist only for adults. Anyone under 18 is refused with one
+   * neutral `below_minimum_age` before anything is written: the date of birth
+   * is used for this decision and then discarded, so no credential, profile,
+   * consent or avatar row can exist for an under-18 caller.
    */
   async register(
     email: string,
@@ -147,35 +122,13 @@ export class AuthService {
     const identifier = normalizeEmail(email);
     const ageYears = ageYearsFrom(profile.dateOfBirth, now);
 
-    if (!meetsMinimumAgeWithParentalConsent(profile.region, ageYears).allowed) {
-      // Below even the WITH-CONSENT floor (13) in every region today — see
-      // packages/jurisdiction/src/policy-data.ts. Refused before the adult
-      // check below runs, so the response never distinguishes "under 13"
-      // from "under 18 with the flag off" by timing or by branch.
-      return err({ type: "too_young" });
+    if (!isAdultAge(ageYears) || !meetsMinimumAge(profile.region, ageYears).allowed) {
+      return err({ type: "below_minimum_age" });
     }
-
-    const isAdult = meetsMinimumAge(profile.region, ageYears).allowed;
-    // 9.1.b: a new adult account cannot be finished without accepting the
-    // GOD Group Privacy Notice. Checked before anything is written.
-    if (isAdult && profile.acceptGodNotice !== true) {
+    // 9.1.b: a new account cannot be finished without accepting the GOD Group
+    // Privacy Notice. Checked before anything is written.
+    if (profile.acceptGodNotice !== true) {
       return err({ type: "god_notice_required" });
-    }
-    if (!isAdult) {
-      if (!this.config.teenAccounts) {
-        return err({ type: "below_minimum_age" });
-      }
-      if (profile.guardianEmail === undefined) {
-        return err({ type: "guardian_email_required" });
-      }
-      // 12.4.b (#5): a teen cannot be their own guardian. Both sides are
-      // already lower-cased/trimmed by `registerSchema`'s own `.toLowerCase()`
-      // pipe, but `normalizeEmail` is applied again here rather than trusted
-      // — the same defence-in-depth every other identifier comparison in
-      // this service gives its own input, not a rule this check invents.
-      if (normalizeEmail(profile.guardianEmail) === identifier) {
-        return err({ type: "guardian_email_same_as_own" });
-      }
     }
 
     return this.guarded(async () => {
@@ -183,12 +136,6 @@ export class AuthService {
       // migration header for why `user_id` cannot be the email itself.
       const userId = randomUUID();
       const secretHash = await hashPassword(password);
-
-      // 12.1.a: minted BEFORE the transaction opens, so the raw token
-      // (never stored — only its hash goes into the row below) is still in
-      // scope to email AFTER the transaction commits. `null` for an adult
-      // account — nothing to consent to, nothing to email.
-      const guardianConsentToken = isAdult ? null : issueOpaqueToken();
 
       // 2.5/F31: one Postgres transaction, opened here (docs/13b §7 —
       // "opened in the use-case") on THIS module's own pool (`AUTH_DB`).
@@ -213,9 +160,6 @@ export class AuthService {
         );
         if (!created) return "conflict" as const;
 
-        // 12.4.b (#4): `identity.user_profile.guardian_email` is gone (the
-        // teen's guardian email lives ONLY in `identity.guardian_consent`
-        // now, below) -- `NewUserProfile` no longer has the field at all.
         await this.profiles.create(
           {
             userId,
@@ -224,44 +168,21 @@ export class AuthService {
             displayName: profile.displayName,
             dateOfBirth: profile.dateOfBirth,
             timezone: profile.timezone,
-            parentConsentStatus: isAdult ? "not_required" : "pending",
           },
           tx,
         );
 
-        // 12.1.a: the consent row lands in the SAME transaction as the
-        // profile it gates — a crash between the two would otherwise leave
-        // a pending teen account with no token anyone could ever use to
-        // approve it. `guardianEmail` is guaranteed non-undefined here: the
-        // `!isAdult` branch above already refused `guardian_email_required`
-        // otherwise.
-        if (guardianConsentToken !== null) {
-          await this.guardianConsents.create(
-            {
-              userId,
-              tokenHash: guardianConsentToken.hash,
-              guardianEmail: profile.guardianEmail as string,
-              region: profile.region,
-            },
-            tx,
-          );
-        }
-
-        // 9.1.b: the adult's acceptance lands with the account, or neither
-        // does. A teen has none yet: their guardian decides on approval.
-        if (isAdult) {
-          await this.godConsents.append(
-            {
-              userId,
-              region: profile.region,
-              decision: "accepted",
-              method: "registration",
-              track: "adult",
-            },
-            now,
-            tx,
-          );
-        }
+        // 9.1.b: the acceptance lands with the account, or neither does.
+        await this.godConsents.append(
+          {
+            userId,
+            region: profile.region,
+            decision: "accepted",
+            method: "registration",
+          },
+          now,
+          tx,
+        );
         return "created" as const;
       });
 
@@ -273,23 +194,7 @@ export class AuthService {
       const token = await this.sessionIssuer.issue(userId, now, PASSWORD_AMR);
 
       // Best effort: the account has committed, and a first read of the avatar makes it anyway.
-      await this.makeAvatar(userId, profile.region, isAdult);
-
-      // Best-effort, same reasoning `deliver()`'s own comment gives: the
-      // account and its consent row already committed above, so a delivery
-      // outage here should not retroactively fail a registration that
-      // already succeeded.
-      if (guardianConsentToken !== null) {
-        await this.bestEffort("guardian_consent", () =>
-          this.sendGuardianConsentEmail(
-            profile.locale,
-            profile.displayName,
-            profile.guardianEmail as string,
-            profile.region,
-            guardianConsentToken.token,
-          ),
-        );
-      }
+      await this.makeAvatar(userId, profile.region);
 
       // 1.3.c: the sign-up verification email goes out with the account. Until
       // now it only went out when a client called `email/verify/request`, and
@@ -313,7 +218,7 @@ export class AuthService {
     password: string,
     sourceIp: string,
     now: Date,
-  ): Promise<Result<PasswordSignIn, LoginError>> {
+  ): Promise<Result<Exclude<PasswordSignIn, { kind: "refused" }>, LoginError>> {
     const identifier = normalizeEmail(email);
     // Throttled on the ATTEMPTED identifier, not on `user_id` — a login
     // attempt for an email with no credential row still has to be rate
@@ -355,7 +260,10 @@ export class AuthService {
       await this.throttle.reset("account", accountKey);
       // With an authenticator app switched on, the password alone mints no
       // session: the caller gets a short-lived pending token to answer with a code.
-      return ok(await this.secondFactor.afterPassword(credential.userId, now));
+      const signIn = await this.secondFactor.afterPassword(credential.userId, now);
+      // An under-18 account looks like a wrong password: nothing says the account exists.
+      if (signIn.kind === "refused") return err({ type: "invalid_credentials" });
+      return ok(signIn);
     });
   }
 
@@ -454,7 +362,7 @@ export class AuthService {
     rawToken: string,
     newPassword: string,
     now: Date,
-  ): Promise<Result<PasswordSignIn, ConfirmPasswordResetError>> {
+  ): Promise<Result<Exclude<PasswordSignIn, { kind: "refused" }>, ConfirmPasswordResetError>> {
     const consumed = await this.verificationTokens.consume(
       hashOpaqueToken(rawToken),
       "password_reset",
@@ -467,12 +375,15 @@ export class AuthService {
     const { userId } = consumed;
 
     return this.guarded(async () => {
+      if (await this.sessionIssuer.isUnderAge(userId, now)) return err({ type: "token_invalid" });
       const newHash = await hashPassword(newPassword);
       await this.credentials.updateSecret(userId, PASSWORD_CREDENTIAL_KIND, newHash);
       await this.sessions.revokeAllForUser(userId, now);
       // An emailed link plus a new password is still one factor: an account
       // with an authenticator app still has to give a code.
-      return ok(await this.secondFactor.afterPasswordReset(userId, now));
+      const signIn = await this.secondFactor.afterPasswordReset(userId, now);
+      if (signIn.kind === "refused") return err({ type: "token_invalid" });
+      return ok(signIn);
     });
   }
 
@@ -618,10 +529,10 @@ export class AuthService {
     );
   }
 
-  private async makeAvatar(userId: string, region: "AU" | "ID", adult: boolean): Promise<void> {
+  private async makeAvatar(userId: string, region: "AU" | "ID"): Promise<void> {
     if (this.avatars === undefined) return;
     try {
-      await this.avatars.ensure({ userId, region, adult, onHold: false });
+      await this.avatars.ensure({ userId, region, adult: true, onHold: false });
     } catch (cause) {
       const name = cause instanceof Error ? cause.name : "unknown";
       this.logger.error(`avatar could not be made at registration: ${name}`);
@@ -641,42 +552,6 @@ export class AuthService {
       const name = cause instanceof Error ? cause.name : "unknown";
       this.logger.error(`${category} email threw before it could be sent: ${name}`);
     }
-  }
-
-  /**
-   * 12.1.a: the registration-time guardian invite. Idempotent by
-   * construction the same way `deliver()`'s own idempotencyKey is — a
-   * fresh registration mints exactly one token, so this runs at most once
-   * per account; a resend flow is not built here (`identity.guardian_consent`
-   * only ever gets one row per teen).
-   */
-  private async sendGuardianConsentEmail(
-    locale: "en-AU" | "id-ID",
-    displayName: string,
-    guardianEmail: string,
-    region: "AU" | "ID",
-    token: string,
-  ): Promise<void> {
-    const { subject, body } = guardianConsentEmailContent(locale, displayName, {
-      webOrigin: this.config.webOrigin,
-      token,
-      region,
-    });
-
-    const sent = await this.email.send({
-      // The token hash, not the token — same convention `deliver()`'s own
-      // idempotencyKey comment documents: a resend of the SAME token (there
-      // is never one; each registration mints a fresh one) upserts onto the
-      // same outbox row rather than duplicating it.
-      idempotencyKey: hashOpaqueToken(token),
-      to: guardianEmail,
-      region,
-      category: "guardian_consent",
-      subject,
-      body,
-      metadata: { token },
-    });
-    this.logSend("guardian_consent", sent);
   }
 
   /** One place every method wraps an unexpected store failure. */

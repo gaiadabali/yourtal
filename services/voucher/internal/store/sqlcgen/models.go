@@ -50,6 +50,7 @@ type StoreListing struct {
 	CreatedAt               pgtype.Timestamptz
 	RedeemPartnerID         *string
 	MinPricePoints          *int64
+	LegacyAudience          *string
 }
 
 type StoreListingLocation struct {

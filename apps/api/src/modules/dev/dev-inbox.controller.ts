@@ -34,7 +34,7 @@ import type { DevInboxResponse } from "./dev-inbox.schema";
  * `platform.sim_outbox`, newest first.
  *
  * Those messages are simulated, but their bodies are not harmless: they
- * carry live email-verification, password-reset, guardian-consent and team
+ * carry live email-verification, password-reset and team
  * invitation links for real staging accounts. So who sees what is decided
  * by `decideInboxView` (`dev-inbox-visibility.ts`):
  * - `production`: 404, so the route does not even appear to exist.

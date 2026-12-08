@@ -24,7 +24,7 @@ import type { GrantPartnerActionDeps } from "./grant-partner-action.use-case";
 /** In-memory stand-ins for the four ports; the real ones are covered by partner-link.e2e.test.ts. */
 class World implements LinkCodeLookup, AccountAgeLookup, PartnerLinkRepository {
   readonly codes = new Map<string, ClaimedLinkCode>();
-  readonly ageBands = new Map<string, "teen" | "adult">();
+  readonly ageBands = new Map<string, "adult">();
   readonly links: PartnerLink[] = [];
   readonly receipts = new Map<string, string>();
   readonly grants = new Map<string, GrantActionRequest>();
@@ -38,7 +38,7 @@ class World implements LinkCodeLookup, AccountAgeLookup, PartnerLinkRepository {
     return Promise.resolve(found);
   }
 
-  ageBandOf(userId: string): Promise<"teen" | "adult" | null> {
+  ageBandOf(userId: string): Promise<"adult" | null> {
     return Promise.resolve(this.ageBands.get(userId) ?? null);
   }
 
@@ -154,16 +154,16 @@ describe("grantPartnerAction (14.3.b)", () => {
     expect(later._unsafeUnwrap()).toEqual({ granted: true, points: 1, linkId, duplicate: false });
   });
 
-  it("refuses a teen's code without creating a link", async () => {
+  it("refuses a code whose account has no adult profile, without creating a link", async () => {
     const world = new World();
     const { userId, code } = adultWithCode(world);
-    world.ageBands.set(userId, "teen");
+    world.ageBands.delete(userId);
     const result = await grantPartnerAction(world.deps(), {
       partnerId: PARTNER,
       linkCode: code,
       externalRef: "r1",
     });
-    expect(result._unsafeUnwrapErr()).toMatchObject({ type: "teen_not_allowed" });
+    expect(result._unsafeUnwrapErr()).toMatchObject({ type: "invalid_link_code" });
     expect(world.links).toEqual([]);
   });
 

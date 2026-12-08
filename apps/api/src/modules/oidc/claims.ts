@@ -1,4 +1,4 @@
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import type { Region } from "./clients";
 
 /** What YourTal knows about a person, as the provider needs it. Read in `oidc-store.ts`. */
@@ -6,7 +6,7 @@ export interface OidcAccount {
   readonly userId: string;
   readonly displayName: string;
   readonly region: Region;
-  /** YYYY-MM-DD. Only ever used to compute `age_band`; never shared. */
+  /** YYYY-MM-DD. Only ever used to tell an adult from a legacy under-18 account; never shared. */
   readonly dateOfBirth: string;
   /** The sign-in email, as stored (already normalised). Null when the account has no password credential. */
   readonly email: string | null;
@@ -20,7 +20,7 @@ export interface OidcClaims {
   readonly email_verified: boolean;
   readonly name: string;
   readonly region: Region;
-  readonly age_band: "adult" | "teen";
+  readonly age_band: "adult";
 }
 
 /** Which claims each scope gives (docs/26 §1.4). `sub` is the library's, pairwise. */
@@ -31,22 +31,23 @@ export const SCOPE_CLAIMS = {
   account: ["region", "age_band"],
 } as const;
 
-export function ageBandOf(account: Pick<OidcAccount, "dateOfBirth">, now: Date): "adult" | "teen" {
-  return ageBandFrom(ageYearsFrom(account.dateOfBirth, now));
+/** Accounts exist only for adults; a legacy under-18 account is held by `signInBlock`. */
+export function isAdultAccount(account: Pick<OidcAccount, "dateOfBirth">, now: Date): boolean {
+  return isAdultAge(ageYearsFrom(account.dateOfBirth, now));
 }
 
 /**
- * The claims for one person, computed at issuance: `age_band` turns `adult`
- * on the 18th birthday without anything being stored. Built field by field,
- * so nothing else on the account (date of birth, user id, trust tier) can
- * reach a token by accident.
+ * The claims for one person, computed at issuance. `age_band` stays for the
+ * apps that read it and is always `adult`. Built field by field, so nothing
+ * else on the account (date of birth, user id, trust tier) can reach a token
+ * by accident.
  */
-export function claimsFor(account: OidcAccount, now: Date): OidcClaims {
+export function claimsFor(account: OidcAccount): OidcClaims {
   return {
     email: (account.email ?? "").toLowerCase(),
     email_verified: account.emailVerified,
     name: account.displayName,
     region: account.region,
-    age_band: ageBandOf(account, now),
+    age_band: "adult",
   };
 }

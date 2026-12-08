@@ -174,7 +174,6 @@ describe("docs/26 §1.1 provider settings", () => {
       "email",
       "profile",
       "account",
-      "teen_invites",
       "app_transfers",
       "spambank",
     ]);
@@ -247,20 +246,16 @@ describe("authorization requests", () => {
   });
 
   it("a scope outside the client's allowlist is refused, not dropped", async () => {
-    const known = await authorize({ scope: "openid email profile account teen_invites" });
+    const known = await authorize({ scope: "openid email profile account app_transfers" });
     expect(errorOf(known.headers.location)).toBe("invalid_scope");
     const unknown = await authorize({ scope: "openid email profile account phone" });
     expect(errorOf(unknown.headers.location)).toBe("invalid_scope");
   });
 
-  it("transfer is a uuid, and never rides with teen_invite or prompt=create", async () => {
+  it("transfer is a uuid, and never rides with prompt=create", async () => {
     const id = "6f1c2a4e-8b7d-4e5f-9a0b-1c2d3e4f5a6b";
     expect((await authorize({ transfer: id })).headers.location ?? "").toContain("/connect/");
-    for (const params of [
-      { transfer: "not-a-uuid" },
-      { transfer: id, teen_invite: "abc" },
-      { transfer: id, prompt: "create" },
-    ]) {
+    for (const params of [{ transfer: "not-a-uuid" }, { transfer: id, prompt: "create" }]) {
       expect(errorOf((await authorize(params)).headers.location)).toBe("invalid_request");
     }
   });

@@ -25,7 +25,7 @@ type ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner struct {
 	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	BusinessName NullableString `json:"businessName"`
 	Region NullableString `json:"region"`
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	TierKey NullableString `json:"tierKey"`
 	Points int64 `json:"points"`
 	SubtotalMinor int64 `json:"subtotalMinor"`
@@ -49,7 +49,7 @@ type _ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner ApiStaffE
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner(purchaseId string, businessId string, businessName NullableString, region NullableString, currency string, tierKey NullableString, points int64, subtotalMinor int64, taxMinor int64, totalMinor int64, status string, reason string, paidAt NullableTime, refundedAt NullableTime, refundedBy NullableString, refundedByEmail NullableString, proposal NullableApiStaffEconomyRegionRateProposalsPost201Response, proposedByEmail NullableString, refundable bool) *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner {
+func NewApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner(purchaseId string, businessId string, businessName NullableString, region NullableString, currency NullableString, tierKey NullableString, points int64, subtotalMinor int64, taxMinor int64, totalMinor int64, status string, reason string, paidAt NullableTime, refundedAt NullableTime, refundedBy NullableString, refundedByEmail NullableString, proposal NullableApiStaffEconomyRegionRateProposalsPost201Response, proposedByEmail NullableString, refundable bool) *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner {
 	this := ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner{}
 	this.PurchaseId = purchaseId
 	this.BusinessId = businessId
@@ -182,27 +182,29 @@ func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) SetRe
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 // GetTierKey returns the TierKey field value
@@ -569,7 +571,7 @@ func (o ApiStaffEconomyRegionParkedPurchasesGet200ResponsePurchasesInner) ToMap(
 	toSerialize["businessId"] = o.BusinessId
 	toSerialize["businessName"] = o.BusinessName.Get()
 	toSerialize["region"] = o.Region.Get()
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["tierKey"] = o.TierKey.Get()
 	toSerialize["points"] = o.Points
 	toSerialize["subtotalMinor"] = o.SubtotalMinor

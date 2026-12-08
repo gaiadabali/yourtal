@@ -2,14 +2,10 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import type { WalletHolding, WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
 import type { WalletActivity } from "@yourtal/contracts/reward/wallet-activity";
-import {
-  asDisplayIdr,
-  asDisplayPoints,
-  formatMoney,
-  formatPointsIn,
-} from "@yourtal/contracts/money/format";
+import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
 import { formatShortDate, type SupportedLocale } from "./wallet-format";
 import { HoldingHistory, type HistoryKind } from "./wallet-holding-history";
+import { formatMinor } from "./wallet-money";
 
 export interface WalletHoldingsSectionProps {
   holdings: WalletHoldings;
@@ -60,7 +56,7 @@ export async function WalletHoldingsSection({
   const number = new Intl.NumberFormat(locale);
   const pts = (n: number) => formatPointsIn(locale, asDisplayPoints(n));
   const { cash, vouchers } = holdings;
-  const money = (n: number) => (cash ? formatMoney(asDisplayIdr(n), cash.currency) : "");
+  const money = (n: number) => (cash ? formatMinor(n, cash.currency, locale) : "");
   const moreLinks: readonly (keyof typeof MORE_HREF)[] = cash
     ? ["outlets", "trades", "prizeVault"]
     : ["trades", "prizeVault"];
@@ -98,19 +94,6 @@ export async function WalletHoldingsSection({
         <p className="max-w-prose text-body font-sans text-fg-muted">{t("holdings.intro")}</p>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Card title={t("holdings.points")}>
-          <p className="text-body font-sans text-fg">{pts(holdings.points.availablePoints)}</p>
-          {holdings.points.pendingPoints > 0 ? (
-            <Empty text={t("holdings.onHold", { amount: pts(holdings.points.pendingPoints) })} />
-          ) : null}
-          <a
-            href="#wallet-history"
-            className="w-fit text-label font-sans font-semibold text-accent-text hover:underline"
-          >
-            {t("holdings.seePointsHistory")}
-          </a>
-        </Card>
-
         {cash ? (
           <Card title={t("holdings.cash")}>
             <p className="text-body font-sans text-fg">{money(cash.availableMinor)}</p>
@@ -134,6 +117,19 @@ export async function WalletHoldingsSection({
             {history("cash")}
           </Card>
         ) : null}
+
+        <Card title={t("holdings.points")}>
+          <p className="text-body font-sans text-fg">{pts(holdings.points.availablePoints)}</p>
+          {holdings.points.pendingPoints > 0 ? (
+            <Empty text={t("holdings.onHold", { amount: pts(holdings.points.pendingPoints) })} />
+          ) : null}
+          <a
+            href="#wallet-history"
+            className="w-fit text-label font-sans font-semibold text-accent-text hover:underline"
+          >
+            {t("holdings.seePointsHistory")}
+          </a>
+        </Card>
 
         <Card title={t("holdings.vouchers")}>
           {vouchers.items.length === 0 ? (

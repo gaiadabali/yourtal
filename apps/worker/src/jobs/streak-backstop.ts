@@ -12,7 +12,7 @@ import type { StreakState } from "@yourtal/contracts/me/streak";
 import { DEFAULT_HOLDBACK_HOURS_BY_TIER } from "@yourtal/contracts/ledger-internal/rewards";
 import type { TrustTier } from "@yourtal/contracts/ledger-internal/rewards";
 import { toPoints } from "@yourtal/contracts/money";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import {
   identityCheckApplies,
   judgeEarningIdentity,
@@ -315,12 +315,13 @@ async function processCandidate(
     if (days.length > 0) {
       const { state: advanced, bonuses } = advanceStreak(before, days);
       finalState = advanced;
-      const isTeen = ageBandFrom(ageYearsFrom(candidate.dateOfBirth, now)) === "teen";
-      // F126: an account without the identity check forfeits the bonus,
-      // the same way a teen does (StreakService.sync).
+      // Accounts are adults only, so this guard just fails closed for a legacy
+      // under-18 row. F126: an account without the identity check forfeits
+      // the bonus too (StreakService.sync).
+      const isAdult = isAdultAge(ageYearsFrom(candidate.dateOfBirth, now));
       if (
         bonuses.length > 0 &&
-        !isTeen &&
+        isAdult &&
         (await mayEarnPoints(client, region, candidate.userId, appEnv))
       ) {
         const bonusPoints = (await getSetting(client, region, "streak_bonus_points")) as
@@ -362,9 +363,7 @@ async function processCandidate(
           // math above. A refusal is deferred exactly like `paused`.
           //
           // 11.5.j: `ageBand` is required by the real ledger's `grantAction`
-          // (12.1.c). Always "adult" here — the `!isTeen` guard a few lines
-          // up already excludes teens from ANY streak bonus, so this branch
-          // never sees one (eslint's no-unnecessary-condition agrees).
+          // (12.1.c). Always "adult" here: the `isAdult` guard above.
           try {
             await liveLedger.grantAction({
               kind: "streak",

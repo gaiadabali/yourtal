@@ -66,6 +66,8 @@ export type WatchEarnPhase =
       kind: "earned";
       points: number;
       unlockAt: string | null;
+      /** Cash the basket paid for this watch, when the campaign pays any. */
+      cash?: { amountMinor: number; currency: "AUD" | "IDR" };
       sessionId: string;
       /** Per-question campaigns: the first attempt's score. */
       firstAttempt?: { asked: number; correct: number };
@@ -78,10 +80,6 @@ export type WatchEarnPhase =
       /** 5.9.f: the identity-check steps still missing, when that is why. */
       identityCheck?: readonly IdentityCheckStep[];
     }
-  /** 12.2.e: a teen's own quiet hours (21:00-07:00) refused a NEW reward
-   * session -- the long-form mirror of `use-quick-earn.ts`'s same phase.
-   * Kind, not a generic failure, and never a retry loop. */
-  | { kind: "quiet_hours" }
   /** `unwatchedSeconds` (5.13.af): the claim was refused because part of the video has not been watched, per the server's own gaps. */
   /** 5.13.af: why the claim was refused, when the server's own state says: seconds still unwatched, or questions still unanswered. */
   | { kind: "failed"; unwatchedSeconds?: number; questionsUnanswered?: true };
@@ -336,11 +334,7 @@ export function useWatchEarnSession(campaignId: string) {
     setPhase({ kind: "starting" });
     const started = await startWatchSessionAction(campaignId);
     if (!started.ok) {
-      setPhase(
-        started.error.kind === "http" && started.error.code === "teen_quiet_hours"
-          ? { kind: "quiet_hours" }
-          : { kind: "failed" },
-      );
+      setPhase({ kind: "failed" });
       return;
     }
     const { session, manifestUrl, durationSeconds, identityCheck } = started.data;
@@ -709,6 +703,7 @@ export function useWatchEarnSession(campaignId: string) {
             kind: "earned",
             points: completed.data.pendingPoints,
             unlockAt: completed.data.unlockAt ?? null,
+            ...(completed.data.cashEarned === undefined ? {} : { cash: completed.data.cashEarned }),
             sessionId: sessionIdRef.current,
             ...(completed.data.firstAttempt === undefined
               ? {}

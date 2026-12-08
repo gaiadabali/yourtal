@@ -8,6 +8,7 @@ import { formatDataCost, formatDuration } from "./campaign-format";
 import { EntryCardFact } from "./campaign-entry-fact";
 import { describeQuestionCount, describeScoringRule } from "./campaign-scoring-copy";
 import { getCampaignTranslator, type SupportedLocale } from "./campaign-i18n";
+import { formatRewardCash } from "./campaign-reward-cash";
 
 export interface CampaignEntryCardProps {
   campaign: Campaign;
@@ -74,6 +75,13 @@ export function CampaignEntryCard({
             label={t("entry.dataCost")}
             value={formatDataCost(campaign.estimatedDataMb, locale)}
           />
+          {campaign.rewardCash ? (
+            <EntryCardFact
+              label={t("entry.cashReward")}
+              value={t("entry.upToCash", { amount: formatRewardCash(campaign.rewardCash, locale) })}
+              valueClassName="text-reward"
+            />
+          ) : null}
           <EntryCardFact
             label={t(isPerQuestion ? "entry.fullReward" : "entry.baseReward")}
             value={formatPointsIn(locale, baseRewardPoints)}

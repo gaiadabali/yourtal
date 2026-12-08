@@ -19,17 +19,8 @@ export interface LinkRevokedError {
   readonly type: "link_revoked";
 }
 
-/** F101/F105: a teen account cannot link a partner app. */
-export interface TeenNotAllowedError {
-  readonly type: "teen_not_allowed";
-}
-
 export type PartnerLinkError =
-  | PersistenceFailedError
-  | InvalidLinkCodeError
-  | UnknownLinkError
-  | LinkRevokedError
-  | TeenNotAllowedError;
+  PersistenceFailedError | InvalidLinkCodeError | UnknownLinkError | LinkRevokedError;
 
 /** F126: the account has not passed the identity check (a verified, permanent email), so it earns nothing yet. */
 export interface IdentityCheckRequiredError {

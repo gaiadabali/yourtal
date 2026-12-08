@@ -47,8 +47,6 @@ export interface CampaignReportRepository {
   questionPositionStats(campaignId: string): Promise<FunnelPositionStat[]>;
   /** Every campaign of this business with its attempt sums; campaigns nobody attempted are omitted. */
   brandAttemptAggregates(businessId: string): Promise<BrandCampaignAggregates[]>;
-  /** Audiences of all this business's campaigns, for the roll-up floor when nothing qualifies. */
-  businessAudiences(businessId: string): Promise<Audience[]>;
 }
 
 export const CAMPAIGN_REPORT_REPOSITORY = Symbol("CAMPAIGN_REPORT_REPOSITORY");

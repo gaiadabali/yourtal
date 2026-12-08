@@ -65,13 +65,8 @@
       "body": "Pilihan ini baru bisa dipakai setelah kamu menyetujui Pemberitahuan Privasi Grup GOD di bagian bawah halaman ini.",
       "cta": "Lihat pemberitahuan"
     },
-    "teen": {
-      "title": "Profil hanya untuk dewasa",
-      "body": "Akun remaja tidak pernah dibuatkan profil. Kamu tetap bisa mendapat poin dari kampanye tanpa membagikan apa pun soal pekerjaan, pengeluaran, atau kotak masuk."
-    },
     "error": {
       "god_consent_required": "Setujui pemberitahuan GOD dulu, lalu coba lagi.",
-      "teen_not_profiled": "Akun remaja tidak pernah dibuatkan profil.",
       "generic": "Belum tersimpan. Coba lagi sebentar lagi."
     }
   },

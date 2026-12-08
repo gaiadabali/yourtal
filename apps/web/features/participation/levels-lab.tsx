@@ -52,8 +52,7 @@ function recompute(profile: MyProfile): MyProfile {
   };
 }
 
-function startFor(variant: "adult" | "no-god" | "teen"): MyProfile {
-  if (variant === "teen") return { ...START, eligible: false, level: 1, upliftBps: 0, sources: [] };
+function startFor(variant: "adult" | "no-god"): MyProfile {
   if (variant === "no-god") {
     return {
       ...START,
@@ -71,7 +70,7 @@ const HELD: Record<string, string[]> = {
   inbox: ["travel_deals"],
 };
 
-export function ProfileLab({ variant }: { variant: "adult" | "no-god" | "teen" }) {
+export function ProfileLab({ variant }: { variant: "adult" | "no-god" }) {
   const initial = useMemo(() => startFor(variant), [variant]);
   const current = useRef(initial);
   const actions = useMemo<MeLevelsActions>(() => {

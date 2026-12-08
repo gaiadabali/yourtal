@@ -302,7 +302,7 @@ export const CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     id: "Audience",
     schema: audienceSchema,
     description:
-      "Who a campaign or listing may reach (TASKS.md 1.1.c): all_ages reaches everyone; teen and adult are age-gated; parents reaches 18+ and is boosted, never gated further, for accounts that declared the parent-of-young-children interest with ad-targeting consent.",
+      "Who a campaign or listing may reach (TASKS.md 1.1.c): all_ages reaches everyone; adult is for signed-in 18+ accounts; parents reaches the same accounts and is boosted, never gated further, for accounts that declared the parent-of-young-children interest with ad-targeting consent.",
     crossFieldRules: [],
   },
   {
@@ -574,14 +574,14 @@ export const CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     id: "AgeBand",
     schema: identityAgeBandSchema,
     description:
-      "Computed from date of birth when a profile is read, never stored (1.4.a). Under-13 never reaches here — that age has no account at all (1.4.b) — so this is a closed teen/adult union.",
+      "Computed from date of birth when a profile is read, never stored (1.4.a). Only 18+ accounts exist, so this has one value.",
     crossFieldRules: [],
   },
   {
     id: "UserProfile",
     schema: userProfileSchema,
     description:
-      'The account\'s own profile, GET /api/me (1.4.d). trustTier, guardianEmail and parentConsentStatus are deliberately absent — F12: "the tier is never shown to users".',
+      'The account\'s own profile, GET /api/me (1.4.d). trustTier and parentConsentStatus are deliberately absent — F12: "the tier is never shown to users".',
     crossFieldRules: [],
   },
 

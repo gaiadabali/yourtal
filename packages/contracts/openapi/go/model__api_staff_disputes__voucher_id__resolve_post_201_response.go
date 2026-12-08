@@ -23,7 +23,7 @@ type ApiStaffDisputesVoucherIdResolvePost201Response struct {
 	VoucherId string `json:"voucherId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	RecoveryPostingId string `json:"recoveryPostingId"`
 	AmountMinor int64 `json:"amountMinor"`
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -33,7 +33,7 @@ type _ApiStaffDisputesVoucherIdResolvePost201Response ApiStaffDisputesVoucherIdR
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffDisputesVoucherIdResolvePost201Response(voucherId string, recoveryPostingId string, amountMinor int64, currency string) *ApiStaffDisputesVoucherIdResolvePost201Response {
+func NewApiStaffDisputesVoucherIdResolvePost201Response(voucherId string, recoveryPostingId string, amountMinor int64, currency NullableString) *ApiStaffDisputesVoucherIdResolvePost201Response {
 	this := ApiStaffDisputesVoucherIdResolvePost201Response{}
 	this.VoucherId = voucherId
 	this.RecoveryPostingId = recoveryPostingId
@@ -123,27 +123,29 @@ func (o *ApiStaffDisputesVoucherIdResolvePost201Response) SetAmountMinor(v int64
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffDisputesVoucherIdResolvePost201Response) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffDisputesVoucherIdResolvePost201Response) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiStaffDisputesVoucherIdResolvePost201Response) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 func (o ApiStaffDisputesVoucherIdResolvePost201Response) MarshalJSON() ([]byte, error) {
@@ -159,7 +161,7 @@ func (o ApiStaffDisputesVoucherIdResolvePost201Response) ToMap() (map[string]int
 	toSerialize["voucherId"] = o.VoucherId
 	toSerialize["recoveryPostingId"] = o.RecoveryPostingId
 	toSerialize["amountMinor"] = o.AmountMinor
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value

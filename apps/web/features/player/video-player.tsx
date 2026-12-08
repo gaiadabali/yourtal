@@ -32,7 +32,6 @@ import { useWatchEarnSession } from "./use-watch-earn-session";
 // one nudge, never a repeat) is identical for both players. `features/feed`
 // owns the file; this is a plain cross-feature import, the same pattern
 // `features/feed/quick-earn.tsx` already uses for `features/player`.
-import { useWatchTimeReminder } from "@/features/feed/use-watch-time-reminder";
 
 // Loaded on intent only, never server-rendered — see hls-attacher.tsx's own
 // doc comment. The session's manifest URL does not exist until `start()`
@@ -60,8 +59,6 @@ export interface VideoPlayerProps {
   upNext?: Campaign | null;
   /** 11.5.c: the funder's own store listings, "Spend at <brand>" on the completion screen. */
   vouchers?: readonly PublicListing[];
-  /** 12.2.e: gates the teen-only watch-time reminder below. Defaults to `false` -- widens what already rendered, never narrows it, same convention as `feed-data.ts`'s own `ageBand` fallback. */
-  isTeen?: boolean;
 }
 
 /**
@@ -82,7 +79,6 @@ export function VideoPlayer({
   locale,
   upNext = null,
   vouchers = [],
-  isTeen = false,
 }: VideoPlayerProps) {
   const t = getPlayerTranslator(locale);
   const {
@@ -104,10 +100,6 @@ export function VideoPlayer({
   /** Bumped by Retry: a fresh hls.js instance, since one that hit a fatal error does not recover by itself. */
   const [hlsAttempt, setHlsAttempt] = useState(0);
   const onHlsFatal = useCallback(() => setVideoError(true), []);
-  // 12.2.e: a gentle, non-blocking nudge after ~45 continuous foreground
-  // minutes -- teen-only, same threshold and "one nudge, never a nag" rule
-  // as the feed's own (12.2.b). Never pauses or alters playback.
-  const watchTimeReminder = useWatchTimeReminder(isTeen);
   // Once the server has said this view will not earn, the "earn N points"
   // terms would be a false promise, so they are not shown.
   const notEarning =
@@ -154,17 +146,6 @@ export function VideoPlayer({
 
   return (
     <div className="flex flex-col gap-4">
-      {watchTimeReminder.show ? (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-sunken px-4 py-3"
-        >
-          <p className="text-sm font-sans text-fg-muted">{t("watchTimeReminder.body")}</p>
-          <Button type="button" size="sm" variant="secondary" onClick={watchTimeReminder.dismiss}>
-            {t("watchTimeReminder.dismiss")}
-          </Button>
-        </div>
-      ) : null}
       <CheckpointStage>
         <div className={PLAYER_BOX_CLASS} style={videoBoxStyle(campaign)}>
           <video
@@ -328,16 +309,6 @@ export function VideoPlayer({
         </p>
       ) : null}
 
-      {/* 12.2.e: a kind explanation, not a retry button -- trying again does
-          not help until quiet hours end (the long-form mirror of the feed's
-          own `quiet_hours` phase, 12.2.b). `showStartOverlay` already
-          excludes this phase, so no play button sits over it either. */}
-      {phase.kind === "quiet_hours" ? (
-        <p role="status" className="text-sm font-sans text-fg-muted">
-          {t("quietHours.message")}
-        </p>
-      ) : null}
-
       {chapters.length > 0 && isWatching ? (
         <ChapterTrack
           chapters={chapters}
@@ -373,7 +344,12 @@ export function VideoPlayer({
         </p>
       ) : null}
       {phase.kind === "earned" ? (
-        <EarnMoment points={phase.points} unlockAt={phase.unlockAt} locale={locale} />
+        <EarnMoment
+          points={phase.points}
+          unlockAt={phase.unlockAt}
+          cash={phase.cash}
+          locale={locale}
+        />
       ) : null}
       {phase.kind === "earned" && phase.firstAttempt !== undefined ? (
         <QuizRetrySection
@@ -393,7 +369,9 @@ export function VideoPlayer({
         />
       ) : null}
 
-      {notEarning ? null : <TermsCard terms={terms} locale={locale} />}
+      {notEarning ? null : (
+        <TermsCard terms={terms} locale={locale} rewardCash={campaign.rewardCash} />
+      )}
 
       {/* 11.5.c: the completion screen only — Up Next and the funder's own
           vouchers never show before the video is actually finished, and

@@ -34,8 +34,7 @@ type RewardRequest struct {
 	Signature  string
 	// TimingSuspicious is 10.4.a's own signal — see RiskCheck.
 	TimingSuspicious bool
-	// AgeBand is 12.1.c's teen/adult cap selector (required by the contract's
-	// grantReward handler — see earning_routes.go).
+	// AgeBand must be "adult" (checked in earning_routes.go).
 	AgeBand AgeBand
 	// AdFormat is the billed format (video, short, image, audio); empty
 	// from a caller that does not send it (docs/16 AA7).
@@ -63,8 +62,7 @@ type ActionRequest struct {
 	IdempotencyKey string
 	DeviceID       string
 	IPAddress      string
-	// AgeBand is 12.1.c's teen/adult cap selector (required by the
-	// contract's grantAction handler — see earning_routes.go).
+	// AgeBand must be "adult" (checked in earning_routes.go).
 	AgeBand AgeBand
 	// PartnerID is the partner that reported a receipt (F127), whose
 	// funder's receipt package pays it. Required for receipts.

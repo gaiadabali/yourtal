@@ -14,11 +14,6 @@ import { HISTORY_FILTERS, type HistoryFilter } from "@/features/wallet/wallet-hi
 import { WalletScreen } from "@/features/wallet/wallet-screen";
 import { getWalletHoldings } from "@/features/wallet/wallet-holdings-data";
 import { getWalletActivity } from "@/features/wallet/wallet-plus-data";
-import {
-  GuardianNoticePanel,
-  guardianNoticeFor,
-} from "@/features/guardian/awaiting-guardian-notice";
-import { getMeProfile } from "@/features/me/me-data";
 import { getRegion } from "@/features/region/get-region";
 import { TenderVouchersSection } from "@/features/tender/tender-vouchers-section";
 import { getDisplayLocale } from "@/i18n/get-locale";
@@ -40,16 +35,13 @@ export default async function WalletPage(props: PageProps<"/wallet">) {
     historyAfter: after && after.length <= 200 ? after : null,
   };
 
-  const [balanceResult, vouchersResult, historyResult, region, locale, me] = await Promise.all([
+  const [balanceResult, vouchersResult, historyResult, region, locale] = await Promise.all([
     getWalletBalance(),
     listWalletVouchers(),
     listWalletHistory(view.historyAfter ?? undefined),
     getRegion(),
     getDisplayLocale(),
-    getMeProfile(),
   ]);
-  const guardianNotice = guardianNoticeFor(me);
-  if (guardianNotice) return <GuardianNoticePanel notice={guardianNotice} headingLevel={1} />;
 
   if (!balanceResult.ok) {
     const t = await getTranslations("wallet");

@@ -26,6 +26,7 @@
     "seconds": "{count} s",
     "questions": "{count, plural, one {# question} other {# questions}}",
     "upTo": "up to {points}",
+    "upToReward": "up to {reward}",
     "data": "~{mb} MB",
     "finishToEarn": "finish to earn",
     "noQuestions": "no questions"
@@ -39,6 +40,7 @@
     "play": "Play {title}",
     "pause": "Pause {title}",
     "earn": "Earn {points}",
+    "earnCash": "Earn {cash}",
     "watchAndEarn": "Watch & earn",
     "progress": "{watched} of {total} watched",
     "sponsored": "Sponsored",
@@ -52,13 +54,13 @@
     "watching": "Keep it on screen to earn",
     "claiming": "Checking your watch…",
     "earned": "+{points} earned",
+    "earnedCash": "+{cash} earned",
     "unlocks": "Pending, unlocks {date}",
     "alreadyEarned": "You've already earned this one",
     "notEarning": "This one isn't earning right now",
     "failed": "We couldn't record that watch.",
     "retry": "Try again",
     "stoppedEarly": "Stopping early earns nothing. Watch to the end to earn.",
-    "quietHours": "Quiet hours until 7am -- try again in the morning.",
     "identityCheck": "Verify your email to start earning points.",
     "identityCheckPermanentEmail": "This email address can't be used to earn points.",
     "identityCheckPasskey": "Add a passkey to start earning points."
@@ -102,10 +104,6 @@
     "heading": "Your feed didn't load",
     "body": "Check your connection and try again.",
     "retry": "Try again"
-  },
-  "watchTimeReminder": {
-    "body": "You've been watching a while -- take a break if you'd like.",
-    "dismiss": "Got it"
   },
   "browse": {
     "all": "All",

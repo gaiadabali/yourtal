@@ -4,7 +4,7 @@ import type { VoucherGiftBlock } from "@yourtal/contracts/voucher-internal/walle
 /** apps/api refuses to list a voucher that would expire within the auction plus a day to use it. */
 export const LISTING_MIN_LIFE_DAYS = AUCTION_DURATION_HOURS / 24 + 1;
 
-export type PassNotice = VoucherGiftBlock | "teen" | "unavailable" | "expires_soon";
+export type PassNotice = VoucherGiftBlock | "unavailable" | "expires_soon";
 
 export interface PassOptions {
   canGift: boolean;
@@ -16,7 +16,8 @@ export interface PassOptions {
 export interface PassInput {
   /** The voucher can be shown at a counter now; an archived one has its own explanation. */
   redeemable: boolean;
-  ageBand: "teen" | "adult" | undefined;
+  /** The profile read worked: the member is a signed-in adult. An unreadable profile offers nothing. */
+  signedIn: boolean;
   giftable: boolean | undefined;
   giftBlock: VoucherGiftBlock | undefined;
   expiresAt: string | undefined;
@@ -36,9 +37,7 @@ export function passOptions(input: PassInput): PassOptions {
     notice,
   });
   if (!input.redeemable) return none(null);
-  // F86: teens can neither give nor receive; an unknown age offers nothing.
-  if (input.ageBand === "teen") return none("teen");
-  if (input.ageBand !== "adult") return none("unavailable");
+  if (!input.signedIn) return none("unavailable");
   if (input.giftable !== true) return none(input.giftBlock ?? "unavailable");
   const soon =
     input.expiresAt !== undefined &&

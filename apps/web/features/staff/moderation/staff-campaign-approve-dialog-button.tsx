@@ -68,7 +68,6 @@ export function StaffCampaignApproveDialogButton({
   // way).
   const audienceLabels: Record<Audience, string> = {
     all_ages: t("moderation.audienceAllAges"),
-    teen: t("moderation.audienceTeen"),
     adult: t("moderation.audienceAdult"),
     parents: t("moderation.audienceParents"),
   };

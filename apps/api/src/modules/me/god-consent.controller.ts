@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Inject, Post, Req } from "@nestjs/common";
-import { BadRequestException, ConflictException, ForbiddenException } from "@nestjs/common";
+import { BadRequestException, ConflictException } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 import { z } from "zod";
-import { GOD_GROUP_NOTICE, adultShouldBeAsked, isInGod } from "@yourtal/consent/god-group-notice";
+import { GOD_GROUP_NOTICE, isInGod, shouldBeAsked } from "@yourtal/consent/god-group-notice";
 import type { GodConsentRecord } from "@yourtal/consent/god-group-notice";
 import { Authorize } from "../../shared/authz/authorize.decorator";
 import { NotValueMoving } from "../../shared/idempotency/idempotent.decorator";
@@ -19,8 +19,6 @@ const decideBody = z.object({
   noticeVersion: z.string().min(1).max(32),
 });
 
-type AgeBand = "adult" | "teen";
-
 /**
  * `GET`/`POST /api/me/god-consent` and `POST /api/me/god-consent/withdraw`
  * (god/TASKS.md 9.1.b/9.1.f): the caller's own decision on the GOD Group
@@ -29,9 +27,8 @@ type AgeBand = "adult" | "teen";
  * An existing account is asked on its next sign-in (`ask`), with Accept and
  * Not now. Not now records `declined` and changes nothing else: the app keeps
  * working, the person stays out of GOD, and they are asked again only when the
- * notice version changes. A teen never decides here: their guardian does, on
- * the guardian page. Anyone, teen included, may ask to stop through the
- * request form (`withdraw`, founder Q4).
+ * notice version changes. Anyone may ask to stop through the request form
+ * (`withdraw`, founder Q4).
  *
  * Same `me` actions as `/api/me/consents` (`view_consents`/`update_consent`):
  * it is the same kind of answer about the caller's own account.
@@ -39,7 +36,6 @@ type AgeBand = "adult" | "teen";
 @Controller("api/me/god-consent")
 export class GodConsentController {
   constructor(
-    // The async resolver, for `ageBand` (see ConsentController's own note).
     private readonly principals: AsyncPrincipalResolver,
     @Inject(GOD_CONSENT_REPOSITORY) private readonly consents: GodConsentRepository,
     @Inject(USER_PROFILE_REPOSITORY) private readonly profiles: UserProfileRepository,
@@ -50,7 +46,7 @@ export class GodConsentController {
   @Get()
   async status(@Req() request: FastifyRequest) {
     const principal = await this.principals.resolve(request);
-    return this.view(principal.id, ageBandOf(principal.attr.ageBand));
+    return this.view(principal.id);
   }
 
   @NotValueMoving(
@@ -64,13 +60,6 @@ export class GodConsentController {
       throw new BadRequestException("A decision needs decision and noticeVersion.");
     }
     const principal = await this.principals.resolve(request);
-    const ageBand = ageBandOf(principal.attr.ageBand);
-    if (ageBand === "teen") {
-      throw new ForbiddenException({
-        code: "teen_consent_not_allowed",
-        message: "A parent or guardian decides this for a teen account.",
-      });
-    }
     if (parsed.data.noticeVersion !== GOD_GROUP_NOTICE.version) {
       throw new ConflictException({
         code: "notice_changed",
@@ -101,11 +90,10 @@ export class GodConsentController {
         region,
         decision: parsed.data.decision,
         method: "next_sign_in",
-        track: "adult",
       },
       new Date(),
     );
-    return this.view(principal.id, ageBand);
+    return this.view(principal.id);
   }
 
   @NotValueMoving(
@@ -115,39 +103,31 @@ export class GodConsentController {
   @Post("withdraw")
   async withdraw(@Req() request: FastifyRequest) {
     const principal = await this.principals.resolve(request);
-    const ageBand = ageBandOf(principal.attr.ageBand);
     const region = await requireRegion(this.profiles, principal.id);
     await this.consents.append(
-      { userId: principal.id, region, decision: "withdrawn", method: "request", track: ageBand },
+      { userId: principal.id, region, decision: "withdrawn", method: "request" },
       new Date(),
     );
-    return this.view(principal.id, ageBand);
+    return this.view(principal.id);
   }
 
-  private async view(userId: string, ageBand: AgeBand) {
+  private async view(userId: string) {
     const current = await this.consents.current(userId);
     return {
       notice: GOD_GROUP_NOTICE,
-      ageBand,
       current: current === null ? null : publicView(current),
-      ask: adultShouldBeAsked(current, ageBand),
-      inGod: isInGod(current, ageBand),
+      ask: shouldBeAsked(current),
+      inGod: isInGod(current),
     };
   }
 }
 
-/** Unknown age reads as teen: the stricter answer, never one that lets someone decide for themselves wrongly. */
-function ageBandOf(value: unknown): AgeBand {
-  return value === "adult" ? "adult" : "teen";
-}
-
-/** Never the user id or a guardian's id: the caller knows who they are. */
+/** Never the user id: the caller knows who they are. */
 function publicView(record: GodConsentRecord) {
   return {
     noticeVersion: record.noticeVersion,
     decision: record.decision,
     method: record.method,
-    track: record.track,
     decidedAt: record.recordedAt,
   };
 }

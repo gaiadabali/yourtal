@@ -53,7 +53,6 @@ export const SCOPES = [
   "email",
   "profile",
   "account",
-  "teen_invites",
   "app_transfers",
   "spambank",
 ] as const;
@@ -65,7 +64,7 @@ export const SCOPES = [
  * So every sign-in shows the person which app and which account, and
  * `prompt=none` answers `login_required` (docs/26 §1.4: no silent sign-in).
  * The same check sends the person back to YourTal's screen when findAccount
- * refuses them at resume (on hold, wrong region, a teen), rather than going on.
+ * refuses them at resume (on hold, wrong region), rather than going on.
  */
 /** Typed as always there; it is not when findAccount refused the person. */
 function accountOf(ctx: KoaContextWithOIDC): unknown {
@@ -140,7 +139,12 @@ export function providerConfiguration(deps: ProviderConfigDeps): Configuration {
       profile: [...SCOPE_CLAIMS.profile],
       account: [...SCOPE_CLAIMS.account],
     },
-    extraParams: { teen_invite: validateAuthorizationRequest, transfer: validateTransferParam },
+    extraParams: {
+      transfer: (ctx, transfer, client) => {
+        validateAuthorizationRequest(ctx);
+        validateTransferParam(ctx, transfer, client);
+      },
+    },
     ttl: { ...TTL },
 
     enabledJWA: {

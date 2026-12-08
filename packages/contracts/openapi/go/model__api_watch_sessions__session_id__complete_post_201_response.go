@@ -24,6 +24,7 @@ type ApiWatchSessionsSessionIdCompletePost201Response struct {
 	Completed interface{} `json:"completed"`
 	Granted bool `json:"granted"`
 	PendingPoints NullableInt32 `json:"pendingPoints"`
+	CashEarned *ApiWatchSessionsSessionIdCompletePost201ResponseCashEarned `json:"cashEarned,omitempty"`
 	UnlockAt *time.Time `json:"unlockAt,omitempty"`
 	Reason NullableString `json:"reason,omitempty"`
 	Missing []string `json:"missing,omitempty"`
@@ -130,6 +131,38 @@ func (o *ApiWatchSessionsSessionIdCompletePost201Response) GetPendingPointsOk() 
 // SetPendingPoints sets field value
 func (o *ApiWatchSessionsSessionIdCompletePost201Response) SetPendingPoints(v int32) {
 	o.PendingPoints.Set(&v)
+}
+
+// GetCashEarned returns the CashEarned field value if set, zero value otherwise.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) GetCashEarned() ApiWatchSessionsSessionIdCompletePost201ResponseCashEarned {
+	if o == nil || IsNil(o.CashEarned) {
+		var ret ApiWatchSessionsSessionIdCompletePost201ResponseCashEarned
+		return ret
+	}
+	return *o.CashEarned
+}
+
+// GetCashEarnedOk returns a tuple with the CashEarned field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) GetCashEarnedOk() (*ApiWatchSessionsSessionIdCompletePost201ResponseCashEarned, bool) {
+	if o == nil || IsNil(o.CashEarned) {
+		return nil, false
+	}
+	return o.CashEarned, true
+}
+
+// HasCashEarned returns a boolean if a field has been set.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) HasCashEarned() bool {
+	if o != nil && !IsNil(o.CashEarned) {
+		return true
+	}
+
+	return false
+}
+
+// SetCashEarned gets a reference to the given ApiWatchSessionsSessionIdCompletePost201ResponseCashEarned and assigns it to the CashEarned field.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) SetCashEarned(v ApiWatchSessionsSessionIdCompletePost201ResponseCashEarned) {
+	o.CashEarned = &v
 }
 
 // GetUnlockAt returns the UnlockAt field value if set, zero value otherwise.
@@ -349,6 +382,9 @@ func (o ApiWatchSessionsSessionIdCompletePost201Response) ToMap() (map[string]in
 	}
 	toSerialize["granted"] = o.Granted
 	toSerialize["pendingPoints"] = o.PendingPoints.Get()
+	if !IsNil(o.CashEarned) {
+		toSerialize["cashEarned"] = o.CashEarned
+	}
 	if !IsNil(o.UnlockAt) {
 		toSerialize["unlockAt"] = o.UnlockAt
 	}
@@ -415,6 +451,7 @@ func (o *ApiWatchSessionsSessionIdCompletePost201Response) UnmarshalJSON(data []
 		delete(additionalProperties, "completed")
 		delete(additionalProperties, "granted")
 		delete(additionalProperties, "pendingPoints")
+		delete(additionalProperties, "cashEarned")
 		delete(additionalProperties, "unlockAt")
 		delete(additionalProperties, "reason")
 		delete(additionalProperties, "missing")

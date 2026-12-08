@@ -111,13 +111,6 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
     ).map(({ audience, format, aggregates }) => ({ audience, format, aggregates }));
   }
 
-  async businessAudiences(businessId: string): Promise<Audience[]> {
-    const result = await this.db.execute<{ audience: string }>(sql`
-      SELECT audience FROM campaign.campaigns WHERE business_id = ${businessId}
-    `);
-    return result.rows.map((row) => audienceSchema.parse(row.audience));
-  }
-
   async questionPositionStats(campaignId: string): Promise<FunnelPositionStat[]> {
     const result = await this.db.execute<{
       position: number;

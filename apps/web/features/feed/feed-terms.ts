@@ -1,6 +1,11 @@
 import type { FeedItem } from "@yourtal/contracts/feed";
 import { adFormatOf } from "@yourtal/contracts/campaign/ad-format";
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
+import {
+  formatRewardCash,
+  rewardWithCash,
+  type CashAmount,
+} from "@/features/campaign/campaign-reward-cash";
 
 export type FeedLocale = "en-AU" | "id-ID";
 
@@ -9,6 +14,11 @@ export type FeedTermsTranslator = (key: string, values?: Record<string, string |
 
 export function formatFeedPoints(locale: FeedLocale, points: number): string {
   return formatPointsIn(locale, asDisplayPoints(points));
+}
+
+/** "A$5.00" or "Rp25.000" for a feed card's cash. */
+export function formatFeedCash(locale: FeedLocale, cash: CashAmount): string {
+  return formatRewardCash(cash, locale);
 }
 
 /** Whole minutes rounded up, so "18 min" never understates how long it takes. */
@@ -24,13 +34,16 @@ export interface FeedTermsInput {
   readonly questionCount: number;
   readonly rewardPoints: number;
   readonly maxRewardPoints: number;
+  /** The most cash a viewer can earn here; the line then leads with it and the points follow. */
+  readonly rewardCash?: CashAmount | null | undefined;
   readonly estimatedDataMb: number;
 }
 
 /**
  * The honest terms line shown before any action (11.4.a), e.g.
  * "18 min · 3 questions · up to 112 pts · ~120 MB · finish to earn".
- * Terms with no questions (older Shorts) carry no bonus either.
+ * Terms with no questions (older Shorts) carry no bonus either. A campaign that pays
+ * cash leads with it: "up to A$5.00 + 112 pts".
  */
 export function feedTermsLine(
   t: FeedTermsTranslator,
@@ -39,10 +52,17 @@ export function feedTermsLine(
 ): string {
   const parts = [formatFeedDuration(t, item.durationSeconds)];
   if (item.questionCount === 0) {
-    parts.push(formatFeedPoints(locale, item.rewardPoints));
+    parts.push(
+      rewardWithCash(item.rewardCash, formatFeedPoints(locale, item.rewardPoints), locale),
+    );
   } else {
     parts.push(t("terms.questions", { count: item.questionCount }));
-    parts.push(t("terms.upTo", { points: formatFeedPoints(locale, item.maxRewardPoints) }));
+    const maxPoints = formatFeedPoints(locale, item.maxRewardPoints);
+    parts.push(
+      item.rewardCash
+        ? t("terms.upToReward", { reward: rewardWithCash(item.rewardCash, maxPoints, locale) })
+        : t("terms.upTo", { points: maxPoints }),
+    );
   }
   parts.push(t("terms.data", { mb: Math.max(1, Math.round(item.estimatedDataMb)) }));
   parts.push(t("terms.finishToEarn"));

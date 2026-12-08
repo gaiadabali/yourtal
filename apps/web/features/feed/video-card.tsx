@@ -9,7 +9,12 @@ import { cn } from "@yourtal/ui/cn";
 import { HeadphonesIcon, PictureIcon } from "@/features/player/player-icons";
 import { posterFitFor } from "@/features/player/video-box";
 import { POSTER_SIZES, posterImgProps } from "./poster-srcset";
-import { formatFeedDuration, formatFeedPoints, type FeedLocale } from "./feed-terms";
+import {
+  formatFeedCash,
+  formatFeedDuration,
+  formatFeedPoints,
+  type FeedLocale,
+} from "./feed-terms";
 import type { BrowseItem } from "./home-data";
 import { useCategoryLabel } from "./use-category-label";
 import { VideoCardMenu } from "./video-card-menu";
@@ -100,9 +105,20 @@ export function VideoCard({
           )}
         />
         {/* On-image chrome stays light-on-dark in both themes, like MediaCard's. */}
-        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-pill bg-overlay py-0.5 pl-0.5 pr-2 text-caption font-sans font-bold text-white">
-          <CoinMark size={16} />
-          {t("terms.upTo", { points: formatFeedPoints(locale, item.maxRewardPoints) })}
+        <span
+          className={cn(
+            "absolute left-2 top-2 inline-flex items-center gap-1 rounded-pill bg-overlay py-0.5 pr-2 text-caption font-sans font-bold text-white",
+            item.rewardCash ? "pl-2" : "pl-0.5",
+          )}
+        >
+          {item.rewardCash ? (
+            t("terms.upToReward", { reward: formatFeedCash(locale, item.rewardCash) })
+          ) : (
+            <>
+              <CoinMark size={16} />
+              {t("terms.upTo", { points: formatFeedPoints(locale, item.maxRewardPoints) })}
+            </>
+          )}
         </span>
         {format === "video" ? null : (
           <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-control bg-overlay px-1.5 py-0.5 text-caption font-sans font-medium text-white">

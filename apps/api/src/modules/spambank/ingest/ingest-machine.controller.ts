@@ -27,7 +27,7 @@ import { NotValueMoving } from "../../../shared/idempotency/idempotent.decorator
 import { RateLimit } from "../../../shared/rate-limit/rate-limit.decorator";
 import { OidcClientRateLimitGuard } from "../../oidc/client-rate-limit.guard";
 import { OIDC_RUNTIME, OidcRuntime } from "../../oidc/oidc-runtime";
-import { OidcClientGuard, verifiedClient } from "../../oidc/teen-invite-client.guard";
+import { OidcClientGuard, verifiedClient } from "../../oidc/oidc-client.guard";
 import { SpambankMachineService } from "./machine.service";
 import type { ResolvedPerson } from "./machine.service";
 

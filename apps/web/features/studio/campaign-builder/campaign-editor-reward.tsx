@@ -16,6 +16,7 @@ import { draftRewardUnsaved } from "./campaign-reward-patch";
 import type { RewardConfigSave } from "./use-reward-config-save";
 import { QuestionCountField } from "./question-count-field";
 import { CampaignBasketBuilder } from "./campaign-basket-builder";
+import type { CashAmount } from "@/features/campaign/campaign-reward-cash";
 import { fundingOptions } from "./campaign-funding-label";
 import type { CampaignDraft, CampaignDraftFormValues, DraftBonusRule } from "./campaign-draft";
 import {
@@ -34,6 +35,8 @@ export interface CampaignEditorRewardProps {
   isLiveMode: boolean;
   /** The partner allocations a reward may draw from (`GET .../studio/campaign-funding`, 7.3.c, 13.3.b). */
   allocations: BillingAllocation[];
+  /** Told the cash per viewer the basket is set to (null when none), for the entry preview. */
+  onBasketCashChange?: (cash: CashAmount | null) => void;
 }
 
 /** A whole number of points, positive or negative — the reward-negativity check lives in `campaign-draft.ts`'s validator, not a clamp here, so a negative entry now actually surfaces "Reward cannot be negative." instead of being silently rewritten to zero. */
@@ -63,6 +66,7 @@ export function CampaignEditorReward({
   disabled,
   isLiveMode,
   allocations,
+  onBasketCashChange,
 }: CampaignEditorRewardProps) {
   const t = useTranslations("studio");
   const locale = useLocale();
@@ -238,6 +242,7 @@ export function CampaignEditorReward({
             businessId={draft.businessId}
             campaignId={draft.id}
             {...(disabled === undefined ? {} : { disabled })}
+            {...(onBasketCashChange === undefined ? {} : { onCashChange: onBasketCashChange })}
           />
         </>
       ) : null}

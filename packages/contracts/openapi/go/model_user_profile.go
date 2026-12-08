@@ -19,7 +19,7 @@ import (
 // checks if the UserProfile type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UserProfile{}
 
-// UserProfile The account's own profile, GET /api/me (1.4.d). trustTier, guardianEmail and parentConsentStatus are deliberately absent — F12: \"the tier is never shown to users\".
+// UserProfile The account's own profile, GET /api/me (1.4.d). trustTier and parentConsentStatus are deliberately absent — F12: \"the tier is never shown to users\".
 type UserProfile struct {
 	UserId string `json:"userId"`
 	Region Region `json:"region"`

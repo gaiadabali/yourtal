@@ -1,4 +1,4 @@
-import { ResultAsync } from "neverthrow";
+import { errAsync, okAsync, ResultAsync } from "neverthrow";
 import { ledgerError } from "@yourtal/contracts/ledger-internal/ledger-error";
 import type { LedgerError } from "@yourtal/contracts/ledger-internal/ledger-error";
 import type {
@@ -9,7 +9,7 @@ import type {
   GrantTopUpRequest,
   TopUp,
 } from "@yourtal/contracts/ledger-internal/rewards";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import { DrizzleUserProfileRepository } from "../../modules/identity/persistence/drizzle-user-profile.repository";
 import type { AppDb } from "../persistence/drizzle-client";
 import type { LedgerInternalClient } from "./ledger-internal-client";
@@ -21,25 +21,31 @@ class NoProfileForAgeBandError extends Error {
   }
 }
 
-/** The user's real ageBand from their own profile DOB — refuses (12.1.c: fail closed) rather than defaults when no profile is found. */
+/** "adult" for an 18+ profile. No profile (fail closed) or a profile under 18 is refused, never defaulted. */
 function resolveAgeBand(
   profiles: DrizzleUserProfileRepository,
   userId: string,
 ): ResultAsync<AgeBand, LedgerError> {
   const promise = profiles.findByUserId(userId).then((profile) => {
     if (profile === null) throw new NoProfileForAgeBandError(userId);
-    return ageBandFrom(ageYearsFrom(profile.dateOfBirth, new Date()));
+    return isAdultAge(ageYearsFrom(profile.dateOfBirth, new Date()));
   });
   return ResultAsync.fromPromise(promise, (cause) =>
     ledgerError("region_mismatch", cause instanceof Error ? cause.message : String(cause)),
+  ).andThen((isAdult) =>
+    isAdult
+      ? okAsync<AgeBand, LedgerError>("adult")
+      : errAsync<AgeBand, LedgerError>(
+          ledgerError("audience_blocked", `user ${userId} is under 18; no grant is made`),
+        ),
   );
 }
 
 /**
- * Sets every grant's ageBand from the user's own DOB, so the ledger applies the
- * teen cap; a caller-supplied value is ignored, since a spoofed "adult" is the
- * attack. Only the three grant methods are overridden; the rest resolve to
- * `inner` through the prototype. No profile refuses rather than defaults.
+ * Sets every grant's ageBand from the user's own DOB; a caller-supplied value
+ * is ignored. A profile under 18 or no profile refuses the grant. Only the
+ * three grant methods are overridden; the rest resolve to `inner` through the
+ * prototype.
  */
 export function withAgeBandEnrichment(
   inner: LedgerInternalClient,

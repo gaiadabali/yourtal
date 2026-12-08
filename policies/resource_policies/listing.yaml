@@ -119,8 +119,6 @@ resourcePolicy:
         match:
           expr: |-
             !has(R.attr.audience) || R.attr.audience == "all_ages" ||
-            (R.attr.audience == "teen" &&
-              has(P.attr.ageBand) && P.attr.ageBand == "teen") ||
             ((R.attr.audience == "adult" || R.attr.audience == "parents") &&
               has(P.attr.ageBand) && P.attr.ageBand == "adult")
 

@@ -24,8 +24,6 @@ export interface BrowseControlsProps {
   query: BrowseQuery;
   categories: readonly Facet[];
   tags: readonly Facet[];
-  /** 12.4.d/#7: teens get no "Ending soon". */
-  hideEndingSoon: boolean;
 }
 
 const CHIP_LINK =
@@ -36,14 +34,13 @@ const CHIP_LINK =
  * 13.13.b: the sticky category chips, and a sheet for topics and sort. Every
  * choice is a URL, so a reload or a shared link keeps it.
  */
-export function BrowseControls({ query, categories, tags, hideEndingSoon }: BrowseControlsProps) {
+export function BrowseControls({ query, categories, tags }: BrowseControlsProps) {
   const t = useTranslations("feed.browse");
   const label = useCategoryLabel();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [draftTags, setDraftTags] = useState<readonly string[]>(query.tags);
   const [draftSort, setDraftSort] = useState<FeedSort>(query.sort);
-  const sorts = FEED_SORTS.filter((sort) => !(hideEndingSoon && sort === "ending_soon"));
   const activeCount = query.tags.length + (query.sort === "for_you" ? 0 : 1);
 
   function go(next: BrowseQuery) {
@@ -109,7 +106,7 @@ export function BrowseControls({ query, categories, tags, hideEndingSoon }: Brow
                   {t("sort")}
                 </legend>
                 <div className="flex flex-wrap gap-2">
-                  {sorts.map((sort) => (
+                  {FEED_SORTS.map((sort) => (
                     <Chip
                       key={sort}
                       pressed={draftSort === sort}

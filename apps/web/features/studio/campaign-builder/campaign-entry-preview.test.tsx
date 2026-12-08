@@ -121,6 +121,33 @@ describe("CampaignEntryPreview", () => {
     expect(screen.queryByText(/not saved/)).not.toBeInTheDocument();
   });
 
+  it("says what viewers earn in cash, in A$ for an Australian campaign", () => {
+    const draft = { ...liveDraft({ durationSeconds: 20 }), title: "Cash campaign" };
+    render(
+      <StudioIntlProvider>
+        <RegionProvider region="AU">
+          <CampaignEntryPreview draft={draft} rewardCash={{ amountMinor: 500, currency: "AUD" }} />
+        </RegionProvider>
+      </StudioIntlProvider>,
+    );
+
+    expect(screen.getByText("Viewers earn")).toBeInTheDocument();
+    expect(screen.getByText("Up to A$5.00")).toBeInTheDocument();
+  });
+
+  it("leaves the cash row out when the basket pays none", () => {
+    const draft = { ...liveDraft({ durationSeconds: 20 }), title: "Points only" };
+    render(
+      <StudioIntlProvider>
+        <RegionProvider region="AU">
+          <CampaignEntryPreview draft={draft} />
+        </RegionProvider>
+      </StudioIntlProvider>,
+    );
+
+    expect(screen.queryByText("Viewers earn")).not.toBeInTheDocument();
+  });
+
   // B5: the preview used to treat points as money and report a ratio the Reward tab said was pending.
   it("gives a 0-point draft the same kind message as the Reward tab, not a ratio", () => {
     const draft = { ...liveDraft({ durationSeconds: 20 }), title: "No reward yet" };

@@ -2,7 +2,6 @@ import { errors } from "oidc-provider";
 import type { Client, KoaContextWithOIDC } from "oidc-provider";
 import { CLIENTS, REQUIRED_SIGN_IN_SCOPES, TRANSFER_ROUTES, clientById } from "./clients";
 
-const TEEN_INVITE_PARAM = /^[A-Za-z0-9_-]{1,128}$/;
 const TRANSFER_PARAM = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
@@ -15,7 +14,7 @@ export const MAX_PARAM_LENGTH = 512;
 /**
  * Runs on every authorization request, after the client and redirect URI are
  * confirmed: the library calls each extraParams validator whether or not its
- * own parameter is present, so this is registered under `teen_invite`.
+ * own parameter is present, so provider-config.ts calls this from `transfer`'s.
  *
  * - A scope outside the client's allowlist, or one the library does not know,
  *   is refused rather than dropped (docs/26 §1.4). oidc-provider 9.12 has
@@ -26,10 +25,7 @@ export const MAX_PARAM_LENGTH = 512;
  *   up the person's pairwise sub for an app they may never have used.
  * - Every parameter is capped at MAX_PARAM_LENGTH.
  */
-export function validateAuthorizationRequest(
-  ctx: KoaContextWithOIDC,
-  teenInvite: string | undefined,
-): void {
+export function validateAuthorizationRequest(ctx: KoaContextWithOIDC): void {
   if (ctx.method !== "GET") {
     throw new errors.InvalidRequest("authorization requests must use GET");
   }
@@ -56,16 +52,13 @@ export function validateAuthorizationRequest(
       throw new errors.InvalidScope(`the ${scope} scope is required`, scope);
     }
   }
-  if (teenInvite !== undefined && !TEEN_INVITE_PARAM.test(teenInvite)) {
-    throw new errors.InvalidRequest("invalid teen_invite parameter");
-  }
 }
 
 /**
  * docs/30 §5: `transfer` names an app transfer for the send screen. It is a
  * uuid, comes only from an app some transfer route starts from, and never
- * rides with a teen invite, a sign-up or `prompt=none` (which could never show
- * the screen it needs).
+ * rides with a sign-up or `prompt=none` (which could never show the screen it
+ * needs).
  */
 export function validateTransferParam(
   ctx: KoaContextWithOIDC,
@@ -80,10 +73,8 @@ export function validateTransferParam(
   }
   const params = ctx.oidc.params ?? {};
   const prompts = typeof params["prompt"] === "string" ? params["prompt"].split(" ") : [];
-  if (params["teen_invite"] !== undefined || prompts.includes("create")) {
-    throw new errors.InvalidRequest(
-      "transfer cannot be combined with teen_invite or prompt=create",
-    );
+  if (prompts.includes("create")) {
+    throw new errors.InvalidRequest("transfer cannot be combined with prompt=create");
   }
   if (prompts.includes("none")) {
     throw new errors.InvalidRequest("transfer needs the send screen, so not prompt=none");

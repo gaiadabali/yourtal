@@ -5,7 +5,7 @@ import type { FastifyRequest } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { snapappReceiver } from "@yourtal/contracts/spambank/events";
 import type { MachineClient } from "../../oidc/clients";
-import { VERIFIED_OIDC_CLIENT_KEY } from "../../oidc/teen-invite-client.guard";
+import { VERIFIED_OIDC_CLIENT_KEY } from "../../oidc/oidc-client.guard";
 import type { OidcRuntime } from "../../oidc/oidc-runtime";
 import type { SpambankDb } from "../spambank-db";
 import { SpambankIngestMachineController } from "./ingest-machine.controller";

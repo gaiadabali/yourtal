@@ -1,4 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
+import { USER_PROFILE_REPOSITORY } from "../../identity/persistence/user-profile.repository";
+import type { UserProfileRepository } from "../../identity/persistence/user-profile.repository";
 import { STAFF_ROLE_READER } from "../../identity/persistence/staff-role-reader";
 import type { StaffRoleReader } from "../../identity/persistence/staff-role-reader";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
@@ -22,7 +25,17 @@ export class SessionIssuer {
     @Inject(STAFF_ROLE_READER) private readonly staffRoles: StaffRoleReader,
     private readonly sessions: SessionService,
     @Inject(AUTH_DB) private readonly db: AppDb,
+    @Inject(USER_PROFILE_REPOSITORY) private readonly profiles: UserProfileRepository,
   ) {}
+
+  /**
+   * A legacy account whose date of birth says under 18 may not sign in; the
+   * under-age sweep erases it. Callers refuse with their own generic answer.
+   */
+  async isUnderAge(userId: string, now: Date): Promise<boolean> {
+    const profile = await this.profiles.findByUserId(userId);
+    return profile !== null && !isAdultAge(ageYearsFrom(profile.dateOfBirth, now));
+  }
 
   /** `signedInAt` is for a replacement session, which keeps the original sign-in time. */
   async issue(
@@ -62,7 +75,7 @@ export class SessionIssuer {
    * used still exists, holding the account lock `FOR SHARE` meanwhile. A
    * password reset removing every factor holds it `FOR UPDATE`, so a sign-in
    * that passed its check just before cannot leave a session behind after it.
-   * Null: the factor is gone.
+   * Null: the factor is gone, or the account is under 18.
    */
   async issueWhileFactorRemains(
     userId: string,
@@ -70,6 +83,7 @@ export class SessionIssuer {
     amr: readonly AuthMethod[],
     factor: UsedFactor,
   ): Promise<string | null> {
+    if (await this.isUnderAge(userId, now)) return null;
     const roles = await this.staffRoles.listForUser(userId);
     const kind = roles.length > 0 ? "staff" : "consumer";
     return this.db.transaction(async (tx) => {

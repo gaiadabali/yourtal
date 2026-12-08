@@ -11,7 +11,7 @@ import {
   type CreateCashRequest,
   type WalletCashDetail,
 } from "@yourtal/contracts/reward/wallet-cash";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
 import {
   EARNING_IDENTITY_CHECK,
@@ -106,7 +106,7 @@ export class WalletCashService {
     const currency = basketCurrencyFor(profile.region);
     if (body.direction === "cash_out") {
       // The identity check before cash leaves (stub: a verified adult in good standing).
-      const adult = ageBandFrom(ageYearsFrom(profile.dateOfBirth, now)) === "adult";
+      const adult = isAdultAge(ageYearsFrom(profile.dateOfBirth, now));
       const verdict = await this.identity.verdictFor(userId, profile.region);
       if (!adult || !verdict.mayEarn || profile.suspendedAt !== null)
         return "identity_check_required";

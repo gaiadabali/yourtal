@@ -7,7 +7,7 @@ import type { PointsExpiringEvent } from "@yourtal/contracts/ledger-internal/exp
 import { toPoints } from "@yourtal/contracts/money";
 import { loadWorkerConfig } from "../config";
 
-/** 12.4.b (#8): see points-unlocked-notify.test.ts's own header for why this mock exists. */
+/** See points-unlocked-notify.test.ts's own header for why this mock exists. */
 const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
 vi.mock("@yourtal/drivers/push", () => ({
   createSimulatedPush: () => ({ mode: "simulated", send: sendMock }),
@@ -68,15 +68,7 @@ describe("points-expiring-notify job", () => {
     expect(sendMock).toHaveBeenCalledTimes(1);
   });
 
-  // 12.4.b (#8): the DPIA's own default -- an adult with no explicit
-  // preference row still gets the push. (This file has no equivalent teen
-  // case: 12.4.d/#7's `isTeenAccount` check above already suppresses the
-  // ENTIRE notification -- row and push -- for any teen, any time of day,
-  // which is a strictly stronger rule than "no row means off" and makes
-  // that narrower case moot here. `points-unlocked-notify.test.ts` and
-  // `campaign-published-notify.test.ts`, whose jobs keep the quiet-hours-
-  // only rule, are where the "teen still gets the row, just no push" case
-  // is actually reachable and proven.)
+  // No stored preference means push is on.
   it("an adult with no preference row gets the push", async () => {
     const userId = randomUUID();
     const accountId = `usr_${userId}_available`;
@@ -130,77 +122,5 @@ describe("points-expiring-notify job", () => {
     const rows = await pool.query(`SELECT 1 FROM me.notification WHERE user_id = $1`, [userId]);
     expect(rows.rows).toHaveLength(1);
     expect(sendMock).not.toHaveBeenCalled();
-  });
-
-  // 12.4.d/#7: a teen never gets this nudge, full stop -- not only during
-  // quiet hours (superseding 12.2.b's narrower "silence overnight" rule
-  // for THIS job specifically; other jobs, e.g. points-unlocked-notify,
-  // keep the quiet-hours-only behaviour).
-  it("silences a teen during quiet hours", async () => {
-    const userId = randomUUID();
-    const accountId = `usr_${userId}_available`;
-    await pool.query(
-      `INSERT INTO identity.user_profile (user_id, region, display_name, date_of_birth, timezone)
-       VALUES ($1, 'AU', 'Quiet Hours Teen', '2012-01-01', 'Australia/Sydney')`,
-      [userId],
-    );
-
-    try {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2026-07-01T11:00:00.000Z")); // 21:00 AEST
-      await job.handle(
-        fakeJob({
-          accountId,
-          userId,
-          region: "AU",
-          milestoneDays: 7,
-          expiringAt: "2026-11-01T00:00:00.000Z",
-          points: toPoints(50),
-          idempotencyKey: `points_expiring_${accountId}_7_2026-11-01T00:00:00.000Z`,
-        }),
-        { boss: undefined as never, config },
-      );
-
-      const rows = await pool.query(`SELECT 1 FROM me.notification WHERE user_id = $1`, [userId]);
-      expect(rows.rows).toHaveLength(0);
-    } finally {
-      vi.useRealTimers();
-      await pool.query(`DELETE FROM identity.user_profile WHERE user_id = $1`, [userId]);
-    }
-  });
-
-  // 12.4.d/#7: the suppression is not a quiet-hours rule for this job --
-  // a teen gets no expiry nudge in the middle of the day either.
-  it("silences a teen outside quiet hours too", async () => {
-    const userId = randomUUID();
-    const accountId = `usr_${userId}_available`;
-    await pool.query(
-      `INSERT INTO identity.user_profile (user_id, region, display_name, date_of_birth, timezone)
-       VALUES ($1, 'AU', 'Daytime Teen', '2012-01-01', 'Australia/Sydney')`,
-      [userId],
-    );
-
-    try {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2026-07-01T00:00:00.000Z")); // 10:00 AEST -- well outside quiet hours
-      await job.handle(
-        fakeJob({
-          accountId,
-          userId,
-          region: "AU",
-          milestoneDays: 7,
-          expiringAt: "2026-11-01T00:00:00.000Z",
-          points: toPoints(50),
-          idempotencyKey: `points_expiring_${accountId}_7_2026-11-01T00:00:00.000Z`,
-        }),
-        { boss: undefined as never, config },
-      );
-
-      const rows = await pool.query(`SELECT 1 FROM me.notification WHERE user_id = $1`, [userId]);
-      expect(rows.rows).toHaveLength(0);
-    } finally {
-      vi.useRealTimers();
-      await pool.query(`DELETE FROM identity.user_profile WHERE user_id = $1`, [userId]);
-    }
   });
 });

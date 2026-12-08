@@ -9,7 +9,7 @@ import {
 } from "@yourtal/contracts/auction/auction";
 import type { Hold, MarketplacePaymentsDriver } from "@yourtal/drivers/marketplace-payments";
 import type { Region } from "@yourtal/contracts/region";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import type { VoucherInternalClient } from "../../../shared/voucher-client/voucher-internal-client";
 import type { PaymentAccountsService } from "../../payments/payment-accounts.service";
 import type { GiftParty } from "../../wallet/gift-party-reader";
@@ -29,9 +29,7 @@ const MIN_VOUCHER_LIFE_MS = (AUCTION_DURATION_HOURS + 24) * 3_600_000;
 
 export function isEligible(party: GiftParty | null): party is GiftParty {
   return (
-    party !== null &&
-    !party.suspended &&
-    ageBandFrom(ageYearsFrom(party.dateOfBirth, new Date())) === "adult"
+    party !== null && !party.suspended && isAdultAge(ageYearsFrom(party.dateOfBirth, new Date()))
   );
 }
 

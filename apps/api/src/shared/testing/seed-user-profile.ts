@@ -14,10 +14,8 @@ export async function seedUserProfile(
   args: {
     readonly userId: string;
     readonly region?: Region;
-    /** ISO date. Default is comfortably adult; 12.1.b's own tests pass a teen's. */
+    /** ISO date. Default is comfortably adult; a test can pass an under-18 date to seed a legacy account. */
     readonly dateOfBirth?: string;
-    /** Default `"not_required"` (an adult). 12.1.b's own tests pass a teen's grant state. */
-    readonly parentConsentStatus?: "not_required" | "pending" | "granted";
   },
 ): Promise<void> {
   const region = args.region ?? "AU";
@@ -28,6 +26,6 @@ export async function seedUserProfile(
     displayName: "1.5.a Test User",
     dateOfBirth: args.dateOfBirth ?? "1990-01-01",
     timezone: "Australia/Sydney",
-    parentConsentStatus: args.parentConsentStatus ?? "not_required",
+    parentConsentStatus: "not_required",
   });
 }

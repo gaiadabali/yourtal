@@ -62,12 +62,12 @@ beforeEach(() => {
 describe("CashPanel", () => {
   it("shows the balance, what is on hold and the requests, newest first", () => {
     mount();
-    expect(screen.getByText("$12.50")).toBeInTheDocument();
-    expect(screen.getByText("$3.00 on hold")).toBeInTheDocument();
+    expect(screen.getByText("A$12.50")).toBeInTheDocument();
+    expect(screen.getByText("A$3.00 on hold")).toBeInTheDocument();
     const rows = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
-    expect(rows[0]).toContain("Cash-out $10.00");
+    expect(rows[0]).toContain("Cash-out A$10.00");
     expect(rows[0]).toContain("Paid");
-    expect(rows[1]).toContain("Top up $20.00");
+    expect(rows[1]).toContain("Top up A$20.00");
     expect(rows[1]).toContain("Pending");
   });
 
@@ -86,17 +86,17 @@ describe("CashPanel", () => {
         amountMinor: 1_500,
       }),
     );
-    expect(await screen.findByText("Top up of $15.00 requested.")).toBeInTheDocument();
+    expect(await screen.findByText("Top up of A$15.00 requested.")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
   });
 
   it("states the minimum without calling the API", async () => {
     const user = userEvent.setup();
     mount("cash_out");
-    expect(screen.getByText("From $10.00. You have $12.50 available.")).toBeInTheDocument();
+    expect(screen.getByText("From A$10.00. You have A$12.50 available.")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Amount (AUD)"), "4");
     await user.click(screen.getByRole("button", { name: "Cash out" }));
-    expect(screen.getByText("The least you can cash out is $10.00.")).toBeInTheDocument();
+    expect(screen.getByText("The least you can cash out is A$10.00.")).toBeInTheDocument();
     expect(createCashRequestAction).not.toHaveBeenCalled();
   });
 
@@ -105,7 +105,7 @@ describe("CashPanel", () => {
     mount("cash_out");
     await user.type(screen.getByLabelText("Amount (AUD)"), "20");
     await user.click(screen.getByRole("button", { name: "Cash out" }));
-    expect(screen.getByText("You only have $12.50 to cash out.")).toBeInTheDocument();
+    expect(screen.getByText("You only have A$12.50 to cash out.")).toBeInTheDocument();
   });
 
   it("explains the identity check in plain words and links to the account", async () => {

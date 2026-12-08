@@ -36,10 +36,8 @@ export function resolveCatalogueScope(
     return { kind: "region_mismatch" };
   }
 
-  // AsyncPrincipalResolver always sets ageBand for a signed-in principal
-  // (from identity.user_profile.date_of_birth); the schema still carries it
-  // as optional (packages/authz/src/principal.ts), so this stays defensive
-  // rather than asserting a fact that lives in a different package.
+  // The resolver sets ageBand "adult" for an 18+ profile; a legacy under-18
+  // principal has none (and is suspended), so this stays defensive.
   // 12.1.b: `reachableAudiences` is the ONE place this truth table lives now
   // (audience.ts's own comment) -- every other list path derives from it too.
   const audiences = reachableAudiences(principal.attr.ageBand);

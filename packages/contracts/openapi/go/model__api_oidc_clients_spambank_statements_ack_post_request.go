@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiOidcClientsSpambankStatementsAckPostRequest{}
 
 // ApiOidcClientsSpambankStatementsAckPostRequest struct for ApiOidcClientsSpambankStatementsAckPostRequest
 type ApiOidcClientsSpambankStatementsAckPostRequest struct {
-	Sub NullableString `json:"sub"`
+	Sub string `json:"sub"`
 	EmailId string `json:"emailId" validate:"regexp=^[A-Za-z0-9_-]+$"`
 	BlobId string `json:"blobId" validate:"regexp=^[A-Za-z0-9_-]+$"`
 	Outcome string `json:"outcome"`
@@ -34,7 +34,7 @@ type _ApiOidcClientsSpambankStatementsAckPostRequest ApiOidcClientsSpambankState
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiOidcClientsSpambankStatementsAckPostRequest(sub NullableString, emailId string, blobId string, outcome string) *ApiOidcClientsSpambankStatementsAckPostRequest {
+func NewApiOidcClientsSpambankStatementsAckPostRequest(sub string, emailId string, blobId string, outcome string) *ApiOidcClientsSpambankStatementsAckPostRequest {
 	this := ApiOidcClientsSpambankStatementsAckPostRequest{}
 	this.Sub = sub
 	this.EmailId = emailId
@@ -52,29 +52,27 @@ func NewApiOidcClientsSpambankStatementsAckPostRequestWithDefaults() *ApiOidcCli
 }
 
 // GetSub returns the Sub field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiOidcClientsSpambankStatementsAckPostRequest) GetSub() string {
-	if o == nil || o.Sub.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Sub.Get()
+	return o.Sub
 }
 
 // GetSubOk returns a tuple with the Sub field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiOidcClientsSpambankStatementsAckPostRequest) GetSubOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Sub.Get(), o.Sub.IsSet()
+	return &o.Sub, true
 }
 
 // SetSub sets field value
 func (o *ApiOidcClientsSpambankStatementsAckPostRequest) SetSub(v string) {
-	o.Sub.Set(&v)
+	o.Sub = v
 }
 
 // GetEmailId returns the EmailId field value
@@ -191,7 +189,7 @@ func (o ApiOidcClientsSpambankStatementsAckPostRequest) MarshalJSON() ([]byte, e
 
 func (o ApiOidcClientsSpambankStatementsAckPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["sub"] = o.Sub.Get()
+	toSerialize["sub"] = o.Sub
 	toSerialize["emailId"] = o.EmailId
 	toSerialize["blobId"] = o.BlobId
 	toSerialize["outcome"] = o.Outcome

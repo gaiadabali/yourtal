@@ -1,4 +1,4 @@
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import type { LedgerHistoryEntry } from "@yourtal/contracts/ledger-internal/wallet";
 import type { WalletVoucherRow } from "@yourtal/contracts/voucher-internal/wallet";
 import { publicVoucherStatusOf } from "@yourtal/contracts/voucher/voucher-lifecycle";
@@ -20,7 +20,7 @@ export interface DataExportSections {
     readonly locale: string;
     readonly timezone: string;
     readonly createdAt: string;
-    readonly ageBand: "teen" | "adult";
+    readonly ageBand: "adult" | null;
     readonly parentConsentStatus: string;
   } | null;
   readonly wallet: readonly {
@@ -103,7 +103,7 @@ export function buildDataExportSections(input: {
             locale: account.displayLocale,
             timezone: account.timezone,
             createdAt: account.createdAt.toISOString(),
-            ageBand: ageBandFrom(ageYearsFrom(account.dateOfBirth, input.now)),
+            ageBand: isAdultAge(ageYearsFrom(account.dateOfBirth, input.now)) ? "adult" : null,
             parentConsentStatus: account.parentConsentStatus,
           },
     wallet: history.map((entry) => ({

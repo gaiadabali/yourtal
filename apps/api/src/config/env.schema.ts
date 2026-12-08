@@ -257,6 +257,11 @@ export const envSchema = z.object({
    */
   REWARD_CASH_SIM_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * docs/16 AC2: whether the under-age sweep erases legacy under-18 accounts. Off by default:
+   * they stay suspended and signed out, and nothing is erased until an operator sets `on`.
+   */
+  UNDER_AGE_SWEEP: z.enum(["on", "off"]).default("off"),
+  /**
    * docs/16 AB: run competitions without a permit, labelled as a staging simulation. Off by
    * default; boot refuses it on APP_ENV=production, where only admin-permitted ones run.
    */

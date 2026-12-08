@@ -21,6 +21,8 @@ const FIRST_SWEEP_DELAY_MS = 20_000;
 export interface UnderAgeSweepResult {
   readonly found: number;
   readonly erased: number;
+  /** False when `UNDER_AGE_SWEEP` is off: nothing was looked for or erased. */
+  readonly enabled: boolean;
 }
 
 /**
@@ -28,6 +30,9 @@ export interface UnderAgeSweepResult {
  * 18 (a legacy account) is erased with the same deletion `DELETE /api/me`
  * runs. The age rule is `ageYearsFrom`'s: whole years on the UTC calendar, so
  * under 18 means born after today minus 18 years.
+ *
+ * Erasing is behind `UNDER_AGE_SWEEP=on` (owner, 2026-12-08); off, the default, it does
+ * nothing, and those accounts stay suspended and unable to sign in (the principal fails closed).
  */
 @Injectable()
 export class UnderAgeAccountSweepJob implements OnModuleInit, OnModuleDestroy {
@@ -43,8 +48,16 @@ export class UnderAgeAccountSweepJob implements OnModuleInit, OnModuleDestroy {
     @Inject(AVATAR_CONTACT_PROVIDER) private readonly avatarContacts: AvatarContactProvider,
   ) {}
 
+  private get enabled(): boolean {
+    return this.config.underAgeSweep?.enabled === true;
+  }
+
   onModuleInit(): void {
     if (process.env["NODE_ENV"] === "test") return;
+    if (!this.enabled) {
+      this.logger.log("under-age sweep is off (UNDER_AGE_SWEEP); nothing will be erased");
+      return;
+    }
     const run = (): void => {
       this.sweep().catch((error: unknown) => {
         this.logger.warn(`under-age sweep failed, will retry: ${String(error)}`);
@@ -63,11 +76,12 @@ export class UnderAgeAccountSweepJob implements OnModuleInit, OnModuleDestroy {
 
   /** Erases every under-18 account found now. A run already in progress makes this one a no-op. */
   async sweep(now: Date = new Date()): Promise<UnderAgeSweepResult> {
-    if (this.running) return { found: 0, erased: 0 };
+    if (!this.enabled) return { found: 0, erased: 0, enabled: false };
+    if (this.running) return { found: 0, erased: 0, enabled: true };
     this.running = true;
     try {
       const userIds = await underAgeUserIds(this.pool, now);
-      if (userIds.length === 0) return { found: 0, erased: 0 };
+      if (userIds.length === 0) return { found: 0, erased: 0, enabled: true };
 
       const handlers = deletionHandlers(
         this.pool,
@@ -93,7 +107,7 @@ export class UnderAgeAccountSweepJob implements OnModuleInit, OnModuleDestroy {
         }
       }
       this.logger.log(`under-age sweep: found=${String(userIds.length)} erased=${String(erased)}`);
-      return { found: userIds.length, erased };
+      return { found: userIds.length, erased, enabled: true };
     } finally {
       this.running = false;
     }

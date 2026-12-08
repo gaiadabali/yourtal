@@ -22,7 +22,6 @@ export interface DemoPerson {
   readonly displayName: string;
   readonly dateOfBirth: string;
   readonly trustTier: number;
-  readonly teen?: true;
   readonly businessRole?: BusinessRole;
   readonly staffRole?: StaffRole;
   /** Kept across resets: the charities it runs belong to this account. */
@@ -30,8 +29,6 @@ export interface DemoPerson {
 }
 
 const ADULT = "1990-01-01";
-/** Fourteen, whatever year the reset runs in. */
-const teenBirthday = (): string => `${String(new Date().getUTCFullYear() - 14)}-03-01`;
 
 function regionPeople(region: Region): DemoPerson[] {
   const r = region.toLowerCase();
@@ -48,8 +45,7 @@ function regionPeople(region: Region): DemoPerson[] {
     // Tier 0 on purpose: the staging seed's pending-grant check needs a fresh viewer.
     person("viewer", au ? "Viewer Demo" : "Viewer Demo (ID)", { trustTier: 0 }),
     person("adult", au ? "Alex Viewer" : "Ayu Penonton"),
-    person("teen", au ? "Taylor Teen" : "Tari Remaja", { dateOfBirth: teenBirthday(), teen: true }),
-    person("guardian", au ? "Gemma Guardian" : "Gita Wali"),
+    person("guardian", au ? "Gemma Parent" : "Gita Orang Tua"),
     person("owner", `Owner Demo (${region})`, { businessRole: "owner" }),
     person("member", `Marketer Demo (${region})`, { businessRole: "marketer" }),
     person("finance", `Finance Demo (${region})`, { businessRole: "finance" }),

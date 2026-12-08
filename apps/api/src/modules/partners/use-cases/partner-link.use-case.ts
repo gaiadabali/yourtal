@@ -28,12 +28,9 @@ export function linkPartnerAccount(
       return errAsync<PartnerLink, PartnerLinkError>({ type: "invalid_link_code" });
     }
     return wrapPersistence(deps.ages.ageBandOf(claimed.userId)).andThen((ageBand) => {
-      // No profile means the account is gone; the code is as good as unknown.
+      // No adult profile means the account is gone; the code is as good as unknown.
       if (ageBand === null) {
         return errAsync<PartnerLink, PartnerLinkError>({ type: "invalid_link_code" });
-      }
-      if (ageBand !== "adult") {
-        return errAsync<PartnerLink, PartnerLinkError>({ type: "teen_not_allowed" });
       }
       return wrapPersistence(
         deps.links.linkActive({

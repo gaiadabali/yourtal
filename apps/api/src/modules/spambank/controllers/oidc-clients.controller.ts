@@ -29,7 +29,7 @@ import { NotValueMoving } from "../../../shared/idempotency/idempotent.decorator
 import { RateLimit } from "../../../shared/rate-limit/rate-limit.decorator";
 import { OidcClientRateLimitGuard } from "../../oidc/client-rate-limit.guard";
 import { OIDC_RUNTIME, OidcRuntime } from "../../oidc/oidc-runtime";
-import { SpambankClientGuard, verifiedClient } from "../../oidc/teen-invite-client.guard";
+import { SpambankClientGuard, verifiedClient } from "../../oidc/oidc-client.guard";
 import { SpambankClientPersonResolver } from "../client-person";
 import type { ClientPerson } from "../client-person";
 import { SpambankManagementService } from "../spambank-management.service";

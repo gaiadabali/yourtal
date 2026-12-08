@@ -10,7 +10,7 @@ import type { Audience, AgeBand } from "@yourtal/contracts/audience/audience";
  * derives from -- `reachableAudiences`, `catalogue-scope.ts`,
  * `quote-checkout.ts`) and `campaign_view.yaml`/`listing.yaml`'s own
  * `audience-wall`/`consumer-browse-is-audience-gated` DENY rules answer the
- * SAME question for every `ageBand` x `guardianConsent` x `audience`
+ * SAME question for every `ageBand` x `audience`
  * combination. A per-resource Cerbos check cannot filter a LIST, which is
  * exactly why every list path has its own TS-side helper instead of asking
  * Cerbos per item -- this suite is what proves that helper and the policy
@@ -23,20 +23,10 @@ import type { Audience, AgeBand } from "@yourtal/contracts/audience/audience";
  */
 const pdp = createPdpClient({ baseUrl: process.env["PDP_BASE_URL"] ?? "http://127.0.0.1:26615" });
 
-const AGE_BANDS: readonly (AgeBand | undefined)[] = [undefined, "teen", "adult"];
-const GUARDIAN_CONSENTS: readonly (Principal["attr"]["guardianConsent"] | undefined)[] = [
-  undefined,
-  "not_required",
-  "pending",
-  "granted",
-  "revoked",
-];
+const AGE_BANDS: readonly (AgeBand | undefined)[] = [undefined, "adult"];
 const AUDIENCES: readonly Audience[] = audienceSchema.options;
 
-function principalFor(
-  ageBand: AgeBand | undefined,
-  guardianConsent: string | undefined,
-): Principal {
+function principalFor(ageBand: AgeBand | undefined): Principal {
   return {
     id: `parity-${randomUUID()}`,
     roles: ["user"],
@@ -45,61 +35,46 @@ function principalFor(
       businessRoles: {},
       isSuspended: false,
       ...(ageBand === undefined ? {} : { ageBand }),
-      ...(guardianConsent === undefined
-        ? {}
-        : { guardianConsent: guardianConsent as Principal["attr"]["guardianConsent"] }),
     },
   };
 }
 
-/** The teen-earns-only-with-guardian-consent truth table, restated here so the test does not import the rule it is proving. */
-function canEarn(ageBand: AgeBand | undefined, guardianConsent: string | undefined): boolean {
-  if (ageBand !== "teen") return true;
-  return guardianConsent === "granted";
-}
-
-describe("12.1.b parity: campaign_view's audience-wall + guardian-consent rules vs reachesAudience", () => {
+describe("12.1.b parity: campaign_view's audience-wall rule vs reachesAudience", () => {
   for (const ageBand of AGE_BANDS) {
-    for (const guardianConsent of GUARDIAN_CONSENTS) {
-      for (const audience of AUDIENCES) {
-        it(`ageBand=${ageBand ?? "none"} guardianConsent=${guardianConsent ?? "none"} audience=${audience}`, async () => {
-          const principal = principalFor(ageBand, guardianConsent);
-          // `reachesAudience` requires a real ageBand; the policy's own
-          // fail-closed behaviour for a MISSING one is "all_ages only" --
-          // restated here as the expectation, not imported, for the same
-          // reason `canEarn` above is restated.
-          const expectedWatchOpen =
-            ageBand === undefined
-              ? audience === "all_ages"
-              : reachesAudience(audience, { ageBand });
-          const expectedEarn = expectedWatchOpen && canEarn(ageBand, guardianConsent);
+    for (const audience of AUDIENCES) {
+      it(`ageBand=${ageBand ?? "none"} audience=${audience}`, async () => {
+        const principal = principalFor(ageBand);
+        // `reachesAudience` requires a real ageBand; the policy's own
+        // fail-closed behaviour for a MISSING one is "all_ages only" --
+        // restated here as the expectation, not imported.
+        const expectedWatchOpen =
+          ageBand === undefined ? audience === "all_ages" : reachesAudience(audience, { ageBand });
 
-          const campaignId = `camp-${randomUUID()}`;
-          const resource = {
-            kind: "campaign_view" as const,
-            id: campaignId,
-            attr: {
-              // `campaign_view.json`'s only required field -- omitting it
-              // fails Cerbos schema validation outright (enforcement:
-              // reject) and DENIES every action regardless of any rule,
-              // which is a false "the wall works" for every DENY-expecting
-              // case in this matrix and a false failure for every ALLOW one.
-              campaignId,
-              state: "live",
-              region: "ID",
-              audience,
-              openViewingEnabled: true,
-              openViewingBudgetRemaining: 500,
-            },
-          };
+        const campaignId = `camp-${randomUUID()}`;
+        const resource = {
+          kind: "campaign_view" as const,
+          id: campaignId,
+          attr: {
+            // `campaign_view.json`'s only required field -- omitting it
+            // fails Cerbos schema validation outright (enforcement:
+            // reject) and DENIES every action regardless of any rule,
+            // which is a false "the wall works" for every DENY-expecting
+            // case in this matrix and a false failure for every ALLOW one.
+            campaignId,
+            state: "live",
+            region: "ID",
+            audience,
+            openViewingEnabled: true,
+            openViewingBudgetRemaining: 500,
+          },
+        };
 
-          const watchOpen = await pdp.requireAction(principal, resource, "watch_open");
-          const earn = await pdp.requireAction(principal, resource, "earn");
+        const watchOpen = await pdp.requireAction(principal, resource, "watch_open");
+        const earn = await pdp.requireAction(principal, resource, "earn");
 
-          expect(watchOpen.isOk()).toBe(expectedWatchOpen);
-          expect(earn.isOk()).toBe(expectedEarn);
-        });
-      }
+        expect(watchOpen.isOk()).toBe(expectedWatchOpen);
+        expect(earn.isOk()).toBe(expectedWatchOpen);
+      });
     }
   }
 });
@@ -108,7 +83,7 @@ describe("12.1.b parity: listing's consumer-browse-is-audience-gated rule vs rea
   for (const ageBand of AGE_BANDS) {
     for (const audience of AUDIENCES) {
       it(`ageBand=${ageBand ?? "none"} audience=${audience}`, async () => {
-        const principal = principalFor(ageBand, undefined);
+        const principal = principalFor(ageBand);
         const expectedReach =
           ageBand === undefined ? audience === "all_ages" : reachesAudience(audience, { ageBand });
 

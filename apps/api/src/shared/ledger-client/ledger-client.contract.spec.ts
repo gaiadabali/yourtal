@@ -263,8 +263,7 @@ function reward(campaign: PayingCampaign, userId: string, trustTier: 0 | 1 | 2 |
     points: toPoints(500),
     trustTier,
     idempotencyKey: randomUUID(),
-    // 12.1.c: none of these fixtures exercise the teen cap, so "adult" —
-    // the enriching ledger-client layer is what derives it for real callers.
+    // The enriching ledger-client layer derives this for real callers.
     ageBand: "adult" as const,
     attestation: signRewardAttestation(attestationSecret, {
       sessionId: randomUUID(),

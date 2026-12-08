@@ -39,6 +39,7 @@ type FeedItem struct {
 	QuestionCount int64 `json:"questionCount"`
 	// Platform points. Always a whole number; there is no fractional point.
 	MaxRewardPoints int64 `json:"maxRewardPoints"`
+	RewardCash *CampaignRewardCash `json:"rewardCash,omitempty"`
 	EstimatedDataMb float32 `json:"estimatedDataMb"`
 	ContentCategory string `json:"contentCategory"`
 	// Up to 8 unique interest tags on a campaign or listing (13.11).
@@ -563,6 +564,38 @@ func (o *FeedItem) SetMaxRewardPoints(v int64) {
 	o.MaxRewardPoints = v
 }
 
+// GetRewardCash returns the RewardCash field value if set, zero value otherwise.
+func (o *FeedItem) GetRewardCash() CampaignRewardCash {
+	if o == nil || IsNil(o.RewardCash) {
+		var ret CampaignRewardCash
+		return ret
+	}
+	return *o.RewardCash
+}
+
+// GetRewardCashOk returns a tuple with the RewardCash field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FeedItem) GetRewardCashOk() (*CampaignRewardCash, bool) {
+	if o == nil || IsNil(o.RewardCash) {
+		return nil, false
+	}
+	return o.RewardCash, true
+}
+
+// HasRewardCash returns a boolean if a field has been set.
+func (o *FeedItem) HasRewardCash() bool {
+	if o != nil && !IsNil(o.RewardCash) {
+		return true
+	}
+
+	return false
+}
+
+// SetRewardCash gets a reference to the given CampaignRewardCash and assigns it to the RewardCash field.
+func (o *FeedItem) SetRewardCash(v CampaignRewardCash) {
+	o.RewardCash = &v
+}
+
 // GetEstimatedDataMb returns the EstimatedDataMb field value
 func (o *FeedItem) GetEstimatedDataMb() float32 {
 	if o == nil {
@@ -888,6 +921,9 @@ func (o FeedItem) ToMap() (map[string]interface{}, error) {
 	toSerialize["kind"] = o.Kind
 	toSerialize["questionCount"] = o.QuestionCount
 	toSerialize["maxRewardPoints"] = o.MaxRewardPoints
+	if !IsNil(o.RewardCash) {
+		toSerialize["rewardCash"] = o.RewardCash
+	}
 	toSerialize["estimatedDataMb"] = o.EstimatedDataMb
 	toSerialize["contentCategory"] = o.ContentCategory
 	toSerialize["tags"] = o.Tags
@@ -984,6 +1020,7 @@ func (o *FeedItem) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "kind")
 		delete(additionalProperties, "questionCount")
 		delete(additionalProperties, "maxRewardPoints")
+		delete(additionalProperties, "rewardCash")
 		delete(additionalProperties, "estimatedDataMb")
 		delete(additionalProperties, "contentCategory")
 		delete(additionalProperties, "tags")

@@ -32,7 +32,6 @@ function viewers(region: Region): Viewer[] {
   const r = region.toLowerCase();
   return [
     { email: `adult.${r}@demo.yourtal.test`, region, sees: ["all_ages", "adult"], releases: true },
-    { email: `teen.${r}@demo.yourtal.test`, region, sees: ["teen", "all_ages"], releases: true },
     {
       email: `guardian.${r}@demo.yourtal.test`,
       region,

@@ -14,6 +14,11 @@ import { CAMPAIGN_AUTHZ_ATTRIBUTES_READER } from "./persistence/campaign-authz-a
 import { DrizzleCampaignAuthzAttributesReader } from "./persistence/drizzle-campaign-authz-attributes";
 import { CHANNEL_LOOKUP_REPOSITORY } from "./persistence/channel-lookup.repository";
 import { DrizzleChannelLookupRepository } from "./persistence/drizzle-channel-lookup.repository";
+import {
+  CAMPAIGN_CASH_REWARD_READER,
+  DrizzleCampaignCashRewardReader,
+} from "./persistence/campaign-cash-reward.reader";
+import { REWARD_CASH_SIM_ENABLED, rewardCashSimProvider } from "../reward/reward.tokens";
 
 export const CAMPAIGN_DB = Symbol("CAMPAIGN_DB");
 
@@ -49,8 +54,20 @@ export const CAMPAIGN_DB = Symbol("CAMPAIGN_DB");
       useFactory: (db: AppDb) => new DrizzleChannelLookupRepository(db),
       inject: [CAMPAIGN_DB],
     },
+    // The same flag the reward module reads: no cash is promised unless the simulation is on.
+    rewardCashSimProvider,
+    {
+      provide: CAMPAIGN_CASH_REWARD_READER,
+      useFactory: (db: AppDb, enabled: boolean) => new DrizzleCampaignCashRewardReader(db, enabled),
+      inject: [CAMPAIGN_DB, REWARD_CASH_SIM_ENABLED],
+    },
   ],
-  exports: [CAMPAIGN_REPOSITORY, CAMPAIGN_DB, CAMPAIGN_AUTHZ_ATTRIBUTES_READER],
+  exports: [
+    CAMPAIGN_REPOSITORY,
+    CAMPAIGN_DB,
+    CAMPAIGN_AUTHZ_ATTRIBUTES_READER,
+    CAMPAIGN_CASH_REWARD_READER,
+  ],
 })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS module classes carry only decorator metadata, YT-0100
 export class CampaignModule {}

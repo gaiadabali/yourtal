@@ -273,14 +273,14 @@ describe("the bidder's card (5.1.d)", () => {
     expect(card.statusCode, card.body).toBe(200);
     expect(card.json()).toEqual({ card: null, required: true });
 
-    const teen = await adult();
+    // A legacy under-18 profile fails closed.
+    const minor = await adult();
     await pool.query(
-      `UPDATE identity.user_profile SET date_of_birth = (now() - interval '15 years')::date,
-              parent_consent_status = 'granted' WHERE user_id = $1`,
-      [teen.userId],
+      `UPDATE identity.user_profile SET date_of_birth = (now() - interval '15 years')::date WHERE user_id = $1`,
+      [minor.userId],
     );
-    expect((await call("GET", "/api/me/payment-card", teen)).statusCode).toBe(403);
-    expect((await call("POST", "/api/me/payment-card", teen, {})).statusCode).toBe(403);
+    expect((await call("GET", "/api/me/payment-card", minor)).statusCode).toBe(403);
+    expect((await call("POST", "/api/me/payment-card", minor, {})).statusCode).toBe(403);
 
     // The card page returns to a path built from an id, never a URL a client names.
     const bad = await call("POST", "/api/me/payment-card", bidder, {

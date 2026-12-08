@@ -189,17 +189,15 @@ describe("AsyncPrincipalResolver — 1.5.b (region, ageBand, suspension, busines
     expect(principal.attr.isSuspended).toBe(true);
   });
 
-  it("ageBand is teen for a 15-year-old and adult for a 40-year-old", async () => {
-    const teen = resolverWith({ profiles: { wina: profileFor({ dateOfBirth: "2010-06-01" }) } });
+  it("a legacy profile under 18 gets no ageBand and is suspended, so every policy denies it", async () => {
+    const minor = resolverWith({ profiles: { wina: profileFor({ dateOfBirth: "2012-06-01" }) } });
     const adult = resolverWith({ profiles: { wina: profileFor({ dateOfBirth: "1986-06-01" }) } });
-    const teenPrincipal = await teen.resolve(requestForUser("wina"));
+    const minorPrincipal = await minor.resolve(requestForUser("wina"));
     const adultPrincipal = await adult.resolve(requestForUser("wina"));
-    // ageBandFrom computes from `new Date()` internally; this asserts the
-    // shape rather than the exact band, since a fixed "now" is not injected
-    // — the two dates of birth are chosen far enough apart (16 years either
-    // side of 18) that today's date can never put both on the same side.
-    expect(teenPrincipal.attr.ageBand).toBe("teen");
+    expect(minorPrincipal.attr.ageBand).toBeUndefined();
+    expect(minorPrincipal.attr.isSuspended).toBe(true);
     expect(adultPrincipal.attr.ageBand).toBe("adult");
+    expect(adultPrincipal.attr.isSuspended).toBe(false);
   });
 
   it("drops business_user when the profile shows no memberships at all", async () => {

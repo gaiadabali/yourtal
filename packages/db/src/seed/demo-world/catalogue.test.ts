@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { categoryPolicy } from "@yourtal/jurisdiction/content-category";
 import { DEMO_BRANDS } from "./catalogue";
 import { DEMO_PEOPLE } from "./accounts";
 
@@ -15,8 +14,8 @@ describe.each(["AU", "ID"] as const)("the %s demo world", (region) => {
     );
   });
 
-  it("has enough teen and parents campaigns, both kinds, and 45 s to 15 min", () => {
-    expect(campaigns.filter((c) => c.audience === "teen").length).toBeGreaterThanOrEqual(8);
+  it("has enough adult and parents campaigns, both kinds, and 45 s to 15 min", () => {
+    expect(campaigns.filter((c) => c.audience === "adult").length).toBeGreaterThanOrEqual(2);
     expect(campaigns.filter((c) => c.audience === "parents").length).toBeGreaterThanOrEqual(4);
     const lengths = campaigns.map((c) => c.seconds);
     expect(Math.min(...lengths)).toBe(45);
@@ -24,9 +23,9 @@ describe.each(["AU", "ID"] as const)("the %s demo world", (region) => {
     expect(lengths.some((s) => s <= 60) && lengths.some((s) => s > 60)).toBe(true);
   });
 
-  it("gives every brand vouchers, with at least six teen listings", () => {
+  it("gives every brand vouchers, with at least six all_ages listings", () => {
     expect(brands.every((b) => b.listings.length > 0)).toBe(true);
-    expect(listings.filter((l) => l.audience === "teen").length).toBeGreaterThanOrEqual(6);
+    expect(listings.filter((l) => l.audience === "all_ages").length).toBeGreaterThanOrEqual(6);
   });
 
   it("has one balance-carrying listing anyone may buy, for the counter's partial redemption", async () => {
@@ -40,20 +39,9 @@ describe.each(["AU", "ID"] as const)("the %s demo world", (region) => {
     expect(partialListingId(region)).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it("never puts a restricted category in front of a teen", () => {
-    for (const brand of brands) {
-      if (brand.campaigns.some((c) => c.audience === "teen")) {
-        expect(categoryPolicy(region, brand.contentCategory)).toBe("allowed");
-      }
-    }
-  });
-
   it("has a login for every role", () => {
     const people = DEMO_PEOPLE.filter((p) => p.region === region && p.staffRole === undefined);
-    expect(
-      people.some((p) => p.trustTier === 3 && p.teen !== true && p.businessRole === undefined),
-    ).toBe(true);
-    expect(people.some((p) => p.teen === true)).toBe(true);
+    expect(people.some((p) => p.trustTier === 3 && p.businessRole === undefined)).toBe(true);
     for (const role of ["owner", "marketer", "finance"]) {
       expect(people.some((p) => p.businessRole === role)).toBe(true);
     }

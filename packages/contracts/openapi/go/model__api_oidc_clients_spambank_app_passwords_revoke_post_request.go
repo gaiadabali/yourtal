@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiOidcClientsSpambankAppPasswordsRevokePostRequest{}
 
 // ApiOidcClientsSpambankAppPasswordsRevokePostRequest struct for ApiOidcClientsSpambankAppPasswordsRevokePostRequest
 type ApiOidcClientsSpambankAppPasswordsRevokePostRequest struct {
-	Sub NullableString `json:"sub"`
+	Sub string `json:"sub"`
 	Id string `json:"id" validate:"regexp=^[A-Za-z0-9_-]{1\\,64}$"`
 	AdditionalProperties map[string]interface{}
 }
@@ -31,7 +31,7 @@ type _ApiOidcClientsSpambankAppPasswordsRevokePostRequest ApiOidcClientsSpambank
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiOidcClientsSpambankAppPasswordsRevokePostRequest(sub NullableString, id string) *ApiOidcClientsSpambankAppPasswordsRevokePostRequest {
+func NewApiOidcClientsSpambankAppPasswordsRevokePostRequest(sub string, id string) *ApiOidcClientsSpambankAppPasswordsRevokePostRequest {
 	this := ApiOidcClientsSpambankAppPasswordsRevokePostRequest{}
 	this.Sub = sub
 	this.Id = id
@@ -47,29 +47,27 @@ func NewApiOidcClientsSpambankAppPasswordsRevokePostRequestWithDefaults() *ApiOi
 }
 
 // GetSub returns the Sub field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiOidcClientsSpambankAppPasswordsRevokePostRequest) GetSub() string {
-	if o == nil || o.Sub.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Sub.Get()
+	return o.Sub
 }
 
 // GetSubOk returns a tuple with the Sub field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiOidcClientsSpambankAppPasswordsRevokePostRequest) GetSubOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Sub.Get(), o.Sub.IsSet()
+	return &o.Sub, true
 }
 
 // SetSub sets field value
 func (o *ApiOidcClientsSpambankAppPasswordsRevokePostRequest) SetSub(v string) {
-	o.Sub.Set(&v)
+	o.Sub = v
 }
 
 // GetId returns the Id field value
@@ -106,7 +104,7 @@ func (o ApiOidcClientsSpambankAppPasswordsRevokePostRequest) MarshalJSON() ([]by
 
 func (o ApiOidcClientsSpambankAppPasswordsRevokePostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["sub"] = o.Sub.Get()
+	toSerialize["sub"] = o.Sub
 	toSerialize["id"] = o.Id
 
 	for key, value := range o.AdditionalProperties {

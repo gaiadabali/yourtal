@@ -3,6 +3,7 @@ import type { PublicListing } from "@yourtal/contracts/listing";
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
 import { formatMoneyAmount } from "@yourtal/ui/money-amount";
 import { formatDataCost, formatDuration } from "@/features/campaign/campaign-format";
+import { rewardWithCash } from "@/features/campaign/campaign-reward-cash";
 import type { PublicLocaleConfig } from "./public-locale";
 
 /**
@@ -42,7 +43,12 @@ export function computeCampaignRewardFacts(
   const maxAccuracyBonusPoints = Math.max(0, Math.round(accuracyBonusPoints));
   const durationLabel = formatDuration(campaign.durationSeconds, locale.intlLocale);
   const dataCostLabel = formatDataCost(campaign.estimatedDataMb, locale.intlLocale);
-  const baseRewardLabel = formatPointsIn(locale.intlLocale, baseRewardPoints);
+  // A campaign that pays cash leads with it; the points follow ("A$5.00 + 120 points").
+  const baseRewardLabel = rewardWithCash(
+    campaign.rewardCash,
+    formatPointsIn(locale.intlLocale, baseRewardPoints),
+    locale.intlLocale,
+  );
   const accuracyBonusLabel =
     maxAccuracyBonusPoints > 0
       ? formatPointsIn(locale.intlLocale, asDisplayPoints(maxAccuracyBonusPoints))

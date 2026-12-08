@@ -83,7 +83,6 @@ export async function search(
     now: new Date(),
     viewerRegion: region,
     audiences,
-    ageBand: undefined,
     hasParentBoost: false,
     followedBusinessIds: new Set(),
     declaredInterestNodeIds: new Set(),

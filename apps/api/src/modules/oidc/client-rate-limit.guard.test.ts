@@ -5,7 +5,7 @@ import type { Redis } from "ioredis";
 import { describe, expect, it } from "vitest";
 import { RateLimitService } from "../../shared/rate-limit/rate-limit.service";
 import { OidcClientRateLimitGuard } from "./client-rate-limit.guard";
-import { VERIFIED_OIDC_CLIENT_KEY } from "./teen-invite-client.guard";
+import { VERIFIED_OIDC_CLIENT_KEY } from "./oidc-client.guard";
 import { TransfersController } from "./transfers.controller";
 
 /** Just enough Valkey for a fixed-window counter. */

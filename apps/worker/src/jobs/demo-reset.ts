@@ -29,7 +29,6 @@ export const job = defineJob({
           voucher: config.voucher,
           password: config.demo.password,
           reviewPassword: config.demo.reviewPassword,
-          siteUrl: config.demo.siteUrl,
         },
         console.log,
       );

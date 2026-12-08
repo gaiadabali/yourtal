@@ -30,28 +30,18 @@ const SOURCES: readonly { source: ConsentedSource; kind: "occupation" | "spend" 
   { source: "inbox", kind: "inbox" },
 ];
 
-const KNOWN_ERRORS = new Set(["god_consent_required", "teen_not_profiled"]);
+const KNOWN_ERRORS = new Set(["god_consent_required"]);
 
 /**
  * "Your profile": the member's level (1 to 4), what each level earns, and one switch per source
  * of deeper profile data. Every source is off until turned on, and turning it off deletes what is
- * held from it (the server does that). A teen is never profiled: the section is a note, no
- * controls. Until the GOD notice is accepted the switches are off limits and say why.
+ * held from it (the server does that). Until the GOD notice is accepted the switches are off
+ * limits and say why.
  */
 export function MeLevelsSection({ initialProfile, actions }: MeLevelsSectionProps) {
   const t = useTranslations("profileLevels");
   const [profile, setProfile] = useState(initialProfile);
   const { status, isPending, run } = useMeActionStatus();
-
-  if (!profile.eligible) {
-    return (
-      <Section title={t("levels.heading")}>
-        <Notice tone="info" title={t("levels.teen.title")}>
-          <Text size="body-sm">{t("levels.teen.body")}</Text>
-        </Notice>
-      </Section>
-    );
-  }
 
   const apply = (next: MyProfile) => setProfile(next);
   const sourceOf = (source: ConsentedSource) => profile.sources.find((s) => s.source === source);

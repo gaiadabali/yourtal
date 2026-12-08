@@ -9,7 +9,7 @@ import { TenderAwardVoucher } from "./tender-award-voucher";
 /**
  * The wallet's "Tender vouchers": simulated vouchers from offers the member accepted. A server
  * component streamed in behind a Suspense boundary, so it adds no JavaScript to the wallet route
- * and a slow read never holds the wallet back. A teen (403) or a failed read shows nothing.
+ * and a slow read never holds the wallet back. A refused (403) or a failed read shows nothing.
  */
 export async function TenderVouchersSection() {
   const [result, region, t] = await Promise.all([

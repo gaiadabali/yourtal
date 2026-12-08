@@ -33,7 +33,7 @@ const NO_RETRIES = nestDefaultError(
 const ACCOUNT_REFUSAL = {
   status: 403,
   description:
-    "A PDP denial (ErrorResponse); a teen's quiet hours (`teen_quiet_hours`); or the identity " +
+    "A PDP denial (ErrorResponse) or the identity " +
     "check (`identity_check_required`, with the steps still `missing`).",
   documented: true,
   schema: {
@@ -43,7 +43,7 @@ const ACCOUNT_REFUSAL = {
       {
         type: "object",
         properties: {
-          code: { type: "string", enum: ["teen_quiet_hours", "identity_check_required"] },
+          code: { type: "string", enum: ["identity_check_required"] },
           message: { type: "string" },
           missing: { type: "array", items: { type: "string" } },
         },

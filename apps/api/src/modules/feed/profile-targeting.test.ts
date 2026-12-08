@@ -28,7 +28,7 @@ describe("profileTargetMatches (owner 2026-12-07)", () => {
     expect(profileTargetMatches(targets(["professionals"], ["pets"]), viewer)).toBe(false);
   });
 
-  it("keeps hand-picked campaigns from anyone without a profile, teens included", () => {
+  it("keeps hand-picked campaigns from anyone without a profile", () => {
     expect(profileTargetMatches(targets(["professionals"], []), null)).toBe(false);
   });
 });

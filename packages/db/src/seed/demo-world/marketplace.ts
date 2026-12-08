@@ -10,7 +10,7 @@ import { businessIdFor, campaignIdFor, listingIdFor } from "./world";
  * 13.1 (F86): the user-to-user screens get data after a reset, all through
  * the real routes: approved charities (apply, then a staff decision), demo
  * vouchers bought with goodwill points, pending and accepted gifts, open
- * charity auctions with bids, and one boosted campaign. Teens take no part.
+ * charity auctions with bids, and one boosted campaign.
  *
  * 5.1.d: where AU runs on Stripe, each bidder saves a card through the real route and the
  * simulation's checkout page before bidding, and a charity that has no connected `acct_` yet

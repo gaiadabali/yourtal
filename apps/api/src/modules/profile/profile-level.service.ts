@@ -2,7 +2,6 @@ import { Inject, Injectable } from "@nestjs/common";
 import { latestPerPurpose } from "@yourtal/consent/consent-record";
 import { GOD_GROUP_NOTICE, godPolicyVersionId, isInGod } from "@yourtal/consent/god-group-notice";
 import type { ProcessingPurpose } from "@yourtal/consent/purpose";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
 import type { ConsentedSource, MyProfile } from "@yourtal/contracts/profile/api";
 import {
   parseProfileLevelsSetting,
@@ -64,17 +63,13 @@ export const GOD_POLICY_VERSION_ID = godPolicyVersionId(
   GOD_GROUP_NOTICE.version,
 );
 
-export type ProfileRefusal = "teen_not_profiled" | "god_consent_required" | "source_off";
-
-export function isAdult(dateOfBirth: string, now: Date = new Date()): boolean {
-  return ageBandFrom(ageYearsFrom(dateOfBirth, now)) === "adult";
-}
+export type ProfileRefusal = "god_consent_required" | "source_off";
 
 /**
  * The levelled profile (owner 2026-12-07): a member's level, the uplift it
  * earns, and the per-source consents behind it. A source counts only while
  * its consent stands against the current GOD notice and the member is an
- * adult in GOD; a teen is level 1 whatever is stored.
+ * adult in GOD.
  */
 @Injectable()
 export class ProfileLevelService {
@@ -113,39 +108,23 @@ export class ProfileLevelService {
   }
 
   async inGod(userId: string): Promise<boolean> {
-    return isInGod(await this.god.current(userId), "adult");
+    return isInGod(await this.god.current(userId));
   }
 
   /** The level and uplift a session started now would freeze. */
   async levelFor(
     userId: string,
     region: Region,
-    dateOfBirth: string,
   ): Promise<{ level: ProfileLevel; upliftBps: number }> {
-    if (!isAdult(dateOfBirth)) return { level: 1, upliftBps: 0 };
-    const [setting, view] = await Promise.all([
-      this.setting(region),
-      this.levelInputs(userId, false),
-    ]);
+    const [setting, view] = await Promise.all([this.setting(region), this.levelInputs(userId)]);
     const level = profileLevelOf(view);
     return { level, upliftBps: upliftBpsFor(level, setting) };
   }
 
-  async view(userId: string, region: Region, dateOfBirth: string): Promise<MyProfile> {
+  async view(userId: string, region: Region): Promise<MyProfile> {
     const setting = await this.setting(region);
     const levelUpliftBps = setting.enabled ? setting.upliftBps : { "2": 0, "3": 0, "4": 0 };
-    if (!isAdult(dateOfBirth)) {
-      return {
-        eligible: false,
-        level: 1,
-        upliftBps: 0,
-        levelUpliftBps,
-        hasInterestsOrDistrict: await this.profiles.hasInterestsOrDistrict(userId),
-        inGod: false,
-        sources: [],
-      };
-    }
-    const inputs = await this.levelInputs(userId, false);
+    const inputs = await this.levelInputs(userId);
     const level = profileLevelOf(inputs);
     const rows = await this.profiles.attributesFor(userId);
     return {
@@ -177,7 +156,6 @@ export class ProfileLevelService {
     enabled: boolean,
   ): Promise<ProfileRefusal | null> {
     if (enabled) {
-      if (!isAdult(member.dateOfBirth)) return "teen_not_profiled";
       if (!(await this.inGod(member.userId))) return "god_consent_required";
     }
     await this.consents.append({
@@ -198,7 +176,6 @@ export class ProfileLevelService {
     member: { userId: string; region: Region; dateOfBirth: string },
     occupation: string | null,
   ): Promise<ProfileRefusal | null> {
-    if (!isAdult(member.dateOfBirth)) return "teen_not_profiled";
     if (!(await this.enabledSources(member.userId)).has("occupation")) return "source_off";
     await this.profiles.replace(
       member,
@@ -209,11 +186,7 @@ export class ProfileLevelService {
     return null;
   }
 
-  private async levelInputs(
-    userId: string,
-    isTeen: boolean,
-  ): Promise<{
-    isTeen: boolean;
+  private async levelInputs(userId: string): Promise<{
     hasInterestsOrDistrict: boolean;
     inGod: boolean;
     enabled: ReadonlySet<ConsentedSource>;
@@ -232,6 +205,6 @@ export class ProfileLevelService {
         if (rows.some((row) => row.kind === plan.kind)) kinds.add(plan.kind);
       }
     }
-    return { isTeen, hasInterestsOrDistrict, inGod, enabled, kinds };
+    return { hasInterestsOrDistrict, inGod, enabled, kinds };
   }
 }

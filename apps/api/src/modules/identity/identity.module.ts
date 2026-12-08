@@ -1,13 +1,8 @@
 import { Module } from "@nestjs/common";
-import { createPool } from "../../shared/persistence/create-pool";
 import { APP_CONFIG } from "../../config/app-config.module";
 import type { AppConfig } from "../../config/app-config";
 import type { AppDb } from "../../shared/persistence/drizzle-client";
 import { createAppDb } from "../../shared/persistence/drizzle-client";
-import { PaymentProvidersModule } from "../../shared/drivers/payment-providers.module";
-import { IDENTITY_PG_POOL } from "./persistence/identity-pg-pool.token";
-import { createLedgerClient } from "../../shared/ledger-client/create-ledger-client";
-import { LEDGER_INTERNAL_CLIENT } from "../../shared/ledger-client/ledger-internal-client";
 import { DrizzlePrincipalSecurityStateRepository } from "./persistence/drizzle-principal-security-state.repository";
 import { PRINCIPAL_SECURITY_STATE_REPOSITORY } from "./persistence/principal-security-state.repository";
 import { DrizzleUserProfileRepository } from "./persistence/drizzle-user-profile.repository";
@@ -20,15 +15,12 @@ import {
   ACCOUNT_EMAIL_READER,
   DrizzleAccountEmailReader,
 } from "./persistence/account-email-reader";
-import { DrizzleGuardianConsentRepository } from "./persistence/drizzle-guardian-consent.repository";
-import { GUARDIAN_CONSENT_REPOSITORY } from "./persistence/guardian-consent.repository";
 import {
   DrizzleGodConsentRepository,
   GOD_CONSENT_REPOSITORY,
 } from "./persistence/god-consent.repository";
 import { IDENTITY_DB } from "./persistence/identity-db.token";
 import { MeController } from "./me.controller";
-import { GuardianConsentController } from "./guardian-consent.controller";
 
 export { IDENTITY_DB };
 
@@ -42,7 +34,6 @@ export { IDENTITY_DB };
  * surface — the first one it has.
  */
 @Module({
-  imports: [PaymentProvidersModule],
   providers: [
     {
       provide: IDENTITY_DB,
@@ -74,41 +65,14 @@ export { IDENTITY_DB };
       useFactory: (db: AppDb) => new DrizzleAccountEmailReader(db),
       inject: [IDENTITY_DB],
     },
-    {
-      provide: GUARDIAN_CONSENT_REPOSITORY,
-      useFactory: (db: AppDb) => new DrizzleGuardianConsentRepository(db),
-      inject: [IDENTITY_DB],
-    },
-    // god/TASKS.md 9.1: registration, the guardian page and the Me surface all record GOD decisions.
+    // god/TASKS.md 9.1: registration and the Me surface record GOD decisions.
     {
       provide: GOD_CONSENT_REPOSITORY,
       useFactory: (db: AppDb) => new DrizzleGodConsentRepository(db),
       inject: [IDENTITY_DB],
     },
-    // 12.1.a: `GuardianConsentController.revoke` escrows the teen's balance.
-    // A second instance, on IDENTITY_DB's own pool — same physical database
-    // as WALLET_DB (`config.databaseUrl`), so `fake` mode's
-    // `platform.ledger_fake_*` reads/writes agree with the one every other
-    // module sees — rather than importing WalletModule, which would import
-    // IdentityModule right back (WalletModule already does, for
-    // USER_PROFILE_REPOSITORY) and make the two modules circular.
-    {
-      provide: LEDGER_INTERNAL_CLIENT,
-      useFactory: (config: AppConfig, db: AppDb) => createLedgerClient(config, db),
-      inject: [APP_CONFIG, IDENTITY_DB],
-    },
-    // 12.4.b (#6): `GuardianConsentController.deleteAccount` runs the same
-    // `postgresHandlers`/`executeDeletion` deletion `AccountController`'s
-    // own `DELETE /api/me` does, which takes a raw `pg.Pool` rather than a
-    // Drizzle handle -- same reason `me.module.ts`'s own `ME_PG_POOL`
-    // exists, on the same physical database as `IDENTITY_DB`.
-    {
-      provide: IDENTITY_PG_POOL,
-      useFactory: (config: AppConfig) => createPool(config.databaseUrl),
-      inject: [APP_CONFIG],
-    },
   ],
-  controllers: [MeController, GuardianConsentController],
+  controllers: [MeController],
   exports: [
     PRINCIPAL_SECURITY_STATE_REPOSITORY,
     USER_PROFILE_REPOSITORY,
@@ -116,7 +80,6 @@ export { IDENTITY_DB };
     STAFF_ROLE_READER,
     // 5.13.b: `/api/dev/inbox` shows a non-staff viewer only mail sent to this address.
     ACCOUNT_EMAIL_READER,
-    GUARDIAN_CONSENT_REPOSITORY,
     GOD_CONSENT_REPOSITORY,
   ],
 })

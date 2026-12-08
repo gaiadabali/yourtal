@@ -80,17 +80,6 @@ resources:
       openViewingEnabled: true
       openViewingBudgetRemaining: 500
 
-  view_teen_only:
-    kind: campaign_view
-    id: camp-7
-    attr:
-      campaignId: "camp-7"
-      state: "live"
-      region: "ID"
-      audience: "teen"
-      openViewingEnabled: true
-      openViewingBudgetRemaining: 500
-
   view_adult_only:
     kind: campaign_view
     id: camp-8
@@ -113,16 +102,16 @@ resources:
       openViewingEnabled: true
       openViewingBudgetRemaining: 500
 
-  # AU version of the teen-only campaign, for a suite that needs the
+  # AU version of the adult-only campaign, for a suite that needs the
   # audience wall and the f2 region wall to disagree on the same principal.
-  view_teen_only_au:
+  view_adult_only_au:
     kind: campaign_view
     id: camp-10
     attr:
       campaignId: "camp-10"
       state: "live"
       region: "AU"
-      audience: "teen"
+      audience: "adult"
       openViewingEnabled: true
       openViewingBudgetRemaining: 500
 
@@ -178,13 +167,6 @@ resources:
       region: "ID"
       audience: "all_ages"
 
-  listing_teen_only:
-    kind: listing
-    id: list-5
-    attr:
-      region: "ID"
-      audience: "teen"
-
   listing_adult_only:
     kind: listing
     id: list-6
@@ -192,12 +174,12 @@ resources:
       region: "ID"
       audience: "adult"
 
-  listing_teen_only_au:
+  listing_adult_only_au:
     kind: listing
     id: list-7
     attr:
       region: "AU"
-      audience: "teen"
+      audience: "adult"
 
   batch_kopi:
     kind: voucher_batch
@@ -282,12 +264,6 @@ resources:
     id: tender-2
     attr:
       region: "AU"
-
-  wallet_teo:
-    kind: wallet
-    id: wal-teo
-    attr:
-      ownerId: "teo"
 
   wallet_wina:
     kind: wallet

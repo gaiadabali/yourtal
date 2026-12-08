@@ -15,18 +15,16 @@ import (
 	"fmt"
 )
 
-// AgeBand Computed from date of birth when a profile is read, never stored (1.4.a). Under-13 never reaches here — that age has no account at all (1.4.b) — so this is a closed teen/adult union.
+// AgeBand Computed from date of birth when a profile is read, never stored (1.4.a). Only 18+ accounts exist, so this has one value.
 type AgeBand string
 
 // List of AgeBand
 const (
-	AGEBAND_TEEN AgeBand = "teen"
 	AGEBAND_ADULT AgeBand = "adult"
 )
 
 // All allowed values of AgeBand enum
 var AllowedAgeBandEnumValues = []AgeBand{
-	"teen",
 	"adult",
 }
 

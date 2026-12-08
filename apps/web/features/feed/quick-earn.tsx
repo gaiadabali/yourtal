@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@yourtal/ui/button";
 import { PointsChip } from "@yourtal/ui/points-chip";
-import { formatFeedPoints, type FeedLocale } from "./feed-terms";
+import { formatFeedCash, formatFeedPoints, type FeedLocale } from "./feed-terms";
 import type { useQuickEarn } from "./use-quick-earn";
+import type { CashAmount } from "@/features/campaign/campaign-reward-cash";
 import { IdentityCheckPrompt } from "@/features/player/identity-check-prompt";
 import { identityCheckKey } from "@/features/player/non-earning-reason";
 
@@ -69,11 +70,13 @@ export function QuickEarnVideo({ earn, title, active }: QuickEarnVideoProps) {
 export interface QuickEarnActionProps {
   earn: QuickEarnState;
   rewardPoints: number;
+  /** The cash this campaign pays; the button then says "Earn A$5.00" and points are the small print. */
+  rewardCash?: CashAmount | null | undefined;
   locale: FeedLocale;
 }
 
 /** Earn button, then the earn moment: "+N pts earned, pending, unlocks <date>". */
-export function QuickEarnAction({ earn, rewardPoints, locale }: QuickEarnActionProps) {
+export function QuickEarnAction({ earn, rewardPoints, rewardCash, locale }: QuickEarnActionProps) {
   const t = useTranslations("feed");
   const format = useFormatter();
   const { phase, start } = earn;
@@ -81,6 +84,11 @@ export function QuickEarnAction({ earn, rewardPoints, locale }: QuickEarnActionP
   if (phase.kind === "earned") {
     return (
       <div role="status" className="flex flex-col items-start gap-1">
+        {phase.cash ? (
+          <span className="font-display text-title font-bold">
+            {t("earn.earnedCash", { cash: formatFeedCash(locale, phase.cash) })}
+          </span>
+        ) : null}
         <PointsChip
           value={phase.points}
           prefix="+"
@@ -118,16 +126,6 @@ export function QuickEarnAction({ earn, rewardPoints, locale }: QuickEarnActionP
     );
   }
 
-  // 12.2.b: a kind explanation, not a retry button — trying again does not
-  // help until quiet hours end.
-  if (phase.kind === "quiet_hours") {
-    return (
-      <p role="status" className="text-body-sm font-sans text-white">
-        {t("earn.quietHours")}
-      </p>
-    );
-  }
-
   if (phase.kind === "watching") return null;
 
   const busy = phase.kind === "starting" || phase.kind === "claiming";
@@ -138,7 +136,9 @@ export function QuickEarnAction({ earn, rewardPoints, locale }: QuickEarnActionP
         ? t("earn.claiming")
         : phase.kind === "failed"
           ? t("earn.retry")
-          : t("item.earn", { points: formatFeedPoints(locale, rewardPoints) });
+          : rewardCash
+            ? t("item.earnCash", { cash: formatFeedCash(locale, rewardCash) })
+            : t("item.earn", { points: formatFeedPoints(locale, rewardPoints) });
   return (
     <div className="flex flex-col items-start gap-1">
       {phase.kind === "failed" ? (

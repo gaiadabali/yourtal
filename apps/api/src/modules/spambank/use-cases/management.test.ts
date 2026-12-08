@@ -303,7 +303,7 @@ describe("mailboxStatus", () => {
     });
   });
 
-  it("is not_allowed for a teen or an account on hold, without looking at any mailbox", async () => {
+  it("is not_allowed for a non-adult or an account on hold, without looking at any mailbox", async () => {
     const { deps } = make();
     expect(await mailboxStatus(deps, { userId: "u", adult: false, onHold: false })).toEqual({
       available: true,

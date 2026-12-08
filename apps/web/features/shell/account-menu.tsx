@@ -27,8 +27,6 @@ export interface AccountSummary {
   email: string | null;
   hasStudio: boolean;
   hasStaff: boolean;
-  /** F86: adults only. */
-  hasAuctions: boolean;
   /** Spambank: a Mail row, with the unread badge when `on`. Omitted, no row. */
   mail?: { on: boolean };
 }
@@ -156,12 +154,10 @@ export function AccountMenu({ locale, account, theme: initialTheme }: AccountMen
           {account.mail ? (
             <MailNavLink locale={locale} on={account.mail.on} variant="menu" className={ROW} />
           ) : null}
-          {account.hasAuctions ? (
-            <Link href="/auctions" className={ROW}>
-              <HeartHandshake aria-hidden="true" className="h-5 w-5 text-fg-muted" />
-              {t("auctions")}
-            </Link>
-          ) : null}
+          <Link href="/auctions" className={ROW}>
+            <HeartHandshake aria-hidden="true" className="h-5 w-5 text-fg-muted" />
+            {t("auctions")}
+          </Link>
           {account.hasStudio ? (
             <a href="/studio" className={ROW}>
               <Briefcase aria-hidden="true" className="h-5 w-5 text-fg-muted" />

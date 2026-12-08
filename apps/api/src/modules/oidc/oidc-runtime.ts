@@ -15,8 +15,6 @@ import { pairwiseIdentifierFor } from "./pairwise";
 import { pgAdapterFactory } from "./pg-adapter";
 import { providerConfiguration } from "./provider-config";
 import { addProviderMiddleware } from "./provider-middleware";
-import type { TeenInviteStore } from "./teen-invites";
-import { createPgTeenInvites } from "./teen-invites";
 import { transferSigner } from "./transfer-assertion";
 import type { TransferStore } from "./transfers";
 import { createPgTransfers } from "./transfers";
@@ -32,8 +30,6 @@ export class OidcRuntime implements OnApplicationShutdown {
     readonly clients: readonly YourTalClient[],
     readonly store: OidcStore | null,
     private readonly pool: Pool | null,
-    /** The teen invite API's store, and the sign-in checks' teen invites. */
-    readonly teenInvites: TeenInviteStore | null = null,
     /** App transfers (docs/30 §5): the client API and, later, the send screen. */
     readonly transfers: TransferStore | null = null,
   ) {}
@@ -72,7 +68,6 @@ export function createOidcRuntime(config: AppConfig, pool?: Pool): OidcRuntime {
   const usePool = pool ?? ownPool;
   if (usePool === null) throw new Error("oidc: no database pool");
   const store = createPgOidcStore(usePool);
-  const teenInvites = createPgTeenInvites(usePool);
 
   const provider = new Provider(
     oidc.issuer,
@@ -81,7 +76,7 @@ export function createOidcRuntime(config: AppConfig, pool?: Pool): OidcRuntime {
       keys,
       webOrigin: config.webOrigin,
       adapter: pgAdapterFactory(usePool),
-      findAccount: findAccountFrom(store, () => loaded.registered, teenInvites),
+      findAccount: findAccountFrom(store, () => loaded.registered),
       pairwiseIdentifier: pairwiseIdentifierFor(store, loaded.registered),
     }),
   );
@@ -101,5 +96,5 @@ export function createOidcRuntime(config: AppConfig, pool?: Pool): OidcRuntime {
     secretOf: async (clientId) => (await provider.Client.find(clientId))?.clientSecret,
   });
   logger.log(`provider ready at ${oidc.issuer} with ${String(loaded.registered.length)} clients`);
-  return new OidcRuntime(provider, loaded.registered, store, ownPool, teenInvites, transfers);
+  return new OidcRuntime(provider, loaded.registered, store, ownPool, transfers);
 }

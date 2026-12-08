@@ -26,7 +26,7 @@ type ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement str
 	ProposalId string `json:"proposalId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	BusinessId string `json:"businessId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Region NullableString `json:"region"`
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	AmountMinor int64 `json:"amountMinor"`
 	Status string `json:"status"`
 	FailureCode NullableString `json:"failureCode"`
@@ -48,7 +48,7 @@ type _ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement Ap
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement(id string, statementId string, proposalId string, businessId string, region NullableString, currency string, amountMinor int64, status string, failureCode NullableString, attempt int64, bankLast4 NullableString, createdAt time.Time, transferredAt NullableTime, paidAt NullableTime, failedAt NullableTime, checkedAt NullableTime, needsStaff bool, retryProposal NullableApiStaffEconomyRegionRateProposalsPost201Response) *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement {
+func NewApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement(id string, statementId string, proposalId string, businessId string, region NullableString, currency NullableString, amountMinor int64, status string, failureCode NullableString, attempt int64, bankLast4 NullableString, createdAt time.Time, transferredAt NullableTime, paidAt NullableTime, failedAt NullableTime, checkedAt NullableTime, needsStaff bool, retryProposal NullableApiStaffEconomyRegionRateProposalsPost201Response) *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement {
 	this := ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement{}
 	this.Id = id
 	this.StatementId = statementId
@@ -202,27 +202,29 @@ func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 // GetAmountMinor returns the AmountMinor field value
@@ -542,7 +544,7 @@ func (o ApiStaffSettlementRegionDisbursementsIdCheckPost201ResponseDisbursement)
 	toSerialize["proposalId"] = o.ProposalId
 	toSerialize["businessId"] = o.BusinessId
 	toSerialize["region"] = o.Region.Get()
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["amountMinor"] = o.AmountMinor
 	toSerialize["status"] = o.Status
 	toSerialize["failureCode"] = o.FailureCode.Get()

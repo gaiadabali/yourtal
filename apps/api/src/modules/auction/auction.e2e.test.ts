@@ -38,7 +38,7 @@ interface Person {
   readonly token: string;
 }
 
-async function person(region: "AU" | "ID", teen = false): Promise<Person> {
+async function person(region: "AU" | "ID", minor = false): Promise<Person> {
   const response = await app.inject({
     method: "POST",
     url: "/api/auth/register",
@@ -60,10 +60,10 @@ async function person(region: "AU" | "ID", teen = false): Promise<Person> {
   await pool.query(`UPDATE identity.credential SET verified_at = now() WHERE user_id = $1`, [
     userId,
   ]);
-  if (teen) {
+  if (minor) {
+    // A legacy under-18 profile: every policy denies it.
     await pool.query(
-      `UPDATE identity.user_profile SET date_of_birth = (now() - interval '15 years')::date,
-              parent_consent_status = 'granted' WHERE user_id = $1`,
+      `UPDATE identity.user_profile SET date_of_birth = (now() - interval '15 years')::date WHERE user_id = $1`,
       [userId],
     );
   }
@@ -136,7 +136,7 @@ const call = (method: "GET" | "POST", url: string, who: Person, payload?: object
 
 describe("13.22 — charity auctions", () => {
   it("lists into escrow, takes one bid at a time, and pays the charity at the close", async () => {
-    const [seller, a, b, teen, abroad, admin] = [
+    const [seller, a, b, minor, abroad, admin] = [
       await person("ID"),
       await person("ID"),
       await person("ID"),
@@ -164,7 +164,7 @@ describe("13.22 — charity auctions", () => {
     expect(old[0]?.void_reason).toBe("transfer");
 
     const url = `/api/auctions/${auction.auctionId}`;
-    expect((await call("POST", `${url}/bids`, teen, { amountMinor: 30000 })).statusCode).toBe(403);
+    expect((await call("POST", `${url}/bids`, minor, { amountMinor: 30000 })).statusCode).toBe(403);
     expect((await call("POST", `${url}/bids`, abroad, { amountMinor: 30000 })).statusCode).toBe(
       403,
     );

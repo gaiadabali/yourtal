@@ -26,7 +26,6 @@ import type { DataExportReader } from "./persistence/data-export.reader";
 @Controller("api/me/connected-apps")
 export class ConnectedAppsController {
   constructor(
-    // The async resolver: `ageBand` picks `teen_removed` over `user_removed`.
     private readonly principals: AsyncPrincipalResolver,
     @Inject(ME_PG_POOL) private readonly pool: MePgPool,
     @Inject(DATA_EXPORT_READER) private readonly reader: DataExportReader,
@@ -76,10 +75,8 @@ export class ConnectedAppsController {
           [principal.id, sector, receiver?.clientId ?? null, reason],
         )
       ).rows[0]?.ended === true;
-    // A repeat finds no live consent and writes nothing. `teen_removed` ends only an invite's
-    // consent: anything else a teen holds (or a birthday mid-call) ends as an ordinary removal.
-    if (principal.attr.ageBand !== "teen" || !(await end("teen_removed")))
-      await end("user_removed");
+    // A repeat finds no live consent and writes nothing.
+    await end("user_removed");
     return { app: app.data, connected: false };
   }
 }

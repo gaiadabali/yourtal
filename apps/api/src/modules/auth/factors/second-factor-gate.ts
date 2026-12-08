@@ -14,8 +14,9 @@ import type { FactorStore } from "./factor-store";
 import type { FactorError } from "./factor.errors";
 import { TotpService } from "./totp.service";
 
-/** What a correct password leads to. */
+/** What a correct password leads to. `refused`: the account is under 18 and may not sign in. */
 export type PasswordSignIn =
+  | { readonly kind: "refused" }
   | { readonly kind: "session"; readonly token: string; readonly userId: string }
   | {
       readonly kind: "second_factor";
@@ -47,6 +48,7 @@ export class SecondFactorGate {
     now: Date,
     amr: readonly AuthMethod[] = PASSWORD_AMR,
   ): Promise<PasswordSignIn> {
+    if (await this.sessions.isUnderAge(userId, now)) return { kind: "refused" };
     const totpOn = await this.totp.isEnabled(userId);
     if (totpOn && !this.totp.available()) {
       // Only reachable in dev: outside it the boot refuses a missing key once

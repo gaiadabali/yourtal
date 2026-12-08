@@ -151,9 +151,8 @@ function dayIn(timeZone: string, instant: Date): string {
 /**
  * Sums today's `earn` entries in the region's own calendar day (F16) by
  * paging `/api/wallet/history` until it reaches yesterday. Shared by the
- * feed's "earned today" line (11.4) and 12.2.b's teen daily-cap meter, so
- * both read the exact same number rather than two call sites each summing
- * history their own way.
+ * feed's "earned today" line (11.4) and the Me page, so both read the exact
+ * same number rather than two call sites each summing history their own way.
  */
 export async function earnedToday(region: Region): Promise<number> {
   const timeZone = REGION_TIME_ZONE[region];

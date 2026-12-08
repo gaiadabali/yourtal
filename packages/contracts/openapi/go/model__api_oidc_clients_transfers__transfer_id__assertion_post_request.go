@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiOidcClientsTransfersTransferIdAssertionPostRequest{}
 
 // ApiOidcClientsTransfersTransferIdAssertionPostRequest struct for ApiOidcClientsTransfersTransferIdAssertionPostRequest
 type ApiOidcClientsTransfersTransferIdAssertionPostRequest struct {
-	FromSub NullableString `json:"fromSub"`
+	FromSub string `json:"fromSub"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -30,7 +30,7 @@ type _ApiOidcClientsTransfersTransferIdAssertionPostRequest ApiOidcClientsTransf
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiOidcClientsTransfersTransferIdAssertionPostRequest(fromSub NullableString) *ApiOidcClientsTransfersTransferIdAssertionPostRequest {
+func NewApiOidcClientsTransfersTransferIdAssertionPostRequest(fromSub string) *ApiOidcClientsTransfersTransferIdAssertionPostRequest {
 	this := ApiOidcClientsTransfersTransferIdAssertionPostRequest{}
 	this.FromSub = fromSub
 	return &this
@@ -45,29 +45,27 @@ func NewApiOidcClientsTransfersTransferIdAssertionPostRequestWithDefaults() *Api
 }
 
 // GetFromSub returns the FromSub field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiOidcClientsTransfersTransferIdAssertionPostRequest) GetFromSub() string {
-	if o == nil || o.FromSub.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.FromSub.Get()
+	return o.FromSub
 }
 
 // GetFromSubOk returns a tuple with the FromSub field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiOidcClientsTransfersTransferIdAssertionPostRequest) GetFromSubOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.FromSub.Get(), o.FromSub.IsSet()
+	return &o.FromSub, true
 }
 
 // SetFromSub sets field value
 func (o *ApiOidcClientsTransfersTransferIdAssertionPostRequest) SetFromSub(v string) {
-	o.FromSub.Set(&v)
+	o.FromSub = v
 }
 
 func (o ApiOidcClientsTransfersTransferIdAssertionPostRequest) MarshalJSON() ([]byte, error) {
@@ -80,7 +78,7 @@ func (o ApiOidcClientsTransfersTransferIdAssertionPostRequest) MarshalJSON() ([]
 
 func (o ApiOidcClientsTransfersTransferIdAssertionPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["fromSub"] = o.FromSub.Get()
+	toSerialize["fromSub"] = o.FromSub
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value

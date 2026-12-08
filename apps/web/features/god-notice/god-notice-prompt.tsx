@@ -17,7 +17,7 @@ export interface GodNoticePromptProps {
  * The next-sign-in ask for an existing adult account (god/TASKS.md 9.1.b):
  * the same tick box, with Accept and Not now. It closes only through one of
  * the two, so a decision is always recorded; Not now records `declined` and
- * the app carries on exactly as before. Never shown to a teen.
+ * the app carries on exactly as before.
  */
 export function GodNoticePrompt({ noticeVersion }: GodNoticePromptProps) {
   const t = useTranslations("godNotice.prompt");

@@ -25,9 +25,9 @@ export default async function LibraryPage(props: PageProps<"/store/library">) {
 
   let district = first(searchParams["district"]) || undefined;
   if (searching && district === undefined) {
-    // The API refuses the area read for a teen, so ask only for an adult.
+    // Only a signed-in member has an area to ask for.
     const me = await getMeProfile();
-    if (me.ok && me.data.profile.ageBand === "adult") {
+    if (me.ok) {
       const area = await getViewerArea();
       district = area.ok ? area.data.area?.names[0] : undefined;
     }

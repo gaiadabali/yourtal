@@ -5,7 +5,7 @@ import type { Region } from "@yourtal/contracts/region";
 import type { WalletSummary } from "@yourtal/contracts/wallet/wallet";
 import type { WalletHistoryEntry } from "@yourtal/contracts/wallet/history";
 import type { WalletGift } from "@yourtal/contracts/wallet/wallet-gift";
-import type { WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
+import type { WalletCash, WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
 import type { WalletActivity } from "@yourtal/contracts/reward/wallet-activity";
 import { StoreVoucherCard } from "@/features/store/store-voucher-card";
 import type { WalletVoucherDetail } from "./wallet-data";
@@ -44,8 +44,13 @@ export interface WalletScreenProps {
   locale: SupportedLocale;
 }
 
-function isWalletEmpty(balance: WalletSummary, vouchers: WalletVoucherDetail[]): boolean {
+function isWalletEmpty(
+  balance: WalletSummary,
+  vouchers: WalletVoucherDetail[],
+  cash: WalletCash | null,
+): boolean {
   return (
+    (cash === null || (cash.availableMinor === 0 && cash.pendingMinor === 0)) &&
     balance.availablePoints === 0 &&
     balance.pendingPoints === 0 &&
     balance.expiringPoints === 0 &&
@@ -83,11 +88,12 @@ export async function WalletScreen({
   locale,
 }: WalletScreenProps) {
   const t = await getTranslations("wallet");
-  const empty = isWalletEmpty(balance, vouchers) && gifts.length === 0;
+  const cash = holdings?.cash ?? null;
+  const empty = isWalletEmpty(balance, vouchers, cash) && gifts.length === 0;
   // Awaited as calls, not JSX, so a test can render this async tree.
   const [top, holdingsSection, inbox, giftSection, voucherSection, historySection] =
     await Promise.all([
-      empty ? WalletEmptyState() : WalletHero({ balance, nextReward, locale }),
+      empty ? WalletEmptyState() : WalletHero({ balance, nextReward, locale, cash }),
       holdings ? WalletHoldingsSection({ holdings, locale, nowMs, activity }) : null,
       WalletGiftInbox({ gifts, locale }),
       WalletGiftsSection({ gifts, locale }),

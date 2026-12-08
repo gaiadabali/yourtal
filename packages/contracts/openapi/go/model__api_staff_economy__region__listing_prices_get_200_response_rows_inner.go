@@ -24,7 +24,7 @@ type ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner struct {
 	Title NullableString `json:"title"`
 	MerchantName NullableString `json:"merchantName"`
 	FaceValueMinor int64 `json:"faceValueMinor"`
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	LifecycleState NullableString `json:"lifecycleState"`
 	RedeemPartnerId NullableString `json:"redeemPartnerId"`
 	LedgerPricePoints NullableInt32 `json:"ledgerPricePoints"`
@@ -40,7 +40,7 @@ type _ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner ApiStaffEconomyR
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffEconomyRegionListingPricesGet200ResponseRowsInner(listingId string, title NullableString, merchantName NullableString, faceValueMinor int64, currency string, lifecycleState NullableString, redeemPartnerId NullableString, ledgerPricePoints NullableInt32, minPricePoints NullableInt32, effectivePricePoints NullableInt32, pending NullableApiStaffEconomyRegionListingPricesGet200ResponseRowsInnerPending) *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner {
+func NewApiStaffEconomyRegionListingPricesGet200ResponseRowsInner(listingId string, title NullableString, merchantName NullableString, faceValueMinor int64, currency NullableString, lifecycleState NullableString, redeemPartnerId NullableString, ledgerPricePoints NullableInt32, minPricePoints NullableInt32, effectivePricePoints NullableInt32, pending NullableApiStaffEconomyRegionListingPricesGet200ResponseRowsInnerPending) *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner {
 	this := ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner{}
 	this.ListingId = listingId
 	this.Title = title
@@ -165,27 +165,29 @@ func (o *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) SetFaceValue
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 // GetLifecycleState returns the LifecycleState field value
@@ -358,7 +360,7 @@ func (o ApiStaffEconomyRegionListingPricesGet200ResponseRowsInner) ToMap() (map[
 	toSerialize["title"] = o.Title.Get()
 	toSerialize["merchantName"] = o.MerchantName.Get()
 	toSerialize["faceValueMinor"] = o.FaceValueMinor
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["lifecycleState"] = o.LifecycleState.Get()
 	toSerialize["redeemPartnerId"] = o.RedeemPartnerId.Get()
 	toSerialize["ledgerPricePoints"] = o.LedgerPricePoints.Get()

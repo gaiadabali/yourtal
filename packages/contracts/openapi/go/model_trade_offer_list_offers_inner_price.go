@@ -21,9 +21,9 @@ var _ MappedNullable = &TradeOfferListOffersInnerPrice{}
 
 // TradeOfferListOffersInnerPrice struct for TradeOfferListOffersInnerPrice
 type TradeOfferListOffersInnerPrice struct {
-	Currency Currency `json:"currency"`
 	// A whole number of some currency's minor unit, WITHOUT saying which (YT-0513). The currency is a sibling field on the same record — listingSchema.currency, voucherSchema.currency — one per record, so an amount can never be stored without its currency and two amounts on one record can never disagree. This replaced IdrMinorUnits on the wire: that brand named a currency it did not always hold, and AU fixtures stored AUD cents in a field typed IdrMinorUnits. Not a nested Money object, because the contracts-to-migrations drift gate maps each field to a snake_case column and a nested object needs columns corresponding to nothing; callers compose money(record.fooMinor, record.currency) at the point of use.
 	AmountMinor int64 `json:"amountMinor"`
+	Currency Currency `json:"currency"`
 }
 
 type _TradeOfferListOffersInnerPrice TradeOfferListOffersInnerPrice
@@ -32,10 +32,10 @@ type _TradeOfferListOffersInnerPrice TradeOfferListOffersInnerPrice
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTradeOfferListOffersInnerPrice(currency Currency, amountMinor int64) *TradeOfferListOffersInnerPrice {
+func NewTradeOfferListOffersInnerPrice(amountMinor int64, currency Currency) *TradeOfferListOffersInnerPrice {
 	this := TradeOfferListOffersInnerPrice{}
-	this.Currency = currency
 	this.AmountMinor = amountMinor
+	this.Currency = currency
 	return &this
 }
 
@@ -45,30 +45,6 @@ func NewTradeOfferListOffersInnerPrice(currency Currency, amountMinor int64) *Tr
 func NewTradeOfferListOffersInnerPriceWithDefaults() *TradeOfferListOffersInnerPrice {
 	this := TradeOfferListOffersInnerPrice{}
 	return &this
-}
-
-// GetCurrency returns the Currency field value
-func (o *TradeOfferListOffersInnerPrice) GetCurrency() Currency {
-	if o == nil {
-		var ret Currency
-		return ret
-	}
-
-	return o.Currency
-}
-
-// GetCurrencyOk returns a tuple with the Currency field value
-// and a boolean to check if the value has been set.
-func (o *TradeOfferListOffersInnerPrice) GetCurrencyOk() (*Currency, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.Currency, true
-}
-
-// SetCurrency sets field value
-func (o *TradeOfferListOffersInnerPrice) SetCurrency(v Currency) {
-	o.Currency = v
 }
 
 // GetAmountMinor returns the AmountMinor field value
@@ -95,6 +71,30 @@ func (o *TradeOfferListOffersInnerPrice) SetAmountMinor(v int64) {
 	o.AmountMinor = v
 }
 
+// GetCurrency returns the Currency field value
+func (o *TradeOfferListOffersInnerPrice) GetCurrency() Currency {
+	if o == nil {
+		var ret Currency
+		return ret
+	}
+
+	return o.Currency
+}
+
+// GetCurrencyOk returns a tuple with the Currency field value
+// and a boolean to check if the value has been set.
+func (o *TradeOfferListOffersInnerPrice) GetCurrencyOk() (*Currency, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Currency, true
+}
+
+// SetCurrency sets field value
+func (o *TradeOfferListOffersInnerPrice) SetCurrency(v Currency) {
+	o.Currency = v
+}
+
 func (o TradeOfferListOffersInnerPrice) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -105,8 +105,8 @@ func (o TradeOfferListOffersInnerPrice) MarshalJSON() ([]byte, error) {
 
 func (o TradeOfferListOffersInnerPrice) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["currency"] = o.Currency
 	toSerialize["amountMinor"] = o.AmountMinor
+	toSerialize["currency"] = o.Currency
 	return toSerialize, nil
 }
 
@@ -115,8 +115,8 @@ func (o *TradeOfferListOffersInnerPrice) UnmarshalJSON(data []byte) (err error) 
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"currency",
 		"amountMinor",
+		"currency",
 	}
 
 	allProperties := make(map[string]interface{})

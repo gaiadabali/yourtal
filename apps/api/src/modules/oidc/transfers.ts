@@ -2,11 +2,10 @@ import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import type { TransferProblem } from "@yourtal/contracts/oidc/transfer";
 import type { OidcAccount } from "./claims";
-import { ageBandOf } from "./claims";
 import type { MachineClient, OperatedApp, TransferRoute, YourTalClient } from "./clients";
 import { clientById, isSignInClient } from "./clients";
 import type { OidcStore } from "./oidc-store";
-import { NO_TEEN_INVITES, signInBlock } from "./sign-in-checks";
+import { signInBlock } from "./sign-in-checks";
 import type { TransferSigner } from "./transfer-assertion";
 
 /**
@@ -129,8 +128,7 @@ export function createPgTransfers(deps: TransferDeps): TransferStore {
     const account = await store.findAccount(userId);
     if (
       account === null ||
-      !(await signInBlock(account, to, NO_TEEN_INVITES, undefined, now)).ok ||
-      ageBandOf(account, now) !== "adult" ||
+      !signInBlock(account, to, now).ok ||
       !route.regions.includes(account.region)
     ) {
       return { ok: false, problem: "not_allowed" };

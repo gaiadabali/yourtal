@@ -51,7 +51,7 @@ export function ledgerDeletionHandler(pool: pg.Pool, ledger: LedgerInternalClien
 /**
  * Every deletion handler the api can run: Postgres's, the processor's and the ledger's. Without
  * `releaseAvatarContact` an avatar that holds a phone or P.O. Box fails its domain rather than
- * orphan them; a teen's (the guardian's deletion) never holds one.
+ * orphan them.
  */
 export function deletionHandlers(
   pool: pg.Pool,

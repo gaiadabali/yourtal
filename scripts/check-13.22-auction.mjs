@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // TASKS.md 13.22.f's Check: a charity auction over the real HTTP stack,
 // against a live voucher service, in AU and ID. A seller lists a voucher
-// (its old code is then refused at a paired counter); a teen and an
-// other-region adult are refused; two bidders race at one amount and one
+// (its old code is then refused at a paired counter); an
+// other-region adult is refused; two bidders race at one amount and one
 // leads; the close captures the winner's hold into the charity's own
 // provider account with no ledger posting at all; the winner's new code
 // redeems at the counter. The charity is an approved row written by SQL
@@ -44,11 +44,10 @@ const ledgerRows = async () =>
   ).rows[0].n;
 
 async function region(code, other) {
-  const [seller, a, b, teen, owner, admin, abroad] = [
+  const [seller, a, b, owner, admin, abroad] = [
     await person(code, "seller"),
     await person(code, "bidder-a"),
     await person(code, "bidder-b"),
-    await person(code, "teen"),
     await person(code, "owner"),
     await person(code, "charity"),
     await person(other, "abroad"),
@@ -76,12 +75,8 @@ async function region(code, other) {
   const url = `/api/auctions/${auction.auctionId}`;
   const bid = (who, amountMinor) => api("POST", `${url}/bids`, who.token, { amountMinor });
   const reserve = auction.reserveMinor;
-  const teenBid = await bid(teen, reserve);
-  expect(teenBid.status === 403, `a teen bidding: ${teenBid.status}`);
   const abroadBid = await bid(abroad, reserve);
   expect(abroadBid.status === 403, `an other-region bidder: ${abroadBid.status}`);
-  const teenView = await api("GET", url, teen.token);
-  expect(teenView.status === 403, `a teen viewing: ${teenView.status}`);
 
   const raced = await Promise.all([bid(a, reserve), bid(b, reserve)]);
   const statuses = raced.map((r) => r.status).sort();

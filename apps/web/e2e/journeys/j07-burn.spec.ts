@@ -27,7 +27,7 @@ for (const r of REGIONS) {
     requireDemoEnv();
     // The demo person with the most spendable points, and the cheapest thing they can afford.
     let pick: { email: string; token: string; wallet: Wallet; listing: Listing } | undefined;
-    for (const person of ["adult", "guardian", "viewer"]) {
+    for (const person of ["adult", "viewer"]) {
       const email = demoEmail(person, r);
       const { token } = await apiLogin(request, email);
       const wallet = await apiGet<Wallet>(request, token, "/api/wallet");

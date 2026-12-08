@@ -10,7 +10,7 @@ import type {
   SessionAggregates,
 } from "../persistence/campaign-report.repository";
 import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
-import { COHORT_FLOOR, TEEN_COHORT_FLOOR } from "../cohort-floor";
+import { COHORT_FLOOR } from "../cohort-floor";
 import { getCampaignReport } from "./get-campaign-report.use-case";
 
 const CAMPAIGN_ID = "11111111-1111-4111-8111-111111111111";
@@ -55,7 +55,6 @@ function fakeRepo(overrides: {
       ),
     questionPositionStats: () => Promise.resolve(overrides.positions ?? []),
     brandAttemptAggregates: () => Promise.resolve([]),
-    businessAudiences: () => Promise.resolve([]),
   };
 }
 
@@ -133,59 +132,12 @@ describe("getCampaignReport", () => {
     });
   });
 
-  it("uses the wider teen floor (20) for a teen-audience campaign", async () => {
+  it("12.3.b: shows the report at exactly the cohort floor itself", async () => {
     const result = await getCampaignReport(
       fakeRepo({
-        campaign: { campaignId: CAMPAIGN_ID, audience: "teen", format: "video" },
-        sessions: { rewardedViews: 15, completions: 5, averageWatchTimeSeconds: 10 },
-      }),
-      fakeLedger(),
-      fakeVouchers(),
-      BUSINESS_ID,
-      CAMPAIGN_ID,
-    );
-    const report = result._unsafeUnwrap();
-    expect(report).toStrictEqual({
-      campaignId: CAMPAIGN_ID,
-      format: "video",
-      suppressed: true,
-      floor: TEEN_COHORT_FLOOR,
-      openViews: null,
-    });
-  });
-
-  it("12.3.b: suppresses a teen-audience campaign's report at 19 teen viewers, one below the F12 teen floor", async () => {
-    const result = await getCampaignReport(
-      fakeRepo({
-        campaign: { campaignId: CAMPAIGN_ID, audience: "teen", format: "video" },
         sessions: {
-          rewardedViews: TEEN_COHORT_FLOOR - 1,
-          completions: 10,
-          averageWatchTimeSeconds: 20,
-        },
-      }),
-      fakeLedger(),
-      fakeVouchers(),
-      BUSINESS_ID,
-      CAMPAIGN_ID,
-    );
-    const report = result._unsafeUnwrap();
-    expect(report).toStrictEqual({
-      campaignId: CAMPAIGN_ID,
-      format: "video",
-      suppressed: true,
-      floor: TEEN_COHORT_FLOOR,
-      openViews: null,
-    });
-  });
-
-  it("12.3.b: shows a teen-audience campaign's report at exactly 20 teen viewers, the F12 teen floor itself", async () => {
-    const result = await getCampaignReport(
-      fakeRepo({
-        campaign: { campaignId: CAMPAIGN_ID, audience: "teen", format: "video" },
-        sessions: {
-          rewardedViews: TEEN_COHORT_FLOOR,
-          completions: 10,
+          rewardedViews: COHORT_FLOOR,
+          completions: 5,
           averageWatchTimeSeconds: 20,
         },
       }),
@@ -196,7 +148,7 @@ describe("getCampaignReport", () => {
     );
     const report = result._unsafeUnwrap();
     if (report.suppressed) throw new Error("expected an unsuppressed report at the floor itself");
-    expect(report.rewardedViews).toBe(TEEN_COHORT_FLOOR);
+    expect(report.rewardedViews).toBe(COHORT_FLOOR);
   });
 
   it("11.2.d: shows open views once they clear the floor, from their OWN query -- never summed with rewardedViews", async () => {

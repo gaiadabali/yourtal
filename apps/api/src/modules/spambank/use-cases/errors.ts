@@ -15,7 +15,7 @@ import type { HttpException } from "@nestjs/common";
 export const unknownSubject = (): HttpException =>
   new NotFoundException({ code: "unknown_subject", message: "no such person in this app" });
 
-/** A teen, an account on hold, outside the app's regions, the app's consent ended, or a suspended mailbox. */
+/** A non-adult, an account on hold, outside the app's regions, the app's consent ended, or a suspended mailbox. */
 export const notAllowed = (message = "this person may not use Spambank"): HttpException =>
   new ForbiddenException({ code: "not_allowed", message });
 

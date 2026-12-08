@@ -13,15 +13,12 @@ import {
 } from "@nestjs/common";
 import type { HttpException } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
-import { reachableAudiences } from "@yourtal/contracts/audience/audience";
-import type { Audience } from "@yourtal/contracts/audience/audience";
 import {
   isWellFormedCode,
   type RedeemRefusal,
   type RedeemResult,
 } from "@yourtal/contracts/participation";
 import { redeemCodeSchema } from "@yourtal/contracts/profile/api";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
 import { Authorize } from "../../shared/authz/authorize.decorator";
 import { Idempotent } from "../../shared/idempotency/idempotent.decorator";
 import { RateLimit } from "../../shared/rate-limit/rate-limit.decorator";
@@ -76,10 +73,6 @@ export class RedeemController {
     if (code === null || code.voided || code.region !== account.region) {
       throw refusal("invalid_code");
     }
-    const ageBand = ageBandFrom(ageYearsFrom(account.dateOfBirth, new Date()));
-    if (!reachableAudiences(ageBand).includes(code.audience as Audience)) {
-      throw refusal("not_for_teens");
-    }
     const prior = await this.codes.redemptionFor(code.codeId, userId);
     if (prior !== null) {
       if (prior.state === "verified") return view(prior);
@@ -108,7 +101,6 @@ const MESSAGES: Record<RedeemRefusal, string> = {
   already_redeemed: "You have already taken part with this code.",
   campaign_not_running: "This campaign is not running right now.",
   wrong_region: "That code does not match a campaign here.",
-  not_for_teens: "This campaign is not open to teen accounts.",
 };
 
 function refusal(code: RedeemRefusal): HttpException {
@@ -117,8 +109,6 @@ function refusal(code: RedeemRefusal): HttpException {
     case "invalid_code":
     case "wrong_region":
       return new NotFoundException(body);
-    case "not_for_teens":
-      return new ForbiddenException(body);
     default:
       return new ConflictException(body);
   }

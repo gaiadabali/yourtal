@@ -14,12 +14,9 @@ import { QA_HEADERS } from "./qa-key";
  * translated heading rather than only a URL. Also covers forgot/reset,
  * login and email verification against a real `apps/api`.
  *
- * Registers exactly FIVE accounts across the whole file (`auth.register` is
+ * Registers at most THREE times across the whole file (`auth.register` is
  * capped at 5/IP/hour, `REGISTER_RATE_LIMIT`) — the AU/ID pair below, plus
- * the neutral-age-gate describe block's own three attempts (12.4.d/#5: a
- * 14-year-old's two submits — the guardian step, then the real
- * completion — and a 12-year-old's one, the final refusal). Right at the
- * cap: add another register call to this file only if one of these is cut.
+ * the age gate's one refused attempt (an under-18 date of birth).
  */
 const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -167,9 +164,8 @@ function envUrl(name: string): string {
 /**
  * One live, funded, all_ages AU campaign, seeded directly — the same shape
  * `apps/api`'s own e2e suites use (e.g.
- * `feed-teen-ending-soon.e2e.test.ts`) — so 12.4.d/#9's Sponsored label has
- * a real Home feed card to show up on, with no extra `auth.register` calls
- * (this file is already at its own 5/IP/hour cap).
+ * `feed-ending-soon.e2e.test.ts`) — so 12.4.d/#9's Sponsored label has
+ * a real Home feed card to show up on, with no extra `auth.register` calls.
  */
 async function seedSponsoredCampaign(): Promise<{
   campaignId: string;
@@ -403,65 +399,22 @@ test.describe.serial("6.2.a: register, forgot/reset, login, verify — against a
   });
 });
 
-/**
- * 12.4.d/#5: the neutral age gate. Needs `TEEN_ACCOUNTS=true` on the live
- * `apps/api` this config's `webServer` starts (see its own `env`) — a
- * 14-year-old's guardian step never appears with teen registration closed.
- */
-test.describe("12.4.d/#5: the neutral age gate", () => {
-  test("a 14-year-old sees no live age feedback, then the guardian step after submitting, then succeeds once a guardian email is given", async ({
-    page,
-  }) => {
-    const account = uniqueAccount("b-teen14");
+/** YourTal is 18 and over: an under-18 date of birth is refused and no account is made. */
+test.describe("the 18+ age gate", () => {
+  test("a 17-year-old is refused with the minimum-age message", async ({ page }) => {
+    const account = uniqueAccount("b-under18");
     await page.goto("/register");
     await page.getByLabel("Email", { exact: true }).fill(account.email);
     await page.getByLabel("Password", { exact: true }).fill(account.password);
     await page.getByLabel("Display name").fill(account.displayName);
-    await page.getByLabel("Date of birth").fill(isoDateYearsAgo(14));
-
-    // Neutral: no guardian field, no age notice, before the form is submitted.
-    // (Unit-tested more strictly, with no dev-only overlay noise, in
-    // register-form.test.tsx's own "no computed age" case.)
-    await expect(page.getByLabel(/parent or guardian/i)).toHaveCount(0);
-
+    await page.getByLabel("Date of birth").fill(isoDateYearsAgo(17));
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
 
-    await expect(page).toHaveURL(/error=guardian_email_required/);
+    await expect(page).toHaveURL(/error=below_minimum_age/);
     await expect(
-      page.getByText("A parent or guardian's email is required for your age."),
+      page.getByText("You don't meet the minimum age to create an account."),
     ).toBeVisible();
-    await expect(page.getByLabel(/parent or guardian/i)).toBeVisible();
-
-    // Same form, every field resent — refilled defensively rather than
-    // relying on whether the framework kept the earlier values in place.
-    await page.getByLabel("Email", { exact: true }).fill(account.email);
-    await page.getByLabel("Password", { exact: true }).fill(account.password);
-    await page.getByLabel("Display name").fill(account.displayName);
-    await page.getByLabel("Date of birth").fill(isoDateYearsAgo(14));
-    await page.getByLabel(/parent or guardian/i).fill(`guardian-${Date.now()}@example.com`);
-    await page.getByRole("button", { name: "Continue" }).click();
-
-    await expect(page).toHaveURL(/\/onboarding/);
-  });
-
-  test("a 12-year-old gets a final refusal screen for that attempt — no form left to edit and resubmit", async ({
-    page,
-  }) => {
-    const account = uniqueAccount("b-under13");
-    await page.goto("/register");
-    await page.getByLabel("Email").fill(account.email);
-    await page.getByLabel("Password", { exact: true }).fill(account.password);
-    await page.getByLabel("Display name").fill(account.displayName);
-    await page.getByLabel("Date of birth").fill(isoDateYearsAgo(12));
-    await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Create account" }).click();
-
-    await expect(page).toHaveURL(/error=too_young/);
-    await expect(page.getByText("You can't create an account yet.")).toBeVisible();
-    await expect(page.getByLabel("Date of birth")).toHaveCount(0);
-    await expect(page.getByLabel("Email")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Start over" })).toBeVisible();
   });
 });
 
@@ -477,17 +430,13 @@ const SCREENS: readonly { name: string; path: string; heading: string }[] = [
   { name: "forgot", path: "/forgot", heading: "Forgot your password?" },
   { name: "reset-missing-token", path: "/reset", heading: "Choose a new password" },
   { name: "verify-missing-token", path: "/verify", heading: "Verify your email" },
-  // 12.4.d/#5: the two states the neutral age gate can leave the register
-  // screen in — reached directly by URL (exactly what a fresh page load of
-  // `registerAction`'s own redirect looks like), so no live api or account
-  // is needed for these two screenshots.
+  // The age gate's refusal, reached by URL (a fresh page load of `registerAction`'s redirect).
   {
-    name: "register-guardian-step",
-    path: "/register?error=guardian_email_required",
+    name: "register-below-minimum-age",
+    path: "/register?error=below_minimum_age",
     heading: "Join YourTal",
   },
-  { name: "register-final-refusal", path: "/register?error=too_young", heading: "Join YourTal" },
-  // 12.4.d/#3: the terms and privacy pages' new teen/guardian sections.
+  // The terms and privacy pages, which say YourTal is for people 18 and over.
   { name: "terms", path: "/au/terms", heading: "Terms of use" },
   { name: "privacy", path: "/au/privacy", heading: "Privacy" },
 ];

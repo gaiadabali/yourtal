@@ -65,13 +65,8 @@
       "body": "These switches work once you have accepted the GOD Group Privacy Notice further down this page.",
       "cta": "Go to the notice"
     },
-    "teen": {
-      "title": "Profiles are for adults",
-      "body": "Teen accounts are never profiled. You still earn points on campaigns, without sharing anything about work, spending or inbox."
-    },
     "error": {
       "god_consent_required": "Accept the GOD notice first, then try again.",
-      "teen_not_profiled": "Teen accounts are never profiled.",
       "generic": "That didn't save. Try again in a moment."
     }
   },

@@ -51,9 +51,8 @@ export class SettingsController {
   ) {}
 
   /**
-   * F116: "my area" is for adults. A teen never sees it in Me and every
-   * route refuses them here, whatever the client sends; anything that is not
-   * positively an adult is refused too, so a missing age band fails closed.
+   * F116: "my area" needs a positively adult principal, so a missing age
+   * band (a suspended legacy account) fails closed.
    */
   private async adultPrincipal(request: FastifyRequest): Promise<Principal> {
     const principal = await this.asyncPrincipals.resolve(request);

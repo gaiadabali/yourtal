@@ -3,17 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { completeWatchAction, reportWatchProgressAction, startWatchAction } from "./feed-actions";
 import type { IdentityCheckStep } from "@yourtal/contracts/identity/earning-check";
+import type { CashAmount } from "@/features/campaign/campaign-reward-cash";
 
 export type QuickEarnPhase =
   | { kind: "idle" }
   | { kind: "starting" }
   | { kind: "watching"; sessionId: string; manifestUrl: string; durationSeconds: number }
   | { kind: "claiming" }
-  | { kind: "earned"; points: number; unlockAt: string | null }
+  | { kind: "earned"; points: number; unlockAt: string | null; cash?: CashAmount }
   /** `identityCheck`: F126's steps still missing, when that is why. */
   | { kind: "not_earning"; alreadyEarned: boolean; identityCheck?: readonly IdentityCheckStep[] }
-  /** 12.2.b: a teen's own quiet hours (21:00-07:00) refused a NEW reward session — kindly, not as a generic failure. */
-  | { kind: "quiet_hours" }
   | { kind: "failed" };
 
 // Real time between reports. The server refuses anything faster than real time.
@@ -36,11 +35,7 @@ export function useQuickEarn(campaignId: string) {
     setPhase({ kind: "starting" });
     const started = await startWatchAction(campaignId);
     if (!started.ok) {
-      setPhase(
-        started.error.kind === "http" && started.error.code === "teen_quiet_hours"
-          ? { kind: "quiet_hours" }
-          : { kind: "failed" },
-      );
+      setPhase({ kind: "failed" });
       return;
     }
     const { session, alreadyEarned, manifestUrl, durationSeconds, identityCheck } = started.data;
@@ -112,6 +107,7 @@ export function useQuickEarn(campaignId: string) {
             kind: "earned",
             points: completed.data.pendingPoints,
             unlockAt: completed.data.unlockAt ?? null,
+            ...(completed.data.cashEarned === undefined ? {} : { cash: completed.data.cashEarned }),
           }
         : { kind: "not_earning", alreadyEarned: completed.data.reason === "already_earned" },
     );

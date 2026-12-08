@@ -52,7 +52,7 @@ export interface CampaignRepository {
    * page's campaign grid. Same visibility rule as `listVisible`, just
    * narrowed to one `businessId` -- including the same optional `audiences`
    * filter (12.1.b): a channel page is public browse, so it needs the same
-   * audience wall the plain campaign list has, or a teen/anonymous visitor
+   * audience wall the plain campaign list has, or an anonymous visitor
    * sees an adult-only campaign there that `GET /api/campaigns` already hid.
    */
   listVisibleByBusiness(

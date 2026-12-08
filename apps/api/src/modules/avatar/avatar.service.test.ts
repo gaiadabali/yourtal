@@ -12,7 +12,7 @@ import { MemoryAvatarStore } from "./testing/memory-avatar-store";
 import { generateAvatarName } from "./naming/avatar-name";
 
 const ADULT: AvatarPerson = { userId: "u-adult", region: "AU", adult: true, onHold: false };
-const TEEN: AvatarPerson = { userId: "u-teen", region: "AU", adult: false, onHold: false };
+const NOT_ADULT: AvatarPerson = { userId: "u-legacy", region: "AU", adult: false, onHold: false };
 const ID_ADULT: AvatarPerson = { userId: "u-id", region: "ID", adult: true, onHold: false };
 
 function setup(provider: AvatarContactProvider = OFF_PROVIDER, start = "2026-12-04T00:00:00Z") {
@@ -74,11 +74,11 @@ describe("AvatarService.ensure", () => {
     expect(avatar.poBox.state === "issued" && avatar.poBox.value).toContain("(demo)");
   });
 
-  it("issues a teen a name but no contacts, and says they are not allowed", async () => {
+  it("issues a person with no adult standing a name but no contacts, and says they are not allowed", async () => {
     const provider = createSimulatedAvatarContacts();
     const issuePhone = vi.spyOn(provider, "issuePhone");
     const { service } = setup(provider);
-    const avatar = await service.view(TEEN);
+    const avatar = await service.view(NOT_ADULT);
     expect(avatar.name).toMatch(AVATAR_NAME_PATTERN);
     expect(avatar.email).toEqual({ state: "not_allowed" });
     expect(avatar.phone).toEqual({ state: "not_allowed" });

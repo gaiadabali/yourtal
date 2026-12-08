@@ -121,15 +121,13 @@ describe("the client registry (docs/26 §1.9)", () => {
     expect(sectors.get("ftr-web")).toBe("ftr");
   });
 
-  it("refuses teens at FTR and takes Australia only there; SnapApp is invite-only for teens", () => {
+  it("takes Australia only at FTR, and Australia and Indonesia at SnapApps", () => {
     for (const client of CLIENTS.filter(isSignInClient)) {
       // The GOD dashboard has its own test below.
       if (client.app === "god") continue;
       if (client.sector.startsWith("ftr")) {
-        expect(client.teens).toBe("refuse");
         expect(client.regions).toEqual(["AU"]);
       } else {
-        expect(client.teens).toBe("invite_only");
         expect(client.regions).toEqual(["AU", "ID"]);
       }
     }
@@ -163,7 +161,7 @@ describe("the client registry (docs/26 §1.9)", () => {
   it("allows sign-in clients the four sign-in scopes, and the client APIs to machine clients only", () => {
     for (const client of CLIENTS) {
       if (client.kind === "machine") {
-        expect(["teen_invites", "app_transfers", "spambank"]).toEqual(
+        expect(["app_transfers", "spambank"]).toEqual(
           expect.arrayContaining([...client.allowedScopes]),
         );
       } else {
@@ -172,7 +170,7 @@ describe("the client registry (docs/26 §1.9)", () => {
     }
     expect(
       CLIENTS.find((client) => client.clientId === "snapapp-staging-server")?.allowedScopes,
-    ).toEqual(["teen_invites", "app_transfers", "spambank"]);
+    ).toEqual(["app_transfers", "spambank"]);
   });
 });
 
@@ -220,11 +218,10 @@ describe("the GOD dashboard client (group 9.4.a)", () => {
     expect(god.environments).toEqual(["dev", "staging"]);
   });
 
-  it("has a sector of its own, refuses teens, and asks for the four sign-in scopes", () => {
+  it("has a sector of its own and asks for the four sign-in scopes", () => {
     const others = CLIENTS.filter((client) => client.clientId !== "god-dashboard");
     expect(others.map((client) => client.sector)).not.toContain(god.sector);
     expect(god.sector).toBe("god-staging");
-    expect(god.teens).toBe("refuse");
     expect(god.allowedScopes).toEqual(["openid", "email", "profile", "account"]);
     expect(god.externalOperator).toBe(false);
   });

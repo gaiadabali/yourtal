@@ -6,8 +6,7 @@
  *
  * ## What this does NOT decide
  *
- * Region-clock day boundaries (F16), whether a user is a teen (never gets
- * the bonus), and whether the region's coverage ratio permits paying it
+ * Region-clock day boundaries (F16) and whether the region's coverage ratio permits paying it
  * (F12: paused below 1.1) are every one of them a fact this file is not
  * given — the caller resolves `completedDays` in the region's own calendar
  * and gates each returned bonus before calling `grantAction`. This function

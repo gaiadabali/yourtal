@@ -14,11 +14,16 @@ import { MemoryAvatarStore } from "./testing/memory-avatar-store";
  * The avatar routes as HTTP, without a database or Cerbos: a fake principal and the in-memory
  * store. Cerbos's `me` rules are covered by the policy suite.
  */
-function principalOf(ageBand: "adult" | "teen", id = "user-ana"): Principal {
+function principalOf(ageBand: "adult" | null, id = "user-ana"): Principal {
   return {
     id,
     roles: ["user"],
-    attr: { jurisdiction: "AU", businessRoles: {}, isSuspended: false, ageBand },
+    attr: {
+      jurisdiction: "AU",
+      businessRoles: {},
+      isSuspended: false,
+      ...(ageBand === null ? {} : { ageBand }),
+    },
   };
 }
 
@@ -58,8 +63,8 @@ describe("GET /api/avatar/me", () => {
     expect(store.rows.size).toBe(1);
   });
 
-  it("gives a teen a name and no contacts", async () => {
-    await start(principalOf("teen"));
+  it("gives a principal with no adult age band a name and no contacts", async () => {
+    await start(principalOf(null));
     const avatar = avatarSchema.parse(
       (await app.inject({ method: "GET", url: "/api/avatar/me" })).json(),
     );

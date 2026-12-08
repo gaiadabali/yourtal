@@ -148,22 +148,6 @@ export const envSchema = z.object({
   VOUCHER_SERVICE_SECRET: z.string().min(32).default("local-only-voucher-service-secret-not-real"),
 
   /**
-   * Feature flag: whether a 13-17-year-old may register at all, with
-   * parental consent (1.4.b, F4 — reverses the old C4 default). Unset, it is
-   * on only when `APP_ENV=staging` (12.1.d), so staging's once-written `.env`
-   * needs no line. Production needs an explicit `true` (F83: teen mode passed
-   * its self-assessment, docs/24). With it off, `AuthService` refuses anyone under
-   * 18 outright.
-   *
-   * `z.enum(["true","false"])`, not `z.coerce.boolean()`: coercion makes
-   * ANY non-empty string truthy, including the literal string `"false"` —
-   * exactly the typo-becomes-silently-on shape `driver-mode.ts` refuses for
-   * the same reason (`DriverMode` is `z.enum`, never `z.coerce.boolean()`).
-   * A flag reaching minors is not the place to relax that.
-   */
-  TEEN_ACCOUNTS: z.enum(["true", "false"]).optional(),
-
-  /**
    * The deployment environment, distinct from `NODE_ENV` (the JS runtime
    * mode) — `apps/web/features/shell/app-env.ts` already reads the same
    * variable this way for the staging banner (3.1.f) and `2.3.a`'s boot
@@ -231,8 +215,8 @@ export const envSchema = z.object({
   S3_BUCKET: z.string().min(1).default("yourtal-media"),
 
   /**
-   * 12.1.a: builds the guardian consent email's approve/revoke links
-   * (`${PUBLIC_WEB_ORIGIN}/guardian/<token>`). No static default here — the
+   * The public web origin the account emails' links point at
+   * (`${PUBLIC_WEB_ORIGIN}/verify?token=...`). No static default here — the
    * right default depends on `APP_ENV`, which `loadAppConfig` reads
    * alongside this one, so the fallback lives there (staging's own `.env`
    * on Helios is written once and will not get a new line for this, per the
@@ -263,7 +247,7 @@ export const envSchema = z.object({
    * 5.1.e / F106: every payment is simulated. With this on, the API mounts its
    * own Stripe-speaking simulation at `/api/paysim` (packages/paysim) and the
    * real Stripe driver runs against it; going live later is a key and an
-   * address. `true`/`false` only, like TEEN_ACCOUNTS, so a typo cannot mean
+   * address. `true`/`false` only, so a typo cannot mean
    * on. Boot refuses it on APP_ENV=production.
    */
   PAYSIM_ENABLED: z.enum(["true", "false"]).default("false"),
@@ -272,6 +256,11 @@ export const envSchema = z.object({
    * no payment rail exists. Off by default; boot refuses it on APP_ENV=production.
    */
   REWARD_CASH_SIM_ENABLED: z.enum(["true", "false"]).default("false"),
+  /**
+   * docs/16 AC2: whether the under-age sweep erases legacy under-18 accounts. Off by default:
+   * they stay suspended and signed out, and nothing is erased until an operator sets `on`.
+   */
+  UNDER_AGE_SWEEP: z.enum(["on", "off"]).default("off"),
   /**
    * docs/16 AB: run competitions without a permit, labelled as a staging simulation. Off by
    * default; boot refuses it on APP_ENV=production, where only admin-permitted ones run.

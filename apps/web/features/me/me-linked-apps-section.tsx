@@ -6,14 +6,12 @@ import type { LinkedApp } from "@yourtal/contracts/me/linked-app";
 import { Section } from "@yourtal/ui/section";
 import { Button } from "@yourtal/ui/button";
 import { ListRow } from "@yourtal/ui/list-row";
-import { Notice } from "@yourtal/ui/notice";
 import { Text } from "@yourtal/ui/text";
 import { issueLinkCodeAction, unlinkAppAction } from "./me-actions";
 import { useMeActionStatus } from "./use-me-action-status";
 
 export interface MeLinkedAppsSectionProps {
   initialLinkedApps: readonly LinkedApp[];
-  isTeen: boolean;
 }
 
 /**
@@ -21,10 +19,8 @@ export interface MeLinkedAppsSectionProps {
  * to, each with unlink, and issues the one-time code a partner app exchanges
  * for a lasting link. A fresh code every call by design
  * (`linked-apps.controller.ts`), so this shows the latest one it issued.
- * A teen is told why there is no code instead of being offered one that
- * would be refused (F101, F105).
  */
-export function MeLinkedAppsSection({ initialLinkedApps, isTeen }: MeLinkedAppsSectionProps) {
+export function MeLinkedAppsSection({ initialLinkedApps }: MeLinkedAppsSectionProps) {
   const t = useTranslations("me.linkedApps");
   const format = useFormatter();
   const [linkedApps, setLinkedApps] = useState<readonly LinkedApp[]>(initialLinkedApps);
@@ -47,9 +43,6 @@ export function MeLinkedAppsSection({ initialLinkedApps, isTeen }: MeLinkedAppsS
       () => setLinkedApps((apps) => apps.filter((app) => app.linkId !== linkId)),
     );
   }
-
-  const refusedAsTeen =
-    isTeen || (status.kind === "error" && status.code === "teen_consent_not_allowed");
 
   return (
     <Section title={t("heading")} description={t("intro")}>
@@ -78,20 +71,16 @@ export function MeLinkedAppsSection({ initialLinkedApps, isTeen }: MeLinkedAppsS
           </div>
         ) : null}
 
-        {refusedAsTeen ? (
-          <Notice tone="info">{t("teenRefused")}</Notice>
-        ) : (
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={handleGenerate}
-            disabled={isPending}
-            className="self-start"
-          >
-            {t("generateCta")}
-          </Button>
-        )}
-        {issued && !refusedAsTeen ? (
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={handleGenerate}
+          disabled={isPending}
+          className="self-start"
+        >
+          {t("generateCta")}
+        </Button>
+        {issued ? (
           <div className="rounded-card border border-border-subtle bg-surface-sunken p-4">
             <Text size="body-sm" tone="muted">
               {t("codeLabel")}
@@ -105,7 +94,7 @@ export function MeLinkedAppsSection({ initialLinkedApps, isTeen }: MeLinkedAppsS
             </Text>
           </div>
         ) : null}
-        {status.kind === "error" && !refusedAsTeen ? (
+        {status.kind === "error" ? (
           <Text size="body-sm" tone="danger" role="alert">
             {t("failed")}
           </Text>

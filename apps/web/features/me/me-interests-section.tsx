@@ -5,14 +5,12 @@ import { useTranslations } from "next-intl";
 import { Section } from "@yourtal/ui/section";
 import { ChoiceCard } from "@yourtal/ui/choice-card";
 import { Text } from "@yourtal/ui/text";
-import { ME_INTEREST_CATEGORIES, ME_TEEN_INTEREST_CATEGORIES } from "./me-interest-catalogue";
+import { ME_INTEREST_CATEGORIES } from "./me-interest-catalogue";
 import { updateInterestsAction } from "./me-actions";
 import { useMeActionStatus } from "./use-me-action-status";
 
 export interface MeInterestsSectionProps {
   initialNodeIds: readonly string[];
-  /** 12.2.a: a teen sees only `ME_TEEN_INTEREST_CATEGORIES`, never the adult roots. */
-  ageBand: "teen" | "adult";
 }
 
 /**
@@ -22,13 +20,10 @@ export interface MeInterestsSectionProps {
  * click never corrupts the set (later write always wins, never merges).
  * Categories come from the real taxonomy (`me-interest-catalogue.ts`), not
  * a hand-duplicated list, so nothing offered here can ever be rejected by
- * `isKnownInterestNode` — and, for a teen, `interests.controller.ts`'s `PUT`
- * refuses anything outside `ME_TEEN_INTEREST_CATEGORIES` regardless of what
- * this UI offers.
+ * `isKnownInterestNode`.
  */
-export function MeInterestsSection({ initialNodeIds, ageBand }: MeInterestsSectionProps) {
+export function MeInterestsSection({ initialNodeIds }: MeInterestsSectionProps) {
   const t = useTranslations("me.interests");
-  const categories = ageBand === "teen" ? ME_TEEN_INTEREST_CATEGORIES : ME_INTEREST_CATEGORIES;
   const [selected, setSelected] = useState<readonly string[]>(initialNodeIds);
   const { status, run } = useMeActionStatus();
 
@@ -50,7 +45,7 @@ export function MeInterestsSection({ initialNodeIds, ageBand }: MeInterestsSecti
         role="group"
         aria-label={t("heading")}
       >
-        {categories.map((category) => {
+        {ME_INTEREST_CATEGORIES.map((category) => {
           const isSelected = selected.includes(category.id);
           const Icon = category.icon;
           const label = t.has(`categories.${category.id}`)

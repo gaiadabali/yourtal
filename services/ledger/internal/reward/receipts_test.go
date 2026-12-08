@@ -306,7 +306,7 @@ func TestReceiptsHaveNoPerPersonCount(t *testing.T) {
 			t.Fatalf("receipt %d of the day: %v", i+1, err)
 		}
 	}
-	capped := engine.WithCaps(reward.Caps{DailyPoints: 12, MonthlyPoints: 1 << 40, TeenDailyPoints: 6})
+	capped := engine.WithCaps(reward.Caps{DailyPoints: 12, MonthlyPoints: 1 << 40})
 	if _, err := capped.GrantAction(ctx, receiptFor(user, partner, 1)); !errors.Is(err, reward.ErrEarnCapReached) {
 		t.Errorf("past the daily earn cap: %v, want ErrEarnCapReached", err)
 	}

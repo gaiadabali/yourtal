@@ -54,7 +54,7 @@ export function AvatarCard({ initialAvatar }: AvatarCardProps) {
     if (contact.state === "not_allowed") {
       return (
         <Text as="span" tone="muted">
-          {t("teenNotAllowed")}
+          {t("contactNotAllowed")}
         </Text>
       );
     }

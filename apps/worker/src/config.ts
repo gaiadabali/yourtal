@@ -111,7 +111,7 @@ export function loadWorkerConfig(source: NodeJS.ProcessEnv = process.env): Worke
             ...(env.STAGING_REVIEW_PASSWORD === undefined
               ? {}
               : { reviewPassword: env.STAGING_REVIEW_PASSWORD }),
-            // Guardian links point at the web app; staging's is fixed (.gaiadeploy.yml).
+            // Links in the demo world point at the web app; staging's is fixed (.gaiadeploy.yml).
             siteUrl:
               env.SITE_URL ??
               (env.APP_ENV === "staging" ? "https://yourtal.gaiada.com" : "http://127.0.0.1:3000"),

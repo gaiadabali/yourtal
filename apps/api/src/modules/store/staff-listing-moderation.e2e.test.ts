@@ -146,8 +146,7 @@ describe("9.2.a: staff listing moderation", () => {
     // Signed in, not anonymous: an adult_only listing's own `audience:
     // "adult"` is unreachable to an anonymous browse (all_ages only) --
     // that is the audience wall working correctly, not this feature.
-    // Every account is effectively adult until 12.x's teen accounts exist
-    // (TASKS.md 1.1.c).
+    // Every account is an adult account.
     const viewer = await sessionFor(app, { jurisdiction: "AU" });
     const afterApproval = await app.inject({
       method: "GET",

@@ -61,20 +61,13 @@ type RiskGate interface {
 	Allow(ctx context.Context, check RiskCheck) (bool, error)
 }
 
-// AgeBand is 12.1.c's principal age band (F12: teens earn at half the adult
-// daily cap, and at 30x their OWN daily cap per month rather than the
-// adult's — see checkCaps). Carried on every grant request rather than
-// looked up here: this package holds no profile table, and never will (docs/18
-// §9 — the engine gets smarter only in its inputs). apps/api's ledger-client
-// layer derives it from the user's own date of birth and is the one place
-// trusted to set it; a caller-supplied value further up is never trusted
-// (12.1.c's "the server owns the truth").
+// AgeBand is the principal's age band. Accounts are 18+ only, so "adult" is
+// the one value. Carried on every grant request rather than looked up here:
+// this package holds no profile table (docs/18 §9); apps/api's ledger-client
+// derives it from the user's own date of birth.
 type AgeBand string
 
-const (
-	AgeBandAdult AgeBand = "adult"
-	AgeBandTeen  AgeBand = "teen"
-)
+const AgeBandAdult AgeBand = "adult"
 
 // RiskCheck is everything a real gate needs to score one grant attempt.
 // AlwaysAllow ignores every field, which is exactly why it cannot be
@@ -92,10 +85,7 @@ type RiskCheck struct {
 	// caller that does not yet pass it — (requested by B): wire it from
 	// watch.controller.ts's own completion path into GrantRequest.
 	TimingSuspicious bool
-	// AgeBand: 12.1.c's spec asks that the risk gate sees it too, even
-	// though risk.Gate's own v1 thresholds (risk.go) do not yet vary by it —
-	// carried through so a future risk signal can, without a second plumbing
-	// pass.
+	// AgeBand is carried to the risk gate; its v1 thresholds do not vary by it.
 	AgeBand AgeBand
 }
 
@@ -141,11 +131,8 @@ type GrantRequest struct {
 	// TimingSuspicious forwards to RiskCheck (10.4.a). False unless the
 	// caller has a real signal to give.
 	TimingSuspicious bool
-	// AgeBand (12.1.c) picks the daily/monthly earn cap in checkCaps and
-	// forwards to RiskCheck. Required by the contract's own grantReward/
-	// grantAction handlers (earning_routes.go) — refused there rather than
-	// defaulted, so an unknown age can never fall back to the (larger)
-	// adult cap.
+	// AgeBand forwards to RiskCheck. Required by the grantReward/grantAction
+	// handlers (earning_routes.go), which refuse anything but "adult".
 	AgeBand AgeBand
 	// AdFormat is the ad's format (video, short, image or audio; docs/16
 	// AA7), recorded on a campaign grant so the business is billed per

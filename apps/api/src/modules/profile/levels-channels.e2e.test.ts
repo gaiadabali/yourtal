@@ -22,7 +22,6 @@ let app: NestFastifyApplication;
 
 const FTR_SECRET = `test-only-ftr-secret-${randomUUID()}`;
 const originalFtrSecret = process.env["FTR_PARTNER_SECRET"];
-const originalTeens = process.env["TEEN_ACCOUNTS"];
 
 const DURATION = 30;
 const REWARD = 100;
@@ -68,7 +67,6 @@ async function seedCampaign(id: string, channel: string): Promise<void> {
 
 beforeAll(async () => {
   process.env["FTR_PARTNER_SECRET"] = FTR_SECRET;
-  process.env["TEEN_ACCOUNTS"] = "true";
   app = await bootPartnerApp();
   const business = await sessionFor(app, { jurisdiction: "AU" });
   businessCookie = business.cookie;
@@ -109,8 +107,6 @@ afterAll(async () => {
   await owner.execute(sql`DELETE FROM platform.ledger_fake_allocation WHERE id = ${allocationId}`);
   if (originalFtrSecret === undefined) delete process.env["FTR_PARTNER_SECRET"];
   else process.env["FTR_PARTNER_SECRET"] = originalFtrSecret;
-  if (originalTeens === undefined) delete process.env["TEEN_ACCOUNTS"];
-  else process.env["TEEN_ACCOUNTS"] = originalTeens;
 });
 
 const put = (session: Pick<TestSession, "cookie">, url: string, payload: Record<string, unknown>) =>
@@ -164,16 +160,6 @@ describe("profile levels", () => {
     const refused = await put(member, "/api/me/profile/sources/occupation", { enabled: true });
     expect(refused.statusCode).toBe(409);
     expect(refused.json<{ code: string }>().code).toBe("god_consent_required");
-  });
-
-  it("never profiles a teen", async () => {
-    const teen = await sessionFor(app, {
-      dateOfBirth: `${String(new Date().getFullYear() - 15)}-01-01`,
-      guardianEmail: `guardian+${randomUUID()}@example.test`,
-    });
-    expect(await profile(teen)).toMatchObject({ eligible: false, level: 1, sources: [] });
-    const refused = await put(teen, "/api/me/profile/sources/occupation", { enabled: true });
-    expect(refused.statusCode).toBe(403);
   });
 
   it("refuses profile purposes on the generic consents route", async () => {

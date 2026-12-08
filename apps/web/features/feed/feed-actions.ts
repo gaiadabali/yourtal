@@ -58,6 +58,8 @@ const completeSchema = z.object({
   completed: z.boolean(),
   granted: z.boolean(),
   pendingPoints: z.number(),
+  /** Cash the campaign's basket paid for this watch; absent when it pays none. */
+  cashEarned: z.object({ amountMinor: z.number(), currency: z.enum(["AUD", "IDR"]) }).optional(),
   unlockAt: z.iso.datetime().optional(),
   reason: z.string().nullable().optional(),
 });

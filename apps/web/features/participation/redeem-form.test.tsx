@@ -64,7 +64,6 @@ describe("RedeemForm", () => {
     ["already_redeemed", "You've already taken part with this code."],
     ["campaign_not_running", "This campaign isn't running right now."],
     ["wrong_region", "That code isn't available in your region."],
-    ["not_for_teens", "This campaign isn't available on teen accounts."],
     ["signed_out", "Sign in again to enter a code."],
     ["generic", "That didn't work. Try again in a moment."],
   ] as const)("words the %s refusal", async (reason, text) => {

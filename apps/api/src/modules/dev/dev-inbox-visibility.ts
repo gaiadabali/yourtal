@@ -2,8 +2,8 @@
  * Who may read which `/api/dev/inbox` entries (5.13.b). The whole rule lives
  * here, pure, so it is tested directly rather than only through HTTP.
  *
- * The bodies carry live links (email verification, password reset, guardian
- * consent, team invitations) for real staging accounts, so outside local dev
+ * The bodies carry live links (email verification, password reset,
+ * team invitations) for real staging accounts, so outside local dev
  * a viewer sees only mail addressed to their own sign-in email. Staff see
  * everything, because reviewing what the app sends is their job.
  */

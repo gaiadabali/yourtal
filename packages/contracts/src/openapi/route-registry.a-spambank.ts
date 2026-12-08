@@ -177,7 +177,7 @@ const INSUFFICIENT_SCOPE: RouteErrorResponse = {
   status: 403,
   description:
     "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank " +
-    "(not_allowed: a teen, on hold, outside the app's regions, or the app's consent ended), or the " +
+    "(not_allowed: under 18, on hold, outside the app's regions, or the app's consent ended), or the " +
     "route is SnapApp's only (not_allowed).",
   documented: true,
 };

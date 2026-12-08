@@ -6,6 +6,8 @@
   "entry": {
     "duration": "Durasi",
     "dataCost": "Estimasi data",
+    "cashReward": "Uang tunai",
+    "upToCash": "Hingga {amount}",
     "baseReward": "Reward dasar",
     "accuracyBonus": "Bonus akurasi",
     "upToBonus": "Hingga +{amount}",

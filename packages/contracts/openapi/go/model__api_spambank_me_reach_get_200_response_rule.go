@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiSpambankMeReachGet200ResponseRule{}
 
 // ApiSpambankMeReachGet200ResponseRule struct for ApiSpambankMeReachGet200ResponseRule
 type ApiSpambankMeReachGet200ResponseRule struct {
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	DefaultMinor int64 `json:"defaultMinor"`
 	MinMinor int64 `json:"minMinor"`
 	MaxMinor int64 `json:"maxMinor"`
@@ -36,7 +36,7 @@ type _ApiSpambankMeReachGet200ResponseRule ApiSpambankMeReachGet200ResponseRule
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiSpambankMeReachGet200ResponseRule(currency string, defaultMinor int64, minMinor int64, maxMinor int64, invoiceTtlHours int64, blockThreshold int64, privacyFloor NullableInt64) *ApiSpambankMeReachGet200ResponseRule {
+func NewApiSpambankMeReachGet200ResponseRule(currency NullableString, defaultMinor int64, minMinor int64, maxMinor int64, invoiceTtlHours int64, blockThreshold int64, privacyFloor NullableInt64) *ApiSpambankMeReachGet200ResponseRule {
 	this := ApiSpambankMeReachGet200ResponseRule{}
 	this.Currency = currency
 	this.DefaultMinor = defaultMinor
@@ -57,27 +57,29 @@ func NewApiSpambankMeReachGet200ResponseRuleWithDefaults() *ApiSpambankMeReachGe
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiSpambankMeReachGet200ResponseRule) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiSpambankMeReachGet200ResponseRule) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiSpambankMeReachGet200ResponseRule) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 // GetDefaultMinor returns the DefaultMinor field value
@@ -236,7 +238,7 @@ func (o ApiSpambankMeReachGet200ResponseRule) MarshalJSON() ([]byte, error) {
 
 func (o ApiSpambankMeReachGet200ResponseRule) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["defaultMinor"] = o.DefaultMinor
 	toSerialize["minMinor"] = o.MinMinor
 	toSerialize["maxMinor"] = o.MaxMinor

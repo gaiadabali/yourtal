@@ -2,7 +2,7 @@
 apiVersion: api.cerbos.dev/v1
 description: |-
   docs/16 AB: competitions a business runs, entered with the member's avatar.
-  Adults in the competition's own region browse and enter; teens, anonymous
+  Adults in the competition's own region browse and enter; anonymous
   visitors and the other region do neither. A business runs its own
   competitions through the campaign resource (Studio); GOD's audit and the
   permits are platform_setting routes.
@@ -17,14 +17,6 @@ resourcePolicy:
     resourceSchema:
       ref: cerbos:///resource/competition.json
   rules:
-    - name: teens-take-no-part
-      actions: ["view", "enter"]
-      effect: EFFECT_DENY
-      roles: ["*"]
-      condition:
-        match:
-          expr: has(P.attr.ageBand) && P.attr.ageBand == "teen"
-
     - name: f2-region-wall
       actions: ["view", "enter"]
       effect: EFFECT_DENY

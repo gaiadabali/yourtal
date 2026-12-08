@@ -27,7 +27,7 @@ export async function generateMetadata({ searchParams }: ReviewPageProps): Promi
   };
 }
 
-const PEOPLE = ["viewer", "adult", "teen", "guardian", "owner", "member", "finance"] as const;
+const PEOPLE = ["viewer", "adult", "owner", "member", "finance"] as const;
 const COUNTER_PIN = "2468";
 
 /** One logged-out video per region for the "watch without an account" journey. */

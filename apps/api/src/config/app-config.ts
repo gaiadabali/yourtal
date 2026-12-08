@@ -36,8 +36,6 @@ export interface AppConfig {
     /** services/voucher/internal/serviceauth's secret — a separate service, a separate secret. */
     readonly voucherServiceSecret: string;
   };
-  /** 1.4.b, F4 — default false everywhere; only 12.1 turns it on, for staging. */
-  readonly teenAccounts: boolean;
   /** 1.6.b — gates `/api/dev/inbox`. Default `"dev"`, same as `Env["APP_ENV"]`. */
   readonly appEnv: Env["APP_ENV"];
   /** Required as `x-qa-key` on every `/api/dev/*` request; absent, those routes are 404. */
@@ -55,7 +53,7 @@ export interface AppConfig {
     readonly secretAccessKey: string;
     readonly bucket: string;
   };
-  /** 12.1.a — builds the guardian consent email's links. See `loadAppConfig`'s own comment for the per-`APP_ENV` default. */
+  /** Builds the account emails' links. See `loadAppConfig`'s own comment for the per-`APP_ENV` default. */
   readonly webOrigin: string;
   /** 5.1.e / F106 — the payment simulation. Optional so hand-built test configs need not name it. */
   readonly paysim?: {
@@ -92,6 +90,8 @@ export interface AppConfig {
   };
   /** docs/16 X5: the simulated reward cash. Optional so hand-built test configs need not name it; absent is off. */
   readonly rewardCashSim?: { readonly enabled: boolean };
+  /** docs/16 AC2: the under-age sweep erases only when this is on. Absent means off. */
+  readonly underAgeSweep?: { readonly enabled: boolean };
   /** docs/16 AB: competitions without a permit, as a named staging simulation. Absent is off. */
   readonly competitionsStaging?: { readonly enabled: boolean };
   /** Spambank (spambank/BUILD.md §5.8). Optional so hand-built test configs need not name it. */
@@ -133,8 +133,6 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
       "REWARD_CASH_SIM_ENABLED is refused on APP_ENV=production: reward cash is a simulation.",
     );
   }
-  const teenAccounts =
-    env.TEEN_ACCOUNTS === undefined ? env.APP_ENV === "staging" : env.TEEN_ACCOUNTS === "true";
 
   return {
     nodeEnv: env.NODE_ENV,
@@ -156,7 +154,6 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
       voucherBaseUrl: env.VOUCHER_BASE_URL,
       voucherServiceSecret: env.VOUCHER_SERVICE_SECRET,
     },
-    teenAccounts,
     appEnv: env.APP_ENV,
     ...(env.STAGING_QA_KEY === undefined ? {} : { stagingQaKey: env.STAGING_QA_KEY }),
     session: {
@@ -202,6 +199,7 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
     },
     spambank: spambankConfigFrom(env, { appEnv: env.APP_ENV, webOrigin }),
     rewardCashSim: { enabled: env.REWARD_CASH_SIM_ENABLED === "true" },
+    underAgeSweep: { enabled: env.UNDER_AGE_SWEEP === "on" },
     competitionsStaging: { enabled: env.COMPETITIONS_STAGING_MODE === "true" },
   };
 }

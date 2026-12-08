@@ -13,7 +13,6 @@ function baseData(overrides: Partial<ShortsFeedData> = {}): ShortsFeedData {
     savedIds: [],
     earnedToday: 0,
     autoplay: "always",
-    ageBand: "adult",
     ...overrides,
   };
 }
@@ -32,12 +31,6 @@ describe("ShortsFeed (13.14.a)", () => {
     expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
     expect(screen.queryByText("Continue watching")).not.toBeInTheDocument();
     expect(screen.getByText("You're all caught up")).toBeInTheDocument();
-  });
-
-  // 12.4.d/#7: nothing "Ending soon" for a teen anywhere.
-  it("shows a teen no Ending soon", () => {
-    renderFeed(baseData({ ageBand: "teen" }));
-    expect(screen.queryByText("Ending soon")).not.toBeInTheDocument();
   });
 
   // 5.6.c: a visitor's last card asks them to sign up instead of reporting points they cannot have.

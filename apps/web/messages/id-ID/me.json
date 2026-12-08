@@ -138,7 +138,6 @@
     "emptyBody": "Saat kamu masuk ke sebuah aplikasi dengan YourTal, aplikasinya akan muncul di sini.",
     "removeTitle": "Hapus {app}?",
     "adultBody": "Kamu akan keluar dari {app}, dan aplikasi itu tidak bisa memasukkanmu lewat YourTal sampai kamu setuju lagi. Akun {app} dan datamu tetap ada di {app}, dan kamu bisa menghapusnya di sana.",
-    "teenBody": "Ruangmu di {app} akan dihapus setelah 30 hari, dan kamu butuh undangan baru dari orang tuamu untuk memakai {app} lagi.",
     "closeLabel": "Tutup",
     "confirmCta": "Hapus",
     "cancelCta": "Batal",
@@ -153,7 +152,6 @@
     "linkedTitle": "{app} tertaut",
     "linkedSince": "Ditautkan {date}",
     "unlinkCta": "Putuskan tautan",
-    "teenRefused": "Akun remaja tidak bisa menautkan aplikasi lain untuk mendapatkan poin.",
     "failed": "Gagal. Coba lagi.",
     "apps": {
       "snap-app": "SnapApps"
@@ -179,11 +177,6 @@
   },
   "logout": {
     "cta": "Keluar"
-  },
-  "teenCap": {
-    "heading": "Poin hari ini",
-    "intro": "Batas harian yang ramah menjaga perolehan tetap seimbang -- direset setiap hari.",
-    "progress": "{earned} dari {cap} poin diperoleh hari ini"
   },
   "signInMethods": {
     "heading": "Passkey dan aplikasi autentikator",
@@ -262,8 +255,6 @@
     "statusDeclined": "Kamu memilih nanti saja. Tidak ada datamu yang digabungkan.",
     "statusWithdrawn": "Kamu sudah minta kami berhenti. Tidak ada datamu yang digabungkan.",
     "statusNone": "Kamu belum memilih. Tidak ada datamu yang digabungkan.",
-    "teenGuardianAgreed": "Orang tua atau walimu sudah menyetujui ini.",
-    "teenNotAgreed": "Orang tua atau walimu belum menyetujui, jadi tidak ada datamu yang digabungkan.",
     "acceptCta": "Setuju",
     "failed": "Belum tersimpan. Coba lagi."
   },

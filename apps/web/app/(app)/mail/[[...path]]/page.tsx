@@ -9,7 +9,7 @@ export const metadata = { title: "Mail" };
  * `/mail/search?q=`. One optional catch-all so the real route and the lab preview share one URL
  * table (`features/spambank/mail-routes.ts`); an address that is not one of those answers 404.
  *
- * The gate (unavailable, teen, not switched on) is the layout's job, so by the time this renders
+ * The gate (unavailable, not switched on) is the layout's job, so by the time this renders
  * there is a mailbox.
  */
 export default async function MailPage(props: PageProps<"/mail/[[...path]]">) {

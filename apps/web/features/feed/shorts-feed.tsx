@@ -10,8 +10,6 @@ import {
 } from "@/features/player/network-connection";
 import type { ShortsFeedData } from "./feed-data";
 import { FeedItem } from "./feed-item";
-import { WatchTimeReminder } from "./watch-time-reminder";
-import { useWatchTimeReminder } from "./use-watch-time-reminder";
 import { formatFeedPoints, type FeedLocale } from "./feed-terms";
 import { SHORTS_SIGN_UP_HREF } from "./shorts-signup-href";
 
@@ -44,14 +42,10 @@ export function ShortsFeed({ data, locale, publicBase }: ShortsFeedProps) {
     }
   }, [data.autoplay]);
 
-  // 12.2.b: a gentle nudge after ~45 continuous minutes, teens only.
-  const watchTimeReminder = useWatchTimeReminder(data.ageBand === "teen");
-
   return (
     // The card is sized to what is left of the window after the top bar, the page's padding and,
     // on staging, the banner (`--staging-banner-h`), so the Earn button never sits below the fold.
     <div className="mx-auto flex w-full max-w-[440px] flex-col gap-3">
-      {watchTimeReminder.show ? <WatchTimeReminder onDismiss={watchTimeReminder.dismiss} /> : null}
       <div className="h-[calc(100dvh-10rem-var(--staging-banner-h,0px))] w-full overflow-hidden rounded-card bg-black lg:h-[calc(100dvh-6rem-var(--staging-banner-h,0px))]">
         <VerticalFeed
           items={items.map((item) => ({ ...item, id: item.campaignId }))}

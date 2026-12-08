@@ -3,7 +3,6 @@ import { createPool } from "../pool";
 import { createSimulatedPush } from "@yourtal/drivers/push";
 import { defineJob } from "../job";
 import { isPushEnabledFor } from "../push-default";
-import { isTeenInQuietHours } from "../teen-quiet-hours";
 
 /**
  * TASKS.md 13.3.i: once a day, tell each owner about their active, unredeemed
@@ -13,9 +12,8 @@ import { isTeenInQuietHours } from "../teen-quiet-hours";
  *
  * Never twice: `me.voucher_expiry_warning` holds one row per voucher, and the
  * claim and the notification are one SQL statement, so a retry, a re-run or a
- * second worker cannot warn again. A teen gets the in-app row like anyone
- * else; their push follows the teen defaults (off unless they turned it on,
- * and never in quiet hours). Nobody but the owner is ever named.
+ * second worker cannot warn again. The push follows the owner's own
+ * preference for the category. Nobody but the owner is ever named.
  *
  * `LEDGER_MODE=live` reads the voucher service's own table; the fake mode used
  * in dev and CI reads FakeVoucherClient's, where "active" is derived the same
@@ -81,7 +79,7 @@ const push = createSimulatedPush();
 export async function warnExpiringVouchers(
   db: Pool,
   mode: "fake" | "live",
-  now: Date = new Date(),
+  _now: Date = new Date(),
   pageSize = PAGE_SIZE,
 ): Promise<number> {
   const sql = claimSql(mode === "live" ? LIVE_VOUCHERS : FAKE_VOUCHERS);
@@ -90,8 +88,7 @@ export async function warnExpiringVouchers(
     const { rows } = await db.query<Warned>(sql, [pageSize, WARNING_WINDOW_DAYS]);
     for (const row of rows) {
       // The in-app row is the record; the push is best effort on top of it.
-      if (await isTeenInQuietHours(db, row.user_id, now)) continue;
-      if (!(await isPushEnabledFor(db, row.user_id, VOUCHER_EXPIRING_CATEGORY, now))) continue;
+      if (!(await isPushEnabledFor(db, row.user_id, VOUCHER_EXPIRING_CATEGORY))) continue;
       await push.send({
         idempotencyKey: `voucher_expiring_${row.voucher_id}`,
         to: row.user_id,
@@ -116,7 +113,7 @@ function poolFor(databaseUrl: string): Pool {
 export const job = defineJob({
   queue: "voucher.expiring_warn",
   // 01:00 UTC is 08:00-10:00 across Indonesia and 09:00-12:00 across Australia:
-  // never a teen's quiet hours (21:00-07:00) in either region.
+  // a daytime push in either region.
   schedule: "0 1 * * *",
   async handle(_job, { config }) {
     await warnExpiringVouchers(poolFor(config.databaseUrl), config.ledger.mode);

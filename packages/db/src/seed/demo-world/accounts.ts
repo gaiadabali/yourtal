@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type pg from "pg";
 import { hash as hashPassword } from "@node-rs/argon2";
 import { postSigned } from "../staging";
@@ -94,7 +94,7 @@ async function register(pool: pg.Pool, person: DemoPerson, passwordHash: string)
     `INSERT INTO identity.user_profile
        (user_id, region, display_locale, display_name, date_of_birth, timezone,
         parent_consent_status, trust_tier)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+     VALUES ($1, $2, $3, $4, $5, $6, 'not_required', $7)`,
     [
       userId,
       person.region,
@@ -102,7 +102,6 @@ async function register(pool: pg.Pool, person: DemoPerson, passwordHash: string)
       person.displayName,
       person.dateOfBirth,
       TIMEZONE[person.region],
-      person.teen === true ? "granted" : "not_required",
       person.trustTier,
     ],
   );
@@ -113,15 +112,13 @@ export interface DemoLogin {
   readonly email: string;
   readonly userId: string;
   readonly region: Region;
-  /** Only for a teen: the guardian's page, which is reached by link, not by login. */
-  readonly guardianLink?: string;
 }
 
 /** Retires the current demo accounts and registers fresh ones with the same emails. */
 export async function resetDemoAccounts(
   pool: pg.Pool,
   ledger: StagingLedgerConfig,
-  input: DemoPasswords & { readonly siteUrl: string },
+  input: DemoPasswords,
   log: (message: string) => void,
 ): Promise<readonly DemoLogin[]> {
   const generation = new Date()
@@ -161,29 +158,7 @@ export async function resetDemoAccounts(
         [userId, role],
       );
     }
-    let guardianLink: string | undefined;
-    if (person.teen === true) {
-      // A known link for the review guide; the token is stored only as its hash.
-      const token = randomBytes(32).toString("base64url");
-      await pool.query(
-        `INSERT INTO identity.guardian_consent
-           (user_id, token_hash, guardian_email, region, guardian_confirmed_adult_at, approved_at)
-         VALUES ($1, $2, $3, $4, now(), now())`,
-        [
-          userId,
-          createHash("sha256").update(token, "utf8").digest("hex"),
-          `guardian.${person.region.toLowerCase()}@demo.yourtal.test`,
-          person.region,
-        ],
-      );
-      guardianLink = `${input.siteUrl}/guardian/${token}`;
-    }
-    logins.push({
-      email: person.email,
-      userId,
-      region: person.region,
-      ...(guardianLink ? { guardianLink } : {}),
-    });
+    logins.push({ email: person.email, userId, region: person.region });
   }
 
   for (const person of DEMO_PEOPLE) {

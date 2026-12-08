@@ -152,9 +152,9 @@ interface Person {
 /**
  * A YourTal account and a live session, written straight to the tables rather
  * than through /api/auth/register, whose route-wide hourly limit the rest of
- * the suite already leans on.
+ * the suite already leans on. `minor` writes a legacy under-18 date of birth.
  */
-async function person(options: { region?: "AU" | "ID"; teen?: boolean; verified?: boolean } = {}) {
+async function person(options: { region?: "AU" | "ID"; minor?: boolean; verified?: boolean } = {}) {
   const region = options.region ?? "AU";
   const userId = randomUUID();
   const email = `oidc-${randomUUID()}@example.test`;
@@ -165,11 +165,11 @@ async function person(options: { region?: "AU" | "ID"; teen?: boolean; verified?
   );
   await pool.query(
     `INSERT INTO identity.user_profile
-       (user_id, region, display_locale, display_name, date_of_birth, timezone, parent_consent_status)
+       (user_id, region, display_locale, display_name, date_of_birth, timezone)
      VALUES ($1, $2, $3, 'Ana',
              CASE WHEN $4 THEN (now() - interval '15 years')::date ELSE DATE '1990-01-01' END,
-             'Australia/Sydney', CASE WHEN $4 THEN 'granted' ELSE 'not_required' END)`,
-    [userId, region, region === "AU" ? "en-AU" : "id-ID", options.teen === true],
+             'Australia/Sydney')`,
+    [userId, region, region === "AU" ? "en-AU" : "id-ID", options.minor === true],
   );
   const token = await app
     .get(SessionService, { strict: false })
@@ -484,7 +484,7 @@ describe("what the provider refuses", () => {
   });
 
   it.each([
-    ["a teen", { teen: true }, "teen_not_allowed"],
+    ["a legacy under-18 account", { minor: true }, "account_on_hold"],
     ["an Indonesian account", { region: "ID" as const }, "region_not_supported"],
   ])("%s is refused at FTR, and the app hears access_denied", async (_who, options, refusal) => {
     const someone = await person(options);
@@ -517,16 +517,16 @@ describe("what the provider refuses", () => {
     );
   });
 
-  it("client credentials: SnapApp's server gets a teen_invites token; the website gets none", async () => {
+  it("client credentials: SnapApp's server gets an app_transfers token; the website gets none", async () => {
     const server = await rp(
       "snapapp-staging-server",
       client.PrivateKeyJwt({ key: serverKey, kid: "snapapp-staging-server-1" }),
     );
-    const token = await client.clientCredentialsGrant(server, { scope: "teen_invites" });
-    expect(token.scope).toBe("teen_invites");
+    const token = await client.clientCredentialsGrant(server, { scope: "app_transfers" });
+    expect(token.scope).toBe("app_transfers");
     expect(token.expires_in).toBeLessThanOrEqual(600);
     await expect(
-      client.clientCredentialsGrant(await webApp(), { scope: "teen_invites" }),
+      client.clientCredentialsGrant(await webApp(), { scope: "app_transfers" }),
     ).rejects.toMatchObject({
       // The library's answer for a grant the client is not registered for.
       error: "invalid_request",
@@ -835,414 +835,11 @@ describe("a fresh sign-in when the app asks for one", () => {
   });
 });
 
-/** A teen whose guardian is `guardianEmail`, approved unless `approved` is false. */
-async function teenOf(guardianEmail: string, approved = true): Promise<Person> {
-  const teen = await person({ teen: true });
-  await pool.query(
-    `INSERT INTO identity.guardian_consent
-       (user_id, token_hash, guardian_email, region, guardian_confirmed_adult_at, approved_at)
-     VALUES ($1, $2, $3, 'AU', $4, $4)`,
-    [teen.userId, randomBytes(32).toString("hex"), guardianEmail, approved ? new Date() : null],
-  );
-  if (!approved) {
-    await pool.query(
-      "UPDATE identity.user_profile SET parent_consent_status = 'pending' WHERE user_id = $1",
-      [teen.userId],
-    );
-  }
-  return teen;
-}
-
 const serverApp = () =>
   rp(
     "snapapp-staging-server",
     client.PrivateKeyJwt({ key: serverKey, kid: "snapapp-staging-server-1" }),
   );
-
-async function serverToken(): Promise<string> {
-  return (await client.clientCredentialsGrant(await serverApp(), { scope: "teen_invites" }))
-    .access_token;
-}
-
-/** SnapApp's server calling the invite API. */
-async function inviteApi(
-  token: string,
-  path: string,
-  body?: Record<string, unknown>,
-  key: string = randomUUID(),
-): Promise<{ status: number; body: Record<string, unknown> }> {
-  const response = await fetch(`${base}/api/oidc-clients/teen-invites${path}`, {
-    method: body === undefined ? "GET" : "POST",
-    headers: {
-      "x-forwarded-for": testIp(),
-      authorization: `Bearer ${token}`,
-      ...(body === undefined ? {} : { "content-type": "application/json", "idempotency-key": key }),
-    },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
-  return { status: response.status, body: (await response.json()) as Record<string, unknown> };
-}
-
-/** A parent who has signed in to SnapApp, and their sub there. */
-async function snapParent(): Promise<Person & { sub: string }> {
-  const parent = await person();
-  const { tokens } = await signIn(await webApp(), WEB_REDIRECT, parent, "consent");
-  return { ...parent, sub: tokens.claims()?.sub ?? "" };
-}
-
-async function invite(
-  token: string,
-  parentSub: string,
-): Promise<{ inviteId: string; code: string }> {
-  const made = await inviteApi(token, "", { parentSub });
-  expect(made.status, JSON.stringify(made.body)).toBe(201);
-  return z.object({ inviteId: z.string(), code: z.string() }).parse(made.body);
-}
-
-/** The teen's screen at SnapApp, with this invite code if any. */
-async function teenScreen(teen: Person, code?: string) {
-  const started = await startSignIn(
-    await webApp(),
-    WEB_REDIRECT,
-    code === undefined ? {} : { teen_invite: code },
-  );
-  return { started, shown: await details(await webServerCall(base, started, teen.token, "")) };
-}
-
-describe("teens (docs/26 §1.5 check 4, §3.3)", () => {
-  it("a teen joins SnapApp with the approving guardian's invite, once, and the parent can end it", async () => {
-    const token = await serverToken();
-    const parent = await snapParent();
-    const teen = await teenOf(parent.email.toUpperCase());
-    const { inviteId, code } = await invite(token, parent.sub);
-    expect(code).toMatch(/^[A-Za-z0-9_-]{22}$/);
-    // Kept only as a hash.
-    expect(
-      JSON.stringify(await rows("SELECT * FROM oidc.teen_invite WHERE id = $1", [inviteId])),
-    ).not.toContain(code);
-    expect((await inviteApi(token, `/${inviteId}`)).body).toEqual({
-      inviteId,
-      status: "pending",
-      teenSub: null,
-    });
-
-    const { started, shown } = await teenScreen(teen, code);
-    expect(shown).toMatchObject({
-      screen: "consent",
-      teenInvite: { parentName: "Ana" },
-      sharing: { ageBand: "teen", region: "AU" },
-    });
-    const tapped = await webServerCall(base, started, teen.token, "/continue", {
-      screen: "consent",
-    });
-    expect(tapped.status).toBe(200);
-    const tokens = await client.authorizationCodeGrant(
-      await webApp(),
-      await followToApp(started, await redirectOf(tapped)),
-      {
-        pkceCodeVerifier: started.verifier,
-        expectedState: started.state,
-        expectedNonce: started.nonce,
-      },
-    );
-    const claims = tokens.claims();
-    expect(claims).toMatchObject({ age_band: "teen", region: "AU", email: teen.email });
-    // The same §1.3 claims as an adult's, and nothing more.
-    expect(Object.keys(claims ?? {}).sort()).toEqual(
-      [
-        "age_band",
-        "amr",
-        "aud",
-        "auth_time",
-        "email",
-        "email_verified",
-        "exp",
-        "iat",
-        "iss",
-        "name",
-        "nonce",
-        "region",
-        "sub",
-      ].sort(),
-    );
-    expect((await inviteApi(token, `/${inviteId}`)).body).toEqual({
-      inviteId,
-      status: "accepted",
-      teenSub: claims?.sub,
-    });
-    expect(
-      await rows(`SELECT source, audience, state FROM identity.consent_record WHERE user_id = $1`, [
-        teen.userId,
-      ]),
-    ).toEqual([{ source: "guardian_invite", audience: "snapapp-staging", state: "granted" }]);
-
-    // While it stands the teen signs in again with no invite; the used code opens nothing new.
-    expect((await teenScreen(teen)).shown.screen).toBe("continue");
-    const other = await teenOf("someone-else@example.test");
-    expect((await teenScreen(other, code)).shown).toMatchObject({
-      screen: "refused",
-      refusal: "teen_invite_required",
-      inviteProblem: "invite_expired",
-    });
-    // A standing SnapApp invite opens no other app.
-    const ftr = await startSignIn(await ftrApp(), FTR_REDIRECT);
-    expect(await details(await webServerCall(base, ftr, teen.token, ""))).toMatchObject({
-      refusal: "teen_not_allowed",
-    });
-
-    // Someone else's sub cannot end it.
-    const stranger = await snapParent();
-    expect((await inviteApi(token, `/${inviteId}/end`, { parentSub: stranger.sub })).status).toBe(
-      404,
-    );
-    const ended = await inviteApi(token, `/${inviteId}/end`, { parentSub: parent.sub });
-    expect(ended).toEqual({
-      status: 200,
-      body: { inviteId, status: "ended", teenSub: claims?.sub },
-    });
-    expect(
-      await rows(
-        "SELECT client_id, sub, event_type, payload FROM oidc.event_outbox WHERE sub = $1",
-        [claims?.sub],
-      ),
-    ).toEqual([
-      {
-        client_id: "snapapp-staging-server",
-        sub: claims?.sub,
-        event_type: "urn:yourtal:event:access-ended",
-        payload: {
-          "urn:yourtal:event:access-ended": { reason: "parent_ended", erase_data: true },
-        },
-      },
-    ]);
-    // 3.7 Y3: the end goes through `end_app_access`, so its evidence carries the reason as its source.
-    expect(
-      await rows(
-        `SELECT source, audience FROM identity.consent_record WHERE user_id = $1 AND state = 'withdrawn'`,
-        [teen.userId],
-      ),
-    ).toEqual([{ source: "parent_ended", audience: "snapapp-staging" }]);
-    expect(
-      await rows("SELECT end_reason FROM oidc.app_consent WHERE user_id = $1", [teen.userId]),
-    ).toEqual([{ end_reason: "parent_ended" }]);
-    expect((await teenScreen(teen)).shown).toMatchObject({
-      screen: "refused",
-      inviteProblem: "no_invite",
-    });
-    // The token issued before the end no longer answers userinfo.
-    const me = await fetch(`${issuer}/me`, {
-      headers: { authorization: `Bearer ${tokens.access_token}` },
-    });
-    expect(me.status).toBe(401);
-  });
-
-  it("a teen without an invite at SnapApp needs one, and hears why", async () => {
-    const parent = await snapParent();
-    expect((await teenScreen(await teenOf(parent.email))).shown).toMatchObject({
-      screen: "refused",
-      refusal: "teen_invite_required",
-      inviteProblem: "no_invite",
-    });
-    const { code } = await invite(await serverToken(), parent.sub);
-    expect((await teenScreen(await teenOf(parent.email, false), code)).shown).toMatchObject({
-      refusal: "teen_invite_required",
-      inviteProblem: "not_approved",
-    });
-  });
-
-  it("an invite from someone who is not the teen's approving guardian is refused, and Continue cannot force it", async () => {
-    const guardian = await snapParent();
-    const stranger = await snapParent();
-    const teen = await teenOf(guardian.email);
-    const { code, inviteId } = await invite(await serverToken(), stranger.sub);
-    const { started, shown } = await teenScreen(teen, code);
-    expect(shown).toMatchObject({
-      refusal: "teen_invite_required",
-      inviteProblem: "wrong_inviter",
-    });
-    const forced = await webServerCall(base, started, teen.token, "/continue", {
-      screen: "consent",
-    });
-    expect(forced.status).toBe(403);
-    expect((await inviteApi(await serverToken(), `/${inviteId}`)).body).toMatchObject({
-      status: "pending",
-    });
-  });
-
-  it("an expired invite is refused", async () => {
-    const token = await serverToken();
-    const parent = await snapParent();
-    const teen = await teenOf(parent.email);
-    const { code, inviteId } = await invite(token, parent.sub);
-    await pool.query(
-      `UPDATE oidc.teen_invite SET created_at = now() - interval '8 days',
-              expires_at = now() - interval '1 day' WHERE id = $1`,
-      [inviteId],
-    );
-    expect((await teenScreen(teen, code)).shown).toMatchObject({ inviteProblem: "invite_expired" });
-    expect((await inviteApi(token, `/${inviteId}`)).body).toMatchObject({ status: "expired" });
-  });
-
-  it("the invite API takes only SnapApp's server token with teen_invites", async () => {
-    const parent = await snapParent();
-    const anon = await fetch(`${base}/api/oidc-clients/teen-invites`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "idempotency-key": randomUUID() },
-      body: JSON.stringify({ parentSub: parent.sub }),
-    });
-    expect(anon.status).toBe(401);
-    // A person's access token is not a client-credentials token.
-    const { tokens } = await signIn(await webApp(), WEB_REDIRECT, await person(), "consent");
-    expect((await inviteApi(tokens.access_token, "", { parentSub: parent.sub })).status).toBe(401);
-    // SnapApp's server, without the scope.
-    const bare = await client.clientCredentialsGrant(await serverApp(), {});
-    expect((await inviteApi(bare.access_token, "", { parentSub: parent.sub })).body).toMatchObject({
-      code: "insufficient_scope",
-    });
-  });
-
-  it("refuses a parent who is not a verified adult, caps 10 a day, and replays without the code", async () => {
-    const token = await serverToken();
-    const unknown = await inviteApi(token, "", { parentSub: "not-a-sub" });
-    expect(unknown).toMatchObject({ status: 403, body: { code: "parent_not_eligible" } });
-
-    const parent = await snapParent();
-    const key = randomUUID();
-    const first = await inviteApi(token, "", { parentSub: parent.sub }, key);
-    const replay = await inviteApi(token, "", { parentSub: parent.sub }, key);
-    expect(first.body["code"]).toBeDefined();
-    expect(replay.body).toEqual({
-      inviteId: first.body["inviteId"],
-      expiresAt: first.body["expiresAt"],
-    });
-    for (let made = 1; made < 10; made += 1) await invite(token, parent.sub);
-    expect((await inviteApi(token, "", { parentSub: parent.sub })).body).toMatchObject({
-      code: "too_many_invites",
-    });
-  });
-
-  it("an adult is unaffected by a teen_invite parameter", async () => {
-    const adult = await person();
-    const { started, shown } = await teenScreen(adult, "made-up-code");
-    expect(shown).toMatchObject({ screen: "consent", teenInvite: null, refusal: null });
-    const tapped = await webServerCall(base, started, adult.token, "/continue", {
-      screen: "consent",
-    });
-    expect(tapped.status).toBe(200);
-  });
-});
-
-/** The teen taps Continue on their consent screen, and the browser comes back to SnapApp with a code. */
-async function teenJoins(teen: Person, code: string) {
-  const { started, shown } = await teenScreen(teen, code);
-  expect(shown.screen).toBe("consent");
-  const tapped = await webServerCall(base, started, teen.token, "/continue", { screen: "consent" });
-  expect(tapped.status, await tapped.clone().text()).toBe(200);
-  const callback = await followToApp(started, await redirectOf(tapped));
-  const redeem = async () =>
-    client.authorizationCodeGrant(await webApp(), callback, {
-      pkceCodeVerifier: started.verifier,
-      expectedState: started.state,
-      expectedNonce: started.nonce,
-    });
-  return { redeem };
-}
-
-describe("teens: races and changes after acceptance", () => {
-  it("two Continues racing on one code: one teen gets in, the other is refused", async () => {
-    const parent = await snapParent();
-    // A guardian with two teens: the link works for either, but only once.
-    const [first, second] = [await teenOf(parent.email), await teenOf(parent.email)];
-    const { code, inviteId } = await invite(await serverToken(), parent.sub);
-    const screens = [await teenScreen(first, code), await teenScreen(second, code)];
-    expect(screens.map(({ shown }) => shown.screen)).toEqual(["consent", "consent"]);
-    const taps = await Promise.all(
-      screens.map(({ started }, index) =>
-        webServerCall(base, started, (index === 0 ? first : second).token, "/continue", {
-          screen: "consent",
-        }),
-      ),
-    );
-    expect(taps.map((tap) => tap.status).sort()).toEqual([200, 403]);
-    expect(
-      await rows(
-        `SELECT count(*)::int AS n FROM identity.consent_record
-          WHERE user_id = ANY($1) AND source = 'guardian_invite'`,
-        [[first.userId, second.userId]],
-      ),
-    ).toEqual([{ n: 1 }]);
-    expect(
-      await rows(
-        "SELECT count(*)::int AS n FROM oidc.teen_invite WHERE id = $1 AND accepted_at IS NOT NULL",
-        [inviteId],
-      ),
-    ).toEqual([{ n: 1 }]);
-  });
-
-  it("the guardian withdrawing approval after acceptance stops /connect and /me", async () => {
-    const parent = await snapParent();
-    const teen = await teenOf(parent.email);
-    const { code } = await invite(await serverToken(), parent.sub);
-    const tokens = await (await teenJoins(teen, code)).redeem();
-    await pool.query(
-      `UPDATE identity.guardian_consent SET approved_at = NULL, revoked_at = now() WHERE user_id = $1`,
-      [teen.userId],
-    );
-    await pool.query(
-      "UPDATE identity.user_profile SET parent_consent_status = 'revoked' WHERE user_id = $1",
-      [teen.userId],
-    );
-    expect((await teenScreen(teen)).shown).toMatchObject({
-      screen: "refused",
-      inviteProblem: "not_approved",
-    });
-    const me = await fetch(`${issuer}/me`, {
-      headers: { authorization: `Bearer ${tokens.access_token}` },
-    });
-    expect(me.status).toBe(401);
-  });
-
-  it("/token refuses a code when the parent ends the invite before it is redeemed", async () => {
-    const parent = await snapParent();
-    const teen = await teenOf(parent.email);
-    const token = await serverToken();
-    const { code, inviteId } = await invite(token, parent.sub);
-    const { redeem } = await teenJoins(teen, code);
-    expect((await inviteApi(token, `/${inviteId}/end`, { parentSub: parent.sub })).status).toBe(
-      200,
-    );
-    await expect(redeem()).rejects.toMatchObject({ error: "invalid_grant" });
-  });
-
-  it("a teen who turned 18 and agreed again as an adult is never erased by the parent's end", async () => {
-    const parent = await snapParent();
-    const teen = await teenOf(parent.email);
-    const token = await serverToken();
-    const { code, inviteId } = await invite(token, parent.sub);
-    const sub = (await (await teenJoins(teen, code)).redeem()).claims()?.sub;
-
-    await pool.query(
-      "UPDATE identity.user_profile SET date_of_birth = DATE '2000-01-01' WHERE user_id = $1",
-      [teen.userId],
-    );
-    // The parent's view has nothing to stand on any more.
-    expect((await inviteApi(token, `/${inviteId}`)).body).toMatchObject({ status: "ended" });
-    const adult = await signIn(await webApp(), WEB_REDIRECT, teen, "consent");
-    expect(adult.details.teenInvite).toBeNull();
-    expect(adult.tokens.claims()).toMatchObject({ sub, age_band: "adult" });
-
-    const ended = await inviteApi(token, `/${inviteId}/end`, { parentSub: parent.sub });
-    expect(ended).toMatchObject({ status: 200, body: { status: "ended" } });
-    expect(await rows("SELECT 1 FROM oidc.event_outbox WHERE sub = $1", [sub])).toEqual([]);
-    expect(
-      await rows("SELECT granted_via, ended_at FROM oidc.app_consent WHERE user_id = $1", [
-        teen.userId,
-      ]),
-    ).toEqual([{ granted_via: "consent_screen", ended_at: null }]);
-    // And they still sign in.
-    expect((await teenScreen(teen)).shown.screen).toBe("continue");
-  });
-});
 
 /** Me → Linked apps, called with the person's own session. */
 async function meApps(method: "GET" | "DELETE", who: Person, app = "") {
@@ -1328,61 +925,6 @@ describe("removing an app from Me -> Linked apps (3.7 Y3)", () => {
     // The same sub, and the consent screen again.
     const again = await signIn(await webApp(), WEB_REDIRECT, adult, "consent");
     expect(again.tokens.claims()?.sub).toBe(sub);
-  });
-
-  it("a teen's removal records teen_removed, ends the invite, and needs a new invite", async () => {
-    const parent = await snapParent();
-    const teen = await teenOf(parent.email);
-    const token = await serverToken();
-    const { code, inviteId } = await invite(token, parent.sub);
-    const sub = (await (await teenJoins(teen, code)).redeem()).claims()?.sub;
-
-    expect((await meApps("GET", teen)).body["connectedApps"]).toHaveLength(1);
-    expect((await meApps("DELETE", teen, "snapapp")).status).toBe(200);
-    expect(
-      await rows("SELECT end_reason FROM oidc.app_consent WHERE user_id = $1", [teen.userId]),
-    ).toEqual([{ end_reason: "teen_removed" }]);
-    expect(await rows("SELECT end_reason FROM oidc.teen_invite WHERE id = $1", [inviteId])).toEqual(
-      [{ end_reason: "teen_removed" }],
-    );
-    expect(await outboxOf(sub)).toEqual([
-      {
-        client_id: "snapapp-staging-server",
-        payload: {
-          "urn:yourtal:event:access-ended": { reason: "teen_removed", erase_data: true },
-        },
-      },
-    ]);
-    expect((await meApps("GET", teen)).body["connectedApps"]).toEqual([]);
-
-    expect((await meApps("DELETE", teen, "snapapp")).status).toBe(200);
-    expect(await outboxOf(sub)).toHaveLength(1);
-    expect((await teenScreen(teen)).shown).toMatchObject({
-      screen: "refused",
-      inviteProblem: "no_invite",
-    });
-  });
-
-  it("a teen's consent that no invite stands behind still ends, as an ordinary removal", async () => {
-    const teen = await teenOf("someone@example.test");
-    const sub = randomUUID();
-    await pool.query("INSERT INTO oidc.subject (sector, user_id, sub) VALUES ($1, $2, $3)", [
-      "snapapp-staging",
-      teen.userId,
-      sub,
-    ]);
-    await pool.query(
-      `INSERT INTO oidc.app_consent (user_id, sector, scopes, policy_version_id, granted_via, granted_at)
-       VALUES ($1, 'snapapp-staging', '{openid}', 'pv-1', 'consent_screen', now())`,
-      [teen.userId],
-    );
-    expect((await meApps("GET", teen)).body["connectedApps"]).toHaveLength(1);
-    expect((await meApps("DELETE", teen, "snapapp")).status).toBe(200);
-    expect(
-      await rows("SELECT end_reason FROM oidc.app_consent WHERE user_id = $1", [teen.userId]),
-    ).toEqual([{ end_reason: "user_removed" }]);
-    expect((await meApps("GET", teen)).body["connectedApps"]).toEqual([]);
-    expect(await outboxOf(sub)).toHaveLength(1);
   });
 
   it("answers 404 for an app YourTal does not know, and 401 without a session", async () => {
@@ -1716,14 +1258,10 @@ describe("app transfers: SnapApp to FTR (docs/30 §5, 4.8 Y1)", () => {
       lineCount: 1,
     };
     expect((await transferApi("", "", body)).status).toBe(401);
-    expect(await transferApi(await transferToken("teen_invites"), "", body)).toMatchObject({
+    expect(await transferApi(await transferToken("spambank"), "", body)).toMatchObject({
       status: 403,
       body: { code: "insufficient_scope" },
     });
-    // And the transfer token opens no teen invite.
-    expect(
-      (await inviteApi(await transferToken(), "", { parentSub: ana.snapSub })).body,
-    ).toMatchObject({ code: "insufficient_scope" });
   });
 
   it("says nothing about FTR before the Send; someone never at FTR cannot send", async () => {
@@ -1744,7 +1282,7 @@ describe("app transfers: SnapApp to FTR (docs/30 §5, 4.8 Y1)", () => {
     ["FTR access ended", (who) => meApps("DELETE", who, "ftr")],
     ["SnapApp access ended", (who) => meApps("DELETE", who, "snapapp")],
     [
-      "now a teen",
+      "now under 18",
       (who) =>
         pool.query(
           "UPDATE identity.user_profile SET date_of_birth = (now() - interval '15 years')::date WHERE user_id = $1",
@@ -1989,7 +1527,6 @@ describe("the send screen (docs/30 §5, 4.8 Y2)", () => {
         screen: "refused",
         refusal: "send_refused",
         sendProblem: problem,
-        inviteProblem: null,
         send: null,
       });
       const forced = await webServerCall(base, started, who.token, "/continue", {

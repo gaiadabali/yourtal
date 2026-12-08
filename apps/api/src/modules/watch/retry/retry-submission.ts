@@ -1,6 +1,8 @@
 import { Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
 import type { Region } from "@yourtal/contracts/region";
+import type { Currency } from "@yourtal/contracts/money/currency";
+import { basketCurrencyFor } from "@yourtal/contracts/reward/reward-basket";
 import type { WatchSession } from "@yourtal/contracts/watch/session";
 import type { QuizRetryResult, QuizRetrySubmit } from "@yourtal/contracts/watch/quiz-retry";
 import { LEDGER_INTERNAL_CLIENT } from "../../../shared/ledger-client/ledger-internal-client";
@@ -27,6 +29,12 @@ export interface Payee {
 }
 
 const IDENTITY_REFUSAL = "Finish checking your account to earn points for this.";
+
+/** The cash the first grant's basket paid, in the region's own currency. */
+export interface CashEarned {
+  readonly amountMinor: number;
+  readonly currency: Currency;
+}
 
 interface TopUpOutcome {
   readonly unlockAt: string | null;
@@ -58,6 +66,7 @@ export class RetrySubmission {
   /**
    * After the first grant: attempt 1 (every scoring rule, so reports count
    * first attempts the same way), and for `per_question` the retry reserve.
+   * Answers with the cash the basket paid for this score, or null when none.
    */
   async afterFirstGrant(input: {
     readonly session: WatchSession;
@@ -65,7 +74,7 @@ export class RetrySubmission {
     readonly region: Region;
     readonly completedAt: Date;
     readonly paidPoints: number;
-  }): Promise<void> {
+  }): Promise<CashEarned | null> {
     const { session, terms } = input;
     await this.attempts.recordFirstAttempt({
       sessionId: session.id,
@@ -79,7 +88,7 @@ export class RetrySubmission {
       paidPoints: input.paidPoints,
     });
     // docs/16 AA1: the basket's cash and items for attempt 1's score.
-    await this.basket?.deliverSafely({
+    const delivered = await this.basket?.deliverSafely({
       userId: session.userId,
       region: input.region,
       campaignId: session.campaignId,
@@ -87,8 +96,11 @@ export class RetrySubmission {
       asked: session.questionsAsked,
       correct: session.questionsCorrect,
     });
-    if (terms.scoringRule !== "per_question") return;
-    if ((await this.attempts.reserveHoldFor(session.id)) !== null) return;
+    const cashMinor = delivered?.cashMinor ?? 0;
+    const cash: CashEarned | null =
+      cashMinor > 0 ? { amountMinor: cashMinor, currency: basketCurrencyFor(input.region) } : null;
+    if (terms.scoringRule !== "per_question") return cash;
+    if ((await this.attempts.reserveHoldFor(session.id)) !== null) return cash;
     await this.reserve.place({
       session: { ...session, completedAt: input.completedAt.toISOString() },
       terms,
@@ -97,6 +109,7 @@ export class RetrySubmission {
       step: 1,
       now: input.completedAt,
     });
+    return cash;
   }
 
   async submit(

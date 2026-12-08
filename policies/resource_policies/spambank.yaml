@@ -6,10 +6,9 @@ description: |-
   shape as `me.yaml`: no route here names a `:userId`, so the resource has no attributes and every
   rule reads the principal.
 
-  Adults only (the owner's answer to Q2, 2026-11-27; YourTal keeps no user-to-user interaction for
-  teens). `view` is open to any signed-in identity, so a screen can say "not available" instead of
+  Adults only (the owner's answer to Q2, 2026-11-27; YourTal is 18+ only). `view` is open to any signed-in identity, so a screen can say "not available" instead of
   failing, and it reads nothing but the caller's own state. Everything else needs an adult in good
-  standing: a teen, an account on hold and a principal with no age band at all (the fail-closed case
+  standing: an account on hold and a principal with no age band at all (the fail-closed case
   `auction.yaml` names) are all refused.
 
   Staff roles are the same people with a YourTal account of their own, so they follow the same rule

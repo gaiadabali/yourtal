@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import * as React from "react";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { MoneyAmount } from "./money-amount";
+import { MoneyAmount, formatCashAmount } from "./money-amount";
 
 describe("MoneyAmount", () => {
   it("renders AUD minor units against Intl's own en-AU output", () => {
@@ -31,5 +31,25 @@ describe("MoneyAmount", () => {
     // 12345 minor units (AUD) is exactly $123.45 - no rounding drift.
     const { container } = render(<MoneyAmount amountMinor={12345} currency="AUD" />);
     expect(container.textContent).toContain("123.45");
+  });
+});
+
+describe("formatCashAmount", () => {
+  it("writes AUD as A$ with cents", () => {
+    expect(formatCashAmount(1250, "AUD")).toBe("A$12.50");
+    expect(formatCashAmount(5, "AUD")).toBe("A$0.05");
+    expect(formatCashAmount(123456, "AUD", "en-AU")).toBe("A$1,234.56");
+  });
+
+  it("keeps A$ for an Indonesian-locale reader of an AUD amount", () => {
+    expect(formatCashAmount(1250, "AUD", "id-ID")).toBe("A$12,50");
+  });
+
+  it("writes IDR as Rp with no decimals and the id-ID grouping", () => {
+    expect(formatCashAmount(25000, "IDR", "id-ID")).toMatch(/^Rp\s?25\.000$/);
+  });
+
+  it("writes IDR as Rp in en-AU too", () => {
+    expect(formatCashAmount(25000, "IDR")).toMatch(/^Rp\s?25,000$/);
   });
 });

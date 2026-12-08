@@ -46,8 +46,7 @@ const SWEEP_MS = 60_000;
 /**
  * 13.20.f (requested by B): a `me.notification` row, and a simulated push
  * where the person's preference allows it, when a gift arrives and when an
- * unaccepted one goes back. Teens neither send nor receive gifts, so no
- * quiet-hours rule is needed here. Also drives the voucher service's
+ * unaccepted one goes back. Also drives the voucher service's
  * return of gifts past their 7-day window, so each return is notified.
  */
 @Injectable()

@@ -36,7 +36,7 @@ export const consentSourceSchema = z.enum([
   "contextual_prompt",
   /** The consent screen when signing in to another app with YourTal (docs/26 §1.4). */
   "oidc_consent_screen",
-  /** A teen joining SnapApp through the invite of the guardian who approved them (docs/26 §3.3). */
+  /** Legacy rows only: a minor joining SnapApp through a guardian's invite (docs/26 §3.3). */
   "guardian_invite",
   /** Carried over from a sister app. Weakest: verify before relying on it. */
   "import_from_sister_app",
@@ -47,7 +47,7 @@ export const consentSourceSchema = z.enum([
   "parent_ended",
   "teen_removed",
   "inviter_deleted",
-  /** A teen's guardian decided on the GOD Group Privacy Notice (god-group-notice.ts). */
+  /** Legacy rows only: a guardian's decision on the GOD Group Privacy Notice (god-group-notice.ts). */
   "guardian_consent",
   /** Withdrawn through the request form, not a toggle (god/TASKS.md 9.1, founder Q4). */
   "withdrawal_request",

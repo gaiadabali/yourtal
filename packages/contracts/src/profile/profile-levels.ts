@@ -1,7 +1,6 @@
 /**
  * The levelled profile (Ben's idea, owner 2026-12-07): the deeper a member's
- * profile, the better the offers and the higher the pay. Adults only; a teen
- * is never profiled and stays at level 1 with no uplift.
+ * profile, the better the offers and the higher the pay.
  *
  * - L1: interests and district (declared in Me, already built).
  * - L2: occupation and work (declared in Me, or sent by Free Tax Returns).
@@ -115,18 +114,17 @@ export function isCodeOfKind(kind: ProfileAttributeKind, code: string): boolean 
 }
 
 export interface LevelInputs {
-  readonly isTeen: boolean;
   /** L1: the member declared at least one interest, or a district. */
   readonly hasInterestsOrDistrict: boolean;
   readonly kinds: ReadonlySet<ProfileAttributeKind>;
 }
 
 /**
- * The member's level. A teen is level 1 whatever is stored; a gap stops the
+ * The member's level. A gap stops the
  * climb (spending with no occupation is still level 1 or the level below it).
  */
 export function profileLevelOf(inputs: LevelInputs): ProfileLevel {
-  if (inputs.isTeen || !inputs.hasInterestsOrDistrict) return 1;
+  if (!inputs.hasInterestsOrDistrict) return 1;
   if (!inputs.kinds.has("occupation")) return 1;
   if (!inputs.kinds.has("spend_category")) return 2;
   if (!inputs.kinds.has("inbox_interest")) return 3;

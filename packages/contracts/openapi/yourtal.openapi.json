@@ -1614,436 +1614,6 @@
         }
       }
     },
-    "/api/guardian/{token}": {
-      "get": {
-        "summary": "What a guardian's own consent link shows them — no session",
-        "tags": [
-          "guardian"
-        ],
-        "parameters": [
-          {
-            "name": "token",
-            "in": "path",
-            "required": true,
-            "description": "The guardian consent link's token (never the hash stored server-side).",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Status plus just enough to greet the teen by name — never a date of birth or an email address.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "pending",
-                        "granted",
-                        "revoked"
-                      ]
-                    },
-                    "displayName": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 120
-                    },
-                    "region": {
-                      "type": "string",
-                      "enum": [
-                        "AU",
-                        "ID"
-                      ]
-                    },
-                    "locale": {
-                      "type": "string",
-                      "enum": [
-                        "en-AU",
-                        "id-ID"
-                      ]
-                    },
-                    "godNotice": {
-                      "type": "object",
-                      "properties": {
-                        "ask": {
-                          "type": "boolean"
-                        },
-                        "decision": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "enum": [
-                                "accepted",
-                                "declined",
-                                "withdrawn"
-                              ]
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        }
-                      },
-                      "required": [
-                        "ask",
-                        "decision"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "displayName",
-                    "region",
-                    "locale",
-                    "godNotice"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such guardian link — an unknown token and a spent/expired one look identical.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/guardian/{token}/approve": {
-      "post": {
-        "summary": "The guardian confirms they are 18+ and approves",
-        "tags": [
-          "guardian"
-        ],
-        "parameters": [
-          {
-            "name": "token",
-            "in": "path",
-            "required": true,
-            "description": "The guardian consent link's token (never the hash stored server-side).",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "description": "confirmAdult must be the literal true — there is no partial approval.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "confirmAdult": {
-                    "type": "boolean",
-                    "const": true
-                  },
-                  "acceptGodNotice": {
-                    "type": "boolean",
-                    "const": true
-                  }
-                },
-                "required": [
-                  "confirmAdult",
-                  "acceptGodNotice"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Granted — idempotent if this link already approved.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "approved": {
-                      "type": "boolean",
-                      "const": true
-                    }
-                  },
-                  "required": [
-                    "approved"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
-          },
-          "404": {
-            "description": "No such guardian link — an unknown token and a spent/expired one look identical.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "This link already withdrew approval (guardian-consent.errors.ts's already_revoked) — 12.1.a's own 'revoked is final for this link; re-approval is out of scope'.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/guardian/{token}/revoke": {
-      "post": {
-        "summary": "The same link withdraws approval and escrows the teen's balance",
-        "tags": [
-          "guardian"
-        ],
-        "parameters": [
-          {
-            "name": "token",
-            "in": "path",
-            "required": true,
-            "description": "The guardian consent link's token (never the hash stored server-side).",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Revoked — escrowedPoints is 0 when the account already held nothing, or when this link was already revoked.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "revoked": {
-                      "type": "boolean",
-                      "const": true
-                    },
-                    "escrowedPoints": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 10000000000,
-                      "format": "int64"
-                    }
-                  },
-                  "required": [
-                    "revoked",
-                    "escrowedPoints"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such guardian link — an unknown token and a spent/expired one look identical.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The ledger could not be reached or refused the escrow call.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/guardian/{token}/delete-account": {
-      "post": {
-        "summary": "The guardian permanently deletes the teen's account -- irreversible",
-        "tags": [
-          "guardian"
-        ],
-        "parameters": [
-          {
-            "name": "token",
-            "in": "path",
-            "required": true,
-            "description": "The guardian consent link's token (never the hash stored server-side).",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "description": "confirm must be the literal true -- there is no partial or 'maybe' deletion.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "confirm": {
-                    "type": "boolean",
-                    "const": true
-                  }
-                },
-                "required": [
-                  "confirm"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Deleted. The token is dead afterwards -- every route on this same link, including this one again, now 404s the same way an unknown token always has.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "deleted": {
-                      "type": "boolean",
-                      "const": true
-                    }
-                  },
-                  "required": [
-                    "deleted"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
-          },
-          "404": {
-            "description": "No such guardian link — an unknown token and a spent/expired one look identical.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/guardian/{token}/god-notice": {
-      "post": {
-        "summary": "The guardian of an approved teen decides on the GOD Group Privacy Notice",
-        "tags": [
-          "guardian"
-        ],
-        "parameters": [
-          {
-            "name": "token",
-            "in": "path",
-            "required": true,
-            "description": "The guardian consent link's token (never the hash stored server-side).",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "description": "accepted or declined. Declined keeps the teen out of GOD and changes nothing else.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "decision": {
-                    "type": "string",
-                    "enum": [
-                      "accepted",
-                      "declined"
-                    ]
-                  }
-                },
-                "required": [
-                  "decision"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Recorded, on the sealed teen track.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "decision": {
-                      "type": "string",
-                      "enum": [
-                        "accepted",
-                        "declined"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "decision"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
-          },
-          "404": {
-            "description": "No such guardian link — an unknown token and a spent/expired one look identical.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The link is pending or revoked (not_granted): the notice is decided with the approval.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/campaigns": {
       "get": {
         "summary": "List visible campaigns for the Earn board",
@@ -3065,6 +2635,28 @@
                       "type": "integer",
                       "minimum": 0
                     },
+                    "cashEarned": {
+                      "type": "object",
+                      "description": "Cash the campaign's basket paid for this score, in the region's own currency (AUD in AU, IDR in ID). Absent when the campaign pays none.",
+                      "properties": {
+                        "amountMinor": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "AUD",
+                            "IDR"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "amountMinor",
+                        "currency"
+                      ],
+                      "additionalProperties": false
+                    },
                     "unlockAt": {
                       "type": "string",
                       "format": "date-time"
@@ -3669,7 +3261,7 @@
             }
           },
           "403": {
-            "description": "A PDP denial (ErrorResponse); a teen's quiet hours (`teen_quiet_hours`); or the identity check (`identity_check_required`, with the steps still `missing`).",
+            "description": "A PDP denial (ErrorResponse) or the identity check (`identity_check_required`, with the steps still `missing`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3704,7 +3296,6 @@
                         "code": {
                           "type": "string",
                           "enum": [
-                            "teen_quiet_hours",
                             "identity_check_required"
                           ]
                         },
@@ -5224,7 +4815,7 @@
             "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
           },
           "403": {
-            "description": "`teen_not_profiled`: teen accounts are never profiled. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5305,7 +4896,7 @@
             "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
           },
           "403": {
-            "description": "`teen_not_profiled`: teen accounts are never profiled. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5390,7 +4981,7 @@
             }
           },
           "403": {
-            "description": "`not_a_profile_source`: this partner sends no profile data. `teen_not_allowed`: the member is a teen and is never profiled.",
+            "description": "`not_a_profile_source`: this partner sends no profile data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5913,7 +5504,7 @@
             "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
           },
           "403": {
-            "description": "`not_for_teens`: the campaign is not open to teen accounts. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9356,7 +8947,6 @@
                     "type": "string",
                     "enum": [
                       "all_ages",
-                      "teen",
                       "adult",
                       "parents"
                     ]
@@ -9475,7 +9065,6 @@
                       "type": "string",
                       "enum": [
                         "all_ages",
-                        "teen",
                         "adult",
                         "parents"
                       ]
@@ -9865,7 +9454,6 @@
                         "type": "string",
                         "enum": [
                           "all_ages",
-                          "teen",
                           "adult",
                           "parents"
                         ]
@@ -10256,7 +9844,6 @@
                       "type": "string",
                       "enum": [
                         "all_ages",
-                        "teen",
                         "adult",
                         "parents"
                       ]
@@ -10637,7 +10224,6 @@
                     "type": "string",
                     "enum": [
                       "all_ages",
-                      "teen",
                       "adult",
                       "parents"
                     ]
@@ -10802,7 +10388,6 @@
                       "type": "string",
                       "enum": [
                         "all_ages",
-                        "teen",
                         "adult",
                         "parents"
                       ]
@@ -11212,7 +10797,6 @@
                       "type": "string",
                       "enum": [
                         "all_ages",
-                        "teen",
                         "adult",
                         "parents"
                       ]
@@ -14126,7 +13710,6 @@
                           "type": "string",
                           "enum": [
                             "all_ages",
-                            "teen",
                             "adult",
                             "parents"
                           ]
@@ -17738,8 +17321,7 @@
                             "ageBand": {
                               "type": "string",
                               "enum": [
-                                "adult",
-                                "teen"
+                                "adult"
                               ]
                             },
                             "region": {
@@ -17769,49 +17351,9 @@
                           "enum": [
                             "account_on_hold",
                             "region_not_supported",
-                            "teen_not_allowed",
-                            "teen_invite_required",
                             "send_refused",
                             "demo_sign_in_not_allowed"
                           ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "inviteProblem": {
-                      "default": null,
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "no_invite",
-                            "not_approved",
-                            "wrong_inviter",
-                            "invite_expired"
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "teenInvite": {
-                      "default": null,
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "parentName": {
-                              "type": "string",
-                              "minLength": 1
-                            }
-                          },
-                          "required": [
-                            "parentName"
-                          ],
-                          "additionalProperties": false
                         },
                         {
                           "type": "null"
@@ -17920,8 +17462,6 @@
                     "account",
                     "sharing",
                     "refusal",
-                    "inviteProblem",
-                    "teenInvite",
                     "send",
                     "sendProblem",
                     "uiLocales"
@@ -18141,354 +17681,6 @@
           },
           "415": {
             "description": "The body must be application/json (unsupported_media_type).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/oidc-clients/teen-invites": {
-      "post": {
-        "summary": "Make a one-time invite for a parent's teen to join the app",
-        "tags": [
-          "oidc"
-        ],
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "description": "The parent's sub in this app. Takes an Idempotency-Key; a parent may make 10 a day.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "parentSub": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255
-                  }
-                },
-                "required": [
-                  "parentSub"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The invite and its one-time code for the join link (valid 7 days). A replay of the same Idempotency-Key answers without the code, which YourTal keeps only as a hash.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "inviteId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "code": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "expiresAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                    }
-                  },
-                  "required": [
-                    "inviteId",
-                    "expiresAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here. OR: The Idempotency-Key header is missing (idempotency_key_required).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid client-credentials access token from a registered machine client (invalid_token).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token lacks the teen_invites scope (insufficient_scope), or the parent is not a verified adult with YourTal (parent_not_eligible).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The Idempotency-Key was used with another body, or its first request is still running.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "This parent has made 10 invites in the last day (too_many_invites).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/oidc-clients/teen-invites/{inviteId}": {
-      "get": {
-        "summary": "Read an invite: whether a teen accepted it, and as whom",
-        "tags": [
-          "oidc"
-        ],
-        "parameters": [
-          {
-            "name": "inviteId",
-            "in": "path",
-            "required": true,
-            "description": "An invite this app made.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "pending, accepted, expired or ended, with the teen's sub in this app once accepted.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "inviteId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "pending",
-                        "accepted",
-                        "expired",
-                        "ended"
-                      ]
-                    },
-                    "teenSub": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 255
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "inviteId",
-                    "status",
-                    "teenSub"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid client-credentials access token from a registered machine client (invalid_token).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token lacks the teen_invites scope (insufficient_scope).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such invite in this app, or (on end) not one this parent made (invite_not_found). Also when sign in with YourTal is switched off.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/oidc-clients/teen-invites/{inviteId}/end": {
-      "post": {
-        "summary": "End the invite and the teen's access to the app",
-        "tags": [
-          "oidc"
-        ],
-        "parameters": [
-          {
-            "name": "inviteId",
-            "in": "path",
-            "required": true,
-            "description": "An invite this app made.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "description": "The inviting parent's sub in this app. Takes an Idempotency-Key.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "parentSub": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255
-                  }
-                },
-                "required": [
-                  "parentSub"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The invite, now ended. When a teen had accepted it, their consent ends and the app is sent access-ended with reason parent_ended and erase_data true. Ending it again answers the same.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "inviteId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "pending",
-                        "accepted",
-                        "expired",
-                        "ended"
-                      ]
-                    },
-                    "teenSub": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 255
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "inviteId",
-                    "status",
-                    "teenSub"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here. OR: The Idempotency-Key header is missing (idempotency_key_required).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid client-credentials access token from a registered machine client (invalid_token).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token lacks the teen_invites scope (insufficient_scope).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such invite in this app, or (on end) not one this parent made (invite_not_found). Also when sign in with YourTal is switched off.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The Idempotency-Key was used with another body, or its first request is still running.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19905,16 +19097,6 @@
               }
             }
           },
-          "403": {
-            "description": "A teen account cannot link a partner app (teen_consent_not_allowed, F101/F105).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Either the PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10), or the use-case's own persistence step failed (to-http-exception.ts's persistence_failed).",
             "content": {
@@ -20118,7 +19300,7 @@
             }
           },
           "403": {
-            "description": "A teen account cannot link a partner app (teen_consent_not_allowed, F101/F105). OR: The user unlinked this app; the link earns nothing (link_revoked). OR: The account has not passed YourTal's identity check, so it earns nothing and the receipt is not recorded (identity_check_required). missing lists what the user still has to do (verify_email, use_permanent_email, add_passkey). The refusal is final: do not resend the receipt. The body carries the linkId to use next time.",
+            "description": "The user unlinked this app; the link earns nothing (link_revoked). OR: The account has not passed YourTal's identity check, so it earns nothing and the receipt is not recorded (identity_check_required). missing lists what the user still has to do (verify_email, use_permanent_email, add_passkey). The refusal is final: do not resend the receipt. The body carries the linkId to use next time.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22475,7 +21657,6 @@
                                 "type": "string",
                                 "enum": [
                                   "all_ages",
-                                  "teen",
                                   "adult",
                                   "parents"
                                 ]
@@ -22663,7 +21844,6 @@
                     "type": "string",
                     "enum": [
                       "all_ages",
-                      "teen",
                       "adult",
                       "parents"
                     ]
@@ -22743,7 +21923,6 @@
                       "type": "string",
                       "enum": [
                         "all_ages",
-                        "teen",
                         "adult",
                         "parents"
                       ]
@@ -22938,7 +22117,6 @@
                       "type": "string",
                       "enum": [
                         "all_ages",
-                        "teen",
                         "adult",
                         "parents"
                       ]
@@ -23105,7 +22283,6 @@
                             "type": "string",
                             "enum": [
                               "all_ages",
-                              "teen",
                               "adult",
                               "parents"
                             ]
@@ -23239,7 +22416,6 @@
                     "type": "string",
                     "enum": [
                       "all_ages",
-                      "teen",
                       "adult",
                       "parents"
                     ]
@@ -23319,7 +22495,6 @@
                       "type": "string",
                       "enum": [
                         "all_ages",
-                        "teen",
                         "adult",
                         "parents"
                       ]
@@ -23496,7 +22671,6 @@
                       "type": "string",
                       "enum": [
                         "all_ages",
-                        "teen",
                         "adult",
                         "parents"
                       ]
@@ -33835,7 +33009,7 @@
             }
           },
           "403": {
-            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: a teen, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
+            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: under 18, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -33931,7 +33105,7 @@
             }
           },
           "403": {
-            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: a teen, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
+            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: under 18, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -34059,7 +33233,7 @@
             }
           },
           "403": {
-            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: a teen, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
+            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: under 18, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -34228,7 +33402,7 @@
             }
           },
           "403": {
-            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: a teen, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
+            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: under 18, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -34353,7 +33527,7 @@
             }
           },
           "403": {
-            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: a teen, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
+            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: under 18, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -34545,7 +33719,7 @@
             }
           },
           "403": {
-            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: a teen, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
+            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: under 18, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -34646,7 +33820,7 @@
             }
           },
           "403": {
-            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: a teen, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
+            "description": "The token lacks the spambank scope (insufficient_scope), or the person may not use Spambank (not_allowed: under 18, on hold, outside the app's regions, or the app's consent ended), or the route is SnapApp's only (not_allowed).",
             "content": {
               "application/json": {
                 "schema": {
@@ -36903,7 +36077,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Made on the first read if registration did not make it. Each contact is issued, not yet issued (a slot waiting for a provider or a mailbox), or not allowed (teen accounts).",
+            "description": "Made on the first read if registration did not make it. Each contact is issued, not yet issued (a slot waiting for a provider or a mailbox), or not allowed (an account under 18).",
             "content": {
               "application/json": {
                 "schema": {
@@ -37405,10 +36579,9 @@
         "additionalProperties": false
       },
       "AgeBand": {
-        "description": "Computed from date of birth when a profile is read, never stored (1.4.a). Under-13 never reaches here — that age has no account at all (1.4.b) — so this is a closed teen/adult union.",
+        "description": "Computed from date of birth when a profile is read, never stored (1.4.a). Only 18+ accounts exist, so this has one value.",
         "type": "string",
         "enum": [
-          "teen",
           "adult"
         ]
       },
@@ -37664,11 +36837,10 @@
         ]
       },
       "Audience": {
-        "description": "Who a campaign or listing may reach (TASKS.md 1.1.c): all_ages reaches everyone; teen and adult are age-gated; parents reaches 18+ and is boosted, never gated further, for accounts that declared the parent-of-young-children interest with ad-targeting consent.",
+        "description": "Who a campaign or listing may reach (TASKS.md 1.1.c): all_ages reaches everyone; adult is for signed-in 18+ accounts; parents reaches the same accounts and is boosted, never gated further, for accounts that declared the parent-of-young-children interest with ad-targeting consent.",
         "type": "string",
         "enum": [
           "all_ages",
-          "teen",
           "adult",
           "parents"
         ]
@@ -39087,6 +38259,22 @@
           "rewardPoints": {
             "$ref": "#/components/schemas/Points"
           },
+          "rewardCash": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              },
+              "currency": {
+                "$ref": "#/components/schemas/Currency"
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
           "questionCount": {
             "type": "integer",
             "minimum": 0,
@@ -39655,7 +38843,7 @@
         ]
       },
       "CampaignReportSuppressed": {
-        "description": "Returned in place of CampaignReport when the underlying population is below the F12 cohort floor (10, teens 20).",
+        "description": "Returned in place of CampaignReport when the underlying population is below the F12 cohort floor (10).",
         "type": "object",
         "properties": {
           "campaignId": {
@@ -41967,6 +41155,22 @@
           },
           "maxRewardPoints": {
             "$ref": "#/components/schemas/Points"
+          },
+          "rewardCash": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              },
+              "currency": {
+                "$ref": "#/components/schemas/Currency"
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
           },
           "estimatedDataMb": {
             "type": "number",
@@ -47576,7 +46780,7 @@
         "additionalProperties": false
       },
       "UserProfile": {
-        "description": "The account's own profile, GET /api/me (1.4.d). trustTier, guardianEmail and parentConsentStatus are deliberately absent — F12: \"the tier is never shown to users\".",
+        "description": "The account's own profile, GET /api/me (1.4.d). trustTier and parentConsentStatus are deliberately absent — F12: \"the tier is never shown to users\".",
         "type": "object",
         "properties": {
           "userId": {
@@ -48564,9 +47768,6 @@
                 "type": "null"
               }
             ]
-          },
-          "dailyCapPoints": {
-            "$ref": "#/components/schemas/Points"
           }
         },
         "required": [

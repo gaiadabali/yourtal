@@ -41,9 +41,8 @@ export interface CandidateCampaign {
 export interface RankingContext {
   readonly now: Date;
   readonly viewerRegion: Region;
-  /** The caller's full reach -- `["all_ages"]` anonymous, wider for a signed-in ageBand (7.4.d's own rule). */
+  /** The caller's full reach -- `["all_ages"]` anonymous, wider once signed in (7.4.d's own rule). */
   readonly audiences: readonly Audience[];
-  readonly ageBand: "teen" | "adult" | undefined;
   readonly hasParentBoost: boolean;
   readonly followedBusinessIds: ReadonlySet<string>;
   readonly declaredInterestNodeIds: ReadonlySet<string>;
@@ -163,18 +162,13 @@ export function signalsFor(candidate: CandidateCampaign, ctx: RankingContext): S
       (nodeId) =>
         ctx.declaredInterestNodeIds.has(nodeId) && ctx.segmentSizeOf(nodeId) >= ctx.minSegmentSize,
     );
-  const audienceMatch =
-    (campaign.audience === "teen" && ctx.ageBand === "teen") ||
-    (campaign.audience === "parents" && ctx.hasParentBoost);
+  const audienceMatch = campaign.audience === "parents" && ctx.hasParentBoost;
   return {
     followed: ctx.followedBusinessIds.has(campaign.businessId),
     interestMatch,
     audienceMatch,
     demoted: ctx.demotedCampaignIds.has(campaign.id),
-    // 12.4.d/#7: never a scarcity nudge for a teen -- no per-item flag, no
-    // "Ending soon" why reason, and (`get-feed.use-case.ts`'s own caller,
-    // `home-feed.tsx`) no row or tab for it either.
-    endingSoon: ctx.ageBand === "teen" ? false : isEndingSoon(candidate, ctx.now),
+    endingSoon: isEndingSoon(candidate, ctx.now),
   };
 }
 

@@ -158,7 +158,7 @@ describe("TradesPanel offers", () => {
       ],
     });
     const sent = screen.getByRole("region", { name: "Sent" });
-    expect(within(sent).getByText("For $7.50", { exact: false })).toBeInTheDocument();
+    expect(within(sent).getByText("For A$7.50", { exact: false })).toBeInTheDocument();
     expect(within(sent).getByText(/To Brave Otter/)).toBeInTheDocument();
     expect(within(sent).getByText(/Delivered by YourTal/)).toBeInTheDocument();
     await user.click(within(sent).getByRole("button", { name: "Cancel offer of Coffee voucher" }));

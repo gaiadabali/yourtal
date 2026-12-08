@@ -15,8 +15,6 @@ export interface DemoResetConfig {
   readonly password: string;
   /** 13.2.b (F95): the non-staff demo logins' own password, shown on /review. */
   readonly reviewPassword?: string | undefined;
-  /** The web origin guardian links point at, e.g. https://yourtal.gaiada.com. */
-  readonly siteUrl: string;
 }
 
 export interface DemoResetResult {
@@ -55,18 +53,11 @@ export async function resetDemoWorld(
   for (const login of logins) {
     await pool.query(
       `INSERT INTO platform.demo_login (email, user_id, region, role, is_staff, guardian_link, reset_at)
-       VALUES ($1, $2, $3, $4, $5, $6, now())
+       VALUES ($1, $2, $3, $4, $5, NULL, now())
        ON CONFLICT (email) DO UPDATE SET user_id = EXCLUDED.user_id, region = EXCLUDED.region,
          role = EXCLUDED.role, is_staff = EXCLUDED.is_staff,
-         guardian_link = EXCLUDED.guardian_link, reset_at = now()`,
-      [
-        login.email,
-        login.userId,
-        login.region,
-        roleOf(login.email),
-        staff.has(login.email),
-        login.guardianLink ?? null,
-      ],
+         guardian_link = NULL, reset_at = now()`,
+      [login.email, login.userId, login.region, roleOf(login.email), staff.has(login.email)],
     );
   }
   return {

@@ -5,25 +5,22 @@ import type { VoucherStatus } from "@yourtal/contracts/voucher";
 import type { VoucherStatusReport } from "@yourtal/contracts/report/voucher-status-report";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
 import type { VoucherInternalClient } from "../../../shared/voucher-client/voucher-internal-client";
-import { COHORT_FLOOR, TEEN_COHORT_FLOOR } from "../cohort-floor";
+import { COHORT_FLOOR } from "../cohort-floor";
 
 /** Redeemed first: it is the number a business opens this panel to find. */
 const ORDER: readonly VoucherStatus[] = ["redeemed", "active", "expired", "transferred"];
 
 /**
  * 13.10: the business's own vouchers by status, in its own region. `null`
- * when the tenant is not a business. Suppressed below the cohort floor,
- * which is the teen floor once any of its listings is for teens.
+ * when the tenant is not a business. Suppressed below the cohort floor.
  */
 export async function getVoucherStatusReport(
   db: AppDb,
   vouchers: VoucherInternalClient,
   businessId: string,
 ): Promise<VoucherStatusReport | null> {
-  const scope = await db.execute<{ region: Region; teen: boolean }>(sql`
-    SELECT b.region,
-           EXISTS (SELECT 1 FROM store.listings l WHERE l.merchant_id = b.id AND l.audience = 'teen') AS teen
-      FROM business.business_accounts b WHERE b.id = ${businessId}
+  const scope = await db.execute<{ region: Region }>(sql`
+    SELECT b.region FROM business.business_accounts b WHERE b.id = ${businessId}
   `);
   const business = scope.rows[0];
   if (business === undefined) return null;
@@ -36,8 +33,7 @@ export async function getVoucherStatusReport(
   const { rows, currency } = counted.value;
 
   const totalCount = rows.reduce((sum, row) => sum + row.count, 0);
-  const floor = business.teen ? TEEN_COHORT_FLOOR : COHORT_FLOOR;
-  if (totalCount < floor) return { suppressed: true, floor };
+  if (totalCount < COHORT_FLOOR) return { suppressed: true, floor: COHORT_FLOOR };
   return {
     suppressed: false,
     region: business.region,

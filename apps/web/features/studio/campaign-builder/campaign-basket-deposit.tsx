@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CashPoolLedger } from "@yourtal/contracts/reward/cash-pool";
 import { Button } from "@yourtal/ui/button";
-import { MoneyAmount } from "@yourtal/ui/money-amount";
+import { formatCashAmount } from "@yourtal/ui/money-amount";
 import { StatusBadge } from "@yourtal/ui/status-badge";
 import { getCashPoolLedgerLive, payBasketDepositLive } from "./campaign-basket-actions";
 
@@ -69,7 +69,7 @@ export function CampaignBasketDeposit({
   }
   const { ledger, payState } = state;
   const money = (amountMinor: number) => (
-    <MoneyAmount amountMinor={amountMinor} currency={ledger.currency} locale={locale} />
+    <span className="text-numeric">{formatCashAmount(amountMinor, ledger.currency, locale)}</span>
   );
 
   async function pay() {

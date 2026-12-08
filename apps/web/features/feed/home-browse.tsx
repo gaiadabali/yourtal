@@ -47,14 +47,7 @@ export async function HomeBrowse({ data, query, locale, publicBase }: HomeBrowse
   );
   const isAll = query.category === null && query.tags.length === 0;
 
-  const controls = (
-    <BrowseControls
-      query={query}
-      categories={data.categories}
-      tags={data.tags}
-      hideEndingSoon={data.ageBand === "teen"}
-    />
-  );
+  const controls = <BrowseControls query={query} categories={data.categories} tags={data.tags} />;
 
   if (!isAll) {
     const heading = query.category ? label(query.category) : t("browse.results");

@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiStaffEconomyRegionOverviewGet200ResponseReportedSprea
 // ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread struct for ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread
 type ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread struct {
 	AmountMinor int64 `json:"amountMinor"`
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -31,7 +31,7 @@ type _ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread ApiStaffEconomyR
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffEconomyRegionOverviewGet200ResponseReportedSpread(amountMinor int64, currency string) *ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread {
+func NewApiStaffEconomyRegionOverviewGet200ResponseReportedSpread(amountMinor int64, currency NullableString) *ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread {
 	this := ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread{}
 	this.AmountMinor = amountMinor
 	this.Currency = currency
@@ -71,27 +71,29 @@ func (o *ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread) SetAmountMin
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 func (o ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread) MarshalJSON() ([]byte, error) {
@@ -105,7 +107,7 @@ func (o ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread) MarshalJSON()
 func (o ApiStaffEconomyRegionOverviewGet200ResponseReportedSpread) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["amountMinor"] = o.AmountMinor
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value

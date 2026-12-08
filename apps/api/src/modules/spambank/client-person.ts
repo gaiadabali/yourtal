@@ -1,11 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Pool } from "pg";
 import type { SpambankApp } from "@yourtal/contracts/spambank/common";
-import { ageBandOf } from "../oidc/claims";
+import { isAdultAccount } from "../oidc/claims";
 import type { MachineClient, SignInClient } from "../oidc/clients";
 import { isSignInClient } from "../oidc/clients";
 import { OIDC_RUNTIME, OidcRuntime } from "../oidc/oidc-runtime";
-import { NO_TEEN_INVITES, signInBlock } from "../oidc/sign-in-checks";
+import { signInBlock } from "../oidc/sign-in-checks";
 import { SPAMBANK_PG_POOL } from "./management.tokens";
 import type { Caller } from "./use-cases/deps";
 import { notAllowed, unknownSubject } from "./use-cases/errors";
@@ -56,12 +56,11 @@ export class SpambankClientPersonResolver {
       .filter(isSignInClient)
       .find((one) => one.sector === client.sector);
     if (signIn !== undefined) {
-      const block = await signInBlock(account, signIn, NO_TEEN_INVITES, undefined, now);
+      const block = signInBlock(account, signIn, now);
       if (!block.ok) throw notAllowed();
-    } else if (account.suspended || !account.emailVerified) {
+    } else if (account.suspended || !account.emailVerified || !isAdultAccount(account, now)) {
       throw notAllowed();
     }
-    if (ageBandOf(account, now) !== "adult") throw notAllowed();
 
     return {
       caller: { person: { userId, region: account.region }, app },

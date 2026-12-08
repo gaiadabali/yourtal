@@ -101,7 +101,7 @@ const DOMAINS: readonly DataDomain[] = [
   {
     id: "connected_apps",
     holds:
-      "Which apps (SnapApps, Free Tax Returns) the account signs in to with YourTal: its per-app subject ids, consents, teen invites, sign-in log and provider sessions. Each app is sent a signed event and erases what it holds",
+      "Which apps (SnapApps, Free Tax Returns) the account signs in to with YourTal: its per-app subject ids, consents, any earlier invites, sign-in log and provider sessions. Each app is sent a signed event and erases what it holds",
     service: "oidc",
     owner: "ops",
     onDeletion: "erase",

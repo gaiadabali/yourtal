@@ -6,7 +6,6 @@ import type { PointsUnlockedEvent } from "@yourtal/contracts/ledger-internal/rel
 import { createSimulatedPush } from "@yourtal/drivers/push";
 import { defineJob } from "../job";
 import type { JobContext } from "../job";
-import { isTeenInQuietHours } from "../teen-quiet-hours";
 import { isPushEnabledFor } from "../push-default";
 
 /**
@@ -38,10 +37,6 @@ export const job = defineJob<PointsUnlockedEvent>({
     const event = jobRecord.data;
     const client = poolFor(config.databaseUrl);
 
-    // 12.2.b: quiet hours (21:00-07:00, the recipient's own profile
-    // timezone) silence a teen entirely -- no notification row, no push.
-    if (await isTeenInQuietHours(client, event.userId, new Date())) return;
-
     const category = "points_unlocked";
     const title = "Points unlocked";
     const body = `${String(event.points)} pts are now available to spend.`;
@@ -59,9 +54,7 @@ export const job = defineJob<PointsUnlockedEvent>({
       ],
     );
 
-    // 12.4.b (#8): no row means the DPIA's own default -- off for a teen,
-    // on for everyone else (`push-default.ts`'s own header).
-    if (!(await isPushEnabledFor(client, event.userId, category, new Date()))) return;
+    if (!(await isPushEnabledFor(client, event.userId, category))) return;
 
     await push.send({
       idempotencyKey: event.idempotencyKey,

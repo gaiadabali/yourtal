@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@yourtal/ui/card";
 import { formatPointsIn } from "@yourtal/contracts/money/format";
 import { formatDuration } from "@/features/campaign/campaign-format";
+import { rewardWithCash } from "@/features/campaign/campaign-reward-cash";
 import { formatListingPrice } from "@/features/store/store-format";
 import { getPublicTranslator } from "./public-i18n";
 import type { PublicMerchant } from "./public-merchant";
@@ -56,8 +57,12 @@ export function PublicMerchantContent({
                     {campaign.title}
                   </a>
                   <span className="ml-2 text-xs text-fg-subtle">
-                    {formatPointsIn(localeConfig.intlLocale, campaign.rewardPoints)} ·{" "}
-                    {formatDuration(campaign.durationSeconds, localeConfig.intlLocale)}
+                    {rewardWithCash(
+                      campaign.rewardCash,
+                      formatPointsIn(localeConfig.intlLocale, campaign.rewardPoints),
+                      localeConfig.intlLocale,
+                    )}{" "}
+                    · {formatDuration(campaign.durationSeconds, localeConfig.intlLocale)}
                   </span>
                 </li>
               ))}

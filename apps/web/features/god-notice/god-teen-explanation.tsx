@@ -19,7 +19,7 @@ export function GodTeenExplanation() {
         ))}
       </ul>
       <a
-        href={GOD_GROUP_NOTICE.teensUrl}
+        href={GOD_GROUP_NOTICE.url}
         target="_blank"
         rel="noopener noreferrer"
         className="self-start text-body-sm text-accent-text underline underline-offset-4"

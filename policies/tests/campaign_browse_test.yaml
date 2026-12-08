@@ -16,19 +16,9 @@ description: |-
   a single-item read, not a list; see that file's header for why the two
   shapes differ).
 tests:
-  - name: browse is granted to every signed-in principal and to anonymous, regardless of age band, guardian consent or suspension
+  - name: browse is granted to every signed-in principal and to anonymous, regardless of age band or suspension
     input:
-      principals:
-        [
-          anon,
-          wina,
-          wina_suspended,
-          adi_adult,
-          teo_pending,
-          teo_granted,
-          teo_revoked,
-          wina_no_ageband,
-        ]
+      principals: [anon, wina, wina_suspended, adi_adult, wina_no_ageband]
       resources: [campaign_view_list]
       actions: [browse]
     expected:
@@ -42,15 +32,6 @@ tests:
         resource: campaign_view_list
         actions: { browse: EFFECT_ALLOW }
       - principal: adi_adult
-        resource: campaign_view_list
-        actions: { browse: EFFECT_ALLOW }
-      - principal: teo_pending
-        resource: campaign_view_list
-        actions: { browse: EFFECT_ALLOW }
-      - principal: teo_granted
-        resource: campaign_view_list
-        actions: { browse: EFFECT_ALLOW }
-      - principal: teo_revoked
         resource: campaign_view_list
         actions: { browse: EFFECT_ALLOW }
       - principal: wina_no_ageband

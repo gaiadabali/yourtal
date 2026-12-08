@@ -4,6 +4,7 @@ import {
   Get,
   Inject,
   NotFoundException,
+  Optional,
   Param,
   Query,
   Req,
@@ -17,6 +18,11 @@ import { NotValueMoving } from "../../shared/idempotency/idempotent.decorator";
 import { resolveCatalogueScope } from "../store/catalogue-scope";
 import { CAMPAIGN_REPOSITORY } from "./persistence/campaign.repository";
 import type { CampaignRepository } from "./persistence/campaign.repository";
+import {
+  CAMPAIGN_CASH_REWARD_READER,
+  attachRewardCash,
+  type CampaignCashRewardReader,
+} from "./persistence/campaign-cash-reward.reader";
 
 const DEFAULT_LIMIT = 30;
 const MAX_LIMIT = 100;
@@ -49,6 +55,9 @@ export class CampaignController {
     // satisfy it without a cast. Nest still resolves the real class by
     // token (`@Inject`), since DI needs a concrete provider either way.
     @Inject(AsyncPrincipalResolver) private readonly principals: PrincipalResolver,
+    @Optional()
+    @Inject(CAMPAIGN_CASH_REWARD_READER)
+    private readonly cashRewards?: CampaignCashRewardReader,
   ) {}
 
   /**
@@ -67,7 +76,7 @@ export class CampaignController {
    * instead of by a per-resource Cerbos condition -- `resolveCatalogueScope`
    * is the exact same helper `StoreCatalogueController.browse` already uses
    * for the store's public list, so an AU caller never sees an ID campaign
-   * and vice versa, and an adult-rated campaign never reaches a teen or an
+   * and vice versa, and an adult-rated campaign never reaches an
    * anonymous visitor, by the same construction the store list already
    * proves.
    */
@@ -108,9 +117,8 @@ export class CampaignController {
       return { campaigns: [] };
     }
 
-    return {
-      campaigns: await this.campaigns.listVisible(safeLimit, scope.audiences, scope.region),
-    };
+    const visible = await this.campaigns.listVisible(safeLimit, scope.audiences, scope.region);
+    return { campaigns: await attachRewardCash(visible, (c) => c.id, this.cashRewards) };
   }
 
   @Authorize({ kind: "campaign_view", action: "watch_open" })
@@ -124,7 +132,8 @@ export class CampaignController {
       // exists, which is a disclosure dressed as helpfulness.
       throw new NotFoundException("No such campaign.");
     }
-    return campaign;
+    const [withCash] = await attachRewardCash([campaign], (c) => c.id, this.cashRewards);
+    return withCash ?? campaign;
   }
 
   /**

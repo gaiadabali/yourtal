@@ -14,10 +14,8 @@ import { grantStaffRole, ownerPool } from "../staff/staff.test-helper";
  */
 let app: NestFastifyApplication;
 const pool = ownerPool();
-const originalTeen = process.env["TEEN_ACCOUNTS"];
 
 beforeAll(async () => {
-  process.env["TEEN_ACCOUNTS"] = "true";
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
@@ -27,8 +25,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await app.close();
   await pool.end();
-  if (originalTeen === undefined) delete process.env["TEEN_ACCOUNTS"];
-  else process.env["TEEN_ACCOUNTS"] = originalTeen;
 });
 
 const AU_REGISTRATION = { kind: "au_acnc", abn: "24872547145", acncRegistered: true };
@@ -175,7 +171,7 @@ describe("13.21: the charity registry", () => {
     expect(mine.json<{ charities: { id: string }[] }>().charities.map((c) => c.id)).toEqual([id]);
   });
 
-  it("refuses a failed KYB check, a region mismatch, another region's application and a teen", async () => {
+  it("refuses a failed KYB check, a region mismatch, another region's application", async () => {
     const adult = await sessionFor(app, { jurisdiction: "AU" });
     const badAbn = await apply(
       adult.cookie,
@@ -195,13 +191,6 @@ describe("13.21: the charity registry", () => {
     });
     expect(mismatch.statusCode).toBe(400);
     expect((await apply(adult.cookie, application("ID"))).statusCode).toBe(403);
-
-    const teen = await sessionFor(app, {
-      jurisdiction: "AU",
-      dateOfBirth: "2011-05-01",
-      guardianEmail: "guardian@example.test",
-    });
-    expect((await apply(teen.cookie, application("AU"))).statusCode).toBe(403);
 
     const viewer = await sessionFor(app, { jurisdiction: "AU" });
     const staffList = await app.inject({

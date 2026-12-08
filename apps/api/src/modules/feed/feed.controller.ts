@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Inject,
+  Optional,
   Param,
   Post,
   Query,
@@ -14,6 +15,11 @@ import { AsyncPrincipalResolver } from "../../shared/authz/async-principal-resol
 import { NotValueMoving } from "../../shared/idempotency/idempotent.decorator";
 import { CAMPAIGN_REPOSITORY } from "../campaign/persistence/campaign.repository";
 import type { CampaignRepository } from "../campaign/persistence/campaign.repository";
+import {
+  CAMPAIGN_CASH_REWARD_READER,
+  attachRewardCash,
+  type CampaignCashRewardReader,
+} from "../campaign/persistence/campaign-cash-reward.reader";
 import { LEDGER_INTERNAL_CLIENT } from "../../shared/ledger-client/ledger-internal-client";
 import type { LedgerInternalClient } from "../../shared/ledger-client/ledger-internal-client";
 import { LISTING_REPOSITORY } from "../store/persistence/listing.repository";
@@ -66,6 +72,9 @@ export class FeedController {
     @Inject(CHANNEL_LOOKUP_REPOSITORY) private readonly channelLookup: ChannelLookupRepository,
     private readonly principals: AsyncPrincipalResolver,
     @Inject(BOOST_REPOSITORY) private readonly boosts: BoostRepository,
+    @Optional()
+    @Inject(CAMPAIGN_CASH_REWARD_READER)
+    private readonly cashRewards?: CampaignCashRewardReader,
   ) {}
 
   @PublicRoute(
@@ -106,7 +115,12 @@ export class FeedController {
         message: "an anonymous request must state a region query param",
       });
     }
-    return result.result;
+    const items = await attachRewardCash(
+      result.result.items,
+      (i) => i.campaignId,
+      this.cashRewards,
+    );
+    return { ...result.result, items };
   }
 
   @PublicRoute(
@@ -139,7 +153,12 @@ export class FeedController {
         message: "an anonymous request must state a region query param",
       });
     }
-    return result.result;
+    const campaigns = await attachRewardCash(
+      result.result.campaigns,
+      (i) => i.campaignId,
+      this.cashRewards,
+    );
+    return { ...result.result, campaigns };
   }
 
   @PublicRoute(

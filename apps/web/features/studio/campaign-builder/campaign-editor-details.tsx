@@ -60,7 +60,7 @@ export const CONTENT_CATEGORIES = [
 ] as const;
 
 /** Restated from `@yourtal/contracts/campaign`'s `audienceSchema` — this module only ever `import type`s that package's schemas (see this file's own doc comment on why). */
-export const AUDIENCES = ["all_ages", "teen", "adult", "parents"] as const;
+export const AUDIENCES = ["all_ages", "adult", "parents"] as const;
 
 export type CategoryStatus = "allowed" | "adult_only" | "prohibited";
 
@@ -147,13 +147,11 @@ export function CampaignEditorDetails({
   const audienceReachId = `${audienceId}-reach`;
   const audienceLabels: Record<(typeof AUDIENCES)[number], string> = {
     all_ages: t("campaignBuilder.details.audienceAllAges"),
-    teen: t("campaignBuilder.details.audienceTeen"),
     adult: t("campaignBuilder.details.audienceAdult"),
     parents: t("campaignBuilder.details.audienceParents"),
   };
   const audienceReachText: Record<(typeof AUDIENCES)[number], string> = {
     all_ages: t("campaignBuilder.details.audienceReachAllAges"),
-    teen: t("campaignBuilder.details.audienceReachTeen"),
     adult: t("campaignBuilder.details.audienceReachAdult"),
     parents: t("campaignBuilder.details.audienceReachParents"),
   };

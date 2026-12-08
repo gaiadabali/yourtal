@@ -50,6 +50,7 @@ let session: WatchSession;
 let retries: QuizRetryService;
 let submission: RetrySubmission;
 let delivered: { correct: number; asked: number }[];
+let cashMinorPaid = 0;
 
 beforeEach(async () => {
   attempts = new InMemoryQuizAttempts();
@@ -95,11 +96,12 @@ beforeEach(async () => {
     {
       deliverSafely: (request) => {
         delivered.push({ correct: request.correct, asked: request.asked });
-        return Promise.resolve(null);
+        return Promise.resolve(cashMinorPaid > 0 ? { cashMinor: cashMinorPaid } : null);
       },
     },
   );
   delivered = [];
+  cashMinorPaid = 0;
   // The first grant paid share(2 of 5) = 40 of 100 and opened the running total.
   ledger.open(userId, campaignId, { max: 100, questionCount: 5, paid: 40, best: 2 });
   await submission.afterFirstGrant({ session, terms, region: "AU", completedAt, paidPoints: 40 });
@@ -248,6 +250,20 @@ describe("the reward basket (docs/16 AA1)", () => {
       { asked: 5, correct: 2 },
       { asked: 5, correct: 4 },
     ]);
+  });
+});
+
+describe("the cash the first grant paid", () => {
+  const first = () =>
+    submission.afterFirstGrant({ session, terms, region: "AU", completedAt, paidPoints: 40 });
+
+  it("is answered in the region's currency so the earn moment can name it", async () => {
+    cashMinorPaid = 250;
+    expect(await first()).toEqual({ amountMinor: 250, currency: "AUD" });
+  });
+
+  it("is null when the basket paid no cash", async () => {
+    expect(await first()).toBeNull();
   });
 });
 

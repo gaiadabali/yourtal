@@ -138,7 +138,6 @@
     "emptyBody": "When you sign in to an app with YourTal, it will show up here.",
     "removeTitle": "Remove {app}?",
     "adultBody": "You'll be signed out of {app}, and it can't sign you in with YourTal until you agree again. Your {app} account and data stay with {app}, and you can delete them there.",
-    "teenBody": "Your {app} space will be deleted after 30 days, and you'll need a new invite from your parent to use {app} again.",
     "closeLabel": "Close",
     "confirmCta": "Remove",
     "cancelCta": "Cancel",
@@ -153,7 +152,6 @@
     "linkedTitle": "{app} linked",
     "linkedSince": "Linked {date}",
     "unlinkCta": "Unlink",
-    "teenRefused": "Teen accounts can't link other apps to earn points.",
     "failed": "That didn't work. Try again.",
     "apps": {
       "snap-app": "SnapApps"
@@ -179,11 +177,6 @@
   },
   "logout": {
     "cta": "Log out"
-  },
-  "teenCap": {
-    "heading": "Today's points",
-    "intro": "A friendly cap keeps earning balanced -- it resets every day.",
-    "progress": "{earned} of {cap} pts earned today"
   },
   "signInMethods": {
     "heading": "Passkeys and authenticator app",
@@ -262,8 +255,6 @@
     "statusDeclined": "You chose not now. Nothing about you is combined.",
     "statusWithdrawn": "You asked us to stop. Nothing about you is combined.",
     "statusNone": "You haven't decided yet. Nothing about you is combined.",
-    "teenGuardianAgreed": "Your parent or guardian agreed to this.",
-    "teenNotAgreed": "Your parent or guardian hasn't agreed, so nothing about you is combined.",
     "acceptCta": "Accept",
     "failed": "That didn't save. Try again."
   },

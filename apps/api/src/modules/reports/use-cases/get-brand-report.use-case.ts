@@ -11,8 +11,6 @@ export function getBrandReport(
   businessId: string,
 ): ResultAsync<BrandReport, PersistenceFailedError> {
   return wrapPersistence(
-    Promise.all([repo.brandAttemptAggregates(businessId), repo.businessAudiences(businessId)]).then(
-      ([campaigns, audiences]) => rollUpBrand(campaigns, audiences.includes("teen")),
-    ),
+    repo.brandAttemptAggregates(businessId).then((campaigns) => rollUpBrand(campaigns)),
   );
 }

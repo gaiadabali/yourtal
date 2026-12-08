@@ -30,11 +30,6 @@ const SCREENS = [
     ready: (p: Page) => p.getByText("Accept the GOD notice first"),
   },
   {
-    name: "profile for a teen",
-    url: "/lab/levels/profile?variant=teen",
-    ready: (p: Page) => p.getByText("Profiles are for adults"),
-  },
-  {
     name: "redeem",
     url: "/lab/levels/redeem",
     ready: (p: Page) => p.getByLabel("Your code"),
@@ -112,12 +107,6 @@ test.describe("levels and channels behaviour", () => {
     ]) {
       await expect(page.getByRole("switch", { name })).toBeDisabled();
     }
-  });
-
-  test("a teen sees a note and no controls", async ({ page }) => {
-    await gotoSettled(page, "/lab/levels/profile?variant=teen");
-    await expect(page.getByText(/Teen accounts are never profiled/)).toBeVisible();
-    await expect(page.getByRole("switch")).toHaveCount(0);
   });
 
   test("the audience estimate says 'fewer than', never the small number", async ({ page }) => {

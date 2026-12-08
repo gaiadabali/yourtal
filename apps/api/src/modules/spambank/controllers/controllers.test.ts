@@ -16,7 +16,7 @@ import { OidcClientRateLimitGuard } from "../../oidc/client-rate-limit.guard";
 import { clientsFor } from "../../oidc/clients";
 import { OIDC_RUNTIME } from "../../oidc/oidc-runtime";
 import type { OidcStore } from "../../oidc/oidc-store";
-import { SpambankClientGuard, VERIFIED_OIDC_CLIENT_KEY } from "../../oidc/teen-invite-client.guard";
+import { SpambankClientGuard, VERIFIED_OIDC_CLIENT_KEY } from "../../oidc/oidc-client.guard";
 import { SpambankClientPersonResolver } from "../client-person";
 import { verifyMailToken } from "../mail-token";
 import { SPAMBANK_MAILBOX_STORE, SPAMBANK_PG_POOL } from "../management.tokens";
@@ -45,7 +45,7 @@ const ENV = {
 
 function principalOf(overrides: {
   id?: string;
-  ageBand?: "adult" | "teen";
+  ageBand?: "adult" | null;
   suspended?: boolean;
   region?: "AU" | "ID";
 }): Principal {
@@ -56,7 +56,7 @@ function principalOf(overrides: {
       jurisdiction: overrides.region ?? "AU",
       businessRoles: {},
       isSuspended: overrides.suspended ?? false,
-      ageBand: overrides.ageBand ?? "adult",
+      ...(overrides.ageBand === null ? {} : { ageBand: "adult" as const }),
     },
   };
 }
@@ -156,11 +156,11 @@ describe("the session routes (/api/spambank/me)", () => {
     expect((await store.find("user-ana"))?.enabledVia).toBe("yourtal");
   });
 
-  it("tells a teen it is not allowed, and an account on hold the same", async () => {
+  it("tells a principal with no adult age band it is not allowed, and an account on hold the same", async () => {
     await start();
-    current = principalOf({ ageBand: "teen" });
-    const teen = await app.inject({ method: "GET", url: "/api/spambank/me" });
-    expect(teen.json()).toEqual({ available: true, state: "not_allowed" });
+    current = principalOf({ ageBand: null });
+    const noBand = await app.inject({ method: "GET", url: "/api/spambank/me" });
+    expect(noBand.json()).toEqual({ available: true, state: "not_allowed" });
     current = principalOf({ suspended: true });
     const held = await app.inject({ method: "GET", url: "/api/spambank/me" });
     expect(held.json()).toEqual({ available: true, state: "not_allowed" });
@@ -312,7 +312,6 @@ describe("the machine routes (/api/oidc-clients/spambank)", () => {
         scopes: ["openid"],
         policyVersionId: "p",
         grantedVia: "consent_screen" as const,
-        inviteId: null,
         endedAt: ACCOUNTS[userId]?.consentEnded === true ? new Date("2026-11-01T00:00:00Z") : null,
       }),
   } as unknown as OidcStore;
@@ -390,7 +389,7 @@ describe("the machine routes (/api/oidc-clients/spambank)", () => {
     });
   });
 
-  it("refuses a teen, an account on hold and a person whose consent ended, with 403 not_allowed", async () => {
+  it("refuses an under-18 profile, an account on hold and a person whose consent ended, with 403 not_allowed", async () => {
     for (const sub of ["sub-teo-snap", "sub-held-snap", "sub-left-snap"]) {
       for (const path of ["status", "enable", "session", "app-passwords/list"]) {
         const response = await call(path, snapapp, { sub });
@@ -398,7 +397,7 @@ describe("the machine routes (/api/oidc-clients/spambank)", () => {
         expect(response.json()).toMatchObject({ code: "not_allowed" });
       }
     }
-    // FTR refuses a teen too, whatever its own regions.
+    // FTR refuses an under-18 profile too, whatever its own regions.
     expect((await call("status", ftr, { sub: "sub-teo-ftr" })).statusCode).toBe(403);
     expect(store.rows.size).toBe(0);
   });

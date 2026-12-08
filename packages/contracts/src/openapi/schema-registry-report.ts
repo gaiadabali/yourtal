@@ -23,7 +23,7 @@ export const REPORT_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     id: "CampaignReportSuppressed",
     schema: campaignReportSuppressedSchema,
     description:
-      "Returned in place of CampaignReport when the underlying population is below the F12 cohort floor (10, teens 20).",
+      "Returned in place of CampaignReport when the underlying population is below the F12 cohort floor (10).",
     crossFieldRules: [],
   },
   {

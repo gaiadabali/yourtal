@@ -12,7 +12,7 @@ import {
   type TradeState,
 } from "@yourtal/contracts/reward/trade";
 import type { Region } from "@yourtal/contracts/region";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
 import {
   VOUCHER_INTERNAL_CLIENT,
@@ -309,7 +309,7 @@ export class TradeService {
        WHERE p.user_id = ${userId}`);
     const row = rows.rows[0];
     if (row === undefined || row.suspended_at !== null) return null;
-    if (ageBandFrom(ageYearsFrom(row.date_of_birth, new Date())) !== "adult") return null;
+    if (!isAdultAge(ageYearsFrom(row.date_of_birth, new Date()))) return null;
     return { userId: row.user_id, region: row.region, avatar: row.name ?? NO_AVATAR };
   }
 

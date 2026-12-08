@@ -1,18 +1,15 @@
 import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { principalSchema } from "@yourtal/authz/principal";
-import type { Principal, PrincipalAttr } from "@yourtal/authz/principal";
+import type { Principal } from "@yourtal/authz/principal";
 import { businessRoleSchema } from "@yourtal/authz/roles";
 import type { PrincipalRole } from "@yourtal/authz/roles";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import type { FastifyRequest } from "fastify";
 import { PrincipalService } from "./principal.service";
 import { PRINCIPAL_SECURITY_STATE_REPOSITORY } from "../../modules/identity/persistence/principal-security-state.repository";
 import type { PrincipalSecurityStateRepository } from "../../modules/identity/persistence/principal-security-state.repository";
 import { USER_PROFILE_REPOSITORY } from "../../modules/identity/persistence/user-profile.repository";
-import type {
-  ParentConsentStatus,
-  UserProfileRepository,
-} from "../../modules/identity/persistence/user-profile.repository";
+import type { UserProfileRepository } from "../../modules/identity/persistence/user-profile.repository";
 import { BUSINESS_MEMBERSHIP_READER } from "../../modules/identity/persistence/business-membership-reader";
 import type { BusinessMembershipReader } from "../../modules/identity/persistence/business-membership-reader";
 import { STAFF_ROLE_READER } from "../../modules/identity/persistence/staff-role-reader";
@@ -118,18 +115,15 @@ export class AsyncPrincipalResolver {
       ]),
     );
 
+    // A legacy profile under 18 gets no ageBand and is suspended, so every
+    // policy denies it (fail closed). Every other account is an adult.
+    const isAdult = isAdultAge(ageYearsFrom(profile.dateOfBirth, new Date()));
     attr = {
       ...attr,
       jurisdiction: profile.region,
-      ageBand: ageBandFrom(ageYearsFrom(profile.dateOfBirth, new Date())),
-      isSuspended: profile.suspendedAt !== null,
+      ...(isAdult ? { ageBand: "adult" as const } : {}),
+      isSuspended: profile.suspendedAt !== null || !isAdult,
       businessRoles,
-      // `profile.parentConsentStatus` is typed `ParentConsentStatus`
-      // already, but a plain DB `text` column is only as trustworthy as
-      // its own CHECK constraint -- `guardianConsentFrom`'s runtime guard
-      // stays for the same reason a Zod schema still validates a value
-      // TypeScript already believes it knows the shape of.
-      guardianConsent: guardianConsentFrom(profile.parentConsentStatus),
     };
 
     let roles: readonly PrincipalRole[] = withoutRole(base.roles, "business_user");
@@ -167,28 +161,4 @@ function withoutRole(
 
 function dedupeRoles(roles: readonly PrincipalRole[]): readonly PrincipalRole[] {
   return [...new Set(roles)];
-}
-
-/**
- * 12.1.b: maps `identity.user_profile.parent_consent_status` onto
- * `PrincipalAttr["guardianConsent"]`. `ParentConsentStatus` (12.1.a) is now
- * the complete 4-value union, so the `default` branch below is
- * unreachable BY THE TYPE -- kept anyway as a runtime fail-closed guard,
- * the same reason a Zod schema still validates a value the compiler
- * already believes it knows the shape of. Anything unrecognised maps to
- * `"pending"`, safe for the one thing `guardianConsent` gates (a teen's
- * own earning, `campaign_view.yaml`), never `"granted"` or `"not_required"`.
- */
-function guardianConsentFrom(
-  status: ParentConsentStatus,
-): NonNullable<PrincipalAttr["guardianConsent"]> {
-  switch (status) {
-    case "not_required":
-    case "pending":
-    case "granted":
-    case "revoked":
-      return status;
-    default:
-      return "pending";
-  }
 }

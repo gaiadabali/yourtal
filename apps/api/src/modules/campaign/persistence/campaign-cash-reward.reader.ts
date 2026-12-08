@@ -15,7 +15,8 @@ export interface CampaignCashRewardReader {
 
 export const CAMPAIGN_CASH_REWARD_READER = Symbol("CAMPAIGN_CASH_REWARD_READER");
 
-interface PoolRow {
+// A type alias, not an interface: drizzle's execute<T> needs an index-signature-compatible row.
+type PoolRow = {
   campaign_id: string;
   region: string;
   cash_currency: string | null;
@@ -24,7 +25,7 @@ interface PoolRow {
   cash_paid_minor: string;
   cash_refunded_minor: string;
   funded: boolean;
-}
+};
 
 /** Off (empty answers) unless the cash simulation is on, so no cash is promised where none can pay. */
 export class DrizzleCampaignCashRewardReader implements CampaignCashRewardReader {

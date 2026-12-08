@@ -179,7 +179,6 @@ export class AuthService {
             region: profile.region,
             decision: "accepted",
             method: "registration",
-            track: "adult",
           },
           now,
           tx,

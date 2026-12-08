@@ -54,6 +54,7 @@ function publicClient(client: SignInClient, redirectUri?: unknown): InteractionC
     privacyUrl: client.privacyUrl,
     termsUrl: client.termsUrl,
     returnHost: returnHostFor(client, redirectUri),
+    brand: client.brand,
   };
 }
 

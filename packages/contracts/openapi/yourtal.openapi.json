@@ -17263,6 +17263,10 @@
                         "returnHost": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "brand": {
+                          "type": "string",
+                          "minLength": 1
                         }
                       },
                       "required": [
@@ -17403,6 +17407,10 @@
                                   "format": "uri"
                                 },
                                 "returnHost": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "brand": {
                                   "type": "string",
                                   "minLength": 1
                                 }

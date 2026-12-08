@@ -12,31 +12,20 @@ import { Notice } from "@yourtal/ui/notice";
 import { PendingSubmitButton } from "./pending-submit-button";
 import { registerAction } from "./auth-actions";
 import { authErrorMessage } from "./auth-error-copy";
-import type { RegisterDraft } from "./register-draft";
 import { GodNoticeTick } from "@/features/god-notice/god-notice-tick";
-import { GodTeenExplanation } from "@/features/god-notice/god-teen-explanation";
 
 export interface RegisterFormProps {
   returnTo: string | null;
   defaultRegion: Region;
   defaultLocale: DisplayLocale;
-  /**
-   * F4: whether 13-17 registration (with a guardian email) is open right
-   * now. Kept for signature stability with `register/page.tsx` — the real
-   * gate is entirely server-side (`AuthService.register`); see this
-   * component's own header comment for why the form never branches on it.
-   */
-  teenModeEnabled: boolean;
   errorCode?: string;
-  /** What was typed before a failed submit (never the password). */
-  draft?: RegisterDraft;
 }
 
 /**
- * These two codes end the attempt outright (12.4.d/#5) — editing the date
- * of birth and resubmitting must never just quietly succeed.
+ * YourTal is 18+ only (2026-12-08). Under 18 ends the attempt outright (12.4.d/#5): editing the
+ * date of birth and resubmitting must never just quietly succeed.
  */
-const FINAL_REFUSAL_CODES: ReadonlySet<string> = new Set(["too_young", "below_minimum_age"]);
+const FINAL_REFUSAL_CODES: ReadonlySet<string> = new Set(["below_minimum_age"]);
 
 /**
  * `/register`'s form (6.2.a), hardened by 12.4.d/#5 into a neutral age
@@ -45,10 +34,7 @@ const FINAL_REFUSAL_CODES: ReadonlySet<string> = new Set(["too_young", "below_mi
  * alone decides what happens next, from `POST /api/auth/register`'s result
  * (`errorCode`, threaded back through `registerAction`'s `?error=` redirect):
  *
- *  - `guardian_email_required`: re-render with the guardian-email field
- *    added — the same submit resends every other field already typed,
- *    since this is the same mounted `<form>`, not a fresh page;
- *  - `too_young` / `below_minimum_age` (`FINAL_REFUSAL_CODES`): a final,
+ *  - `below_minimum_age` (`FINAL_REFUSAL_CODES`): a final,
  *    non-editable refusal for this attempt — the form is replaced
  *    entirely, so changing the date of birth cannot just be resubmitted;
  *  - anything else: the normal inline error banner, form left open.
@@ -58,7 +44,6 @@ export function RegisterForm({
   defaultRegion,
   defaultLocale,
   errorCode,
-  draft = {},
 }: RegisterFormProps) {
   const t = useTranslations("auth.register");
   const timezoneRef = useRef<HTMLInputElement>(null);
@@ -79,8 +64,6 @@ export function RegisterForm({
     );
   }
 
-  const needsGuardianEmail = errorCode === "guardian_email_required";
-
   return (
     <form action={registerAction} className="flex flex-col gap-4">
       {/* eslint-disable-next-line yt-b/prefer-primitives */}
@@ -91,19 +74,10 @@ export function RegisterForm({
       ) : null}
 
       {errorCode !== undefined ? (
-        <Notice tone={needsGuardianEmail ? "info" : "danger"}>
-          {authErrorMessage(t, errorCode)}
-        </Notice>
+        <Notice tone="danger">{authErrorMessage(t, errorCode)}</Notice>
       ) : null}
 
-      <Input
-        label={t("emailLabel")}
-        name="email"
-        type="email"
-        autoComplete="email"
-        defaultValue={draft.email}
-        required
-      />
+      <Input label={t("emailLabel")} name="email" type="email" autoComplete="email" required />
       <Input
         label={t("passwordLabel")}
         name="password"
@@ -118,29 +92,9 @@ export function RegisterForm({
         name="displayName"
         type="text"
         autoComplete="name"
-        defaultValue={draft.displayName}
         required
       />
-      <Input
-        label={t("dateOfBirthLabel")}
-        name="dateOfBirth"
-        type="date"
-        defaultValue={draft.dateOfBirth}
-        required
-      />
-
-      {needsGuardianEmail ? (
-        <Input
-          label={t("guardianEmailLabel")}
-          name="guardianEmail"
-          type="email"
-          autoComplete="email"
-          defaultValue={draft.guardianEmail}
-          autoFocus
-          required
-          helpText={t("guardianEmailHelp")}
-        />
-      ) : null}
+      <Input label={t("dateOfBirthLabel")} name="dateOfBirth" type="date" required />
 
       <NativeSelect label={t("regionLabel")} name="region" defaultValue={defaultRegion} required>
         <option value="AU">{t("regionOptionAU")}</option>
@@ -152,17 +106,10 @@ export function RegisterForm({
         <option value="id-ID">{t("languageOptionIdID")}</option>
       </NativeSelect>
 
-      {/* god/TASKS.md 9.1: an adult must tick the GOD notice to finish. On the guardian
-          step the account is a teen's, whose guardian decides, so the teen sees what it means. */}
-      {needsGuardianEmail ? (
-        <GodTeenExplanation />
-      ) : (
-        <GodNoticeTick name="acceptGodNotice" required />
-      )}
+      {/* god/TASKS.md 9.1: ticking the GOD notice is needed to finish. */}
+      <GodNoticeTick name="acceptGodNotice" required />
 
-      <PendingSubmitButton>
-        {needsGuardianEmail ? t("continueCta") : t("submitCta")}
-      </PendingSubmitButton>
+      <PendingSubmitButton>{t("submitCta")}</PendingSubmitButton>
     </form>
   );
 }

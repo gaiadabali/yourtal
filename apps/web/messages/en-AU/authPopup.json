@@ -1,0 +1,15 @@
+{
+  "waitingTitle": "Continue in the window that opened",
+  "waitingBody": "Finish there with your YourTal account. This page updates by itself when you're done.",
+  "closedTitle": "The sign-in window was closed",
+  "closedBody": "You hadn't finished. Open it again to carry on, or cancel.",
+  "show": "Show the window",
+  "openAgain": "Open it again",
+  "cancel": "Cancel",
+  "logIn": "Log in",
+  "signInTo": "Sign in to {app} with your YourTal account",
+  "signUpFor": "Sign up for {app} with a YourTal account",
+  "logos": "{app} and YourTal",
+  "oneAccount": "One YourTal account works across {app} and the other GOD apps.",
+  "returning": "Signing you in…"
+}

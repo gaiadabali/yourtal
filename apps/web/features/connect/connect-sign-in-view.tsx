@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { InteractionDetails } from "@yourtal/contracts/oidc/interaction";
 import { Button } from "@yourtal/ui/button";
 import { AuthCard } from "@/features/auth/auth-card";
+import { useConnectBrand } from "./connect-brand";
 import { connectPath } from "./connect-uid";
 
 export interface ConnectSignInViewProps {
@@ -21,6 +22,9 @@ export function ConnectSignInView({ details }: ConnectSignInViewProps) {
   const t = useTranslations(create ? "connect.create" : "connect.login");
   const returnTo = connectPath(details.uid);
   const app = details.client.name;
+  const brand = useConnectBrand(details.client);
+  // `/login` and `/register` show the same pair of logos.
+  const query = { returnTo, app: brand.app.key };
 
   const primary = create
     ? { pathname: "/register" as const, label: t("createCta") }
@@ -33,11 +37,12 @@ export function ConnectSignInView({ details }: ConnectSignInViewProps) {
     <AuthCard
       title={t("heading", { app })}
       description={t("intro", { app })}
+      brand={brand}
       footer={
         <>
           {secondary.prompt}{" "}
           <Link
-            href={{ pathname: secondary.pathname, query: { returnTo } }}
+            href={{ pathname: secondary.pathname, query }}
             className="text-accent-text underline underline-offset-4"
           >
             {secondary.label}
@@ -46,7 +51,7 @@ export function ConnectSignInView({ details }: ConnectSignInViewProps) {
       }
     >
       <Button asChild>
-        <Link href={{ pathname: primary.pathname, query: { returnTo } }}>{primary.label}</Link>
+        <Link href={{ pathname: primary.pathname, query }}>{primary.label}</Link>
       </Button>
     </AuthCard>
   );

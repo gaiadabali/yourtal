@@ -6,6 +6,7 @@ import { Button } from "@yourtal/ui/button";
 import { Notice } from "@yourtal/ui/notice";
 import { Text } from "@yourtal/ui/text";
 import { AuthCard } from "@/features/auth/auth-card";
+import { useConnectBrand } from "./connect-brand";
 import { clearSessionScopedServiceWorkerCache } from "@/features/shell/clear-session-cache";
 import { cancelAction, switchAccountAction } from "./connect-actions";
 import { useConnectAction } from "./use-connect-action";
@@ -21,12 +22,13 @@ export interface ConnectSignInAgainViewProps {
  */
 export function ConnectSignInAgainView({ details }: ConnectSignInAgainViewProps) {
   const t = useTranslations("connect.signInAgain");
+  const brand = useConnectBrand(details.client);
   const tCommon = useTranslations("connect.common");
   const { busy, failed, run } = useConnectAction();
   const app = details.client.name;
 
   return (
-    <AuthCard title={t("heading", { app })} description={t("intro", { app })}>
+    <AuthCard title={t("heading", { app })} description={t("intro", { app })} brand={brand}>
       {details.account ? (
         <Text tone="muted" size="body-sm" className="break-all">
           {details.account.email}

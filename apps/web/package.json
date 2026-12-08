@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e:offline": "playwright test --config=playwright.offline.config.ts",
+    "test:e2e:auth-popup": "playwright test --config=playwright.auth-popup.config.ts",
     "test:rendered": "playwright test --config=playwright.rendered.config.ts",
     "test:visual": "node scripts/visual.mjs",
     "analyze": "ANALYZE=true next build",

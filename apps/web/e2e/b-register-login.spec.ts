@@ -412,9 +412,7 @@ test.describe("the 18+ age gate", () => {
     await page.getByRole("button", { name: "Create account" }).click();
 
     await expect(page).toHaveURL(/error=below_minimum_age/);
-    await expect(
-      page.getByText("You don't meet the minimum age to create an account."),
-    ).toBeVisible();
+    await expect(page.getByText("You need to be 18 or over to join YourTal.")).toBeVisible();
   });
 });
 

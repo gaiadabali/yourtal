@@ -59,6 +59,11 @@ export const interactionClientSchema = z.object({
   termsUrl: z.url(),
   /** "You'll go back to {returnHost}." */
   returnHost: z.string().min(1),
+  /**
+   * Whose logo the screens show beside YourTal's: `snapapp`, `ftr`, or `god` (the neutral GOD
+   * mark). Optional, so an older API still parses; a key the web does not know shows the GOD mark.
+   */
+  brand: z.string().min(1).optional(),
 });
 export type InteractionClient = z.infer<typeof interactionClientSchema>;
 

@@ -6,6 +6,7 @@ import { Button } from "@yourtal/ui/button";
 import { Notice } from "@yourtal/ui/notice";
 import { Text } from "@yourtal/ui/text";
 import { AuthCard } from "@/features/auth/auth-card";
+import { useConnectBrand } from "./connect-brand";
 import { AccountLine } from "./account-line";
 import { cancelAction, consentContinueAction, oneTapContinueAction } from "./connect-actions";
 import { useConnectAction } from "./use-connect-action";
@@ -75,6 +76,7 @@ export interface ConnectConsentViewProps {
 
 /** The first-sign-in consent screen (`consent`) and the one-tap "Continue as" screen (`continue`). */
 export function ConnectConsentView({ details, mode }: ConnectConsentViewProps) {
+  const brand = useConnectBrand(details.client);
   const tCommon = useTranslations("connect.common");
   const t = useTranslations("connect.consent");
   const { busy, failed, run } = useConnectAction();
@@ -84,7 +86,7 @@ export function ConnectConsentView({ details, mode }: ConnectConsentViewProps) {
   const continueFrom = mode === "consent" ? consentContinueAction : oneTapContinueAction;
 
   return (
-    <AuthCard title={t("heading", { app: client.name, name: account.name })}>
+    <AuthCard title={t("heading", { app: client.name, name: account.name })} brand={brand}>
       <AccountLine email={account.email} disabled={busy} run={run} />
       {full ? (
         <>

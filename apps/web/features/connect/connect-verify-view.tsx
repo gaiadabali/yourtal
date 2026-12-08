@@ -8,6 +8,7 @@ import { Button } from "@yourtal/ui/button";
 import { Notice } from "@yourtal/ui/notice";
 import { Text } from "@yourtal/ui/text";
 import { AuthCard } from "@/features/auth/auth-card";
+import { useConnectBrand } from "./connect-brand";
 import { AccountLine } from "./account-line";
 import { resendVerificationAction } from "./connect-actions";
 import type { ResendResult } from "./connect-actions";
@@ -20,6 +21,7 @@ export interface ConnectVerifyViewProps {
 /** `verify_email`: signed in, but the email is not confirmed yet. */
 export function ConnectVerifyView({ details }: ConnectVerifyViewProps) {
   const t = useTranslations("connect.verify");
+  const brand = useConnectBrand(details.client);
   const router = useRouter();
   const { busy, run } = useConnectAction();
   const [checking, startChecking] = useTransition();
@@ -41,7 +43,11 @@ export function ConnectVerifyView({ details }: ConnectVerifyViewProps) {
   }
 
   return (
-    <AuthCard title={t("heading")} description={t("intro", { email, app: details.client.name })}>
+    <AuthCard
+      title={t("heading")}
+      description={t("intro", { email, app: details.client.name })}
+      brand={brand}
+    >
       {/* The emailed link opens the verify page; once it is confirmed, reloading shows the next screen. */}
       <Button
         type="button"

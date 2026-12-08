@@ -113,13 +113,14 @@ describe("ViewerShell", () => {
       signUpLabel: "Sign up to earn",
     };
 
-    it("shows the sign-up CTA instead of the points chip, and no search form", () => {
+    it("shows the sign-up CTA instead of the points chip, and no search form", async () => {
       render(
         <ViewerShell locale="en-AU" availablePoints={0} signedOut={signedOut}>
           <p>content</p>
         </ViewerShell>,
       );
-      expect(screen.getByRole("link", { name: "Sign up to earn" })).toHaveAttribute(
+      // Log in / Sign up load as their own chunk (next/dynamic), so they appear a tick later.
+      expect(await screen.findByRole("link", { name: "Sign up to earn" })).toHaveAttribute(
         "href",
         "/register",
       );

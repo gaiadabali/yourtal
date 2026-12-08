@@ -1,7 +1,6 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Route } from "next";
 import { apiFetch } from "@/lib/api/api-fetch";
@@ -11,7 +10,6 @@ import { codeStepPath, finishSignIn } from "@/lib/api/finish-sign-in";
 import { meResponseSchema } from "@/lib/api/me-schema";
 import { setMfaPendingCookie, setSessionCookies } from "@/lib/api/session-cookies";
 import { parseReturnTo, withReturnTo } from "@/features/onboarding/onboarding-return-to";
-import { REGISTER_DRAFT_COOKIE } from "./register-draft";
 import {
   emailVerificationConfirmedSchema,
   requestPasswordResetResponseSchema,
@@ -55,10 +53,7 @@ function paramsWithReturnTo(rawReturnTo: string, code: string): Record<string, s
  * `POST /api/auth/register` (1.4.c), then the same "sign the account in
  * immediately" shape `loginAction` uses — a fresh registration already has
  * a usable `{ token }`, so asking the person to type the password they
- * just chose a second time would be a pointless extra step. `guardianEmail`
- * is only ever sent when the form actually rendered the field (13-17 under
- * `TEEN_ACCOUNTS`): an empty string would otherwise fail `registerSchema`'s
- * `z.email()` check for every adult registering.
+ * just chose a second time would be a pointless extra step.
  *
  * On success, redirects to `/onboarding?returnTo=…` — the one hand-off
  * onboarding's own screens (6.2.b) read.
@@ -67,7 +62,6 @@ export async function registerAction(formData: FormData): Promise<void> {
   const rawReturnTo = stringField(formData, "returnTo");
   const returnTo = parseReturnTo(rawReturnTo);
 
-  const guardianEmail = stringField(formData, "guardianEmail");
   const body: Record<string, unknown> = {
     email: stringField(formData, "email"),
     password: stringField(formData, "password"),
@@ -76,7 +70,6 @@ export async function registerAction(formData: FormData): Promise<void> {
     locale: stringField(formData, "locale"),
     dateOfBirth: stringField(formData, "dateOfBirth"),
     timezone: stringField(formData, "timezone") || "Australia/Sydney",
-    ...(guardianEmail === "" ? {} : { guardianEmail }),
     // god/TASKS.md 9.1.b: the GOD notice tick. The API refuses an adult without it.
     acceptGodNotice: formData.get("acceptGodNotice") === "on",
   };
@@ -93,31 +86,8 @@ export async function registerAction(formData: FormData): Promise<void> {
     body,
   });
   if (!result.ok) {
-    const code = errorCode(result.error);
-    const store = await cookies();
-    if (code === "guardian_email_required") {
-      // F4: keep what was typed (never the password) for the guardian-email step only. After any
-      // other refusal (under age included) nothing is kept, so a refused date of birth is not prefilled.
-      const {
-        password: _password,
-        timezone: _timezone,
-        acceptGodNotice: _acceptGodNotice,
-        ...draft
-      } = body;
-      store.set(REGISTER_DRAFT_COOKIE, JSON.stringify(draft), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/register",
-        maxAge: 300,
-      });
-    } else {
-      store.delete({ name: REGISTER_DRAFT_COOKIE, path: "/register" });
-    }
     redirectTo("/register", paramsWithReturnTo(rawReturnTo, errorCode(result.error)));
   }
-
-  (await cookies()).delete({ name: REGISTER_DRAFT_COOKIE, path: "/register" });
 
   const meResult = await apiFetch("/api/me", meResponseSchema, {
     headers: { authorization: `Bearer ${result.data.token}` },

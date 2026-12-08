@@ -131,7 +131,6 @@ describe("9.1.b: new registration", () => {
       noticeVersion: "1.1",
       decision: "accepted",
       method: "registration",
-      track: "adult",
     });
     expect(body.ask).toBe(false);
     expect(body.inGod).toBe(true);

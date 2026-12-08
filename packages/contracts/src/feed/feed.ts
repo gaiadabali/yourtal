@@ -74,7 +74,7 @@ export const feedItemSchema = z.object({
   /** Base plus the maximum accuracy bonus, from the reward config: what "up to" means. */
   maxRewardPoints: pointsSchema,
   /** The most cash a viewer can earn from this campaign's basket; absent or null when it pays none (docs/16 X). */
-  rewardCash: rewardCashSchema.nullable().optional(),
+  rewardCash: rewardCashSchema.optional(),
   estimatedDataMb: z.number().positive(),
   contentCategory: contentCategorySchema,
   /** 13.11: interest-taxonomy node ids, up to 8. Defaults so an older server still parses. */

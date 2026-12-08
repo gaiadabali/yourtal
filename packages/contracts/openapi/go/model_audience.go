@@ -15,13 +15,12 @@ import (
 	"fmt"
 )
 
-// Audience Who a campaign or listing may reach (TASKS.md 1.1.c): all_ages reaches everyone; teen and adult are age-gated; parents reaches 18+ and is boosted, never gated further, for accounts that declared the parent-of-young-children interest with ad-targeting consent.
+// Audience Who a campaign or listing may reach (TASKS.md 1.1.c): all_ages reaches everyone; adult is for signed-in 18+ accounts; parents reaches the same accounts and is boosted, never gated further, for accounts that declared the parent-of-young-children interest with ad-targeting consent.
 type Audience string
 
 // List of Audience
 const (
 	AUDIENCE_ALL_AGES Audience = "all_ages"
-	AUDIENCE_TEEN Audience = "teen"
 	AUDIENCE_ADULT Audience = "adult"
 	AUDIENCE_PARENTS Audience = "parents"
 )
@@ -29,7 +28,6 @@ const (
 // All allowed values of Audience enum
 var AllowedAudienceEnumValues = []Audience{
 	"all_ages",
-	"teen",
 	"adult",
 	"parents",
 }

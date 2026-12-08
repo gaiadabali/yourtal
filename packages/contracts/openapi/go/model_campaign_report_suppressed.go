@@ -19,7 +19,7 @@ import (
 // checks if the CampaignReportSuppressed type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CampaignReportSuppressed{}
 
-// CampaignReportSuppressed Returned in place of CampaignReport when the underlying population is below the F12 cohort floor (10, teens 20).
+// CampaignReportSuppressed Returned in place of CampaignReport when the underlying population is below the F12 cohort floor (10).
 type CampaignReportSuppressed struct {
 	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Format *string `json:"format,omitempty"`

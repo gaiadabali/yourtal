@@ -21,7 +21,7 @@ var _ MappedNullable = &ApiStaffEconomyRegionRateGet200Response{}
 // ApiStaffEconomyRegionRateGet200Response struct for ApiStaffEconomyRegionRateGet200Response
 type ApiStaffEconomyRegionRateGet200Response struct {
 	Region NullableString `json:"region"`
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	CurrentBackingRateMicrosPerPoint NullableInt64 `json:"currentBackingRateMicrosPerPoint"`
 	Pending []ApiStaffEconomyRegionRateGet200ResponsePendingInner `json:"pending"`
 	AdditionalProperties map[string]interface{}
@@ -33,7 +33,7 @@ type _ApiStaffEconomyRegionRateGet200Response ApiStaffEconomyRegionRateGet200Res
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffEconomyRegionRateGet200Response(region NullableString, currency string, currentBackingRateMicrosPerPoint NullableInt64, pending []ApiStaffEconomyRegionRateGet200ResponsePendingInner) *ApiStaffEconomyRegionRateGet200Response {
+func NewApiStaffEconomyRegionRateGet200Response(region NullableString, currency NullableString, currentBackingRateMicrosPerPoint NullableInt64, pending []ApiStaffEconomyRegionRateGet200ResponsePendingInner) *ApiStaffEconomyRegionRateGet200Response {
 	this := ApiStaffEconomyRegionRateGet200Response{}
 	this.Region = region
 	this.Currency = currency
@@ -77,27 +77,29 @@ func (o *ApiStaffEconomyRegionRateGet200Response) SetRegion(v string) {
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiStaffEconomyRegionRateGet200Response) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiStaffEconomyRegionRateGet200Response) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiStaffEconomyRegionRateGet200Response) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 // GetCurrentBackingRateMicrosPerPoint returns the CurrentBackingRateMicrosPerPoint field value
@@ -161,7 +163,7 @@ func (o ApiStaffEconomyRegionRateGet200Response) MarshalJSON() ([]byte, error) {
 func (o ApiStaffEconomyRegionRateGet200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["region"] = o.Region.Get()
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["currentBackingRateMicrosPerPoint"] = o.CurrentBackingRateMicrosPerPoint.Get()
 	toSerialize["pending"] = o.Pending
 

@@ -20,7 +20,7 @@ var _ MappedNullable = &ApiOidcClientsTransfersPostRequest{}
 
 // ApiOidcClientsTransfersPostRequest struct for ApiOidcClientsTransfersPostRequest
 type ApiOidcClientsTransfersPostRequest struct {
-	FromSub NullableString `json:"fromSub"`
+	FromSub string `json:"fromSub"`
 	To string `json:"to"`
 	FinancialYear string `json:"financialYear" validate:"regexp=^\\d{4}-\\d{2}$"`
 	BundleSha256 string `json:"bundleSha256" validate:"regexp=^[0-9a-f]{64}$"`
@@ -34,7 +34,7 @@ type _ApiOidcClientsTransfersPostRequest ApiOidcClientsTransfersPostRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiOidcClientsTransfersPostRequest(fromSub NullableString, to string, financialYear string, bundleSha256 string, lineCount int32) *ApiOidcClientsTransfersPostRequest {
+func NewApiOidcClientsTransfersPostRequest(fromSub string, to string, financialYear string, bundleSha256 string, lineCount int32) *ApiOidcClientsTransfersPostRequest {
 	this := ApiOidcClientsTransfersPostRequest{}
 	this.FromSub = fromSub
 	this.To = to
@@ -53,29 +53,27 @@ func NewApiOidcClientsTransfersPostRequestWithDefaults() *ApiOidcClientsTransfer
 }
 
 // GetFromSub returns the FromSub field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiOidcClientsTransfersPostRequest) GetFromSub() string {
-	if o == nil || o.FromSub.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.FromSub.Get()
+	return o.FromSub
 }
 
 // GetFromSubOk returns a tuple with the FromSub field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiOidcClientsTransfersPostRequest) GetFromSubOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.FromSub.Get(), o.FromSub.IsSet()
+	return &o.FromSub, true
 }
 
 // SetFromSub sets field value
 func (o *ApiOidcClientsTransfersPostRequest) SetFromSub(v string) {
-	o.FromSub.Set(&v)
+	o.FromSub = v
 }
 
 // GetTo returns the To field value
@@ -184,7 +182,7 @@ func (o ApiOidcClientsTransfersPostRequest) MarshalJSON() ([]byte, error) {
 
 func (o ApiOidcClientsTransfersPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["fromSub"] = o.FromSub.Get()
+	toSerialize["fromSub"] = o.FromSub
 	toSerialize["to"] = o.To
 	toSerialize["financialYear"] = o.FinancialYear
 	toSerialize["bundleSha256"] = o.BundleSha256

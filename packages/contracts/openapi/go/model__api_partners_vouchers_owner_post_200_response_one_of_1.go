@@ -25,7 +25,7 @@ type ApiPartnersVouchersOwnerPost200ResponseOneOf1 struct {
 	Held bool `json:"held"`
 	Status string `json:"status"`
 	FaceValueMinor int64 `json:"faceValueMinor"`
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	ExpiresAt time.Time `json:"expiresAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	AdditionalProperties map[string]interface{}
 }
@@ -36,7 +36,7 @@ type _ApiPartnersVouchersOwnerPost200ResponseOneOf1 ApiPartnersVouchersOwnerPost
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiPartnersVouchersOwnerPost200ResponseOneOf1(linkId string, held bool, status string, faceValueMinor int64, currency string, expiresAt time.Time) *ApiPartnersVouchersOwnerPost200ResponseOneOf1 {
+func NewApiPartnersVouchersOwnerPost200ResponseOneOf1(linkId string, held bool, status string, faceValueMinor int64, currency NullableString, expiresAt time.Time) *ApiPartnersVouchersOwnerPost200ResponseOneOf1 {
 	this := ApiPartnersVouchersOwnerPost200ResponseOneOf1{}
 	this.LinkId = linkId
 	this.Held = held
@@ -152,27 +152,29 @@ func (o *ApiPartnersVouchersOwnerPost200ResponseOneOf1) SetFaceValueMinor(v int6
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiPartnersVouchersOwnerPost200ResponseOneOf1) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiPartnersVouchersOwnerPost200ResponseOneOf1) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiPartnersVouchersOwnerPost200ResponseOneOf1) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 // GetExpiresAt returns the ExpiresAt field value
@@ -213,7 +215,7 @@ func (o ApiPartnersVouchersOwnerPost200ResponseOneOf1) ToMap() (map[string]inter
 	toSerialize["held"] = o.Held
 	toSerialize["status"] = o.Status
 	toSerialize["faceValueMinor"] = o.FaceValueMinor
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["expiresAt"] = o.ExpiresAt
 
 	for key, value := range o.AdditionalProperties {

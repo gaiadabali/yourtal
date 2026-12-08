@@ -68,7 +68,7 @@ export const campaignSchema = z
     estimatedDataMb: z.number().positive().max(MAX_ESTIMATED_DATA_MB),
     rewardPoints: pointsSchema,
     /** The most cash a viewer can earn from this campaign's basket; absent or null when it pays none (docs/16 X). */
-    rewardCash: rewardCashSchema.nullable().optional(),
+    rewardCash: rewardCashSchema.optional(),
     questionCount: z.number().int().min(0).max(MAX_QUESTION_COUNT),
     scoringRule: campaignScoringRuleSchema,
     status: campaignStatusSchema,

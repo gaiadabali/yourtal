@@ -23,7 +23,7 @@ var _ MappedNullable = &ApiSpambankMeReachGet200ResponseInvoicesInner{}
 type ApiSpambankMeReachGet200ResponseInvoicesInner struct {
 	Ref string `json:"ref" validate:"regexp=^SB-[A-Z0-9]{10}$"`
 	SenderDomain string `json:"senderDomain"`
-	Currency string `json:"currency"`
+	Currency NullableString `json:"currency"`
 	AmountMinor int64 `json:"amountMinor"`
 	Status string `json:"status"`
 	IssuedAt time.Time `json:"issuedAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"`
@@ -39,7 +39,7 @@ type _ApiSpambankMeReachGet200ResponseInvoicesInner ApiSpambankMeReachGet200Resp
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiSpambankMeReachGet200ResponseInvoicesInner(ref string, senderDomain string, currency string, amountMinor int64, status string, issuedAt time.Time, expiresAt time.Time, paidAt NullableTime, released bool) *ApiSpambankMeReachGet200ResponseInvoicesInner {
+func NewApiSpambankMeReachGet200ResponseInvoicesInner(ref string, senderDomain string, currency NullableString, amountMinor int64, status string, issuedAt time.Time, expiresAt time.Time, paidAt NullableTime, released bool) *ApiSpambankMeReachGet200ResponseInvoicesInner {
 	this := ApiSpambankMeReachGet200ResponseInvoicesInner{}
 	this.Ref = ref
 	this.SenderDomain = senderDomain
@@ -110,27 +110,29 @@ func (o *ApiSpambankMeReachGet200ResponseInvoicesInner) SetSenderDomain(v string
 }
 
 // GetCurrency returns the Currency field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiSpambankMeReachGet200ResponseInvoicesInner) GetCurrency() string {
-	if o == nil {
+	if o == nil || o.Currency.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Currency
+	return *o.Currency.Get()
 }
 
 // GetCurrencyOk returns a tuple with the Currency field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiSpambankMeReachGet200ResponseInvoicesInner) GetCurrencyOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Currency, true
+	return o.Currency.Get(), o.Currency.IsSet()
 }
 
 // SetCurrency sets field value
 func (o *ApiSpambankMeReachGet200ResponseInvoicesInner) SetCurrency(v string) {
-	o.Currency = v
+	o.Currency.Set(&v)
 }
 
 // GetAmountMinor returns the AmountMinor field value
@@ -291,7 +293,7 @@ func (o ApiSpambankMeReachGet200ResponseInvoicesInner) ToMap() (map[string]inter
 	toSerialize := map[string]interface{}{}
 	toSerialize["ref"] = o.Ref
 	toSerialize["senderDomain"] = o.SenderDomain
-	toSerialize["currency"] = o.Currency
+	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["amountMinor"] = o.AmountMinor
 	toSerialize["status"] = o.Status
 	toSerialize["issuedAt"] = o.IssuedAt

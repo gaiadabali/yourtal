@@ -100,7 +100,7 @@ describe("VideoCard format", () => {
   });
 
   it("keeps the points badge when the campaign pays no cash", () => {
-    renderCard({ rewardCash: null });
+    renderCard();
     expect(screen.getByText(/up to 100/)).toBeInTheDocument();
   });
 });

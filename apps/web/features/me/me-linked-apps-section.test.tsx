@@ -30,7 +30,7 @@ const SNAP_APP = { linkId: LINK_ID, partnerId: "snap-app", linkedAt: "2026-10-20
 describe("MeLinkedAppsSection (14.3.c)", () => {
   it("shows SnapApps as linked and unlinks it", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<MeLinkedAppsSection initialLinkedApps={[SNAP_APP]} isTeen={false} />);
+    renderWithIntl(<MeLinkedAppsSection initialLinkedApps={[SNAP_APP]} />);
 
     expect(screen.getByText("SnapApps linked")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Unlink" }));
@@ -48,18 +48,11 @@ describe("MeLinkedAppsSection (14.3.c)", () => {
       data: { code: "ABC123", expiresAt: "2026-10-20T04:30:00Z" },
     });
     const user = userEvent.setup();
-    renderWithIntl(<MeLinkedAppsSection initialLinkedApps={[]} isTeen={false} />);
+    renderWithIntl(<MeLinkedAppsSection initialLinkedApps={[]} />);
 
     await user.click(screen.getByRole("button", { name: "Generate code" }));
 
     // 04:30 UTC is 3:30 pm in Sydney (UTC+11), the zone the provider is set to.
     expect(await screen.findByText("Expires at 3:30 pm")).toBeInTheDocument();
-  });
-
-  it("tells a teen why there is no code to generate", () => {
-    renderWithIntl(<MeLinkedAppsSection initialLinkedApps={[]} isTeen />);
-
-    expect(screen.getByRole("status")).toHaveTextContent("Teen accounts can't link other apps");
-    expect(screen.queryByRole("button", { name: "Generate code" })).not.toBeInTheDocument();
   });
 });

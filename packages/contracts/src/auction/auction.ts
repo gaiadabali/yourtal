@@ -84,7 +84,7 @@ export type AuctionList = z.infer<typeof auctionListSchema>;
 
 /**
  * A refused listing or bid answers 409 `{ code, message }` with one of
- * these. `bidder_ineligible` covers an unverified, suspended, teen or
+ * these. `bidder_ineligible` covers an unverified, suspended or
  * other-region caller alike.
  */
 export const auctionRefusalSchema = z.enum(AUCTION_REFUSALS);

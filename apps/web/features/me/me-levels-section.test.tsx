@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import type { MyProfile } from "@yourtal/contracts/profile/api";
@@ -148,14 +148,5 @@ describe("MeLevelsSection", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Accept the GOD notice first, then try again.",
     );
-  });
-
-  it("for a teen is a short note with no controls", () => {
-    renderSection(profile({ eligible: false, level: 1, upliftBps: 0, sources: [] }));
-    const note = screen.getByText("Profiles are for adults").closest("[role=status]");
-    expect(note).not.toBeNull();
-    expect(within(note as HTMLElement).getByText(/Teen accounts are never profiled/)).toBeVisible();
-    expect(screen.queryByRole("switch")).toBeNull();
-    expect(screen.queryByRole("combobox")).toBeNull();
   });
 });

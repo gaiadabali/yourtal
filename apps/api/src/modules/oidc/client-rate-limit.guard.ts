@@ -6,7 +6,7 @@ import { RATE_LIMIT_METADATA } from "../../shared/rate-limit/rate-limit.decorato
 import type { RateLimitOptions } from "../../shared/rate-limit/rate-limit.decorator";
 import { enforceRateLimit } from "../../shared/rate-limit/rate-limit.guard";
 import { RateLimitService } from "../../shared/rate-limit/rate-limit.service";
-import { VERIFIED_OIDC_CLIENT_KEY } from "./teen-invite-client.guard";
+import { VERIFIED_OIDC_CLIENT_KEY } from "./oidc-client.guard";
 
 /**
  * 4.10.b: counts the `identity` window a route declares in `@RateLimit` against

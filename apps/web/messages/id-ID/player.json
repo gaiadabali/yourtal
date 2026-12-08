@@ -74,12 +74,15 @@
   "earn": {
     "claiming": "Memeriksa jawabanmu…",
     "earnedAriaLabel": "Plus {points} poin",
+    "cashEarned": "{cash} didapat",
     "unlocks": "Terbuka {date}",
     "notEarningGeneric": "Tontonan ini tidak menghasilkan poin.",
     "alreadyEarnedNotice": "Kamu sudah mendapat poin dari video ini. Kamu boleh menontonnya lagi, tetapi tidak menambah poin."
   },
   "terms": {
     "ariaLabel": "Syarat reward",
+    "cash": "Dapat hingga {cash}",
+    "cashPerQuestion": "Dapat hingga {cash}: {each} untuk setiap jawaban benar",
     "points": "Hingga {points}",
     "pointsWithBonus": "Hingga {points} dengan bonus akurasi penuh",
     "questionCount": "{count} pertanyaan setelah iklan selesai",
@@ -90,13 +93,6 @@
     "questionsAtEnd": "Jawab {count} pertanyaan setelah iklan selesai",
     "retryHint": "Ada yang salah? Coba lagi untuk mendapatkan sisanya.",
     "firstTimeBonus": "+{bonus} kalau semuanya benar di percobaan pertama"
-  },
-  "quietHours": {
-    "message": "Jam tenang sampai jam 7 pagi -- coba lagi besok pagi."
-  },
-  "watchTimeReminder": {
-    "body": "Kamu sudah menonton cukup lama -- boleh istirahat sebentar kalau mau.",
-    "dismiss": "Oke"
   },
   "refusal": {
     "title": "Video ini tidak memberi poin",

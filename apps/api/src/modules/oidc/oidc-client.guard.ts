@@ -14,12 +14,11 @@ import { OIDC_RUNTIME, OidcRuntime } from "./oidc-runtime";
 
 /** Read by `IdempotencyInterceptor` (`scopeBy: "oidc_client"`) by this plain name. */
 export const VERIFIED_OIDC_CLIENT_KEY = "verifiedOidcClientId";
-export const TEEN_INVITES_SCOPE = "teen_invites";
 export const APP_TRANSFERS_SCOPE = "app_transfers";
 export const SPAMBANK_SCOPE = "spambank";
 
 /**
- * docs/26 §3.3, docs/30 §5: the client APIs take only a client-credentials
+ * docs/30 §5: the client APIs take only a client-credentials
  * access token with the given scope, looked up in the provider in this
  * process. A guard, so it runs before the idempotency interceptor, as
  * PartnerAuthGuard does. An ID token or a person's access token is not a
@@ -61,7 +60,6 @@ export function OidcClientGuard(scope: string): Type<CanActivate> {
   return mixin(ScopedClientGuard);
 }
 
-export const TeenInviteClientGuard = OidcClientGuard(TEEN_INVITES_SCOPE);
 export const TransferClientGuard = OidcClientGuard(APP_TRANSFERS_SCOPE);
 /** Spambank's management API for the apps' servers (spambank/BUILD.md 5.2). */
 export const SpambankClientGuard = OidcClientGuard(SPAMBANK_SCOPE);

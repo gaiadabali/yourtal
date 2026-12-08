@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * `/mail/reach`: the member's price to open, what senders paid (simulated), invoices and the senders
- * they can vote to block. The mail layout has already gated teens, a missing mailbox and a switched-off
+ * they can vote to block. The mail layout has already gated a missing mailbox and a switched-off
  * feature, so this only words the three ways the reach reads can still come back.
  */
 export default async function MailReachPage() {

@@ -5,8 +5,7 @@ import { CAMPAIGN_PUBLISHED_QUEUE } from "@yourtal/contracts/studio/campaign-pub
 import type { CampaignPublishedEvent } from "@yourtal/contracts/studio/campaign-published-event";
 import { reachesAudience } from "@yourtal/contracts/audience/audience";
 import type { Audience } from "@yourtal/contracts/audience/audience";
-import { isQuietHours } from "@yourtal/contracts/me/quiet-hours";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import { createSimulatedPush } from "@yourtal/drivers/push";
 import { defineJob } from "../job";
 import type { JobContext } from "../job";
@@ -40,12 +39,8 @@ export const job = defineJob<CampaignPublishedEvent>({
     // unambiguous (F2: a business belongs to exactly one region) — matching
     // the same defensive double-key every other cross-schema query in this
     // codebase uses rather than trusting the join to be enough on its own.
-    const followers = await client.query<{
-      user_id: string;
-      date_of_birth: string | null;
-      timezone: string | null;
-    }>(
-      `SELECT f.user_id, p.date_of_birth, p.timezone
+    const followers = await client.query<{ user_id: string; date_of_birth: string | null }>(
+      `SELECT f.user_id, p.date_of_birth
          FROM me.follow f
          LEFT JOIN identity.user_profile p ON p.user_id = f.user_id
         WHERE f.business_id = $1 AND f.region = $2`,
@@ -54,7 +49,7 @@ export const job = defineJob<CampaignPublishedEvent>({
     if (followers.rows.length === 0) return;
 
     // 12.1.b: the audience wall reaches notifications too -- a follower who
-    // cannot see an `adult`/`teen`/`parents` campaign must not be told it
+    // cannot see an `adult`/`parents` campaign must not be told it
     // exists. `audience` defaults to `"all_ages"` when the campaign row is
     // gone by the time this runs (a race with a later unpublish, not a real
     // production path for an event that only fires once a campaign IS
@@ -67,23 +62,14 @@ export const job = defineJob<CampaignPublishedEvent>({
     );
     const audience = campaignRow.rows[0]?.audience ?? "all_ages";
     const now = new Date();
-    const audienceReachable = followers.rows.filter((follower) => {
+    const reachable = followers.rows.filter((follower) => {
       if (audience === "all_ages") return true;
       // No profile row (a test fixture, or a race with account deletion) --
-      // fail closed: cannot prove this follower's ageBand reaches a
-      // narrower audience, so they are skipped rather than guessed at.
+      // fail closed: cannot prove this follower is an adult, so they are
+      // skipped rather than guessed at. So is a legacy under-18 account.
       if (follower.date_of_birth === null) return false;
-      const ageBand = ageBandFrom(ageYearsFrom(follower.date_of_birth, now));
-      return reachesAudience(audience, { ageBand });
-    });
-
-    // 12.2.b: quiet hours (21:00-07:00 in the FOLLOWER's own profile
-    // timezone) silence a teen entirely -- no notification row, no push.
-    // No profile/timezone to check means nothing to silence (send).
-    const reachable = audienceReachable.filter((follower) => {
-      if (follower.date_of_birth === null || follower.timezone === null) return true;
-      const ageBand = ageBandFrom(ageYearsFrom(follower.date_of_birth, now));
-      return !(ageBand === "teen" && isQuietHours(now, follower.timezone));
+      if (!isAdultAge(ageYearsFrom(follower.date_of_birth, now))) return false;
+      return reachesAudience(audience, { ageBand: "adult" });
     });
     if (reachable.length === 0) return;
 
@@ -104,15 +90,7 @@ export const job = defineJob<CampaignPublishedEvent>({
         ],
       );
 
-      // 12.4.b (#8): no row means the DPIA's own default -- off for a teen,
-      // on for everyone else (`push-default.ts`'s own header). Re-derives
-      // this follower's age band from `identity.user_profile` a second
-      // time (the row above already fetched `date_of_birth` for the
-      // audience/quiet-hours filters) rather than threading it through --
-      // this loop already re-queries `me.notification_preference` per
-      // follower, so one more indexed lookup keeps the interface uniform
-      // with the other two jobs rather than a special-cased shortcut here.
-      if (!(await isPushEnabledFor(client, follower.user_id, CATEGORY, now))) continue;
+      if (!(await isPushEnabledFor(client, follower.user_id, CATEGORY))) continue;
 
       await push.send({
         // Per-follower, not per-event: one event fans out to many

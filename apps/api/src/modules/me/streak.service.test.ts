@@ -132,7 +132,6 @@ function fakeProfiles(dateOfBirth: string, trustTier = 0) {
 }
 
 const ADULT_PROFILES = fakeProfiles("1990-01-01");
-const TEEN_PROFILES = fakeProfiles("2012-01-01");
 
 /** F126's check, decided per test: off (anyone earns), or refusing everyone. */
 const ALLOW_EARNING: EarningIdentityCheck = {
@@ -256,30 +255,6 @@ describe("StreakService.sync", () => {
     const recovered = await service.sync(userId);
     expect(recovered.grantsIssued).toHaveLength(1);
     expect(ledger.granted).toHaveLength(1);
-  });
-
-  it("teens never receive the bonus, permanently", async () => {
-    const campaign = await seededCampaign();
-    const userId = randomUUID();
-    const ledger = new StubLedger();
-    const service = new StreakService(
-      streakStates,
-      completedDays,
-      ledger as unknown as LedgerInternalClient,
-      TEEN_PROFILES as never,
-      ALLOW_EARNING,
-    );
-
-    await seedCompletedSession(userId, new Date("2026-04-01T04:00:00Z"), campaign);
-    await seedCompletedSession(userId, new Date("2026-04-02T04:00:00Z"), campaign);
-    await seedCompletedSession(userId, new Date("2026-04-03T04:00:00Z"), campaign);
-
-    const result = await service.sync(userId);
-    expect(result.state.currentLength).toBe(3);
-    expect(result.grantsIssued).toHaveLength(0);
-    expect(ledger.granted).toHaveLength(0);
-    // Marked granted regardless — a teen account never retries this bonus.
-    expect((await streakStates.find(userId))?.day3Granted).toBe(true);
   });
 
   it("F126: an account without the identity check gets no bonus, and that streak never pays later", async () => {

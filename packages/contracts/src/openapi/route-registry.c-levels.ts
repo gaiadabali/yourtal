@@ -55,12 +55,6 @@ const PROFILE_REFUSED: RouteErrorResponse = {
   documented: true,
 };
 
-const TEEN_NOT_PROFILED: RouteErrorResponse = {
-  status: 403,
-  description: "`teen_not_profiled`: teen accounts are never profiled.",
-  documented: true,
-};
-
 const NOT_FOUND: RouteErrorResponse = {
   status: 404,
   description: "No such campaign, batch, redemption or source for this caller.",
@@ -76,8 +70,7 @@ const INVALID_PARTNER_SIGNATURE: RouteErrorResponse = {
 const PARTNER_FORBIDDEN: RouteErrorResponse = {
   status: 403,
   description:
-    "`not_a_profile_source`: this partner sends no profile data. " +
-    "`teen_not_allowed`: the member is a teen and is never profiled.",
+    "`not_a_profile_source`: this partner sends no profile data.",
   documented: true,
 };
 
@@ -117,12 +110,6 @@ const REDEEM_NOT_FOUND: RouteErrorResponse = {
   documented: true,
 };
 
-const REDEEM_FORBIDDEN: RouteErrorResponse = {
-  status: 403,
-  description: "`not_for_teens`: the campaign is not open to teen accounts.",
-  documented: true,
-};
-
 const REDEEM_REFUSED: RouteErrorResponse = {
   status: 409,
   description:
@@ -156,7 +143,7 @@ export const LEVELS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     successStatus: 200,
     successDescription: "The profile after the change.",
     successSchema: ref("MyProfile"),
-    errors: [VALIDATION_400, TEEN_NOT_PROFILED, PROFILE_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
+    errors: [VALIDATION_400, PROFILE_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
   },
   {
     method: "put",
@@ -173,7 +160,6 @@ export const LEVELS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     successSchema: ref("MyProfile"),
     errors: [
       VALIDATION_400,
-      TEEN_NOT_PROFILED,
       NOT_FOUND,
       PROFILE_REFUSED,
       FORBIDDEN,
@@ -289,7 +275,6 @@ export const LEVELS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     errors: [
       VALIDATION_400,
       REDEEM_NOT_FOUND,
-      REDEEM_FORBIDDEN,
       REDEEM_REFUSED,
       FORBIDDEN,
       PDP_UNAVAILABLE,

@@ -18,7 +18,7 @@ import type {
 export interface AvatarPerson {
   readonly userId: string;
   readonly region: AvatarRegion;
-  /** Teens (13-17) get a name but no contacts: Spambank and the issued contacts are adults only. */
+  /** A principal with no adult age band (a legacy account) gets a name but no contacts; Spambank and the issued contacts are adults only. */
   readonly adult: boolean;
   /** An account on hold keeps what it has but is issued nothing new. */
   readonly onHold: boolean;

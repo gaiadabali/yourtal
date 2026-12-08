@@ -25,7 +25,7 @@ import { Idempotent, NotValueMoving } from "../../shared/idempotency/idempotent.
 import { RateLimit } from "../../shared/rate-limit/rate-limit.decorator";
 import { OidcClientRateLimitGuard } from "./client-rate-limit.guard";
 import { OIDC_RUNTIME, OidcRuntime } from "./oidc-runtime";
-import { TransferClientGuard, verifiedClient } from "./teen-invite-client.guard";
+import { TransferClientGuard, verifiedClient } from "./oidc-client.guard";
 import type { TransferStore } from "./transfers";
 
 class CreateDto extends createZodDto(transferCreateRequestSchema) {}

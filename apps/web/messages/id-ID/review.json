@@ -19,14 +19,6 @@
         "who": "Penonton tetap",
         "try": "Punya poin dan voucher: hadiahkan satu, lelang satu untuk amal, menawar."
       },
-      "teen": {
-        "who": "Remaja, 14",
-        "try": "Hanya feed remaja, tanpa streak, tanpa hadiah atau lelang, ada batas harian."
-      },
-      "guardian": {
-        "who": "Wali",
-        "try": "Menyetujui remaja; email persetujuan ada di kotak masuk di bawah."
-      },
       "owner": {
         "who": "Pemilik bisnis",
         "try": "Studio: kampanye, boost, inventaris, tagihan, tim, dan kasir."
@@ -61,7 +53,7 @@
   "tools": {
     "heading": "Alat",
     "clock": "Jam: majukan waktu untuk membuka poin tertunda, mengakhiri lelang, atau membuat voucher kedaluwarsa.",
-    "inbox": "Kotak masuk: email dan SMS yang akan dikirim aplikasi kepadamu (verifikasi, persetujuan wali, tanda terima). Masuk dulu sebagai orang tersebut; kamu hanya melihat pesannya."
+    "inbox": "Kotak masuk: email dan SMS yang akan dikirim aplikasi kepadamu (verifikasi, tanda terima). Masuk dulu sebagai orang tersebut; kamu hanya melihat pesannya."
   },
   "simulated": {
     "heading": "Yang disimulasikan",

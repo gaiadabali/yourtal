@@ -125,4 +125,31 @@ describe("CampaignEntryCard (en-AU, YT-0405)", () => {
     expect(screen.getByRole("link", { name: "Start video" })).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/Durasi|Jaminan|Mulai video|ketentuan/i);
   });
+
+  it("shows the cash a viewer can earn as its own row, in A$ for Australia and Rp for Indonesia", () => {
+    const { unmount } = render(
+      <CampaignEntryCard
+        campaign={{ ...withBonus, rewardCash: { amountMinor: 500, currency: "AUD" } } as Campaign}
+        accuracyBonusPoints={0}
+        locale="en-AU"
+      />,
+    );
+    expect(screen.getByText("Cash")).toBeInTheDocument();
+    expect(screen.getByText("Up to A$5.00")).toBeInTheDocument();
+    unmount();
+    render(
+      <CampaignEntryCard
+        campaign={{ ...withBonus, rewardCash: { amountMinor: 25000, currency: "IDR" } } as Campaign}
+        accuracyBonusPoints={0}
+        locale="id-ID"
+      />,
+    );
+    expect(screen.getByText("Uang tunai")).toBeInTheDocument();
+    expect(screen.getByText(/^Hingga Rp\s?25\.000$/)).toBeInTheDocument();
+  });
+
+  it("has no cash row for a campaign that pays points only", () => {
+    render(<CampaignEntryCard campaign={withBonus} accuracyBonusPoints={0} locale="en-AU" />);
+    expect(screen.queryByText("Cash")).not.toBeInTheDocument();
+  });
 });

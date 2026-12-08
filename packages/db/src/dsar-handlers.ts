@@ -148,14 +148,11 @@ export function eraseSessions(pool: pg.Pool): DomainHandler {
 }
 
 /**
- * 12.4.b (#4): the teen's own guardian consent row — one per account, at
- * most. `identity.guardian_consent`'s own migration named this gap
- * ("a later ticket's to extend, not this one's to pre-empt with a grant
- * nothing here yet uses"); this is that ticket, and the retention migration
- * alongside it grants the DELETE this needs. `erase`, not `anonymise`: this
- * row records only the subject's OWN consent history, the same reasoning
- * `eraseBusinessMemberships`'s own header gives for membership rows — no
- * obligation to a third party survives here the way a voucher's does.
+ * A legacy guardian consent row (`identity.guardian_consent`), one per account
+ * at most. Nothing writes it any more, but an account that had one must still
+ * be erasable. `erase`, not `anonymise`: this row records only the subject's
+ * OWN consent history, the same reasoning `eraseBusinessMemberships`'s own
+ * header gives for membership rows.
  */
 export function eraseGuardianConsent(pool: pg.Pool): DomainHandler {
   return async (subjectId: string): Promise<number> => {
@@ -242,10 +239,8 @@ export function eraseIdentity(pool: pg.Pool): DomainHandler {
   const profile = eraseUserProfile(pool);
   const credentials = eraseCredentials(pool);
   const sessions = eraseSessions(pool);
-  // 12.4.b (#4): a fifth table, same treatment. Not every subject has one
-  // (only ever created for a teen account, `AuthService.register`), but
-  // `DELETE ... WHERE user_id = $1` against a row that never existed is
-  // just `rowCount: 0` — no branch needed for "this subject was an adult".
+  // A fifth table, legacy data: most subjects have no row, and
+  // `DELETE ... WHERE user_id = $1` then is just `rowCount: 0`.
   const guardianConsent = eraseGuardianConsent(pool);
   // F116: the declared area is account data the viewer entered themselves, so
   // it goes with the account.
@@ -290,9 +285,9 @@ export function forgetPartnerLinks(pool: pg.Pool): DomainHandler {
  * cannot silently drop every app link. An environment with no receiver on purpose
  * (production, until its first sign-in client) passes this instead: it matches no
  * sector, so the function writes no event and still deletes the person's `oidc.*`
- * rows and ends the access of any teen they invited. It runs only for a person with
- * no `oidc.subject` row, so a list that is empty by mistake (a mistyped environment)
- * fails the domain instead of dropping an app link nobody was told about.
+ * rows and ends the access of anyone they invited (legacy teen invites). It runs only for a
+ * person with no `oidc.subject` row, so a list that is empty by mistake (a mistyped
+ * environment) fails the domain instead of dropping an app link nobody was told about.
  */
 const NO_RECEIVER = [{ sector: "-", clientId: "-" }];
 

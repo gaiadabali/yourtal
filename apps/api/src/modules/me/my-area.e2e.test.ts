@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { FastifyAdapter } from "@nestjs/platform-fastify";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
@@ -11,16 +11,12 @@ import type { AppDb } from "../../shared/persistence/drizzle-client";
 
 /**
  * F116 (group 1.6.f/g), end to end: the area list, the viewer's optional "my
- * area", its refusal for a teen, the region wall, and the DSAR export and
- * delete. Own app with TEEN_ACCOUNTS on, as `teen-interests.e2e.test.ts`
- * does, so a teen can register.
+ * area", the region wall, and the DSAR export and delete.
  */
 let app: NestFastifyApplication;
 const owner: AppDb = createAppDb(process.env["DATABASE_OWNER_URL"] ?? "");
-const originalTeenAccounts = process.env["TEEN_ACCOUNTS"];
 
 beforeAll(async () => {
-  process.env["TEEN_ACCOUNTS"] = "true";
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
@@ -29,8 +25,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app.close();
-  if (originalTeenAccounts === undefined) delete process.env["TEEN_ACCOUNTS"];
-  else process.env["TEEN_ACCOUNTS"] = originalTeenAccounts;
 });
 
 interface Summary {
@@ -38,34 +32,6 @@ interface Summary {
   names: string[];
   moreCount: number;
   states: string[];
-}
-
-function randomTestIp(): string {
-  const [a, b, c] = randomBytes(3);
-  return `10.${String(a)}.${String(b)}.${String(c)}`;
-}
-
-async function registerTeen(): Promise<{ userId: string; cookie: string }> {
-  const register = await app.inject({
-    method: "POST",
-    url: "/api/auth/register",
-    remoteAddress: randomTestIp(),
-    headers: { "idempotency-key": randomUUID() },
-    payload: {
-      email: `teen-area+${randomUUID()}@example.test`,
-      password: "not-a-real-secret-f116-area",
-      region: "AU" as const,
-      locale: "en-AU" as const,
-      displayName: "Teen Area Test",
-      dateOfBirth: "2012-01-01",
-      timezone: "Australia/Sydney",
-      acceptGodNotice: true,
-      guardianEmail: `guardian+${randomUUID()}@example.test`,
-    },
-  });
-  expect(register.statusCode).toBeLessThan(300);
-  const { userId, token } = register.json<{ userId: string; token: string }>();
-  return { userId, cookie: `yt_session=${token}` };
 }
 
 describe("GET /api/areas (the fixed list)", () => {
@@ -210,29 +176,6 @@ describe("/api/me/settings/area (my area)", () => {
     const cleared = await app.inject({ method: "DELETE", url: "/api/me/settings/area", headers });
     expect(cleared.statusCode).toBe(200);
     expect(cleared.json<{ area: unknown }>().area).toBeNull();
-  });
-
-  it("is refused for a teen on every route, and nothing is stored", async () => {
-    const teen = await registerTeen();
-    const headers = { cookie: teen.cookie };
-    for (const [method, payload] of [
-      ["GET", undefined],
-      ["PUT", { postcode: "2026" }],
-      ["DELETE", undefined],
-    ] as const) {
-      const response = await app.inject({
-        method,
-        url: "/api/me/settings/area",
-        headers,
-        ...(payload === undefined ? {} : { payload }),
-      });
-      expect(response.statusCode, method).toBe(403);
-      expect(response.json<{ code: string }>().code).toBe("area_not_available");
-    }
-    const rows = await owner.execute(
-      sql`SELECT 1 FROM me.viewer_area WHERE user_id = ${teen.userId}`,
-    );
-    expect(rows.rows).toHaveLength(0);
   });
 
   it("is refused without a session", async () => {

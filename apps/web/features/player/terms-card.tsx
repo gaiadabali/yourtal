@@ -1,11 +1,14 @@
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
 import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
+import { formatRewardCash, type CashAmount } from "@/features/campaign/campaign-reward-cash";
 import { perAnswerShare, questionPlacementFor } from "./question-schedule";
 import { getPlayerTranslator, type SupportedLocale } from "./player-i18n";
 
 export interface TermsCardProps {
   terms: CampaignTerms;
   locale: SupportedLocale;
+  /** The most cash a viewer can earn here: the card then leads with it and the points follow. */
+  rewardCash?: CashAmount | null | undefined;
 }
 
 /**
@@ -16,11 +19,11 @@ export interface TermsCardProps {
  * and the two facts F10/O-1 make non-negotiable: the reward is all-or-
  * nothing, and a new account's grant is held for review.
  */
-export function TermsCard({ terms, locale }: TermsCardProps) {
+export function TermsCard({ terms, locale, rewardCash }: TermsCardProps) {
   const t = getPlayerTranslator(locale);
   const pts = (value: number) => formatPointsIn(locale, asDisplayPoints(value));
   if (terms.scoringRule === "per_question")
-    return <PerQuestionTerms terms={terms} locale={locale} />;
+    return <PerQuestionTerms terms={terms} locale={locale} rewardCash={rewardCash} />;
   const maxPoints = terms.rewardPoints + terms.accuracyBonusPoints;
   const pointsLabel = pts(maxPoints);
 
@@ -29,7 +32,18 @@ export function TermsCard({ terms, locale }: TermsCardProps) {
       aria-label={t("terms.ariaLabel")}
       className="flex flex-col gap-2 rounded-lg border border-border bg-surface-raised p-4"
     >
-      <p className="text-sm font-sans font-semibold text-fg">
+      {rewardCash ? (
+        <p className="text-sm font-sans font-semibold text-fg">
+          {t("terms.cash", { cash: formatRewardCash(rewardCash, locale) })}
+        </p>
+      ) : null}
+      <p
+        className={
+          rewardCash
+            ? "text-sm font-sans text-fg-muted"
+            : "text-sm font-sans font-semibold text-fg"
+        }
+      >
         {terms.accuracyBonusPoints > 0
           ? t("terms.pointsWithBonus", { points: pointsLabel })
           : t("terms.points", { points: pointsLabel })}
@@ -46,7 +60,7 @@ export function TermsCard({ terms, locale }: TermsCardProps) {
 }
 
 /** Per-question terms: the most earnable, each answer's share, when the questions come, retries and the first-time bonus. */
-function PerQuestionTerms({ terms, locale }: TermsCardProps) {
+function PerQuestionTerms({ terms, locale, rewardCash }: TermsCardProps) {
   const t = getPlayerTranslator(locale);
   const pts = (value: number) => formatPointsIn(locale, asDisplayPoints(value));
   const endQuiz = questionPlacementFor(terms.durationSeconds) === "end_quiz";
@@ -55,7 +69,27 @@ function PerQuestionTerms({ terms, locale }: TermsCardProps) {
       aria-label={t("terms.ariaLabel")}
       className="flex flex-col gap-2 rounded-lg border border-border bg-surface-raised p-4"
     >
-      <p className="text-sm font-sans font-semibold text-fg">
+      {rewardCash ? (
+        <p className="text-sm font-sans font-semibold text-fg">
+          {t("terms.cashPerQuestion", {
+            cash: formatRewardCash(rewardCash, locale),
+            each: formatRewardCash(
+              {
+                amountMinor: perAnswerShare(rewardCash.amountMinor, terms.questionCount),
+                currency: rewardCash.currency,
+              },
+              locale,
+            ),
+          })}
+        </p>
+      ) : null}
+      <p
+        className={
+          rewardCash
+            ? "text-sm font-sans text-fg-muted"
+            : "text-sm font-sans font-semibold text-fg"
+        }
+      >
         {t("terms.perQuestionPoints", {
           points: pts(terms.rewardPoints),
           each: pts(perAnswerShare(terms.rewardPoints, terms.questionCount)),

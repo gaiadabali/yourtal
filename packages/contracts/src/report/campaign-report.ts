@@ -12,7 +12,7 @@ export const reportFormatSchema = z.enum(REPORT_FORMATS);
 /**
  * 7.6.a: a business's own per-campaign report -- aggregates only, never a
  * per-user row (red line 10). `suppressed: true` when the underlying
- * population is below the F12 cohort floor (10, teens 20) -- the Reports
+ * population is below the F12 cohort floor (10) -- the Reports
  * zone's entire reason to exist as a SEPARATE surface from the ledger's own
  * per-grant rows.
  *
@@ -33,7 +33,7 @@ export const campaignReportSuppressedSchema = z.object({
   /** Owner 2026-12-07: the channel participation came through (`online` or a code channel). */
   channel: z.enum(PARTICIPATION_CHANNELS).optional(),
   suppressed: z.literal(true),
-  /** The floor this campaign's audience needed to clear (10, or 20 for `teen`). */
+  /** The floor this campaign needed to clear (10). */
   floor: z.number().int().positive(),
   /** `null` below the floor; see this file's header. Present even when the rest of the report is suppressed. */
   openViews: z.number().int().min(0).nullable(),
@@ -44,7 +44,7 @@ const ratioSchema = z.number().min(0).max(1).nullable();
 
 /**
  * One question position in the first-attempt funnel. Every number is `null`
- * when its population is under the cohort floor (10, teens 20). `reached`
+ * when its population is under the cohort floor (10). `reached`
  * hides a whole row; `attempted`, `correct` and the time hide together when
  * fewer than the floor answered. A lone hidden cell also hides the
  * next-smallest, so a shown total cannot give it back.
@@ -115,7 +115,7 @@ export type CampaignReportResult = z.infer<typeof campaignReportResultSchema>;
 /**
  * `GET .../studio/reports/brand`: the same retry-aware numbers rolled up over
  * all of a business's campaigns. A campaign joins only if its own people
- * clear its own floor (20 for teen), so a small campaign cannot be worked out
+ * clear its own floor (10), so a small campaign cannot be worked out
  * from the roll-up. A person in two campaigns counts once in each.
  */
 export const brandFormatRowSchema = attemptMetricsSchema.extend({
@@ -138,7 +138,7 @@ export const brandReportSchema = z.discriminatedUnion("suppressed", [
   }),
   z.object({
     suppressed: z.literal(true),
-    /** 20 when the business has any teen campaign, otherwise 10. */
+    /** The cohort floor (10). */
     floor: z.number().int().positive(),
   }),
 ]);

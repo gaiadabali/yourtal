@@ -23,7 +23,7 @@ const inboxSchema = z.enum(INBOX_INTEREST_CODES);
 
 /** `GET /api/me/profile`: the member's own levelled profile. */
 export const myProfileSchema = z.object({
-  /** False for a teen: never profiled, level 1, no sources, no uplift. */
+  /** Always true: every account is an adult and can be profiled. Kept so the wire shape stays stable. */
   eligible: z.boolean(),
   level: z.number().int().min(1).max(4),
   /** The uplift this level earns on campaign rewards now, in basis points (1000 = +10%). */

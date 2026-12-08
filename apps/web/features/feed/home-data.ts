@@ -6,9 +6,7 @@ import type { PosterVariant } from "@yourtal/contracts/campaign/poster-variant";
 import { feedResponseSchema, type FeedItem } from "@yourtal/contracts/feed";
 import type { FacetCount } from "@yourtal/contracts/interest/tags";
 import { continueWatchingResponseSchema } from "@yourtal/contracts/watch/continue-watching";
-import type { AgeBand } from "@yourtal/contracts/identity/user-profile";
 import { apiFetch } from "@/lib/api/api-fetch";
-import { getMeProfile } from "@/features/me/me-data";
 import { feedApiPath, type BrowseQuery } from "./browse-query";
 
 import type { VideoAspect } from "@/features/player/video-box";
@@ -35,7 +33,6 @@ export interface HomeBrowseData {
   readonly tags: readonly Facet[];
   readonly continueWatching: readonly ContinueItem[];
   readonly savedIds: readonly string[];
-  readonly ageBand: AgeBand;
 }
 
 const savesResponseSchema = z.object({ campaignIds: z.array(z.uuid()) });
@@ -98,10 +95,9 @@ export async function getHomeBrowse(
   query: BrowseQuery,
 ): Promise<{ ok: true; data: HomeBrowseData } | { ok: false }> {
   const isAll = query.category === null && query.tags.length === 0;
-  const [feed, saves, profile, continueWatching] = await Promise.all([
+  const [feed, saves, continueWatching] = await Promise.all([
     apiFetch(feedApiPath(query, "long_form"), feedResponseSchema),
     apiFetch("/api/me/saves", savesResponseSchema),
-    getMeProfile(),
     isAll ? continueRows() : Promise.resolve([]),
   ]);
   if (!feed.ok) return { ok: false };
@@ -123,7 +119,6 @@ export async function getHomeBrowse(
       ...narrowed,
       continueWatching,
       savedIds: saves.ok ? saves.data.campaignIds : [],
-      ageBand: profile.ok ? profile.data.profile.ageBand : "adult",
     },
   };
 }

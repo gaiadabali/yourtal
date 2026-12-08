@@ -52,6 +52,8 @@ export const campaigns = campaignPgSchema.table("campaigns", {
   businessId: uuid("business_id").notNull(),
   region: text("region").notNull(),
   audience: text("audience").notNull(),
+  /** What `audience` was before the 18+ only change relabelled it; audit only, never read. */
+  legacyAudience: text("legacy_audience"),
   contentCategory: text("content_category").notNull(),
   posterUrl: text("poster_url"),
   // 14.6.b: the poster sizes actually uploaded; [] means only posterUrl.

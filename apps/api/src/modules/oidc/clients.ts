@@ -47,7 +47,6 @@ export interface SignInClient extends ClientBase {
    * on its own return page there.
    */
   readonly redirectUris: readonly string[];
-  readonly teens: "refuse" | "invite_only";
   readonly regions: readonly Region[];
   readonly privacyUrl: string;
   readonly termsUrl: string;
@@ -78,7 +77,6 @@ const SNAPAPP = {
   privacyUrl: "https://snapapps.gaiada.com/legal/privacy",
   termsUrl: "https://snapapps.gaiada.com/legal/terms",
   returnHost: "snapapps.gaiada.com",
-  teens: "invite_only",
   regions: ["AU", "ID"],
   allowedScopes: SIGN_IN_SCOPES,
   environments: ["dev", "staging"],
@@ -88,7 +86,6 @@ const FTR = {
   name: "Free Tax Returns",
   app: "ftr",
   externalOperator: true,
-  teens: "refuse",
   // F110: Australia only.
   regions: ["AU"],
   allowedScopes: SIGN_IN_SCOPES,
@@ -134,7 +131,7 @@ const DEFINITIONS: readonly Definition<YourTalClient>[] = [
     sector: SNAPAPP.sector,
     kind: "machine",
     auth: "private_key_jwt",
-    allowedScopes: ["teen_invites", "app_transfers", "spambank"],
+    allowedScopes: ["app_transfers", "spambank"],
     environments: ["dev", "staging"],
   },
   {
@@ -167,7 +164,7 @@ const DEFINITIONS: readonly Definition<YourTalClient>[] = [
   },
   {
     // Group 9.4.a: GOD's staff dashboard, allow-listed staff only. The dashboard itself
-    // refuses a sign-in without a passkey (`amr` hwk) and any teen, and sends `max_age=0`
+    // refuses a sign-in without a passkey (`amr` hwk) and sends `max_age=0`
     // for its fresh passkey checks. No localhost redirect here: a developer's client lives
     // in local config only (docs/26 §1.7).
     clientId: "god-dashboard",
@@ -178,7 +175,6 @@ const DEFINITIONS: readonly Definition<YourTalClient>[] = [
     kind: "web",
     auth: "private_key_jwt",
     redirectUris: ["https://dashboard.god.gaiada.com/auth/callback"],
-    teens: "refuse",
     regions: ["AU", "ID"],
     allowedScopes: SIGN_IN_SCOPES,
     // GOD publishes a privacy page and no terms; staff sign a paper agreement instead.

@@ -9,6 +9,7 @@ import { interestTagsSchema } from "../interest/interest-tags";
 import { CAMPAIGN_KINDS } from "./campaign-kind";
 import { posterVariantsSchema } from "./poster-variant";
 import { AD_FORMATS } from "./ad-format";
+import { rewardCashSchema } from "../reward/reward-cash";
 
 // Re-exported here (rather than added to packages/contracts/package.json's
 // exports map, which 1.3.a is about to restructure into a wildcard) so B and
@@ -66,6 +67,8 @@ export const campaignSchema = z
     durationSeconds: z.number().int().positive().max(MAX_DURATION_SECONDS),
     estimatedDataMb: z.number().positive().max(MAX_ESTIMATED_DATA_MB),
     rewardPoints: pointsSchema,
+    /** The most cash a viewer can earn from this campaign's basket; absent or null when it pays none (docs/16 X). */
+    rewardCash: rewardCashSchema.nullable().optional(),
     questionCount: z.number().int().min(0).max(MAX_QUESTION_COUNT),
     scoringRule: campaignScoringRuleSchema,
     status: campaignStatusSchema,

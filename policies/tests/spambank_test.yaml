@@ -2,7 +2,7 @@
 name: SpambankSuite
 description: |-
   Spambank (spambank/BUILD.md section 5.1): the caller's own mailbox. Adults in good standing use
-  it; a teen, an account on hold and a principal with no age band see only their own state
+  it; an account on hold and a principal with no age band see only their own state
   (`view`); anonymous, admin and store devices reach nothing. See
   resource_policies/spambank.yaml.
 tests:
@@ -43,42 +43,12 @@ tests:
             delete: EFFECT_ALLOW,
           }
 
-  - name: a teen, an account on hold and a principal with no age band only see their state
+  - name: an account on hold and a principal with no age band only see their state
     input:
-      principals: [teo_granted, teo_pending, teo_au, adi_suspended, wina_no_ageband]
+      principals: [adi_suspended, wina_no_ageband]
       resources: [spambank_self]
       actions: [view, enable, open, manage_app_passwords, delete]
     expected:
-      - principal: teo_granted
-        resource: spambank_self
-        actions:
-          {
-            view: EFFECT_ALLOW,
-            enable: EFFECT_DENY,
-            open: EFFECT_DENY,
-            manage_app_passwords: EFFECT_DENY,
-            delete: EFFECT_DENY,
-          }
-      - principal: teo_pending
-        resource: spambank_self
-        actions:
-          {
-            view: EFFECT_ALLOW,
-            enable: EFFECT_DENY,
-            open: EFFECT_DENY,
-            manage_app_passwords: EFFECT_DENY,
-            delete: EFFECT_DENY,
-          }
-      - principal: teo_au
-        resource: spambank_self
-        actions:
-          {
-            view: EFFECT_ALLOW,
-            enable: EFFECT_DENY,
-            open: EFFECT_DENY,
-            manage_app_passwords: EFFECT_DENY,
-            delete: EFFECT_DENY,
-          }
       - principal: adi_suspended
         resource: spambank_self
         actions:

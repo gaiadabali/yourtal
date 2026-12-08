@@ -91,7 +91,6 @@ async function insertGrant(
     userId: request.userId,
     region: request.region as "AU" | "ID",
     points: request.points,
-    ageBand: request.ageBand,
   });
   if (refusal !== null) return err(refusal);
   const admitted = admit === undefined ? null : await admit(db);
@@ -242,7 +241,6 @@ export function grantAction(
         userId: request.userId,
         region: request.region,
         points: request.points,
-        ageBand: request.ageBand,
       });
       if (refusal !== null) return err(refusal);
       if (draw && partnerId !== undefined) {

@@ -19,13 +19,6 @@ const ADULT: Avatar = {
   regenerations: { remaining: 3, resetsAt: null },
 };
 
-const TEEN: Avatar = {
-  ...ADULT,
-  email: { state: "not_allowed" },
-  phone: { state: "not_allowed" },
-  poBox: { state: "not_allowed" },
-};
-
 function renderCard(avatar: Avatar, locale: "en-AU" | "id-ID" = "en-AU") {
   return render(
     <NextIntlClientProvider
@@ -54,11 +47,6 @@ describe("AvatarCard", () => {
     renderCard(ADULT);
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Get a new name" })).toBeEnabled();
-  });
-
-  it("tells a teen the contacts are not available", () => {
-    renderCard(TEEN);
-    expect(screen.getAllByText("Not available on teen accounts")).toHaveLength(3);
   });
 
   it("points an adult without a mailbox to Mail", () => {
@@ -104,8 +92,8 @@ describe("AvatarCard", () => {
   });
 
   it("reads in Bahasa Indonesia", () => {
-    renderCard(TEEN, "id-ID");
+    renderCard(ADULT, "id-ID");
     expect(screen.getByRole("heading", { name: "Avatarmu" })).toBeInTheDocument();
-    expect(screen.getAllByText("Tidak tersedia untuk akun remaja")).toHaveLength(3);
+    expect(screen.getByText("Belum tersedia")).toBeInTheDocument();
   });
 });

@@ -2,7 +2,6 @@ import { randomBytes } from "node:crypto";
 import {
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   Inject,
   NotFoundException,
@@ -40,18 +39,10 @@ function randomCode(length = 8): string {
  * a lasting link (14.3.b, `partners`). `GET` lists the caller's active
  * links and `DELETE /:linkId` unlinks one (14.3.c): the partner's next call
  * with that link gets `link_revoked` and earns nothing.
- *
- * 12.4.b (#2): linking a sister app is exactly `sister_app_profile_sharing`
- * -- a teen may not self-consent to it (`TEEN_CONSENT_NOT_ALLOWED`,
- * `consent.controller.ts`'s own gate), so a teen never even reaches a code
- * to hand a sister app in the first place (F101, F105).
  */
 @Controller("api/me/linked-apps")
 export class LinkedAppsController {
   constructor(
-    // `AsyncPrincipalResolver`, not `PrincipalService`: `ageBand` is only
-    // populated by the async, profile-reading resolver -- see that class's
-    // own doc comment.
     private readonly principals: AsyncPrincipalResolver,
     @Inject(LINK_CODE_REPOSITORY) private readonly codes: LinkCodeRepository,
     @Inject(LINKED_APP_REPOSITORY) private readonly linkedApps: LinkedAppRepository,
@@ -90,12 +81,6 @@ export class LinkedAppsController {
   @Post("code")
   async issueCode(@Req() request: FastifyRequest) {
     const principal = await this.principals.resolve(request);
-    if (principal.attr.ageBand === "teen") {
-      throw new ForbiddenException({
-        code: "teen_consent_not_allowed",
-        message: "A teen account can't link a sister app.",
-      });
-    }
     const region = await requireRegion(this.profiles, principal.id);
     const now = new Date();
     const code = randomCode();

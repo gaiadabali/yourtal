@@ -60,7 +60,6 @@ export function ListingFormFields({
   const adultOnly = categoryStatusFor(region, values.contentCategory) === "adult_only";
   const audienceLabels: Record<(typeof AUDIENCES)[number], string> = {
     all_ages: t("campaignBuilder.details.audienceAllAges"),
-    teen: t("campaignBuilder.details.audienceTeen"),
     adult: t("campaignBuilder.details.audienceAdult"),
     parents: t("campaignBuilder.details.audienceParents"),
   };

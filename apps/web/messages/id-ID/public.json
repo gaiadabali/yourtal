@@ -62,6 +62,7 @@
     "landmarkLabel": "Untukmu",
     "heading": "Untukmu",
     "upToPoints": "hingga {points} poin",
+    "upToCashPoints": "hingga {cash} + {points} poin",
     "finishToEarn": "selesaikan untuk dapat poin",
     "signUpCta": "Daftar untuk dapat poin",
     "endOfFeed": "Kamu sudah menonton semuanya",
@@ -181,6 +182,12 @@
           "heading": "Apa itu YourTal?",
           "body": [
             "YourTal adalah aplikasi video tempat kamu mengumpulkan poin dengan menonton video dari bisnis lokal dan menjawab beberapa pertanyaan tentangnya. Poinnya bisa kamu tukar dengan voucher dari bisnis tersebut."
+          ]
+        },
+        {
+          "heading": "Siapa yang boleh memakai YourTal?",
+          "body": [
+            "YourTal untuk orang berusia 18 tahun ke atas. Kami menanyakan tanggal lahirmu saat kamu membuat akun, dan kami tidak bisa membuatkan akun untuk siapa pun yang berusia di bawah 18 tahun."
           ]
         },
         {
@@ -325,7 +332,7 @@
         {
           "heading": "Menyetujui ketentuan ini",
           "body": [
-            "Dengan membuat akun, kamu menyetujui ketentuan ini. Jika usiamu 13-17 tahun, orang tua atau walimu juga menyetujui ketentuan ini dengan menyetujui akunmu. Jika tidak setuju, mohon jangan gunakan YourTal."
+            "Dengan membuat akun, kamu menyetujui ketentuan ini. Jika tidak setuju, mohon jangan gunakan YourTal."
           ]
         },
         {
@@ -354,12 +361,10 @@
           ]
         },
         {
-          "heading": "Jika usiamu 13-17 tahun, dan untuk orang tua/wali",
+          "heading": "Siapa yang boleh memakai YourTal",
           "body": [
-            "Kamu bisa bergabung dengan YourTal mulai usia 13 tahun. Jika usiamu 13-17 tahun, kami meminta orang tua atau wali menyetujui akunmu lewat email sebelum kamu bisa mulai mengumpulkan poin — dengan menyetujuinya, mereka menyetujui ketentuan ini atas namamu.",
-            "Orang tua atau wali dapat menarik persetujuan itu, atau menghapus akun, kapan saja menggunakan tautan yang sama di email tersebut — tanpa perlu menghubungi kami.",
-            "Akun di bawah 18 tahun juga mendapat perlindungan tambahan: separuh dari batas harian pengumpulan poin biasa, jam tenang pukul 21.00-07.00 tanpa notifikasi atau pengumpulan poin baru, dan tanpa rentetan hari (streak).",
-            "Poin adalah hadiah, bukan penghasilan. Poin tidak memiliki nilai tunai dan tidak pernah bisa ditukar dengan uang tunai, dijual, dipindahkan, atau dibayarkan kepada siapa pun."
+            "YourTal untuk orang berusia 18 tahun ke atas. Kamu harus berusia 18 tahun ke atas untuk membuat akun, dan kami memakai tanggal lahir yang kamu berikan untuk memeriksanya.",
+            "Jika kami mengetahui bahwa sebuah akun milik orang yang berusia di bawah 18 tahun, kami menutup akun itu dan menghapus datanya."
           ]
         },
         {
@@ -408,17 +413,15 @@
         {
           "heading": "Areamu (opsional)",
           "body": [
-            "Jika mau, kamu bisa memberi tahu kami areamu di Me dengan memilih lokasimu dari daftar. Kami hanya menyimpan kode posnya. Kami tidak pernah membaca lokasimu dari ponselmu, dan fitur ini tidak ditawarkan untuk akun berusia 13-17 tahun.",
+            "Jika mau, kamu bisa memberi tahu kami areamu di Me dengan memilih lokasimu dari daftar. Kami hanya menyimpan kode posnya. Kami tidak pernah membaca lokasimu dari ponselmu.",
             "Kami memakainya untuk satu hal: sebagian bisnis menampilkan video hanya di area tertentu, dan areamu menentukan apakah kamu melihatnya. Bisnis tidak pernah melihat areamu atau siapa kamu. Kamu bisa mengubah atau menghapusnya kapan saja, dan menghapus akunmu juga menghapusnya."
           ]
         },
         {
-          "heading": "Jika usiamu 13-17 tahun, dan untuk orang tua/wali",
+          "heading": "Usia",
           "body": [
-            "Untuk akun berusia 13-17 tahun, kami menyimpan data dasar yang sama seperti akun lainnya: nama, tanggal lahir, alamat email, video yang ditonton, dan poin yang dikumpulkan.",
-            "Kami tidak pernah menjual informasi ini, dan kami tidak membuat profil perilaku remaja untuk menargetkan mereka — kami tidak memakai kebiasaan menonton untuk menebak minat siapa pun di bawah 18 tahun.",
-            "Bisnis hanya pernah melihat total gabungan, tidak pernah individu — dan tidak pernah kelompok yang lebih kecil dari 20 orang, sehingga tidak ada hasil yang bisa menunjuk satu penonton remaja.",
-            "Orang tua atau wali dapat melihat persetujuan, menariknya, atau menghapus akun, kapan saja menggunakan tautan di email persetujuan."
+            "YourTal untuk orang berusia 18 tahun ke atas. Kami menanyakan tanggal lahirmu untuk memeriksa usiamu, dan kami tidak dengan sengaja mengumpulkan informasi tentang siapa pun yang berusia di bawah 18 tahun.",
+            "Jika kami mengetahui bahwa sebuah akun milik orang yang berusia di bawah 18 tahun, kami menutup akun itu dan menghapus datanya."
           ]
         },
         {

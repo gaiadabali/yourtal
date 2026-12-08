@@ -1,5 +1,5 @@
 import type { QuestionDraft } from "./question-draft";
-import { detectPiiRequest, detectTeenPersonalQuestion } from "./question-pii-guard";
+import { detectPiiRequest } from "./question-pii-guard";
 
 /**
  * Pure question-bank mutations, mirroring `features/studio/team-actions.ts`'s
@@ -27,13 +27,7 @@ export type QuestionBankActionError =
 export type QuestionBankActionResult<T> =
   { ok: true; value: T } | { ok: false; error: QuestionBankActionError };
 
-/**
- * TASKS.md 12.3.a/12.4.c: `audience` defaults to a value neither `teen` nor
- * `all_ages` runs -- a teen OR all_ages campaign runs the extra
- * personal-question guard, same as the server's own use-cases (a teen
- * account reaches all_ages campaigns too, `reachesAudience`).
- */
-function validatePrompt(draft: QuestionDraft, audience?: string): QuestionBankActionError | null {
+function validatePrompt(draft: QuestionDraft): QuestionBankActionError | null {
   if (draft.prompt.trim().length === 0) {
     return { type: "empty_prompt" };
   }
@@ -41,21 +35,14 @@ function validatePrompt(draft: QuestionDraft, audience?: string): QuestionBankAc
   if (finding) {
     return { type: "pii_request", category: finding.category, key: finding.key };
   }
-  if (audience === "teen" || audience === "all_ages") {
-    const teenFinding = detectTeenPersonalQuestion(draft.prompt);
-    if (teenFinding) {
-      return { type: "pii_request", category: teenFinding.category, key: teenFinding.key };
-    }
-  }
   return null;
 }
 
 export function addQuestionToBank(
   bank: readonly QuestionDraft[],
   draft: QuestionDraft,
-  audience?: string,
 ): QuestionBankActionResult<QuestionDraft[]> {
-  const error = validatePrompt(draft, audience);
+  const error = validatePrompt(draft);
   if (error) {
     return { ok: false, error };
   }
@@ -65,9 +52,8 @@ export function addQuestionToBank(
 export function updateQuestionInBank(
   bank: readonly QuestionDraft[],
   draft: QuestionDraft,
-  audience?: string,
 ): QuestionBankActionResult<QuestionDraft[]> {
-  const error = validatePrompt(draft, audience);
+  const error = validatePrompt(draft);
   if (error) {
     return { ok: false, error };
   }

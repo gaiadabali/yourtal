@@ -119,10 +119,43 @@ describe("CampaignBasketBuilder", () => {
       "aria-checked",
       "true",
     );
-    expect(screen.getByText("$100.00")).toBeInTheDocument();
-    expect(screen.getByText("$25.00")).toBeInTheDocument();
-    expect(screen.getByText("$75.00")).toBeInTheDocument();
+    expect(screen.getByText("A$100.00")).toBeInTheDocument();
+    expect(screen.getByText("A$25.00")).toBeInTheDocument();
+    expect(screen.getByText("A$75.00")).toBeInTheDocument();
     expect(screen.getByText("30")).toBeInTheDocument();
+  });
+
+  it("says what each viewer earns in A$ and tells the preview", async () => {
+    vi.mocked(getRewardBasketLive).mockResolvedValue({
+      ok: true,
+      value: basket({
+        cashAvailable: true,
+        cash: {
+          currency: "AUD",
+          depositMinor: 10_000,
+          perViewerMinor: 250,
+          thresholdCorrect: null,
+          paidMinor: 0,
+          refundedMinor: 0,
+          refundableMinor: 10_000,
+          simulated: true,
+        },
+      } as Partial<RewardBasket>),
+    });
+    const onCashChange = vi.fn();
+    render(
+      <StudioIntlProvider>
+        <RegionProvider region="AU">
+          <CampaignBasketBuilder
+            businessId={BUSINESS}
+            campaignId={CAMPAIGN}
+            onCashChange={onCashChange}
+          />
+        </RegionProvider>
+      </StudioIntlProvider>,
+    );
+    expect(await screen.findByText("Viewers earn up to A$2.50")).toBeInTheDocument();
+    expect(onCashChange).toHaveBeenLastCalledWith({ amountMinor: 250, currency: "AUD" });
   });
 
   it("words a refusal from the API in the author's language", async () => {

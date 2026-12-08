@@ -29,10 +29,10 @@ vi.mock("./viewer-shell", () => ({ ViewerShell: mocks.viewerShell }));
 
 import { AppShell } from "./app-shell";
 
-const profile = (ageBand: "adult" | "teen") => ({
+const profile = () => ({
   ok: true,
   data: {
-    profile: { ageBand, displayName: "Gee", displayLocale: "en-AU", region: "AU" },
+    profile: { ageBand: "adult", displayName: "Gee", displayLocale: "en-AU", region: "AU" },
     email: "gee@example.com",
     businessMemberships: [],
     staffRoles: [],
@@ -58,34 +58,27 @@ beforeEach(() => {
 
 describe("AppShell Mail entry (Spambank)", () => {
   it("gives an adult with a mailbox the Mail entry with the live badge", async () => {
-    mocks.getMeProfile.mockResolvedValue(profile("adult"));
+    mocks.getMeProfile.mockResolvedValue(profile());
     mocks.getMailboxStatus.mockResolvedValue(mailbox("on"));
     expect(await shellProps()).toMatchObject({ mail: { on: true } });
   });
 
-  it("gives the GOD bar the same signal: Spambank for an adult, never for a teen", async () => {
-    mocks.getMeProfile.mockResolvedValue(profile("adult"));
+  it("gives the GOD bar the same signal: Spambank while Mail is offered, not otherwise", async () => {
+    mocks.getMeProfile.mockResolvedValue(profile());
     mocks.getMailboxStatus.mockResolvedValue(mailbox("off"));
     expect(await shellProps()).toMatchObject({ godBar: { adult: true } });
-    mocks.getMeProfile.mockResolvedValue(profile("teen"));
-    mocks.getMailboxStatus.mockResolvedValue(mailbox("on"));
+    mocks.getMailboxStatus.mockResolvedValue(mailbox("not_allowed"));
     expect(await shellProps()).toMatchObject({ godBar: { adult: false } });
   });
 
   it("shows an adult without a mailbox the entry, but no badge", async () => {
-    mocks.getMeProfile.mockResolvedValue(profile("adult"));
+    mocks.getMeProfile.mockResolvedValue(profile());
     mocks.getMailboxStatus.mockResolvedValue(mailbox("off"));
     expect(await shellProps()).toMatchObject({ mail: { on: false } });
   });
 
-  it("never shows Mail to a teen, even if the status said otherwise", async () => {
-    mocks.getMeProfile.mockResolvedValue(profile("teen"));
-    mocks.getMailboxStatus.mockResolvedValue(mailbox("on"));
-    expect(await shellProps()).not.toHaveProperty("mail");
-  });
-
-  it("hides Mail when the API says teen (not_allowed) or the feature is off", async () => {
-    mocks.getMeProfile.mockResolvedValue(profile("adult"));
+  it("hides Mail when the API says not_allowed or the feature is off", async () => {
+    mocks.getMeProfile.mockResolvedValue(profile());
     mocks.getMailboxStatus.mockResolvedValue(mailbox("not_allowed"));
     expect(await shellProps()).not.toHaveProperty("mail");
     mocks.getMailboxStatus.mockResolvedValue({ ok: true, data: { available: false } });

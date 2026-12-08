@@ -194,17 +194,15 @@ func (a *API) grantAction(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteJSON(w, a.logger, http.StatusOK, grantView(body.Kind, body.UserID, granted))
 }
 
-// ageBandFor validates 12.1.c's required ageBand field: "teen" or "adult",
-// nothing else. Refused rather than defaulted — an absent or malformed value
-// must never quietly become the (larger) adult cap, which is exactly what a
-// teen account spoofing this field would be trying to reach.
+// ageBandFor validates the required ageBand field: "adult", nothing else.
+// An absent or any other value is refused rather than defaulted.
 func (a *API) ageBandFor(w http.ResponseWriter, value string) (reward.AgeBand, bool) {
 	switch reward.AgeBand(value) {
-	case reward.AgeBandTeen, reward.AgeBandAdult:
-		return reward.AgeBand(value), true
+	case reward.AgeBandAdult:
+		return reward.AgeBandAdult, true
 	default:
 		httpx.WriteError(w, a.logger, http.StatusBadRequest, "invalid_request_error", "unknown_age_band",
-			"ageBand must be teen or adult")
+			"ageBand must be adult")
 		return "", false
 	}
 }

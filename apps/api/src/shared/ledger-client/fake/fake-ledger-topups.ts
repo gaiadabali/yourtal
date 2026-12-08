@@ -198,7 +198,6 @@ async function topUpIn(
     userId: request.userId,
     region: request.region,
     points: delta,
-    ageBand: request.ageBand,
   });
   if (capped !== null) return err(capped);
   const overBudget = await campaignBudgetRefusal(

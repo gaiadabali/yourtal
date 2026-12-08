@@ -1,6 +1,7 @@
 import type { FeedItem } from "@yourtal/contracts/feed";
 import { formatDataCost, formatDuration } from "@/features/campaign/campaign-format";
 import { describeQuestionCount } from "@/features/campaign/campaign-scoring-copy";
+import { formatRewardCash } from "@/features/campaign/campaign-reward-cash";
 import { getPublicTranslator } from "./public-i18n";
 import type { PublicLocaleConfig } from "./public-locale";
 
@@ -22,7 +23,12 @@ export function describeFeedItemTerms(item: FeedItem, locale: PublicLocaleConfig
   const parts = [
     formatDuration(item.durationSeconds, locale.intlLocale),
     describeQuestionCount(item.questionCount, locale.intlLocale),
-    t("feed.upToPoints", { points }),
+    item.rewardCash
+      ? t("feed.upToCashPoints", {
+          cash: formatRewardCash(item.rewardCash, locale.intlLocale),
+          points,
+        })
+      : t("feed.upToPoints", { points }),
     formatDataCost(item.estimatedDataMb, locale.intlLocale),
     t("feed.finishToEarn"),
   ];

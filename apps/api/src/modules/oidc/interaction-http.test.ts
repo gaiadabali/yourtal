@@ -80,7 +80,7 @@ describe("interaction errors", () => {
     ["screen_changed", 409],
     ["sign_in_refused", 403],
   ] as const)("%s answers %i with its code", (code, status) => {
-    const mapped = toHttpException(new InteractionError(code, "teen_not_allowed"));
+    const mapped = toHttpException(new InteractionError(code, "account_on_hold"));
     expect(mapped).toBeInstanceOf(HttpException);
     expect((mapped as HttpException).getStatus()).toBe(status);
     expect((mapped as HttpException).getResponse()).toMatchObject({ code });

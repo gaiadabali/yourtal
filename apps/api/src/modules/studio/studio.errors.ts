@@ -85,18 +85,10 @@ export interface PredictionRequestError {
   readonly reason: string;
 }
 
-/** TASKS.md 12.3.a: a teen-audience campaign's question bank asked a personal question beyond the universal PII list (`detectTeenPersonalQuestion`). */
-export interface TeenPersonalQuestionError {
-  readonly type: "teen_personal_question";
-  readonly category: string;
-  readonly reason: string;
-}
-
 export type CreateQuestionError =
   | CampaignNotFoundError
   | PiiRequestError
   | PredictionRequestError
-  | TeenPersonalQuestionError
   | PersistenceFailedError;
 
 export interface QuestionNotFoundError {
@@ -116,7 +108,6 @@ export type UpdateQuestionError =
   | CampaignNotDraftError
   | PiiRequestError
   | PredictionRequestError
-  | TeenPersonalQuestionError
   | PersistenceFailedError;
 
 export type RetireQuestionError =
@@ -231,7 +222,6 @@ export type ModerateCampaignError =
   | AudienceMustBeAdultError
   | PiiRequestError
   | PredictionRequestError
-  | TeenPersonalQuestionError
   | IllegalTransitionError
   | PersistenceFailedError;
 

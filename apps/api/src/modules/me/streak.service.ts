@@ -4,7 +4,6 @@ import { advanceStreak, streakGrantIdempotencyKey } from "@yourtal/contracts/me/
 import type { StreakState } from "@yourtal/contracts/me/streak";
 import type { Grant } from "@yourtal/contracts/ledger-internal/rewards";
 import { toPoints } from "@yourtal/contracts/money";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
 import {
   LEDGER_INTERNAL_CLIENT,
   type LedgerInternalClient,
@@ -71,7 +70,6 @@ export class StreakService {
     const profile = await this.profiles.findByUserId(userId);
     if (profile === null) throw new NotFoundException("No such profile.");
     const region: Region = profile.region;
-    const isTeen = ageBandFrom(ageYearsFrom(profile.dateOfBirth, new Date())) === "teen";
 
     return this.states.runExclusive(userId, region, async (before) => {
       const days = await this.completedDays.distinctDaysSince(
@@ -82,13 +80,12 @@ export class StreakService {
       if (days.length === 0) return { next: before, result: { state: before, grantsIssued: [] } };
 
       const { state: advanced, bonuses } = advanceStreak(before, days);
-      if (bonuses.length === 0 || isTeen) {
-        // Teens get none (F12), permanently: `advanceStreak` already marked
-        // each bonus granted, so it is never retried for this account.
+      if (bonuses.length === 0) {
         return { next: advanced, result: { state: advanced, grantsIssued: [] } };
       }
-      // F126: nor does an account without the identity check, and the same
-      // way: a streak built before the check never pays later.
+      // F126: an account without the identity check gets no bonus either:
+      // `advanceStreak` already marked each bonus granted, so a streak built
+      // before the check never pays later.
       if (!(await this.identityCheck.verdictFor(userId, region)).mayEarn) {
         return { next: advanced, result: { state: advanced, grantsIssued: [] } };
       }

@@ -16,7 +16,7 @@ export const avatarNameSchema = z.string().regex(AVATAR_NAME_PATTERN);
 /**
  * One contact handle of the avatar. `not_issued` is a slot waiting for a provider (or, for the
  * email, a mailbox the member has not switched on); `not_allowed` means the account may not have
- * one (a teen, or an account on hold).
+ * one (an account on hold).
  */
 export const avatarContactSchema = z.discriminatedUnion("state", [
   z.object({

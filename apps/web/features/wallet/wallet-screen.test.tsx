@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { WalletSummary } from "@yourtal/contracts/wallet/wallet";
+import type { WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
 import { asDisplayPoints } from "@yourtal/contracts/money/money-format";
 import type { WalletVoucherDetail } from "./wallet-data";
 import { WalletScreen, walletHref } from "./wallet-screen";
@@ -101,6 +102,53 @@ describe("WalletScreen (en-AU)", () => {
     expect(screen.getByText("Available to spend")).toBeInTheDocument();
     expect(screen.getByText("Points history")).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/Bisa dipakai|Riwayat poin/);
+  });
+});
+
+describe("WalletScreen cash (en-AU)", () => {
+  const holdings = {
+    region: "AU",
+    points: { availablePoints: 8_400, pendingPoints: 0 },
+    cash: { simulated: true, currency: "AUD", availableMinor: 1_250, pendingMinor: 300 },
+    vouchers: { items: [], hasMore: false },
+    businessPoints: [],
+    freebies: [],
+    prizes: [],
+    entries: [],
+    gifts: [],
+  } as unknown as WalletHoldings;
+
+  it("leads the balance with cash in A$ and puts the points after it", async () => {
+    locale = "en-AU";
+    render(
+      await WalletScreen({
+        ...baseProps,
+        region: "AU",
+        balance: mixedBalance,
+        vouchers: [],
+        holdings,
+        locale: "en-AU",
+      }),
+    );
+    const cash = screen.getByTestId("wallet-cash-balance");
+    expect(cash).toHaveTextContent("A$12.50");
+    const points = screen.getByText("Available to spend");
+    expect(cash.compareDocumentPosition(points) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("is not an empty wallet when there is only cash", async () => {
+    locale = "en-AU";
+    render(
+      await WalletScreen({
+        ...baseProps,
+        region: "AU",
+        balance: zeroBalance,
+        vouchers: [],
+        holdings,
+        locale: "en-AU",
+      }),
+    );
+    expect(screen.getByTestId("wallet-cash-balance")).toBeInTheDocument();
   });
 });
 

@@ -5,7 +5,6 @@ description: |-
   region's charity; ops approve or reject with a reason; the charity's own
   members read its console. Proceeds are paid straight to the charity's
   account at the provider, so there is no balance action here (red line 8).
-  No teen applies (F86: teens take part in none of it).
 resourcePolicy:
   version: default
   resource: charity

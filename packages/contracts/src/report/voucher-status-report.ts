@@ -8,7 +8,7 @@ import { voucherStatusSchema } from "../voucher/voucher";
  * 13.10: `GET /api/:tenantId/studio/reports/vouchers`. A business's own
  * issued vouchers in its region, counted by status, with their total face
  * value. Counts only, never a voucher or who holds it; below the F12 cohort
- * floor (10, or 20 when any of its listings is for teens) it is suppressed.
+ * floor (10) it is suppressed.
  */
 export const voucherStatusReportRowSchema = z.object({
   status: voucherStatusSchema,

@@ -347,8 +347,8 @@ async function main(): Promise<void> {
         ? `demo media vouchers: ${String(demoMediaVouchersSeeded)} seeded, ${String(demoMediaVouchersFailed.length)} FAILED (${demoMediaVouchersFailed.map((r: DemoMediaVoucherResult) => r.slug).join(", ")}) — not failing the deploy over it`
         : `demo media vouchers: ${String(demoMediaVouchersSeeded)} seeded, ${String(demoMediaVoucherResults.length - demoMediaVouchersSeeded)} already present`;
 
-    // TASKS.md 12.1.g: re-rates three of the sixteen demo-media campaigns per
-    // region to teen/adult/parents, so staging has something other than
+    // TASKS.md 12.1.g: re-rates two of the sixteen demo-media campaigns per
+    // region to adult/parents, so staging has something other than
     // all_ages to prove the audience wall with. Runs after every step above
     // that could create the campaign/listing rows it re-rates. Never fails
     // the deploy — same cosmetic-demo-row reasoning as demoMediaSummary.

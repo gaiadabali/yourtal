@@ -25,7 +25,7 @@ import { PartnerAuthGuard } from "../partners/partner-auth.guard";
 import { PartnerRateLimitGuard } from "../partners/partner-rate-limit.guard";
 import { PUBLIC_REASON, requirePartnerId } from "../partners/partner-actions.controller";
 import { PROFILE_REPOSITORY, type ProfileRepository } from "./persistence/profile.repository";
-import { isAdult, ProfileLevelService, SWITCH_OF_SOURCE } from "./profile-level.service";
+import { ProfileLevelService, SWITCH_OF_SOURCE } from "./profile-level.service";
 
 const RETENTION_MS = 24 * 60 * 60 * 1000;
 
@@ -85,12 +85,6 @@ export class PartnerProfileController {
     if (prior !== null) return { ...prior, duplicate: true };
 
     const member = await this.resolveMember(partnerId, feed.oidcSector, input);
-    if (!isAdult(member.dateOfBirth)) {
-      throw new ForbiddenException({
-        code: "teen_not_allowed",
-        message: "Teen accounts are never profiled.",
-      });
-    }
 
     const switchedOn =
       (await this.levels.inGod(member.userId)) &&

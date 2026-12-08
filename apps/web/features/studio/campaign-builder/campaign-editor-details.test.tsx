@@ -48,9 +48,9 @@ function baseDraft(): CampaignDraft {
 describe("CampaignEditorDetails", () => {
   it("shows what the currently selected audience reaches", () => {
     const draft = baseDraft();
-    draft.audience = "teen";
+    draft.audience = "parents";
     render(<StatefulDetails initial={draft} />);
-    expect(screen.getByText(/Reaches only viewers aged 13/)).toBeInTheDocument();
+    expect(screen.getByText(/boosted for those who have told us they parent/)).toBeInTheDocument();
   });
 
   it("forces audience to Adult and explains why when an adult_only category is picked (AU)", () => {

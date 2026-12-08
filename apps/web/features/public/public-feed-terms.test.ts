@@ -49,4 +49,17 @@ describe("describeFeedItemTerms (11.1.b, F12)", () => {
       "18 menit · 3 pertanyaan · hingga 112 poin · ~120 MB · selesaikan untuk dapat poin",
     );
   });
+
+  it("leads with the cash, then the points, when the campaign pays cash", () => {
+    const rewardCash = { amountMinor: 500, currency: "AUD" };
+    expect(describeFeedItemTerms(feedItem({ rewardCash }), publicLocaleConfig("au"))).toBe(
+      "18 min · 3 questions · up to A$5.00 + 112 pts · ~120 MB · finish to earn",
+    );
+    expect(
+      describeFeedItemTerms(
+        feedItem({ rewardCash: { amountMinor: 25000, currency: "IDR" } }),
+        publicLocaleConfig("id"),
+      ),
+    ).toMatch(/hingga Rp\s?25\.000 \+ 112 poin/);
+  });
 });

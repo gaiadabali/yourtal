@@ -4,7 +4,6 @@ import type {
   GodConsentDecision,
   GodConsentMethod,
   GodConsentRecord,
-  GodConsentTrack,
 } from "@yourtal/consent/god-group-notice";
 import type { Region } from "@yourtal/contracts/region";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
@@ -16,8 +15,6 @@ export interface NewGodConsent {
   readonly region: Region;
   readonly decision: GodConsentDecision;
   readonly method: GodConsentMethod;
-  readonly track: GodConsentTrack;
-  readonly guardianUserId?: string;
 }
 
 /**
@@ -26,7 +23,7 @@ export interface NewGodConsent {
  * `current` reads the trigger-kept status row, one indexed lookup.
  */
 export interface GodConsentRepository {
-  /** `tx`: so registration, guardian approval and revocation record it in their own transaction. */
+  /** `tx`: so registration records it in the account's own transaction. */
   append(input: NewGodConsent, now: Date, tx?: AppDb): Promise<void>;
   current(userId: string): Promise<GodConsentRecord | null>;
   /** Every decision, newest first, for the person's data export. */
@@ -46,8 +43,7 @@ export class DrizzleGodConsentRepository implements GodConsentRepository {
       noticeVersion: GOD_GROUP_NOTICE.version,
       decision: input.decision,
       method: input.method,
-      track: input.track,
-      guardianUserId: input.guardianUserId ?? null,
+      track: "adult",
       recordedAt: now,
     });
   }
@@ -78,7 +74,6 @@ interface Row {
   readonly decision: string;
   readonly method: string;
   readonly track: string;
-  readonly guardianUserId: string | null;
   readonly recordedAt: Date;
 }
 
@@ -92,7 +87,6 @@ function parse(row: Row): GodConsentRecord {
     decision: row.decision,
     method: row.method,
     track: row.track,
-    guardianUserId: row.guardianUserId,
     recordedAt: row.recordedAt.toISOString(),
   });
 }

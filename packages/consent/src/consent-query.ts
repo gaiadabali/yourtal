@@ -9,46 +9,6 @@ import { requiresConsent } from "./purpose";
 import type { ProcessingPurpose } from "./purpose";
 import type { ConsentDecision } from "./decision";
 
-/**
- * 12.1.c: "minors get declared interests only, never inferred ones."
- * `declared_interest_targeting` (the user's own chosen interests) stays
- * open to a teen; these two build a profile FROM their behaviour instead
- * (what they watch/click, or what snap-apps says they bought), which is
- * exactly the inference the rule forbids -- refused regardless of consent,
- * jurisdiction or phase, the same absolute shape `prohibitedIn` already
- * gives `behavioural_profiling` for AU.
- */
-const MINORS_DECLARED_INTERESTS_ONLY: readonly ProcessingPurpose[] = [
-  "behavioural_profiling",
-  "purchase_history_targeting",
-];
-
-/**
- * 12.4.b (#2): purposes a teen may never self-consent to, even though an
- * adult can. Unlike `MINORS_DECLARED_INTERESTS_ONLY` these are not about
- * inference from behaviour -- `marketing_communications` and
- * `market_research_panel` are a teen being solicited or sold to a panel
- * buyer, and `sister_app_profile_sharing` is a teen's profile leaving
- * YourTal for another app entirely. All three stay refused for a teen even
- * when a granted record already exists (a stale grant from before an
- * account's age was known, or a record imported `from_import_from_sister_
- * app` -- see `purpose.ts`'s own catalogue), the same "a stored yes cannot
- * reach this decision" shape `MINORS_DECLARED_INTERESTS_ONLY` uses.
- *
- * Exported so `apps/api`'s consent and linked-apps controllers can refuse
- * the WRITE (a teen trying to grant one of these) with the same list this
- * query refuses the READ side with -- one list, not two that could drift.
- */
-export const TEEN_CONSENT_NOT_ALLOWED: readonly ProcessingPurpose[] = [
-  "marketing_communications",
-  "market_research_panel",
-  "sister_app_profile_sharing",
-  // Teens are never profiled (owner rule): no level beyond 1, not even through a guardian.
-  "profile_occupation",
-  "profile_spending",
-  "profile_inbox_interests",
-];
-
 /** The levelled-profile purposes, agreed under the GOD Group Privacy Notice's version. */
 export const PROFILE_LEVEL_PURPOSES: readonly ProcessingPurpose[] = [
   "profile_occupation",
@@ -81,14 +41,6 @@ export const PROFILE_LEVEL_PURPOSES: readonly ProcessingPurpose[] = [
  *      not be able to reach this decision. Checking consent first and this
  *      second would still return the right answer today, but it invites the
  *      next person to short-circuit on a cached grant.
- *   3.5. **Minors get declared interests only** -> deny, same shape as (3):
- *      a teen's own granted consent record must not be able to reach
- *      `behavioural_profiling`/`purchase_history_targeting` either — see
- *      `MINORS_DECLARED_INTERESTS_ONLY` above.
- *   3.6. **A teen may not self-consent to this purpose** -> deny, same
- *      absolute shape as (3.5): `marketing_communications`/`market_
- *      research_panel`/`sister_app_profile_sharing` are refused for a teen
- *      regardless of any record — see `TEEN_CONSENT_NOT_ALLOWED` above.
  *   4. **Phase gate** -> deny. `docs/16` D3 holds purchase-history targeting
  *      to Phase 2. Consent collected early does not advance the phase.
  *   5. **Lawful basis is not consent** -> allow. Asking permission for
@@ -112,14 +64,6 @@ export interface ConsentQuery {
   readonly records: readonly ConsentRecord[];
   /** Which phase the platform is in. `docs/16` D3 gates purposes on this. */
   readonly currentPhase: ConsentPhase;
-  /**
-   * 12.1.c: the subject's age band, when known. `undefined` (an anonymous
-   * subject, or a caller that has not looked it up) does not restrict
-   * anything here -- the minors-only refusal below can only ever narrow an
-   * allow, never widen one, so a caller that omits it simply gets the same
-   * answer this function always gave before this field existed.
-   */
-  readonly ageBand?: "teen" | "adult";
 }
 
 const PHASE_ORDER: readonly ConsentPhase[] = ["P1", "P2", "P3"];
@@ -146,21 +90,6 @@ export function mayUseSignalFor(query: ConsentQuery): ConsentDecision {
       allowed: false,
       reason: { type: "prohibited_in_jurisdiction", jurisdiction: jurisdiction.data },
     };
-  }
-
-  // 3.5. Same absolute shape as step 3: a minor's own inferred profile is
-  // never on offer, so this is checked before any record is read too --
-  // a granted consent record must not be able to reach this decision any
-  // more than a granted one can override `prohibited_in_jurisdiction`.
-  if (query.ageBand === "teen" && MINORS_DECLARED_INTERESTS_ONLY.includes(definition.purpose)) {
-    return { allowed: false, reason: { type: "minors_declared_interests_only" } };
-  }
-
-  // 3.6. Same shape again: a teen's own granted record for one of these
-  // three purposes must not be able to reach an allow either -- checked
-  // before the record is read, exactly like 3 and 3.5.
-  if (query.ageBand === "teen" && TEEN_CONSENT_NOT_ALLOWED.includes(definition.purpose)) {
-    return { allowed: false, reason: { type: "teen_consent_not_allowed" } };
   }
 
   // 4. Have we earned the right to use this yet?
@@ -201,16 +130,6 @@ export function mayUseSignalFor(query: ConsentQuery): ConsentDecision {
       reason: { type: "consent_withdrawn", withdrawnAt: record.recordedAt },
     };
   }
-  // 6.5. god/TASKS.md 9.1.c: a teen's GOD consent counts only when their
-  // guardian gave it. A grant from any other source (the teen themselves, an
-  // import) cannot reach an allow.
-  if (
-    query.ageBand === "teen" &&
-    GUARDIAN_ONLY_FOR_TEENS.includes(definition.purpose) &&
-    record.source !== "guardian_consent"
-  ) {
-    return { allowed: false, reason: { type: "teen_consent_not_allowed" } };
-  }
   if (record.policyVersionId !== versionId) {
     return {
       allowed: false,
@@ -224,12 +143,6 @@ export function mayUseSignalFor(query: ConsentQuery): ConsentDecision {
 
   return { allowed: true, basis: { type: "consent", policyVersionId: versionId } };
 }
-
-/**
- * Purposes a teen may hold only through their guardian: the teen cannot
- * grant them, but the guardian can, in the guardian-consent flow.
- */
-export const GUARDIAN_ONLY_FOR_TEENS: readonly ProcessingPurpose[] = ["god_group_insights"];
 
 /**
  * The wording version a record must match. `god_group_insights` is agreed to

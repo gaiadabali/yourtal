@@ -129,13 +129,6 @@ export async function person(region, role) {
   await db.query(`UPDATE identity.credential SET verified_at = now() WHERE identifier = $1`, [
     email,
   ]);
-  if (role === "teen") {
-    await db.query(
-      `UPDATE identity.user_profile SET date_of_birth = (now() - interval '15 years')::date,
-              parent_consent_status = 'granted' WHERE user_id = $1`,
-      [userId],
-    );
-  }
   const login = await api("POST", "/api/auth/login", undefined, { email, password: PASSWORD });
   expect(login.status === 201, `login ${email}: ${login.status} ${JSON.stringify(login.json)}`);
   return { email, id: userId, token: login.json.token };

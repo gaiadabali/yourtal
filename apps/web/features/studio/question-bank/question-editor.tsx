@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Input } from "@yourtal/ui/input";
 import type { QuestionDraft } from "./question-draft";
-import { detectPiiRequest, detectTeenPersonalQuestion } from "./question-pii-guard";
+import { detectPiiRequest } from "./question-pii-guard";
 import { questionTypeLabel, questionTypeScoreLabel } from "./question-type-catalog";
 import { LikertFields } from "./question-fields-likert";
 import { MultipleChoiceFields } from "./question-fields-multiple-choice";
@@ -14,13 +14,6 @@ import { TrueFalseFields } from "./question-fields-true-false";
 export interface QuestionEditorProps {
   draft: QuestionDraft;
   onChange: (draft: QuestionDraft) => void;
-  /**
-   * TASKS.md 12.3.a/12.4.c: the campaign's own audience -- `"teen"` or
-   * `"all_ages"` runs the extra personal-question guard below, inline as the
-   * author types. Widened to include `all_ages` because a teen account
-   * reaches all_ages campaigns too (`reachesAudience`).
-   */
-  audience?: string | undefined;
 }
 
 const MIN_TIMER_SECONDS = 10;
@@ -37,14 +30,9 @@ const MAX_TIMER_SECONDS = 120;
  * `question-answer-view.tsx` — the same content, viewed from the authoring
  * side instead of the answering side.
  */
-export function QuestionEditor({ draft, onChange, audience }: QuestionEditorProps) {
+export function QuestionEditor({ draft, onChange }: QuestionEditorProps) {
   const t = useTranslations("studio");
-  const piiFinding = detectPiiRequest(draft.prompt);
-  const teenFinding =
-    audience === "teen" || audience === "all_ages"
-      ? detectTeenPersonalQuestion(draft.prompt)
-      : null;
-  const finding = piiFinding ?? teenFinding;
+  const finding = detectPiiRequest(draft.prompt);
 
   return (
     <div className="flex flex-col gap-4">

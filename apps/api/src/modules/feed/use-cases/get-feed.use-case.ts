@@ -48,9 +48,7 @@ export interface FeedResult {
 
 /**
  * 13.12.a: facets over the walled set, then the viewer's filters and sort.
- * Only what is returned counts as served for pacing. A teen never gets the
- * "ending soon" ordering (12.4.d: no scarcity nudges), so it falls back to
- * the ranked order.
+ * Only what is returned counts as served for pacing.
  */
 async function finish(
   surface: FeedSurface,
@@ -58,7 +56,6 @@ async function finish(
   candidates: readonly CandidateCampaign[],
   browse: FeedBrowseFilter,
   pacing: PacingStateRepository,
-  teen: boolean,
   boost:
     | {
         readonly slots: BoostSlots;
@@ -69,24 +66,21 @@ async function finish(
 ): Promise<FeedResult> {
   const byId = new Map(candidates.map((candidate) => [candidate.campaign.id, candidate.campaign]));
   const time = (iso: string | undefined) => (iso === undefined ? 0 : new Date(iso).getTime());
-  const effective: FeedBrowseFilter =
-    teen && browse.sort === "ending_soon" ? { ...browse, sort: "for_you" } : browse;
-  const items = applyFeedBrowse(ranked, effective, {
+  const items = applyFeedBrowse(ranked, browse, {
     publishedAt: (id) => time(byId.get(id)?.publishedAt),
     endsAt: (id) => time(byId.get(id)?.endsAt),
   });
   const served =
-    boost !== undefined && surface === "home" && effective.sort === "for_you" && !teen
+    boost !== undefined && surface === "home" && browse.sort === "for_you"
       ? await fillBoostSlots(items, boost)
       : items;
   await pacing.recordServes(served.map((item) => item.campaignId));
-  return { surface, items: served, facets: feedFacets(ranked, effective) };
+  return { surface, items: served, facets: feedFacets(ranked, browse) };
 }
 
 /**
  * 13.23.b: Home's reserved slots go to the highest boost bid among cards the
- * viewer could already see; a teen's feed and any filtered or sorted view
- * carry none. A win is kept only if the budget row accepts it.
+ * viewer could already see; any filtered or sorted view carries none. A win is kept only if the budget row accepts it.
  */
 async function fillBoostSlots(
   items: FeedItem[],
@@ -166,7 +160,6 @@ export async function getFeed(
       now: new Date(),
       viewerRegion: region ?? "AU",
       audiences: audiences.length > 0 ? audiences : ["all_ages"],
-      ageBand: undefined,
       hasParentBoost: false,
       followedBusinessIds: new Set(),
       declaredInterestNodeIds: new Set(),
@@ -188,7 +181,6 @@ export async function getFeed(
         candidates,
         browse,
         pacing,
-        false,
         region === undefined || boostSlots === undefined
           ? undefined
           : { slots: boostSlots, settings, region },
@@ -213,7 +205,6 @@ export async function getFeed(
     signals.demotedCampaignIds(principal.id),
     settings.getSetting<number>(region, "interest_targeting_min_segment"),
     resolveViewerDistrict(signals, principal, browse.district),
-    // Teens are never profiled: no codes, so no hand-picked campaign reaches them.
     ageBand === "adult" && signals.profileTargetCodes !== undefined
       ? signals.profileTargetCodes(principal.id)
       : Promise.resolve(null),
@@ -224,14 +215,8 @@ export async function getFeed(
     jurisdiction: region,
     records: consentRecords,
     currentPhase: CURRENT_CONSENT_PHASE,
-    // 12.1.c: unaffected for THIS purpose (declared interests stay open to
-    // a teen) -- passed through so this call site already agrees with
-    // `mayUseSignalFor`'s own contract the day a caller here asks about
-    // `behavioural_profiling`/`purchase_history_targeting` instead.
-    // Conditionally spread, not `ageBand,` directly -- `exactOptionalPropertyTypes`
-    // (docs/13b §1) treats a key present with value `undefined` differently
-    // from an absent key, and `ConsentQuery.ageBand` is typed to require the
-    // latter.
+    // Conditionally spread: `exactOptionalPropertyTypes` (docs/13b §1) treats
+    // a present `undefined` differently from an absent key.
     ...(ageBand === undefined ? {} : { ageBand }),
   }).allowed;
 
@@ -266,7 +251,6 @@ export async function getFeed(
     now: new Date(),
     viewerRegion: region,
     audiences,
-    ageBand,
     hasParentBoost,
     followedBusinessIds,
     declaredInterestNodeIds: new Set(declaredInterestNodeIds),
@@ -289,7 +273,6 @@ export async function getFeed(
       candidates,
       browse,
       pacing,
-      ageBand === "teen",
       boostSlots === undefined ? undefined : { slots: boostSlots, settings, region },
     ),
   };

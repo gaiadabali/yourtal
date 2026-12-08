@@ -1,9 +1,5 @@
 import { errAsync, ResultAsync } from "neverthrow";
-import {
-  detectPiiRequest,
-  detectPredictionRequest,
-  detectTeenPersonalQuestion,
-} from "@yourtal/contracts/question/pii-guard";
+import { detectPiiRequest, detectPredictionRequest } from "@yourtal/contracts/question/pii-guard";
 import type { CampaignDraftRepository } from "../persistence/campaign-draft.repository";
 import type {
   BankQuestionRecord,
@@ -19,17 +15,6 @@ import type { CreateQuestionError } from "../studio.errors";
  * (docs/audit/2026-09-25/business-merchant.md). Rejected outright, not
  * flagged for later: a business calling the API directly bypassed the old
  * client-only guard entirely.
- *
- * TASKS.md 12.3.a: the draft is fetched before the guards run (moved ahead
- * of where 7.3.b left it) so its own audience is in hand for the extra
- * personal-question guard below -- a teen OR all_ages campaign gets one
- * extra, hard refusal no adult/parents campaign does; every audience still
- * gets the universal PII/prediction guards unconditionally.
- *
- * 12.4.c (F83): widened from teen-only to teen-or-all_ages -- a teen account
- * reaches `all_ages` campaigns too (`reachesAudience`), so an all_ages
- * question bank needed the same minimising guard a teen-audience one always
- * had.
  */
 export function createQuestion(
   deps: { readonly drafts: CampaignDraftRepository; readonly bank: QuestionBankRepository },
@@ -62,16 +47,6 @@ export function createQuestion(
         type: "prediction_request",
         reason: predictionFinding.reason,
       });
-    }
-    if (draft.audience === "teen" || draft.audience === "all_ages") {
-      const personalFinding = detectTeenPersonalQuestion(question.prompt);
-      if (personalFinding !== null) {
-        return errAsync<BankQuestionRecord, CreateQuestionError>({
-          type: "teen_personal_question",
-          category: personalFinding.category,
-          reason: personalFinding.reason,
-        });
-      }
     }
     // Screened clear the moment it passes every guard above — a stricter
     // human review queue (9.2) is a later concern this ticket does not

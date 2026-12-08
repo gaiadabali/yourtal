@@ -54,13 +54,11 @@ export async function AppShell({ children }: AppShellProps) {
     getMailboxStatus(),
     getGodConsentStatus(),
   ]);
-  // Spambank: adults only. The API already answers a teen with `not_allowed`; the age band check is a
-  // second guard so a stale status can never put Mail in a teen's shell.
-  const mail = me.ok && me.data.profile.ageBand === "adult" ? mailNavState(mailbox) : null;
-  // 13.13.d: the streak is a header badge; 12.2.b: teens get no streak anywhere.
-  // `null` hides the badge (a teen, or a read that failed); a real 0 shows before the first earn.
-  const streakDays =
-    streak.ok && me.ok && me.data.profile.ageBand !== "teen" ? streak.data.currentLength : null;
+  // Spambank: only for a member whose profile read; the mail status says whether it is on.
+  const mail = me.ok ? mailNavState(mailbox) : null;
+  // 13.13.d: the streak is a header badge. `null` hides it (a failed read); a real 0 shows before
+  // the first earn.
+  const streakDays = streak.ok ? streak.data.currentLength : null;
   // 13.18.b: a failed profile read drops the avatar menu, never the shell.
   const account = me.ok
     ? {
@@ -68,7 +66,6 @@ export async function AppShell({ children }: AppShellProps) {
         email: me.data.email ?? null,
         hasStudio: me.data.businessMemberships.length > 0,
         // staff_console.yaml opens for working roles only, not `admin` alone.
-        hasAuctions: me.data.profile.ageBand === "adult",
         hasStaff: me.data.staffRoles.some((role) => STAFF_CONSOLE_ROLES.has(role)),
       }
     : undefined;

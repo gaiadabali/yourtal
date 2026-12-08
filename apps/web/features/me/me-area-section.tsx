@@ -16,8 +16,7 @@ export interface MeAreaSectionProps {
 }
 
 /**
- * F116: "My area", optional and for adults only (the page never renders it for
- * a teen, and the API refuses one). The person picks a state, then a suburb
+ * F116: "My area", optional. The person picks a state, then a suburb
  * from a visible list; the app stores the postcode and never asks for one.
  * It is declared, not located: nothing is read from the device.
  */

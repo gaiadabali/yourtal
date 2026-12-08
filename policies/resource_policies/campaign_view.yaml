@@ -85,8 +85,8 @@ resourcePolicy:
 
     - name: audience-wall
       # 1.1.c/1.5.b: mirrors packages/contracts/src/audience/audience.ts's
-      # `reachesAudience` exactly -- `all_ages` reaches everyone; `teen`
-      # needs P.attr.ageBand == "teen"; `adult`/`parents` need "adult". No
+      # `reachesAudience` exactly -- `all_ages` reaches everyone;
+      # `adult`/`parents` need P.attr.ageBand == "adult". No
       # ageBand at all (anonymous, or a signed-in principal missing one)
       # reaches only `all_ages` -- fail closed, the same choice
       # `resolveCatalogueScope`/`reachableAudiences` make for every list.
@@ -102,28 +102,8 @@ resourcePolicy:
         match:
           expr: |-
             has(R.attr.audience) && R.attr.audience != "all_ages" &&
-            (
-              (R.attr.audience == "teen" &&
-                (!has(P.attr.ageBand) || P.attr.ageBand != "teen")) ||
-              ((R.attr.audience == "adult" || R.attr.audience == "parents") &&
-                (!has(P.attr.ageBand) || P.attr.ageBand != "adult"))
-            )
-
-    - name: teen-earns-only-with-guardian-consent
-      # 12.1.a/12.1.c: a teen may browse (watch_open) freely once
-      # audience-wall above admits them, but never earn without an ACTIVE
-      # guardian consent grant. Pending (never yet granted) and revoked
-      # (granted, then withdrawn) both deny -- only "granted" opens
-      # watch_rewarded/earn/answer_scored/resume_session. An adult is
-      # unaffected: this rule only ever matches P.attr.ageBand == "teen".
-      actions: ["watch_rewarded", "earn", "answer_scored", "resume_session"]
-      effect: EFFECT_DENY
-      roles: ["*"]
-      condition:
-        match:
-          expr: |-
-            has(P.attr.ageBand) && P.attr.ageBand == "teen" &&
-            (!has(P.attr.guardianConsent) || P.attr.guardianConsent != "granted")
+            (R.attr.audience == "adult" || R.attr.audience == "parents") &&
+            (!has(P.attr.ageBand) || P.attr.ageBand != "adult")
 
     - name: f2-region-wall
       # 1.5.b: a signed-in viewer never watches a campaign from the OTHER

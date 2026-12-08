@@ -25,13 +25,12 @@ async function main(): Promise<void> {
     baseUrl: env["VOUCHER_BASE_URL"] ?? "http://voucher:8080",
     serviceSecret: env["VOUCHER_SERVICE_SECRET"] ?? "local-only-voucher-service-secret-not-real",
   };
-  const siteUrl = env["SITE_URL"] ?? "http://127.0.0.1:26310";
   const reviewPassword = env["STAGING_REVIEW_PASSWORD"] || undefined;
   const pool = new pg.Pool({ connectionString });
   try {
     const result = await resetDemoWorld(
       pool,
-      { ledger, voucher, password, reviewPassword, siteUrl },
+      { ledger, voucher, password, reviewPassword },
       console.log,
     );
     console.log(

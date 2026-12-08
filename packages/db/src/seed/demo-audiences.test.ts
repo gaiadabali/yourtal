@@ -1,6 +1,5 @@
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { categoryPolicy } from "@yourtal/jurisdiction/content-category";
 import { listDemoMediaBusinesses, stableId } from "@yourtal/media/demo-media";
 import { OWNER_URL } from "../database-urls";
 import { AUDIENCE_PICKS, runDemoAudiences } from "./demo-audiences";
@@ -11,7 +10,7 @@ import { AUDIENCE_PICKS, runDemoAudiences } from "./demo-audiences";
  * businesses (`listDemoMediaBusinesses()`, the same committed manifest
  * `main-staging.ts` reads), all `all_ages`, funded and live — the exact
  * state the staging seed leaves them in right before this step runs — and
- * proves `runDemoAudiences` re-rates exactly the three per region
+ * proves `runDemoAudiences` re-rates exactly the two per region
  * `AUDIENCE_PICKS` names, leaves the rest `all_ages`, and is a no-op the
  * second time.
  */
@@ -135,16 +134,7 @@ async function audienceCounts(region: "AU" | "ID"): Promise<Record<string, numbe
 }
 
 describe("runDemoAudiences", () => {
-  it("has no teen pick whose category the jurisdiction marks adult_only or prohibited", () => {
-    // A static guard on the picks table itself, independent of any seeded
-    // row — a future edit that adds a teen pick with a regulated category
-    // must fail here, not only at seed-run time.
-    for (const pick of AUDIENCE_PICKS.filter((p) => p.audience === "teen")) {
-      expect(categoryPolicy(pick.region, "entertainment")).toBe("allowed");
-    }
-  });
-
-  it("re-rates exactly one teen, one adult and one parents campaign per region, leaves >=5 all_ages, and is a no-op the second time", async () => {
+  it("re-rates exactly one adult and one parents campaign per region, leaves >=5 all_ages, and is a no-op the second time", async () => {
     for (const business of businesses) await seedBusiness(business);
     try {
       const first = await runDemoAudiences(owner, () => undefined);
@@ -153,7 +143,6 @@ describe("runDemoAudiences", () => {
 
       for (const region of ["AU", "ID"] as const) {
         const counts = await audienceCounts(region);
-        expect(counts.teen).toBe(1);
         expect(counts.adult).toBe(1);
         expect(counts.parents).toBe(1);
         expect(counts.all_ages).toBeGreaterThanOrEqual(5);

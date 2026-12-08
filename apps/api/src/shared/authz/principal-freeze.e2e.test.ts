@@ -44,7 +44,6 @@ const CONFIG: AppConfig = {
     voucherServiceSecret: "local-only-voucher-service-secret-not-real",
     serviceSecret: "test-only-ledger-service-secret-not-real",
   },
-  teenAccounts: false,
   appEnv: "dev",
   session: {
     consumerIdleTtlMs: 30 * 24 * 60 * 60 * 1000,

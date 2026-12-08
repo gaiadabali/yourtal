@@ -18,12 +18,7 @@ const apps: NestFastifyApplication[] = [];
 async function appFor(appEnv: AppConfig["appEnv"]): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(APP_CONFIG)
-    // Teen sign-up is on by default on staging (loadAppConfig); mirror that here.
-    .useValue({
-      ...loadAppConfig(),
-      appEnv,
-      teenAccounts: appEnv === "staging",
-    } satisfies AppConfig)
+    .useValue({ ...loadAppConfig(), appEnv } satisfies AppConfig)
     .compile();
   const app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
@@ -41,11 +36,12 @@ beforeAll(async () => {
   staging = await appFor("staging");
   // The demo-world reset is not run in tests; register the demo people this file uses.
   await sessionFor(staging, { email: "adult.au@demo.yourtal.test" });
-  await sessionFor(staging, {
-    email: "teen.au@demo.yourtal.test",
-    dateOfBirth: `${String(new Date().getUTCFullYear() - 14)}-03-01`,
-    guardianEmail: "guardian-of-teen@example.test",
-  });
+  // A legacy account made before the 18+ rule: an adult sign-up, then a date of birth under 18.
+  await sessionFor(staging, { email: "viewer.au@demo.yourtal.test" });
+  await testDb().execute(sql`
+    UPDATE identity.user_profile SET date_of_birth = (now() - interval '16 years')::date
+     WHERE user_id = (SELECT user_id FROM identity.credential
+                       WHERE identifier = 'viewer.au@demo.yourtal.test')`);
 });
 
 afterAll(async () => {
@@ -66,7 +62,7 @@ describe("on staging", () => {
     expect(res.statusCode).toBe(200);
     const { people } = res.json<{ people: Record<string, unknown>[] }>();
     expect(people.map((p) => p["email"])).toEqual(
-      expect.arrayContaining(["viewer.au@demo.yourtal.test", "teen.au@demo.yourtal.test"]),
+      expect.arrayContaining(["viewer.au@demo.yourtal.test"]),
     );
     for (const person of people) {
       expect(Object.keys(person).sort()).toEqual(["displayName", "email", "region"]);
@@ -114,15 +110,10 @@ describe("on staging", () => {
     }
   });
 
-  it("keeps the teen's guardian state: still awaiting the guardian after signing in", async () => {
-    const res = await demoSignIn(staging, "teen.au@demo.yourtal.test");
-    expect(res.statusCode).toBe(201);
-    const me = await staging.inject({
-      method: "GET",
-      url: "/api/me",
-      headers: { authorization: `Bearer ${res.json<{ token: string }>().token}` },
-    });
-    expect(me.json()).toMatchObject({ awaitingGuardian: true });
+  it("refuses an under-18 account like a wrong password, and issues no session", async () => {
+    const refused = await demoSignIn(staging, "viewer.au@demo.yourtal.test");
+    expect(refused.statusCode).toBe(401);
+    expect(refused.json()).toMatchObject({ code: "invalid_credentials" });
   });
 });
 
@@ -222,22 +213,5 @@ describe("staging keeps the shared demo accounts", () => {
     });
     expect(res.statusCode).toBe(403);
     expect(res.json()).toMatchObject({ code: "demo_session" });
-  });
-
-  it("the guardian's delete link refuses the demo teen", async () => {
-    const mail = await testDb().execute<{ token: string }>(sql`
-      SELECT metadata->>'token' AS token FROM platform.sim_outbox
-       WHERE recipient = 'guardian-of-teen@example.test' AND category = 'guardian_consent'
-       ORDER BY created_at DESC LIMIT 1`);
-    const token = mail.rows[0]?.token;
-    expect(token).toBeTypeOf("string");
-    const res = await staging.inject({
-      method: "POST",
-      url: `/api/guardian/${String(token)}/delete-account`,
-      headers: { "idempotency-key": randomUUID() },
-      payload: { confirm: true },
-    });
-    expect(res.statusCode).toBe(403);
-    expect(res.json()).toMatchObject({ code: "demo_account" });
   });
 });

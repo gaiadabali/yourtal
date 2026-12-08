@@ -16,7 +16,7 @@ import type { ManagementDeps } from "./deps";
 /** Who is asking, as far as the answer depends on it. */
 export interface StatusSubject {
   readonly userId: string;
-  /** An adult. Teen accounts never have a mailbox. */
+  /** An adult. Anyone else never has a mailbox. */
   readonly adult: boolean;
   /** The YourTal account is on hold. */
   readonly onHold: boolean;

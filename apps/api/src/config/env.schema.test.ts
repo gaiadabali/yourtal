@@ -82,38 +82,6 @@ describe("REDIS_URL's default agrees with docker-compose and .env.example", () =
   });
 });
 
-describe("TEEN_ACCOUNTS (12.1.d)", () => {
-  const base = {
-    DATABASE_URL: "postgres://yourtal_app:app_local_only@127.0.0.1:26432/yourtal",
-    CHECKPOINT_TOKEN_SECRET: "test-only-checkpoint-signing-key-not-a-real-secret",
-    WEBHOOK_SECRET_ENCRYPTION_KEY: "test-only-webhook-secret-encryption-key-not-a-real-secret",
-    SNAP_APP_PARTNER_SECRET: "test-only-snap-app-partner-secret-not-a-real-secret",
-    HLS_SIGNING_SECRET: "test-only-hls-signing-secret-not-a-real-one",
-    TOTP_SECRET_ENCRYPTION_KEY: "test-only-totp-secret-encryption-key-not-a-real-one",
-  };
-
-  it("is on by default on staging and off by default in dev", () => {
-    expect(loadAppConfig({ ...base, APP_ENV: "staging" }).teenAccounts).toBe(true);
-    expect(loadAppConfig({ ...base, APP_ENV: "dev" }).teenAccounts).toBe(false);
-  });
-
-  it("an explicit value wins", () => {
-    expect(
-      loadAppConfig({ ...base, APP_ENV: "staging", TEEN_ACCOUNTS: "false" }).teenAccounts,
-    ).toBe(false);
-    expect(loadAppConfig({ ...base, APP_ENV: "dev", TEEN_ACCOUNTS: "true" }).teenAccounts).toBe(
-      true,
-    );
-  });
-
-  it("stays off in production unless explicitly set", () => {
-    expect(loadAppConfig({ ...base, APP_ENV: "production" }).teenAccounts).toBe(false);
-    expect(
-      loadAppConfig({ ...base, APP_ENV: "production", TEEN_ACCOUNTS: "true" }).teenAccounts,
-    ).toBe(true);
-  });
-});
-
 describe("the payment simulation's variables (5.1.e, F106)", () => {
   const base = {
     DATABASE_URL: "postgres://yourtal_app:app_local_only@127.0.0.1:26432/yourtal",

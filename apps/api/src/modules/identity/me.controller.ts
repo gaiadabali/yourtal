@@ -50,7 +50,6 @@ export class MeController {
       this.businessMemberships,
       this.staffRoles,
       userId,
-      new Date(),
     );
     if (result.isErr()) throw mapMeErrorToHttpException(result.error);
     return { ...result.value, ...(await this.emailFields(userId)) };
@@ -78,7 +77,6 @@ export class MeController {
       this.businessMemberships,
       this.staffRoles,
       userId,
-      new Date(),
     );
     if (refreshed.isErr()) throw mapMeErrorToHttpException(refreshed.error);
     return { ...refreshed.value, ...(await this.emailFields(userId)) };

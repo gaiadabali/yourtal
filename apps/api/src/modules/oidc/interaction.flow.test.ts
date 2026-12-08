@@ -12,7 +12,6 @@ import type { RawHttp } from "./interaction.service";
 import { OidcRuntime } from "./oidc-runtime";
 import type { AppConsent, OidcStore } from "./oidc-store";
 import { pairwiseIdentifierFor } from "./pairwise";
-import { NO_TEEN_INVITES } from "./sign-in-checks";
 import { Browser, followToApp, startSignIn } from "./testing/sign-in-driver";
 import type { StartedSignIn } from "./testing/sign-in-driver";
 import { buildTestProvider } from "./testing/oidc-test-kit";
@@ -46,10 +45,9 @@ function memoryStore(accounts: Map<string, OidcAccount>) {
         scopes: input.scopes,
         policyVersionId: input.policyVersionId,
         grantedVia: "consent_screen",
-        inviteId: null,
         endedAt: null,
       });
-      return Promise.resolve(true);
+      return Promise.resolve();
     },
     logSignIn: (userId, clientId, result) => {
       log.push({ userId, clientId, result });
@@ -68,7 +66,7 @@ const ADULT: OidcAccount = {
   emailVerified: true,
   suspended: false,
 };
-const TEEN: OidcAccount = {
+const MINOR: OidcAccount = {
   ...ADULT,
   userId: "22222222-2222-4222-8222-222222222222",
   dateOfBirth: "2012-01-01",
@@ -95,13 +93,13 @@ interface FakeSession {
 const EARLIER = new Date(Math.floor(Date.now() / 1000) * 1000 - 60_000 + 250);
 const SESSIONS = new Map<string, FakeSession>([
   ["adult-token", { userId: ADULT.userId, amr: ["pwd"], authTime: EARLIER }],
-  ["teen-token", { userId: TEEN.userId, amr: ["pwd"], authTime: EARLIER }],
+  ["minor-token", { userId: MINOR.userId, amr: ["pwd"], authTime: EARLIER }],
   ["held-token", { userId: HELD.userId, amr: ["pwd"], authTime: EARLIER }],
   ["bob-token", { userId: BOB.userId, amr: ["pwd"], authTime: EARLIER }],
   ["cara-token", { userId: CARA.userId, amr: ["pwd"], authTime: EARLIER }],
 ]);
 const ACCOUNTS = new Map(
-  [ADULT, TEEN, HELD, BOB, CARA].map((account) => [account.userId, account]),
+  [ADULT, MINOR, HELD, BOB, CARA].map((account) => [account.userId, account]),
 );
 
 /** Two signing keys, as mid-rotation: the first signs, the second is only published. */
@@ -143,7 +141,7 @@ beforeAll(async () => {
   let registered: TestProvider["registered"] = [];
   kit = await buildTestProvider({
     issuer,
-    findAccount: findAccountFrom(memory.store, () => registered, NO_TEEN_INVITES),
+    findAccount: findAccountFrom(memory.store, () => registered),
     store: memory.store,
     keys: {
       jwks: { keys: [signingKey(SIGNING_KID), signingKey("2026-10-21-next")] },
@@ -167,7 +165,6 @@ beforeAll(async () => {
         );
       },
     },
-    NO_TEEN_INVITES,
   );
 });
 
@@ -178,7 +175,7 @@ afterAll(async () => {
 /** The interaction service as configured, with app transfers from this store. */
 function serviceWith(transfers: TransferStore): InteractionService {
   return new InteractionService(
-    new OidcRuntime(kit.provider, kit.registered, memory.store, null, null, transfers),
+    new OidcRuntime(kit.provider, kit.registered, memory.store, null, transfers),
     {
       validateWithSignIn: (token) => {
         const session = SESSIONS.get(token);
@@ -189,7 +186,6 @@ function serviceWith(transfers: TransferStore): InteractionService {
         );
       },
     },
-    NO_TEEN_INVITES,
   );
 }
 
@@ -289,27 +285,27 @@ describe("a sign-in through the interaction service", () => {
     ).toBe("continue");
   });
 
-  it("a refused teen goes back to the app with access_denied and the refusal", async () => {
+  it("a legacy under-18 account goes back to the app with access_denied and the hold", async () => {
     const config = await rp("ftr-web", client.ClientSecretBasic(kit.keys.ftrSecret));
     const started = await startSignIn(config, FTR_REDIRECT);
     const shown = await service.details(
       http(started.browser, started.uid),
       started.uid,
-      "teen-token",
+      "minor-token",
     );
-    expect(shown).toMatchObject({ screen: "refused", refusal: "teen_not_allowed" });
+    expect(shown).toMatchObject({ screen: "refused", refusal: "account_on_hold" });
     await expect(
-      service.continue(http(started.browser, started.uid), started.uid, "teen-token", "consent"),
-    ).rejects.toEqual(new InteractionError("sign_in_refused", "teen_not_allowed"));
+      service.continue(http(started.browser, started.uid), started.uid, "minor-token", "consent"),
+    ).rejects.toEqual(new InteractionError("sign_in_refused", "account_on_hold"));
 
     const { redirectTo } = await service.cancel(
       http(started.browser, started.uid),
       started.uid,
-      "teen-token",
+      "minor-token",
     );
     const back = await followToApp(started, redirectTo);
     expect(back.searchParams.get("error")).toBe("access_denied");
-    expect(back.searchParams.get("error_description")).toBe("teen_not_allowed");
+    expect(back.searchParams.get("error_description")).toBe("account_on_hold");
   });
 
   it("finds nothing for a uid the browser's cookie does not name", async () => {
@@ -563,7 +559,6 @@ describe("the send tap (docs/30 §5)", () => {
       scopes: ["openid", "email", "profile", "account"],
       policyVersionId,
       grantedVia: "consent_screen",
-      inviteId: null,
       endedAt: null,
     });
     const transfer: AppTransfer = {

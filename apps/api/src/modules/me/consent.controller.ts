@@ -1,11 +1,11 @@
 import { Body, Controller, Get, Inject, Post, Req } from "@nestjs/common";
-import { BadRequestException, ForbiddenException } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 import { latestPerPurpose } from "@yourtal/consent/consent-record";
 import { processingPurposeSchema } from "@yourtal/consent/purpose";
 import { currentPolicyVersion } from "@yourtal/consent/policy-version";
-import { PROFILE_LEVEL_PURPOSES, TEEN_CONSENT_NOT_ALLOWED } from "@yourtal/consent/consent-query";
+import { PROFILE_LEVEL_PURPOSES } from "@yourtal/consent/consent-query";
 import { Authorize } from "../../shared/authz/authorize.decorator";
 import { NotValueMoving } from "../../shared/idempotency/idempotent.decorator";
 import { AsyncPrincipalResolver } from "../../shared/authz/async-principal-resolver";
@@ -37,11 +37,6 @@ const updateBody = z.object({
 @Controller("api/me/consents")
 export class ConsentController {
   constructor(
-    // `AsyncPrincipalResolver`, not `PrincipalService`: `ageBand` is one of
-    // the attributes only the async, profile-reading resolver populates
-    // (see its own doc comment) -- needed below to refuse a teen's grant of
-    // `TEEN_CONSENT_NOT_ALLOWED`'s purposes, the same reason
-    // `InterestsController` uses it for its own teen gate.
     private readonly principals: AsyncPrincipalResolver,
     @Inject(CONSENT_RECORD_REPOSITORY) private readonly records: ConsentRecordRepository,
     @Inject(USER_PROFILE_REPOSITORY) private readonly profiles: UserProfileRepository,
@@ -80,7 +75,7 @@ export class ConsentController {
     }
 
     // god/TASKS.md 9.1: the GOD notice has its own record and its own flow
-    // (`/api/me/god-consent`, registration and the guardian page).
+    // (`/api/me/god-consent` and registration).
     if (parsed.data.purpose === "god_group_insights") {
       throw new BadRequestException({
         code: "god_consent_not_here",
@@ -98,20 +93,6 @@ export class ConsentController {
     }
 
     const principal = await this.principals.resolve(request);
-
-    // 12.4.b (#2): a teen may not self-consent to these purposes -- checked
-    // before anything is written, and only on a GRANT (withdrawing one of
-    // these back to nothing is always fine, for a teen or anyone else).
-    if (
-      parsed.data.state === "granted" &&
-      principal.attr.ageBand === "teen" &&
-      TEEN_CONSENT_NOT_ALLOWED.includes(parsed.data.purpose)
-    ) {
-      throw new ForbiddenException({
-        code: "teen_consent_not_allowed",
-        message: "A teen account can't grant this consent.",
-      });
-    }
 
     const jurisdiction = await requireRegion(this.profiles, principal.id);
     const version = currentPolicyVersion(jurisdiction);

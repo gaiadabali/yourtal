@@ -61,7 +61,7 @@ describe("OutletsPanel", () => {
     mount();
     expect(screen.getByRole("heading", { name: "Bean Corner" })).toBeInTheDocument();
     expect(screen.getByText("Seminyak")).toBeInTheDocument();
-    expect(screen.getByText("Every $1 is worth up to $2 here")).toBeInTheDocument();
+    expect(screen.getByText("Every A$1 is worth up to A$2 here")).toBeInTheDocument();
   });
 
   it("previews the funding as two lines, the business's uplift apart from the member's cash", async () => {
@@ -71,7 +71,7 @@ describe("OutletsPanel", () => {
     expect(screen.getByText("Your cash")).toBeInTheDocument();
     expect(screen.getByText("Added by Bean Corner")).toBeInTheDocument();
     expect(screen.getByText("Value at the counter")).toBeInTheDocument();
-    expect(screen.getByText("$10.00")).toBeInTheDocument();
+    expect(screen.getByText("A$10.00")).toBeInTheDocument();
   });
 
   it("caps the preview at what the business has left", async () => {
@@ -86,7 +86,7 @@ describe("OutletsPanel", () => {
       </WalletExtrasIntl>,
     );
     await user.type(screen.getByLabelText("Amount to spend (AUD)"), "5");
-    expect(screen.getByText("$7.00")).toBeInTheDocument();
+    expect(screen.getByText("A$7.00")).toBeInTheDocument();
   });
 
   it("shows the code big and as text, with its funding lines and the time it lapses", async () => {

@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { err, ok, type Result } from "neverthrow";
-import { reachesAudience } from "@yourtal/contracts/audience/audience";
 import type { CheckoutQuote } from "@yourtal/contracts/checkout/checkout";
 import { ledgerError, type LedgerError } from "@yourtal/contracts/ledger-internal/ledger-error";
 import { toPoints } from "@yourtal/contracts/money";
 import { REGION_CONFIG, type Region } from "@yourtal/contracts/region";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import type { ListingForCheckout } from "../persistence/listing-for-checkout";
 import type { SagaDeps } from "./run-saga";
 
@@ -41,13 +40,9 @@ export async function quoteCheckout(
   ) {
     return err(ledgerError("region_mismatch", "this reward is not offered in your region"));
   }
-  const ageBand = ageBandFrom(ageYearsFrom(buyer.dateOfBirth, deps.now()));
-  if (!reachesAudience(listing.audience, { ageBand })) {
-    return err(ledgerError("audience_blocked", "this reward is not available for your account"));
-  }
-  // F128: a partner-bound code only works in the holder's linked app account, so it cannot be resold.
-  // A partner-bound code is adults-only whatever the (editable) listing audience says.
-  if (listing.redeemPartnerId !== null && ageBand !== "adult") {
+  // Every listing audience reaches an adult; a legacy under-18 profile reaches none (fail closed).
+  // This also keeps a partner-bound code (F128, not resellable) adults only.
+  if (!isAdultAge(ageYearsFrom(buyer.dateOfBirth, deps.now()))) {
     return err(ledgerError("audience_blocked", "this reward is not available for your account"));
   }
   if (

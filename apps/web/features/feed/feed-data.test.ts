@@ -6,7 +6,6 @@ const mocks = vi.hoisted(() => ({
   apiFetch: vi.fn(),
   readSessionToken: vi.fn(),
   getAutoplaySetting: vi.fn(),
-  getMeProfile: vi.fn(),
   earnedToday: vi.fn(),
 }));
 
@@ -14,7 +13,6 @@ vi.mock("@/lib/api/api-fetch", () => ({ apiFetch: mocks.apiFetch }));
 vi.mock("@/lib/api/session-cookies", () => ({ readSessionToken: mocks.readSessionToken }));
 vi.mock("@/features/me/me-data", () => ({
   getAutoplaySetting: mocks.getAutoplaySetting,
-  getMeProfile: mocks.getMeProfile,
 }));
 vi.mock("@/features/wallet/wallet-data", () => ({ earnedToday: mocks.earnedToday }));
 
@@ -53,12 +51,11 @@ describe("getShortsFeed: signed out (5.6.c)", () => {
     // One call, with the region the API demands of an anonymous feed; nothing that needs a session.
     expect(mocks.apiFetch).toHaveBeenCalledTimes(1);
     expect(mocks.apiFetch.mock.calls[0]?.[0]).toBe("/api/feed?surface=home&kind=quick&region=ID");
-    expect(mocks.getMeProfile).not.toHaveBeenCalled();
     expect(mocks.getAutoplaySetting).not.toHaveBeenCalled();
     expect(mocks.earnedToday).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       ok: true,
-      data: { signedOut: true, savedIds: [], earnedToday: 0, ageBand: "adult" },
+      data: { signedOut: true, savedIds: [], earnedToday: 0 },
     });
     if (result.ok) expect(result.data.items.map((i) => i.campaignId)).toEqual(["a", "c"]);
   });
@@ -100,7 +97,6 @@ describe("getShortsFeed: signed in", () => {
       ),
     );
     mocks.getAutoplaySetting.mockResolvedValue({ ok: true, data: { autoplay: "never" } });
-    mocks.getMeProfile.mockResolvedValue({ ok: true, data: { profile: { ageBand: "teen" } } });
     mocks.earnedToday.mockResolvedValue(25);
 
     const result = await getShortsFeed("AU");
@@ -115,7 +111,6 @@ describe("getShortsFeed: signed in", () => {
         savedIds: ["11111111-1111-4111-8111-111111111111"],
         earnedToday: 25,
         autoplay: "never",
-        ageBand: "teen",
       },
     });
   });
@@ -128,7 +123,6 @@ describe("getShortsFeed: signed in", () => {
       ),
     );
     mocks.getAutoplaySetting.mockResolvedValue({ ok: false });
-    mocks.getMeProfile.mockResolvedValue({ ok: false });
     mocks.earnedToday.mockResolvedValue(0);
 
     expect(await getShortsFeed("AU")).toMatchObject({ ok: true, data: { signedOut: true } });
@@ -138,7 +132,6 @@ describe("getShortsFeed: signed in", () => {
     mocks.readSessionToken.mockResolvedValue("token");
     mocks.apiFetch.mockResolvedValue(httpError(500, "boom"));
     mocks.getAutoplaySetting.mockResolvedValue({ ok: false });
-    mocks.getMeProfile.mockResolvedValue({ ok: false });
     mocks.earnedToday.mockResolvedValue(0);
     expect(await getShortsFeed("AU")).toEqual({ ok: false });
   });

@@ -37,12 +37,6 @@ const UNKNOWN_LINK: RouteErrorResponse = {
   documented: true,
 };
 
-const TEEN_NOT_ALLOWED: RouteErrorResponse = {
-  status: 403,
-  description: "A teen account cannot link a partner app (teen_consent_not_allowed, F101/F105).",
-  documented: true,
-};
-
 const LINK_REVOKED: RouteErrorResponse = {
   status: 403,
   description: "The user unlinked this app; the link earns nothing (link_revoked).",
@@ -94,7 +88,6 @@ export const PARTNERS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
       VALIDATION_400,
       INVALID_LINK_CODE,
       INVALID_PARTNER_SIGNATURE,
-      TEEN_NOT_ALLOWED,
       SERVICE_UNAVAILABLE,
     ],
   },
@@ -137,7 +130,6 @@ export const PARTNERS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
       INVALID_LINK_CODE,
       UNKNOWN_LINK,
       INVALID_PARTNER_SIGNATURE,
-      TEEN_NOT_ALLOWED,
       LINK_REVOKED,
       IDENTITY_CHECK_REQUIRED,
       RECEIPTS_PAUSED,

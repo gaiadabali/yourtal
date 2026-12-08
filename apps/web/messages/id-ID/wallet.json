@@ -64,7 +64,6 @@
       "received_as_gift": "Voucher ini diberikan kepadamu atau dimenangkan di lelang amal, jadi tidak bisa diteruskan lagi. Voucher hanya bisa berpindah tangan sekali. Voucher yang kamu beli di Toko bisa dihadiahkan atau dilelang.",
       "not_transferable": "Voucher ini tidak bisa dihadiahkan atau dilelang untuk amal. Bisnis yang menerbitkannya tidak mengizinkan voucher ini diteruskan.",
       "not_unused": "Voucher hanya bisa dihadiahkan atau dilelang selama belum dipakai dan nilainya masih utuh.",
-      "teen": "Hadiah dan lelang amal hanya untuk anggota berusia 18 tahun ke atas.",
       "unavailable": "Voucher ini tidak bisa dihadiahkan atau dilelang saat ini.",
       "expires_soon": "Voucher ini terlalu dekat masa berlakunya untuk dilelang amal: lelang butuh sisa waktu minimal {days} hari. Kamu masih bisa menghadiahkannya."
     },

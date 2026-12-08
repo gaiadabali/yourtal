@@ -95,7 +95,7 @@ describe("mailNavState (who sees Mail in the shell)", () => {
     expect(mailNavState(status({ state: "suspended" }))).toStrictEqual({ on: false });
   });
 
-  it("hides Mail from a teen, when the feature is off, and when the read failed", () => {
+  it("hides Mail when it is not allowed, when the feature is off, and when the read failed", () => {
     expect(mailNavState(status({ state: "not_allowed" }))).toBeNull();
     expect(mailNavState({ ok: true, data: { available: false } })).toBeNull();
     expect(mailNavState({ ok: false, error: { kind: "network", message: "offline" } })).toBeNull();

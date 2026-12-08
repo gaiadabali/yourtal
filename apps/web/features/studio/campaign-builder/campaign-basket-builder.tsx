@@ -10,7 +10,8 @@ import {
 } from "@yourtal/contracts/reward/reward-basket";
 import { Button } from "@yourtal/ui/button";
 import { Input } from "@yourtal/ui/input";
-import { MoneyAmount } from "@yourtal/ui/money-amount";
+import { formatCashAmount } from "@yourtal/ui/money-amount";
+import type { CashAmount } from "@/features/campaign/campaign-reward-cash";
 import { Switch } from "@yourtal/ui/switch";
 import { useRegion } from "@/features/region/use-region";
 import { getRewardBasketLive, setRewardBasketLive } from "./campaign-basket-actions";
@@ -19,6 +20,7 @@ import {
   draftsToRequest,
   emptyLine,
   nextLineNo,
+  toMinor,
   type BasketCashDraft,
   type BasketFormProblem,
   type BasketLineDraft,
@@ -30,6 +32,8 @@ export interface CampaignBasketBuilderProps {
   businessId: string;
   campaignId: string;
   disabled?: boolean;
+  /** Told the cash per viewer as it is typed (null when off or not an amount), for the entry preview. */
+  onCashChange?: (cash: CashAmount | null) => void;
 }
 
 type SaveState =
@@ -47,6 +51,7 @@ export function CampaignBasketBuilder({
   businessId,
   campaignId,
   disabled,
+  onCashChange,
 }: CampaignBasketBuilderProps) {
   const t = useTranslations("studio");
   const locale = useLocale();
@@ -85,6 +90,14 @@ export function CampaignBasketBuilder({
     };
   }, [businessId, campaignId]);
 
+  const cashAvailable = basket?.cashAvailable === true;
+  const perViewerMinor = cashAvailable && cash.on ? toMinor(cash.perViewer, currency) : NaN;
+  const viewerCash =
+    Number.isSafeInteger(perViewerMinor) && perViewerMinor > 0 ? perViewerMinor : null;
+  useEffect(() => {
+    onCashChange?.(viewerCash === null ? null : { amountMinor: viewerCash, currency });
+  }, [viewerCash, currency, onCashChange]);
+
   if (state.status === "loading" || state.status === "loadFailed") {
     return (
       <p className="text-xs font-sans text-fg-muted">
@@ -97,6 +110,10 @@ export function CampaignBasketBuilder({
   const busy = disabled || state.status === "saving";
   const addNo = nextLineNo(lines);
   const pool = basket?.cash ?? null;
+  const cashText = (minor: number) =>
+    pool ? (
+      <span className="text-numeric">{formatCashAmount(minor, pool.currency, locale)}</span>
+    ) : null;
   const lineError = (lineNo: number) =>
     state.status === "problem" && state.problem.at === "line" && state.problem.lineNo === lineNo
       ? t("campaignBuilder.basket.invalidLine")
@@ -222,31 +239,26 @@ export function CampaignBasketBuilder({
               />
             </div>
           ) : null}
+          {cash.on && viewerCash !== null ? (
+            <p className="text-xs font-sans font-semibold text-fg">
+              {t("campaignBuilder.basket.viewersEarn", {
+                amount: formatCashAmount(viewerCash, currency, locale),
+              })}
+            </p>
+          ) : null}
           {pool ? (
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-sans">
               <dt className="text-fg-muted">{t("campaignBuilder.basket.deposit")}</dt>
               <dd>
-                <MoneyAmount
-                  amountMinor={pool.depositMinor}
-                  currency={pool.currency}
-                  locale={locale}
-                />
+                {cashText(pool.depositMinor)}
               </dd>
               <dt className="text-fg-muted">{t("campaignBuilder.basket.paid")}</dt>
               <dd>
-                <MoneyAmount
-                  amountMinor={pool.paidMinor}
-                  currency={pool.currency}
-                  locale={locale}
-                />
+                {cashText(pool.paidMinor)}
               </dd>
               <dt className="text-fg-muted">{t("campaignBuilder.basket.refundable")}</dt>
               <dd>
-                <MoneyAmount
-                  amountMinor={cashRefundableMinor(pool)}
-                  currency={pool.currency}
-                  locale={locale}
-                />
+                {cashText(cashRefundableMinor(pool))}
               </dd>
               <dt className="text-fg-muted">{t("campaignBuilder.basket.viewersLeftLabel")}</dt>
               <dd>{new Intl.NumberFormat(locale).format(cashViewersLeft(pool))}</dd>

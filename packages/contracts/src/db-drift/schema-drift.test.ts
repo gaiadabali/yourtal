@@ -213,6 +213,8 @@ const MAPPINGS: readonly Mapping[] = [
         "A relation, not a column. Stored as store.merchant_location rows joined through store.listing_location (YT-0502), so that a voucher's branch can be constrained to one its listing actually offers.",
     },
     columnsWithNoField: {
+      legacy_audience:
+        "Owner 2026-12-08 (20261208100000): the audience a row had before YourTal went 18+ only, set once by the migration for the rows it relabelled. Audit-only: no contract carries it and no code reads it.",
       lifecycle_state:
         "MERCHANT-side visibility (pending_review/active/rejected/paused/retired), added by the store module's listing-management migration (20260920040000, extended by 9.2.a's 20260929070000). Deliberately separate from the customer-facing `status` enum, the same split campaignSchema's lifecycle_state/status makes: a customer never sees a listing that is not active at all, so pausing (or a pending/rejected review) removes it from the browse/offer-detail query rather than adding a value to the public enum.",
       rejection_reason:
@@ -276,6 +278,8 @@ const MAPPINGS: readonly Mapping[] = [
         "docs/16 Y (20261205090000): stored as ad_format (below). Absent means video, the value of every row from before ad formats.",
     },
     columnsWithNoField: {
+      legacy_audience:
+        "Owner 2026-12-08 (20261208100000): the audience a row had before YourTal went 18+ only, set once by the migration for the rows it relabelled. Audit-only: no contract carries it and no code reads it.",
       ad_format: "docs/16 Y (20261205090000): published as the optional `format` field.",
       lifecycle_state:
         "The AUTHORING state, which no viewer-facing contract carries — draft, in_review and rejected have no public form. `campaignSchema.status` is derived from it.",
@@ -413,11 +417,8 @@ const MAPPINGS: readonly Mapping[] = [
     },
     columnsWithNoField: {
       date_of_birth: "Holds the `ageBand` field's source. See the note on that field.",
-      // guardian_email dropped by 12.4.b (#4)'s retention migration -- it
-      // lives only in identity.guardian_consent now (see that table's own
-      // MAPPINGS entry, TABLES_WITH_NO_MAPPING below).
       parent_consent_status:
-        "Internal only, same reason as guardian_email — no guardian-facing surface exists yet to show it to.",
+        "Legacy column, kept for stored data. Internal only; no contract exposes it.",
       trust_tier:
         'F12: "the tier is never shown to users" — deliberately absent from every public contract, not merely unmapped.',
       suspended_at:
@@ -642,7 +643,7 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
   "oidc.app_consent":
     "Group 3.9: what a person shares with each app now; the interaction API returns a derived screen and claim list (oidc/interaction.ts), not the row.",
   "oidc.teen_invite":
-    "Group 3.9.e: parent invites for teens into SnapApp (docs/26 §3.3). The invite API (oidc/teen-invite.ts) returns a derived status and the teen's sub, never the row; the code is only ever a hash here.",
+    "Legacy table, kept for stored data and erasure: no API reads or writes it any more. The code is only ever a hash here.",
   "oidc.event_outbox":
     "Group 3.9: signed events waiting for an app. Leaves YourTal only as a Security Event Token (docs/26 §2.3), never as a row.",
   "oidc.sign_in_log":
@@ -868,7 +869,7 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
   "identity.verification_token":
     "YT-0540. Password-reset and email-verification tokens, hashed at rest like identity.session.id above. Single-use via consumed_at (see the migration's own header); no public contract represents a row of it, only the confirm endpoints' generic ok/token_invalid outcome.",
   "identity.guardian_consent":
-    "TASKS.md 12.1.a. token_hash is hashed at rest like identity.verification_token above and never returned; guardian_email is never returned either (12.1.a's own instruction: the guardian-facing GET carries no email address). GuardianConsentView (identity/guardian.ts) is a DERIVED, cross-table projection — status is computed from this row's own approved_at/revoked_at, but displayName/locale are identity.user_profile's, not this table's — so there is no 1:1 MAPPINGS row for it, the same reason identity.staff_role's own note gives for a derived-not-mirrored response.",
+    "Legacy table, kept for stored data and erasure: no API reads or writes it any more. token_hash is hashed at rest and guardian_email is never returned.",
   "business.team_invitations":
     "TASKS.md 7.1.c. Email-invite tokens, hashed at rest like identity.verification_token above (token_hash, not the token). No public contract represents a row of it — the invite endpoint returns only the created invitation's business-facing fields (never token_hash), and acceptance is the same generic ok/refusal outcome identity.verification_token's confirm endpoints use.",
   "identity.staff_role":

@@ -58,6 +58,8 @@ export const listings = storePgSchema.table("listings", {
   // TASKS.md 1.1.a.
   region: text("region").notNull(),
   audience: text("audience").notNull(),
+  /** What `audience` was before the 18+ only change relabelled it; audit only, never read. */
+  legacyAudience: text("legacy_audience"),
   contentCategory: text("content_category").notNull(),
   // 13.11.a: interest-taxonomy node ids (20260930024731_listing_tags).
   tags: jsonb("tags").$type<string[]>().notNull().default([]),

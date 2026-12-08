@@ -59,10 +59,6 @@ export function mapPartnersErrorToHttpException(error: PartnersError): HttpExcep
       return new ForbiddenException(
         body("link_revoked", "the user unlinked this app; ask them to link again", linkId),
       );
-    case "teen_not_allowed":
-      return new ForbiddenException(
-        body("teen_consent_not_allowed", "a teen account can't link a partner app", linkId),
-      );
     case "identity_check_required":
       return new ForbiddenException(
         body(

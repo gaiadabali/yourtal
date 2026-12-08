@@ -118,11 +118,11 @@ function run(
   ).then((outcome) => ({ outcome, areaReads: () => areaReads }));
 }
 
-function viewer(ageBand: "adult" | "teen" = "adult", jurisdiction: "AU" | "ID" = "AU"): Principal {
+function viewer(jurisdiction: "AU" | "ID" = "AU"): Principal {
   return {
     id: randomUUID(),
     roles: ["user"],
-    attr: { jurisdiction, businessRoles: {}, isSuspended: false, ageBand },
+    attr: { jurisdiction, businessRoles: {}, isSuspended: false, ageBand: "adult" },
   };
 }
 
@@ -169,12 +169,6 @@ describe("search: district targeting", () => {
     expect(ids(named.outcome)).toContain(targeted.campaign.id);
   });
 
-  it("a teen's declared area is never read; only an explicit district counts", async () => {
-    const teen = await run([targeted, open], viewer("teen"), { area: POSTCODE });
-    expect(ids(teen.outcome)).toEqual([open.campaign.id]);
-    expect(teen.areaReads()).toBe(0);
-  });
-
   it("never crosses regions, even when the postcode matches", async () => {
     const idCampaign = {
       campaign: campaign({ title: "Indonesian coffee", region: "ID" }),
@@ -182,7 +176,7 @@ describe("search: district targeting", () => {
     };
     const au = await run([idCampaign, targeted], viewer(), { area: POSTCODE });
     expect(ids(au.outcome)).toEqual([targeted.campaign.id]);
-    const id = await run([idCampaign, targeted], viewer("adult", "ID"), { area: POSTCODE });
+    const id = await run([idCampaign, targeted], viewer("ID"), { area: POSTCODE });
     expect(ids(id.outcome)).toEqual([idCampaign.campaign.id]);
   });
 });

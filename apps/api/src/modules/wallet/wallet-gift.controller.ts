@@ -25,7 +25,7 @@ import {
   type WalletGiftList,
   type WalletGiftRefusal,
 } from "@yourtal/contracts/wallet/wallet-gift";
-import { ageBandFrom, ageYearsFrom } from "@yourtal/jurisdiction/age";
+import { ageYearsFrom, isAdultAge } from "@yourtal/jurisdiction/age";
 import { Authorize } from "../../shared/authz/authorize.decorator";
 import { PrincipalService } from "../../shared/authz/principal.service";
 import { Idempotent } from "../../shared/idempotency/idempotent.decorator";
@@ -42,7 +42,7 @@ const GIFT_RETENTION_MS = 8 * 24 * 60 * 60_000;
 
 /**
  * 13.20.b (F86): gift an unused voucher to another verified adult in the
- * same region. Teens can neither send nor receive (wallet.yaml); a
+ * same region. A
  * recipient who is missing, unverified, under 18, suspended or in the other
  * region gets one refusal, so an email reveals nothing about its owner.
  */
@@ -153,7 +153,7 @@ function isEligible(party: GiftParty | null): party is GiftParty {
   return (
     party !== null &&
     !party.suspended &&
-    ageBandFrom(ageYearsFrom(party.dateOfBirth, new Date())) === "adult"
+    isAdultAge(ageYearsFrom(party.dateOfBirth, new Date()))
   );
 }
 

@@ -43,7 +43,7 @@ tests:
   # 13.21: the registry itself.
   - name: an adult applies for a charity in their own region only
     input:
-      principals: [adi_adult, teo_granted, wina_au]
+      principals: [adi_adult, wina_no_ageband, wina_au]
       resources: [charity_new_id, charity_new_au]
       actions: [apply]
     expected:
@@ -53,7 +53,7 @@ tests:
       - principal: adi_adult
         resource: charity_new_au
         actions: { apply: EFFECT_DENY }
-      - principal: teo_granted
+      - principal: wina_no_ageband
         resource: charity_new_id
         actions: { apply: EFFECT_DENY }
       - principal: wina_au

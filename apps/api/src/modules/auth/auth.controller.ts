@@ -1,4 +1,4 @@
-import { Body, Controller, ForbiddenException, Inject, Post, Req, Res } from "@nestjs/common";
+import { Body, Controller, Inject, Post, Req, Res } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { APP_CONFIG } from "../../config/app-config.module";
 import type { AppConfig } from "../../config/app-config";
@@ -17,7 +17,7 @@ import {
 } from "./idempotency-retention";
 import { AuthService } from "./auth.service";
 import { bearerToken } from "./bearer-token";
-import { mapAuthErrorToHttpException } from "./to-http-exception";
+import { belowMinimumAgeException, mapAuthErrorToHttpException } from "./to-http-exception";
 import { RegisterDto } from "./dto/register.schema";
 import { LoginDto } from "./dto/login.schema";
 import { ChangePasswordDto } from "./dto/change-password.schema";
@@ -58,7 +58,7 @@ export class AuthController {
   ) {}
 
   /**
-   * 1.4.b's under-13 refusal has to be neutral even under retry: a caller
+   * The under-18 refusal has to be neutral even under retry: a caller
    * that resubmits with a slightly different date of birth must not be able
    * to bisect its way to the exact boundary by watching the response change.
    * `yt_signup_blocked` is set for 24h the first time this refusal fires and
@@ -78,7 +78,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     if (isSignupBlocked(request)) {
-      throw tooYoungException();
+      throw belowMinimumAgeException();
     }
 
     const result = await this.auth.register(
@@ -90,14 +90,13 @@ export class AuthController {
         displayName: body.displayName,
         dateOfBirth: body.dateOfBirth,
         timezone: body.timezone,
-        ...(body.guardianEmail === undefined ? {} : { guardianEmail: body.guardianEmail }),
         ...(body.acceptGodNotice === undefined ? {} : { acceptGodNotice: body.acceptGodNotice }),
       },
       new Date(),
     );
 
     if (result.isErr()) {
-      if (result.error.type === "too_young") {
+      if (result.error.type === "below_minimum_age") {
         reply.header(
           "set-cookie",
           `${SIGNUP_BLOCKED_COOKIE}=1; Max-Age=86400; Path=/; HttpOnly; SameSite=Lax${secureCookieSuffix(this.config)}`,
@@ -227,7 +226,7 @@ export class AuthController {
  * A session, or (an authenticator app being on) the pending token the code
  * step answers with: `passwordSignInResultSchema` in the contracts.
  */
-export function passwordSignInBody(signIn: PasswordSignIn) {
+export function passwordSignInBody(signIn: Exclude<PasswordSignIn, { kind: "refused" }>) {
   return signIn.kind === "session"
     ? { token: signIn.token, userId: signIn.userId }
     : {
@@ -252,11 +251,6 @@ function isSignupBlocked(request: FastifyRequest): boolean {
     .split(";")
     .map((part) => part.trim())
     .includes(`${SIGNUP_BLOCKED_COOKIE}=1`);
-}
-
-/** Same neutral shape `mapAuthErrorToHttpException` builds for a fresh `too_young` refusal. */
-function tooYoungException(): ForbiddenException {
-  return new ForbiddenException({ code: "too_young", message: "You can't create an account yet." });
 }
 
 /**

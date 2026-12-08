@@ -19,7 +19,7 @@ function sharedLines(t: Translate, sharing: NonNullable<InteractionDetails["shar
   if (has("name") && has("email")) lines.push(t("shareNameEmail"));
   else if (has("name")) lines.push(t("shareName"));
   else if (has("email")) lines.push(t("shareEmail"));
-  if (has("age_band")) lines.push(sharing.ageBand === "teen" ? t("shareTeen") : t("shareAdult"));
+  if (has("age_band")) lines.push(t("shareAdult"));
   if (has("region")) lines.push(sharing.region === "ID" ? t("shareRegionID") : t("shareRegionAU"));
   return lines;
 }
@@ -35,7 +35,7 @@ function operatorClause(t: Translate, client: InteractionDetails["client"]): str
   return sameName ? null : t("runBy", { app: client.name, operator: client.operator });
 }
 
-/** Who runs the app, and its privacy policy and terms: on every consent screen, adult or teen. */
+/** Who runs the app, and its privacy policy and terms: on every consent screen. */
 export function AppPolicy({ client }: { client: InteractionDetails["client"] }) {
   const t = useTranslations("connect.consent");
   const clause = operatorClause(t, client);

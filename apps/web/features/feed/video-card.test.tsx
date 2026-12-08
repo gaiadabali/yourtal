@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { FeedItem } from "@yourtal/contracts/feed";
-import { toPoints } from "@yourtal/contracts/money";
+import { toMinorUnits, toPoints } from "@yourtal/contracts/money";
 import feedMessages from "@/messages/en-AU/feed.json";
 import { VideoCard } from "./video-card";
 
@@ -88,5 +88,19 @@ describe("VideoCard format", () => {
     );
     expect(screen.getByText("Audio")).toBeInTheDocument();
     expect(container.querySelector("svg[aria-hidden='true']")).toBeInTheDocument();
+  });
+
+  it("leads with the cash in A$ on the badge when the campaign pays cash, and drops the coin", () => {
+    const { container } = renderCard({
+      rewardCash: { amountMinor: toMinorUnits(500), currency: "AUD" },
+    });
+    expect(screen.getByText("up to A$5.00")).toBeInTheDocument();
+    expect(screen.queryByText(/up to 100/)).not.toBeInTheDocument();
+    expect(container.querySelector("svg[aria-hidden='true']")).toBeNull();
+  });
+
+  it("keeps the points badge when the campaign pays no cash", () => {
+    renderCard({ rewardCash: null });
+    expect(screen.getByText(/up to 100/)).toBeInTheDocument();
   });
 });

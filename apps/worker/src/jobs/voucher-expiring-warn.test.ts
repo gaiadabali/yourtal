@@ -131,18 +131,18 @@ describe("voucher-expiring-warn job", () => {
     expect(await notesFor(userId)).toHaveLength(0);
   });
 
-  it("gives a teen the in-app warning but no push by default, and no one else anything", async () => {
-    const teen = randomUUID();
+  it("warns only the voucher's owner, with a push by default", async () => {
+    const owner = randomUUID();
     const stranger = randomUUID();
-    await seedProfile(teen, "2012-01-01");
+    await seedProfile(owner, "1990-01-01");
     await seedProfile(stranger, "1990-01-01");
-    await seedVoucher(teen, 5);
+    await seedVoucher(owner, 5);
 
     await warnExpiringVouchers(pool, "fake");
 
-    expect(await notesFor(teen)).toHaveLength(1);
+    expect(await notesFor(owner)).toHaveLength(1);
     expect(await notesFor(stranger)).toHaveLength(0);
-    expect(sendMock).not.toHaveBeenCalledWith(expect.objectContaining({ to: teen }));
+    expect(sendMock).toHaveBeenCalledWith(expect.objectContaining({ to: owner }));
   });
 
   it("skips the push, not the warning, when the owner opted out", async () => {

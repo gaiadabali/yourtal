@@ -16,7 +16,6 @@
 // Phase F: the FTR leg, run only while FTR's YourTal sign-in switch is on (not in `all`):
 //          F signs in to FTR with YourTal, deletes in Me; ftr_prod (read-only) then shows F's
 //          user gone, the sub on yourtal_erased_subjects and the event in yourtal_events_seen.
-// Phase C (teens) waits for 3.10.
 //
 // Env: see scripts/lib/staging-check.mjs.
 import { createHash, randomUUID } from "node:crypto";

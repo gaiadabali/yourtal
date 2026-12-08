@@ -35,8 +35,7 @@
       "synopsisHelp": "Ini yang dibaca penonton sebelum mulai — sisa {remaining} karakter.",
       "categoryLabel": "Kategori",
       "audienceLabel": "Audiens",
-      "audienceAllAges": "Semua usia",
-      "audienceTeen": "Remaja",
+      "audienceAllAges": "Semua penonton",
       "audienceAdult": "Dewasa",
       "audienceParents": "Orang tua",
       "startsAtLabel": "Mulai",
@@ -49,8 +48,7 @@
       "categoryStatusProhibited": "Kategori ini tidak boleh diiklankan di {region}.",
       "categoryOptionProhibitedSuffix": " (tidak diizinkan di sini)",
       "audienceReachAllAges": "Menjangkau semua penonton.",
-      "audienceReachTeen": "Hanya menjangkau penonton berusia 13–17 tahun.",
-      "audienceReachAdult": "Hanya menjangkau penonton berusia 18 tahun ke atas.",
+      "audienceReachAdult": "Menjangkau penonton berusia 18 tahun ke atas.",
       "audienceReachParents": "Menjangkau penonton berusia 18 tahun ke atas, ditingkatkan untuk yang telah memberi tahu kami bahwa mereka mengasuh anak kecil.",
       "category": {
         "label": {
@@ -212,6 +210,8 @@
       "noSynopsis": "Belum ada sinopsis.",
       "duration": "Durasi",
       "dataCost": "Biaya data",
+      "viewersEarn": "Penonton dapat",
+      "upToCash": "Hingga {amount}",
       "baseReward": "Reward penuh",
       "accuracyBonus": "Bonus percobaan pertama",
       "upToPoints": "Hingga {points}",
@@ -330,6 +330,7 @@
       "paid": "Sudah diberikan ke penonton",
       "refundable": "Dikembalikan di akhir",
       "viewersLeftLabel": "Sisa penonton yang tercakup",
+      "viewersEarn": "Penonton dapat hingga {amount}",
       "invalidCash": "Jumlah per penonton harus lebih dari nol dan tidak melebihi deposit.",
       "invalidLine": "Beri nama reward ini dan isi angka bulat. Voucher juga perlu ID listing Toko.",
       "refused": {
@@ -552,34 +553,6 @@
       "fullName": {
         "category": "nama lengkap untuk identifikasi",
         "reason": "Pertanyaan tidak boleh meminta nama lengkap seseorang. Jika responden perlu diidentifikasi, itu dilakukan lewat akunnya, bukan lewat kuis."
-      },
-      "teenAge": {
-        "category": "usia atau tanggal lahir",
-        "reason": "Bank pertanyaan untuk remaja tidak boleh menanyakan usia atau tanggal lahir. Platform ini sudah mengetahui kelompok usia penonton; kuis tidak perlu bertanya lagi."
-      },
-      "teenSchool": {
-        "category": "sekolah",
-        "reason": "Bank pertanyaan untuk remaja tidak boleh menanyakan sekolah seseorang. Itu menunjukkan lokasi fisik anak di bawah umur, yang tidak pernah dikumpulkan platform lewat kuis."
-      },
-      "teenLocation": {
-        "category": "tempat tinggal",
-        "reason": "Bank pertanyaan untuk remaja tidak boleh menanyakan kota atau daerah tempat tinggal. Pemeriksaan pemahaman tidak perlu tahu di mana anak di bawah umur berada."
-      },
-      "teenAppearance": {
-        "category": "penampilan",
-        "reason": "Bank pertanyaan untuk remaja tidak boleh menanyakan penampilan fisik seseorang. Itu pembuatan profil pribadi, bukan pemahaman video."
-      },
-      "teenFamily": {
-        "category": "keluarga",
-        "reason": "Bank pertanyaan untuk remaja tidak boleh menanyakan orang tua atau saudara seseorang. Rincian keluarga tidak pernah dibutuhkan pemeriksaan pemahaman."
-      },
-      "teenSocial": {
-        "category": "akun media sosial",
-        "reason": "Bank pertanyaan untuk remaja tidak boleh meminta nama pengguna media sosial. Itu pengumpulan kontak, bukan pemeriksaan pemahaman."
-      },
-      "teenRelationship": {
-        "category": "status hubungan",
-        "reason": "Bank pertanyaan untuk remaja tidak boleh menanyakan status hubungan atau berpacaran. Itu pembuatan profil pribadi anak di bawah umur, yang tidak pernah dikumpulkan platform ini."
       }
     }
   },

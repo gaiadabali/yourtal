@@ -35,7 +35,7 @@ afterAll(async () => {
 
 async function seedCampaign(
   businessId: string,
-  audience: "all_ages" | "teen" = "all_ages",
+  audience: "all_ages" | "adult" = "all_ages",
 ): Promise<string> {
   const campaignId = randomUUID();
   await db.execute(sql`
@@ -124,11 +124,11 @@ describe("GET /api/:tenantId/studio/reports/campaigns/:campaignId", () => {
     expect(body.floor).toBe(10);
   });
 
-  it("12.3.c: suppresses a teen-audience campaign's report at 19 viewers, one below the F12 teen floor", async () => {
+  it("12.3.c: suppresses a campaign's report at 9 viewers, one below the F12 cohort floor", async () => {
     const session = await sessionFor(app, { jurisdiction: "AU" });
     const businessId = await seedBusinessMembership(db, { userId: session.userId, role: "owner" });
-    const campaignId = await seedCampaign(businessId, "teen");
-    await insertSessions(campaignId, 19, 10);
+    const campaignId = await seedCampaign(businessId, "adult");
+    await insertSessions(campaignId, 9, 5);
 
     const response = await app.inject({
       method: "GET",
@@ -138,21 +138,21 @@ describe("GET /api/:tenantId/studio/reports/campaigns/:campaignId", () => {
     expect(response.statusCode).toBe(200);
     const body = response.json<{ suppressed: boolean; floor?: number }>();
     expect(body.suppressed).toBe(true);
-    expect(body.floor).toBe(20);
+    expect(body.floor).toBe(10);
 
     // The real row count behind the suppression, proven against Postgres
-    // directly -- the API's 19 is not a fabrication.
+    // directly -- the API's 9 is not a fabrication.
     const rows = await db.execute<{ count: string }>(
       sql`SELECT count(*) FROM watch.session WHERE campaign_id = ${campaignId}`,
     );
-    expect(Number(rows.rows[0]?.count)).toBe(19);
+    expect(Number(rows.rows[0]?.count)).toBe(9);
   });
 
-  it("12.3.c: shows a teen-audience campaign's report at exactly 20 viewers, the F12 teen floor itself", async () => {
+  it("12.3.c: shows a campaign's report at exactly 10 viewers, the F12 cohort floor itself", async () => {
     const session = await sessionFor(app, { jurisdiction: "AU" });
     const businessId = await seedBusinessMembership(db, { userId: session.userId, role: "owner" });
-    const campaignId = await seedCampaign(businessId, "teen");
-    await insertSessions(campaignId, 20, 10);
+    const campaignId = await seedCampaign(businessId, "adult");
+    await insertSessions(campaignId, 10, 5);
 
     const response = await app.inject({
       method: "GET",
@@ -162,7 +162,7 @@ describe("GET /api/:tenantId/studio/reports/campaigns/:campaignId", () => {
     expect(response.statusCode).toBe(200);
     const body = response.json<{ suppressed: boolean; rewardedViews?: number }>();
     expect(body.suppressed).toBe(false);
-    expect(body.rewardedViews).toBe(20);
+    expect(body.rewardedViews).toBe(10);
   });
 
   it("404s for a campaign belonging to another business", async () => {
@@ -255,10 +255,10 @@ describe("retry-aware report numbers", () => {
     expect(JSON.stringify(body)).not.toMatch(/user_?id/i);
   });
 
-  it("hides the retry numbers when only a few people retried, and uses 20 for teens", async () => {
+  it("hides the retry numbers when only a few people retried", async () => {
     const session = await sessionFor(app, { jurisdiction: "AU" });
     const businessId = await seedBusinessMembership(db, { userId: session.userId, role: "owner" });
-    const campaignId = await seedCampaign(businessId, "teen");
+    const campaignId = await seedCampaign(businessId);
     for (let i = 0; i < 3; i += 1) await seedPerson(campaignId, [2, 5], [[4, 5]]);
     for (let i = 0; i < 17; i += 1) await seedPerson(campaignId, [4, 5]);
 
@@ -286,11 +286,11 @@ describe("GET /api/:tenantId/studio/reports/brand", () => {
     const businessId = await seedBusinessMembership(db, { userId: session.userId, role: "owner" });
     const big = await seedCampaign(businessId);
     const small = await seedCampaign(businessId);
-    const teen = await seedCampaign(businessId, "teen");
+    const nearFloor = await seedCampaign(businessId);
     const other = await seedCampaign(randomUUID());
     for (let i = 0; i < 12; i += 1) await seedPerson(big, [4, 5]);
     for (let i = 0; i < 4; i += 1) await seedPerson(small, [0, 5]);
-    for (let i = 0; i < 19; i += 1) await seedPerson(teen, [0, 5]);
+    for (let i = 0; i < 9; i += 1) await seedPerson(nearFloor, [0, 5]);
     for (let i = 0; i < 30; i += 1) await seedPerson(other, [0, 5]);
 
     const response = await app.inject({

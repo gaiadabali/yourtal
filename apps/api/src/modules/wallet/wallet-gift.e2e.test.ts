@@ -10,7 +10,7 @@ import { GiftNotifier } from "./gift-notifier";
 
 /**
  * 13.20.b over real HTTP, a real PDP and the fake voucher engine's tables:
- * gift, refusals for a teen and another region, accept, one hop. The live
+ * gift, refusals for an under-18 legacy account and another region, accept, one hop. The live
  * engine's own rules are in services/voucher (gift_test.go) and the live
  * round trip in scripts/check-13.20-gift.mjs.
  */
@@ -41,7 +41,7 @@ interface Person {
   readonly token: string;
 }
 
-async function person(region: "AU" | "ID", opts: { teen?: boolean } = {}): Promise<Person> {
+async function person(region: "AU" | "ID", opts: { underage?: boolean } = {}): Promise<Person> {
   const email = `gift-${randomUUID()}@example.test`;
   const response = await app.inject({
     method: "POST",
@@ -64,10 +64,9 @@ async function person(region: "AU" | "ID", opts: { teen?: boolean } = {}): Promi
   await pool.query(`UPDATE identity.credential SET verified_at = now() WHERE user_id = $1`, [
     userId,
   ]);
-  if (opts.teen === true) {
+  if (opts.underage === true) {
     await pool.query(
-      `UPDATE identity.user_profile SET date_of_birth = (now() - interval '15 years')::date,
-              parent_consent_status = 'granted' WHERE user_id = $1`,
+      `UPDATE identity.user_profile SET date_of_birth = (now() - interval '15 years')::date WHERE user_id = $1`,
       [userId],
     );
   }
@@ -117,18 +116,18 @@ function post(url: string, who: Person, payload?: Record<string, unknown>) {
 }
 
 describe("13.20.b — gift a voucher", () => {
-  it("refuses a teen and another region, gifts once, and the recipient cannot pass it on", async () => {
-    const [sender, recipient, teen, abroad] = [
+  it("refuses an under-18 account and another region, gifts once, and the recipient cannot pass it on", async () => {
+    const [sender, recipient, minor, abroad] = [
       await person("ID"),
       await person("ID"),
-      await person("ID", { teen: true }),
+      await person("ID", { underage: true }),
       await person("AU"),
     ];
     const voucherId = await voucherFor(sender.userId);
     const giftTo = (email: string) =>
       post(`/api/wallet/vouchers/${voucherId}/gift`, sender, { recipientEmail: email });
 
-    for (const email of [teen.email, abroad.email, "nobody@example.test"]) {
+    for (const email of [minor.email, abroad.email, "nobody@example.test"]) {
       const refused = await giftTo(email);
       expect(refused.statusCode, refused.body).toBe(409);
       expect(refused.json()).toMatchObject({ code: "gift_recipient_ineligible" });
@@ -153,7 +152,7 @@ describe("13.20.b — gift a voucher", () => {
     );
     expect(old[0]?.void_reason).toBe("transfer");
 
-    expect((await post(`/api/wallet/gifts/${gift.giftId}/accept`, teen)).statusCode).toBe(403);
+    expect((await post(`/api/wallet/gifts/${gift.giftId}/accept`, minor)).statusCode).toBe(403);
     expect((await post(`/api/wallet/gifts/${gift.giftId}/accept`, abroad)).statusCode).toBe(404);
 
     const accepted = await post(`/api/wallet/gifts/${gift.giftId}/accept`, recipient);

@@ -3,8 +3,8 @@ import type { OidcAccount } from "./claims";
 import type { SignInClient } from "./clients";
 import { CLIENTS, isSignInClient } from "./clients";
 import type { AppConsent } from "./oidc-store";
-import type { SignInInput, TeenInviteChecker } from "./sign-in-checks";
-import { NO_TEEN_INVITES, decideSignIn, signInTooOld } from "./sign-in-checks";
+import type { SignInInput } from "./sign-in-checks";
+import { decideSignIn, signInBlock, signInTooOld } from "./sign-in-checks";
 
 function signInClient(clientId: string): SignInClient {
   const client = CLIENTS.find((candidate) => candidate.clientId === clientId);
@@ -26,19 +26,13 @@ const ADULT: OidcAccount = {
   emailVerified: true,
   suspended: false,
 };
-const TEEN: OidcAccount = { ...ADULT, dateOfBirth: "2011-01-01" };
+const MINOR: OidcAccount = { ...ADULT, dateOfBirth: "2011-01-01" };
 const CONSENTED: AppConsent = {
   scopes: SCOPES,
   policyVersionId: "au-2026-09-01",
   grantedVia: "consent_screen",
-  inviteId: null,
   endedAt: null,
 };
-const PENDING = { allowed: true, inviteId: "inv-1", parentName: "Pat", pending: true } as const;
-const STANDING = { ...PENDING, pending: false } as const;
-const invites = (answer: Awaited<ReturnType<TeenInviteChecker["check"]>>): TeenInviteChecker => ({
-  check: () => Promise.resolve(answer),
-});
 
 function input(overrides: Partial<SignInInput> = {}): SignInInput {
   return {
@@ -48,8 +42,6 @@ function input(overrides: Partial<SignInInput> = {}): SignInInput {
     prompts: new Set(),
     consent: null,
     policyVersionId: "au-2026-09-01",
-    teenInviteCode: undefined,
-    teenInvites: NO_TEEN_INVITES,
     signInAgain: false,
     now: NOW,
     ...overrides,
@@ -74,7 +66,7 @@ describe("the docs/26 §1.5 checks", () => {
   });
 
   it("2. a suspended account is on hold, before region and age", async () => {
-    const held = { ...TEEN, suspended: true, region: "ID" as const };
+    const held = { ...MINOR, suspended: true, region: "ID" as const };
     expect(await screen({ account: held, client: FTR })).toBe("refused:account_on_hold");
   });
 
@@ -84,44 +76,16 @@ describe("the docs/26 §1.5 checks", () => {
     expect(await screen({ account: indonesian, client: SNAPAPP })).toBe("consent");
   });
 
-  it("3 before 4: an Indonesian teen at FTR hears about the region", async () => {
-    const teen = { ...TEEN, region: "ID" as const };
-    expect(await screen({ account: teen, client: FTR })).toBe("refused:region_not_supported");
+  it("4. an account under 18 is on hold at every app, and never reaches consent", async () => {
+    expect(await screen({ account: MINOR, client: FTR })).toBe("refused:account_on_hold");
+    expect(await screen({ account: MINOR, client: SNAPAPP })).toBe("refused:account_on_hold");
   });
 
-  it("4. FTR refuses teens outright", async () => {
-    expect(await screen({ account: TEEN, client: FTR })).toBe("refused:teen_not_allowed");
-  });
-
-  it("4. SnapApp refuses a teen without a good invite, and says why", async () => {
-    const state = await decideSignIn(
-      input({
-        account: TEEN,
-        teenInviteCode: "abc",
-        teenInvites: invites({ allowed: false, problem: "wrong_inviter" }),
-      }),
-    );
-    expect(state).toMatchObject({
-      screen: "refused",
-      refusal: "teen_invite_required",
-      inviteProblem: "wrong_inviter",
-    });
-  });
-
-  it("4. the teen invite check decides for SnapApp, and is told the invite code", async () => {
-    const check = vi.fn<TeenInviteChecker["check"]>(() => Promise.resolve(PENDING));
-    expect(await screen({ account: TEEN, teenInviteCode: "abc", teenInvites: { check } })).toBe(
-      "consent",
-    );
-    expect(check).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: "u-1", inviteCode: "abc", client: SNAPAPP }),
-    );
-  });
-
-  it("4. adults never reach the teen invite seam", async () => {
-    const check = vi.fn<TeenInviteChecker["check"]>();
-    await decideSignIn(input({ teenInvites: { check } }));
-    expect(check).not.toHaveBeenCalled();
+  it("4. the 18th birthday on the UTC calendar lifts the hold", async () => {
+    const born = { ...ADULT, dateOfBirth: "2008-10-21" };
+    const eve = new Date("2026-10-20T23:59:59Z");
+    expect(signInBlock(born, SNAPAPP, eve)).toEqual({ ok: false, block: "account_on_hold" });
+    expect(signInBlock(born, SNAPAPP, NOW)).toEqual({ ok: true });
   });
 
   it("5. the first sign-in to an app asks for consent; a later one only to continue", async () => {
@@ -138,28 +102,13 @@ describe("the docs/26 §1.5 checks", () => {
     expect(await screen({ consent: CONSENTED, prompts: new Set(["consent"]) })).toBe("consent");
   });
 
-  it("5. a teen agrees on the consent screen for a pending invite, then only continues under it", async () => {
-    const teenConsent: AppConsent = {
-      ...CONSENTED,
-      grantedVia: "guardian_invite",
-      inviteId: "inv-1",
-    };
-    const teen = { account: TEEN, consent: teenConsent };
-    expect(await screen({ ...teen, teenInvites: invites(PENDING) })).toBe("consent");
-    expect(await screen({ ...teen, teenInvites: invites(STANDING) })).toBe("continue");
-    const other = { ...STANDING, inviteId: "inv-2" };
-    expect(await screen({ ...teen, teenInvites: invites(other) })).toBe("consent");
-    const state = await decideSignIn(input({ ...teen, teenInvites: invites(STANDING) }));
-    expect(state).toMatchObject({ invite: STANDING, sharing: { ageBand: "teen" } });
-  });
-
-  it("5. an adult whose consent came from a guardian's invite agrees for themselves", async () => {
+  it("5. a legacy consent that came from a guardian's invite is asked for again", async () => {
     expect(await screen({ consent: { ...CONSENTED, grantedVia: "guardian_invite" } })).toBe(
       "consent",
     );
   });
 
-  it("lists what the app will get, from the scopes, with the person's age band and region", async () => {
+  it("lists what the app will get, from the scopes, with the age band and region", async () => {
     const state = await decideSignIn(input());
     expect(state.screen === "consent" && state.sharing).toEqual({
       claims: ["name", "email", "age_band", "region"],
@@ -254,7 +203,6 @@ describe("the send screen (docs/30 §5)", () => {
         screen: "refused",
         refusal: "send_refused",
         sendProblem: problem,
-        inviteProblem: null,
       });
     }
   });

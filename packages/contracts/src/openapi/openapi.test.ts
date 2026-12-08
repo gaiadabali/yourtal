@@ -223,26 +223,6 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "F126: one step of identityCheckSchema, nested inside POST /api/watch/sessions's inline identityCheck (route-registry.b.ts).",
   identityCheckSchema:
     "F126: POST /api/watch/sessions's identityCheck field, documented inline in route-registry.b.ts.",
-  guardianConsentStatusSchema:
-    "12.1.a: a leaf enum of guardianConsentViewSchema below, documented inline (inlineSchema, not a named component) in route-registry.a.ts's three /api/guardian/:token routes.",
-  guardianConsentViewSchema:
-    "12.1.a: GET /api/guardian/:token's response, documented inline in route-registry.a.ts, same as guardianConsentStatusSchema above.",
-  approveGuardianConsentRequestSchema:
-    "12.1.a: POST /api/guardian/:token/approve's body, documented inline in route-registry.a.ts.",
-  approveGuardianConsentResultSchema:
-    "12.1.a: POST /api/guardian/:token/approve's response, documented inline in route-registry.a.ts.",
-  revokeGuardianConsentResultSchema:
-    "12.1.a: POST /api/guardian/:token/revoke's response, documented inline in route-registry.a.ts.",
-  deleteGuardianAccountRequestSchema:
-    "12.4.b (#6): POST /api/guardian/:token/delete-account's body, documented inline in route-registry.a.ts.",
-  deleteGuardianAccountResultSchema:
-    "12.4.b (#6): POST /api/guardian/:token/delete-account's response, documented inline in route-registry.a.ts.",
-  guardianGodNoticeSchema:
-    "god 9.1.c: a field of guardianConsentViewSchema, documented inline with it in route-registry.a.ts.",
-  decideGuardianGodNoticeRequestSchema:
-    "god 9.1.c: POST /api/guardian/:token/god-notice's body, documented inline in route-registry.a.ts.",
-  decideGuardianGodNoticeResultSchema:
-    "god 9.1.c: POST /api/guardian/:token/god-notice's response, documented inline in route-registry.a.ts.",
   authMethodSchema:
     "Passkeys and codes: an OIDC amr value; a leaf the provider's ID tokens use, not yet on any HTTP route.",
   passkeyRegistrationResponseSchema:
@@ -715,14 +695,6 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   interactionSendSchema: "oidc/interaction.ts's nested object InteractionDetails.send.",
   accessDeniedReasonSchema:
     "oidc/interaction.ts's error_description values on the redirect to the app, not an HTTP body.",
-  teenInviteProblemSchema: "oidc/interaction.ts's nested enum on InteractionDetails.inviteProblem.",
-  teenInviteParentRequestSchema:
-    "oidc/teen-invite.ts's body for the teen invite POSTs — documented inline (route-registry.a-oidc.ts).",
-  teenInviteCreatedSchema:
-    "oidc/teen-invite.ts's response for POST /api/oidc-clients/teen-invites — documented inline (route-registry.a-oidc.ts).",
-  teenInviteSchema:
-    "oidc/teen-invite.ts's response for the teen invite read and end — documented inline (route-registry.a-oidc.ts).",
-  teenInviteStatusSchema: "oidc/teen-invite.ts's nested enum on TeenInvite.status.",
   financialYearSchema: "oidc/transfer.ts's nested string on TransferCreateRequest.financialYear.",
   transferCreateRequestSchema:
     "oidc/transfer.ts's body for POST /api/oidc-clients/transfers — documented inline (route-registry.a-oidc.ts).",

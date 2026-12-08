@@ -17,8 +17,8 @@ const account: ExportAccountRow = {
   region: "AU",
   displayLocale: "en-AU",
   timezone: "Australia/Sydney",
-  dateOfBirth: "2012-01-01",
-  parentConsentStatus: "granted",
+  dateOfBirth: "1990-01-01",
+  parentConsentStatus: "not_required",
   createdAt: new Date("2026-09-01T00:00:00Z"),
 };
 
@@ -90,7 +90,7 @@ describe("buildDataExportSections", () => {
       email: "viewer@example.com",
       region: "AU",
       locale: "en-AU",
-      ageBand: "teen",
+      ageBand: "adult",
       createdAt: "2026-09-01T00:00:00.000Z",
     });
   });

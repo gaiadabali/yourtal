@@ -28,6 +28,7 @@ import { CampaignEditorAccessibleText } from "./campaign-editor-accessible-text"
 import { CampaignEditorMediaPreview } from "./campaign-editor-media-preview";
 import { CampaignFormatBadge } from "./campaign-format-badge";
 import { CampaignEntryPreview } from "./campaign-entry-preview";
+import type { CashAmount } from "@/features/campaign/campaign-reward-cash";
 import { QuestionBankScreen } from "../question-bank/question-bank-screen";
 
 export interface CampaignEditorProps {
@@ -89,6 +90,8 @@ export function CampaignEditor({
   const [section, setSection] = useState<CampaignEditorSection>("details");
   // Counts the author's own edits, so a refusal on screen can tell it no longer matches them.
   const [revision, setRevision] = useState(0);
+  // The cash per viewer the Reward tab's basket is set to, shown on the entry preview.
+  const [basketCash, setBasketCash] = useState<CashAmount | null>(null);
   // One reward-and-budget save for both tabs, so a refusal sits beside its own field and flags its own tab.
   const rewardSave = useRewardConfigSave(draft, draft.merchantName, allocations.length, onPatch);
   const rewardIssue = rewardSave.state.status === "error" ? rewardSave.state : null;
@@ -225,6 +228,7 @@ export function CampaignEditor({
                 disabled={!editable}
                 isLiveMode={isLiveMode}
                 allocations={allocations}
+                onBasketCashChange={setBasketCash}
               />
             ) : null}
             {section === "targeting" ? (
@@ -281,7 +285,6 @@ export function CampaignEditor({
                 onBankChange={(questionBank) => onPatch({ questionBank })}
                 readOnly={!editable}
                 isLiveMode={isLiveMode}
-                audience={draft.audience}
               />
             ) : null}
           </div>
@@ -311,6 +314,7 @@ export function CampaignEditor({
           <CampaignEntryPreview
             draft={draft}
             durationPending={draftDurationPending(draft, isLiveMode)}
+            rewardCash={basketCash}
           />
         </div>
       </div>

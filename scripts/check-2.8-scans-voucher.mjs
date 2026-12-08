@@ -7,7 +7,7 @@
 //
 // phase-a  the listing (A$5.00, online, stock) is listed and quoted at max(200, the ledger quote)
 //          (2.8.g; with STAGING_DEMO_PASSWORD the ledger quote and staff price are read from the finance
-//          price screen and both numbers reported), a teen cannot quote it, Studio lists the merchant
+//          price screen and both numbers reported), Studio lists the merchant
 //          credential; with SNAP_APP_PARTNER_SECRET also the ownership read (held:false / 400).
 // phase-b  demo adult A links a SnapApp demo user, A and B each buy the voucher; A redeems in SnapApp
 //          (200, +50 credits once, status lists it, wallet reads redeemed); same code again (409
@@ -21,7 +21,7 @@
 //          CHECK_PAYOUT_WAIT_MIN (default 15) bounds the wait for the disbursement job.
 //
 // Accounts: the documented demo logins (the /review page lists them and the shared password):
-// adult.au (A), guardian.au (B), viewer.au, teen.au, owner.au. SnapApp: its seeded demo identity
+// adult.au (A), guardian.au (B), viewer.au, owner.au. SnapApp: its seeded demo identity
 // (SNAP_CHECK_EMAIL, default sam@marshtransport.example, emailVerified, owner of a personal workspace):
 // a fresh SnapApp account cannot prove its email, which linking and redeeming need.
 // Staff: finance@ and admin@demo.yourtal.test with STAGING_DEMO_PASSWORD.
@@ -158,14 +158,6 @@ async function phaseA() {
       `ledger quote ${prices.ledger}, staff price ${prices.staff}, listed ${listing.priceInPoints}, quote ${quote.body?.pricePoints}`,
     );
   }
-
-  const teen = await ytLogin(DEMO("teen"));
-  const teenQuote = await yt(teen, "POST", "/api/checkout/quote", { listingId: listing.id });
-  expect(
-    teenQuote.status >= 400 && teenQuote.status < 500,
-    "a teen cannot quote it",
-    `HTTP ${teenQuote.status} ${short(teenQuote.body)}`,
-  );
 
   const owner = await ytLogin(DEMO("owner"));
   const biz = (await yt(owner, "GET", "/api/me/businesses")).body.find(

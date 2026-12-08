@@ -5,7 +5,7 @@ const entries = [
   { id: "1", recipient: "Viewer@Example.test" },
   { id: "2", recipient: "someone-else@example.test" },
   { id: "3", recipient: " viewer@example.test " },
-  { id: "4", recipient: "guardian@example.test" },
+  { id: "4", recipient: "member@example.test" },
 ] as const;
 
 const viewer = { staff: false, email: "viewer@example.test" };
@@ -88,10 +88,10 @@ describe("decideInboxView (5.13.b)", () => {
     ]);
   });
 
-  it("lets a signed-in guardian see their own consent email", () => {
+  it("lets a signed-in member see their own email", () => {
     const view = decideInboxView(
       "staging",
-      { staff: false, email: "guardian@example.test" },
+      { staff: false, email: "member@example.test" },
       entries,
     );
     expect(view.kind === "visible" ? view.entries.map((entry) => entry.id) : []).toEqual(["4"]);

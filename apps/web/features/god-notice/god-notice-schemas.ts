@@ -7,15 +7,12 @@ export const godConsentStatusSchema = z.object({
     version: z.string(),
     effectiveFrom: z.string(),
     url: z.url(),
-    teensUrl: z.url(),
   }),
-  ageBand: z.enum(["adult", "teen"]),
   current: z
     .object({
       noticeVersion: z.string(),
       decision: z.enum(["accepted", "declined", "withdrawn"]),
-      method: z.enum(["registration", "next_sign_in", "guardian", "request"]),
-      track: z.enum(["adult", "teen"]),
+      method: z.enum(["registration", "next_sign_in", "request"]),
       decidedAt: z.string(),
     })
     .nullable(),

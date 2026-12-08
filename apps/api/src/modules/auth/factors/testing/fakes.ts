@@ -28,6 +28,13 @@ export class RecordingSessionIssuer {
     return Promise.resolve(`session-${String(this.issued.length)}`);
   }
 
+  /** Set to refuse every sign-in as an under-18 account would be. */
+  underAge = false;
+
+  isUnderAge(): Promise<boolean> {
+    return Promise.resolve(this.underAge);
+  }
+
   /** Like `issueWhileFactorRemains`, the lock is the database's job. */
   issueUnlessAppOn(userId: string, now: Date, amr: readonly AuthMethod[]): Promise<string> {
     return this.issue(userId, now, amr);

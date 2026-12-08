@@ -6,7 +6,7 @@ import type { LedgerInternalClient } from "../../../shared/ledger-client/ledger-
 import type { VoucherInternalClient } from "../../../shared/voucher-client/voucher-internal-client";
 import type { CampaignReportRepository } from "../persistence/campaign-report.repository";
 import type { GetCampaignReportError } from "../reports.errors";
-import { COHORT_FLOOR, TEEN_COHORT_FLOOR } from "../cohort-floor";
+import { COHORT_FLOOR } from "../cohort-floor";
 import { buildQuestionFunnel, deriveAttemptMetrics } from "../quiz-metrics";
 import { wrapPersistence } from "../wrap-reports";
 
@@ -31,7 +31,7 @@ export function getCampaignReport(
       });
     }
 
-    const floor = campaign.audience === "teen" ? TEEN_COHORT_FLOOR : COHORT_FLOOR;
+    const floor = COHORT_FLOOR;
 
     return wrapPersistence(repo.sessionAggregates(campaignId)).andThen((sessions) =>
       // 11.2.d: its own query, its own floor check -- independent of

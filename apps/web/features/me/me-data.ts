@@ -72,7 +72,7 @@ export function listConnectedApps(): Promise<ApiResult<ConnectedAppsResponse>> {
   return apiFetch("/api/me/connected-apps", connectedAppsResponseSchema);
 }
 
-/** F116: the viewer's declared area. The API refuses a teen, so callers ask only for an adult. */
+/** F116: the viewer's declared area. */
 export function getViewerArea(): Promise<ApiResult<ViewerAreaResponse>> {
   return apiFetch("/api/me/settings/area", viewerAreaResponseSchema);
 }

@@ -46,7 +46,6 @@ export const REDEEM_REFUSALS = [
   "already_redeemed",
   "campaign_not_running",
   "wrong_region",
-  "not_for_teens",
 ] as const;
 export type RedeemRefusal = (typeof REDEEM_REFUSALS)[number];
 

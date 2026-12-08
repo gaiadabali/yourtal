@@ -1,4 +1,5 @@
 import { PointsChip } from "@yourtal/ui/points-chip";
+import { formatRewardCash, type CashAmount } from "@/features/campaign/campaign-reward-cash";
 import { identityCheckKey, nonEarningReasonKey } from "./non-earning-reason";
 import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/identity-check-code";
 import type { IdentityCheckStep } from "@yourtal/contracts/identity/earning-check";
@@ -18,6 +19,8 @@ export interface EarnMomentProps {
   points: number;
   unlockAt: string | null;
   locale: SupportedLocale;
+  /** Cash the basket paid for this watch, led with when there is some; the points chip follows. */
+  cash?: CashAmount | null | undefined;
 }
 
 /**
@@ -27,7 +30,7 @@ export interface EarnMomentProps {
  * `pendingPoints`/`unlockAt` come straight from `POST .../complete`'s
  * response, not from a client tally.
  */
-export function EarnMoment({ points, unlockAt, locale }: EarnMomentProps) {
+export function EarnMoment({ points, unlockAt, locale, cash }: EarnMomentProps) {
   const t = getPlayerTranslator(locale);
 
   return (
@@ -35,10 +38,15 @@ export function EarnMoment({ points, unlockAt, locale }: EarnMomentProps) {
       role="status"
       className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface-raised p-6 text-center"
     >
+      {cash ? (
+        <p className="font-display text-headline font-bold text-fg">
+          {t("earn.cashEarned", { cash: formatRewardCash(cash, locale) })}
+        </p>
+      ) : null}
       <PointsChip
         value={points}
         prefix="+"
-        size="lg"
+        size={cash ? "md" : "lg"}
         locale={locale}
         aria-label={t("earn.earnedAriaLabel", { points })}
       />

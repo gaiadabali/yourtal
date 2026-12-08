@@ -13,8 +13,7 @@ import { BrandMascot } from "@/features/brand/brand-mascot";
 /**
  * The gate for every mail screen, in the order a person meets it:
  *
- *  1. Not offered (the feature is off, or a teen's account): 404. Mail is for adults and private;
- *     there is nothing to explain.
+ *  1. Not offered (the feature is off): 404. Mail is private; there is nothing to explain.
  *  2. A failed read: an explanation, never a blank page.
  *  3. Suspended: a plain message. No mailbox yet: the switch-on screen.
  *  4. A mailbox: the mail screens, inside the shell. The screens and the engine load after the page

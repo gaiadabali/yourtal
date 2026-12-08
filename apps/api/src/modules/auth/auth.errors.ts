@@ -48,32 +48,12 @@ export interface TokenInvalidError {
 }
 
 /**
- * Under 13, regardless of `TEEN_ACCOUNTS` — 1.4.b. Deliberately carries no
- * age, so the neutral refusal `to-http-exception.ts` builds from it cannot
- * be used to narrow down exactly how old the caller said they were.
+ * The caller is under 18. Deliberately carries no age, so the neutral refusal
+ * `to-http-exception.ts` builds from it cannot be used to narrow down exactly
+ * how old the caller said they were.
  */
-export interface TooYoungError {
-  readonly type: "too_young";
-}
-
-/** `TEEN_ACCOUNTS` is off and the caller is under the jurisdiction's adult minimum — 1.4.b. */
 export interface BelowMinimumAgeError {
   readonly type: "below_minimum_age";
-}
-
-/** `TEEN_ACCOUNTS` is on, the caller is 13-17, and no `guardianEmail` was given — 1.4.b/1.4.c. */
-export interface GuardianEmailRequiredError {
-  readonly type: "guardian_email_required";
-}
-
-/**
- * 12.4.b (#5): the `guardianEmail` given is the teen's own email address
- * (case-insensitively — the same normalisation `normalizeEmail` applies to
- * both fields before this is checked). A teen cannot be their own guardian;
- * refused before anything is written, same as `guardian_email_required`.
- */
-export interface GuardianEmailSameAsOwnError {
-  readonly type: "guardian_email_same_as_own";
 }
 
 /**
@@ -87,10 +67,7 @@ export interface GodNoticeRequiredError {
 export type RegisterError =
   | EmailAlreadyRegisteredError
   | GodNoticeRequiredError
-  | TooYoungError
   | BelowMinimumAgeError
-  | GuardianEmailRequiredError
-  | GuardianEmailSameAsOwnError
   | PersistenceFailedError;
 
 export type LoginError = InvalidCredentialsError | ThrottledError | PersistenceFailedError;

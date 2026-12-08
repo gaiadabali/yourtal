@@ -7,10 +7,10 @@ import { HttpLedgerClient, type LedgerCaller } from "./http-ledger-client";
 
 /**
  * TASKS.md 1.2.d's fake/live switch, shared by apps/api and apps/worker.
- * 12.1.c: wrapped in `withAgeBandEnrichment` either way, so every
+ * Wrapped in `withAgeBandEnrichment` either way, so every
  * `LEDGER_INTERNAL_CLIENT` this factory hands out — wallet, watch, streak,
- * partners, staff, dev — sets a real ageBand on every grant without its own
- * caller ever having to.
+ * partners, staff, dev — sets the ageBand on every grant and refuses an
+ * under-18 profile without its own caller ever having to.
  */
 export function createLedgerClient(
   config: Pick<AppConfig, "ledger">,

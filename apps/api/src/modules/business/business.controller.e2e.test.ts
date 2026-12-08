@@ -32,7 +32,6 @@ import { BusinessController } from "./business.controller";
  */
 const CONFIG: AppConfig = {
   nodeEnv: "test",
-  teenAccounts: false,
   appEnv: "dev",
   session: {
     consumerIdleTtlMs: 30 * 24 * 60 * 60 * 1000,

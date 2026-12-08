@@ -42,7 +42,7 @@ export const CONTENT_CATEGORIES = [
 ] as const;
 export type ContentCategory = (typeof CONTENT_CATEGORIES)[number];
 
-export const AUDIENCES = ["all_ages", "teen", "adult", "parents"] as const;
+export const AUDIENCES = ["all_ages", "adult", "parents"] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
 export type CategoryStatus = "allowed" | "adult_only" | "prohibited";

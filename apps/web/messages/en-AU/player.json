@@ -74,12 +74,15 @@
   "earn": {
     "claiming": "Checking your answers…",
     "earnedAriaLabel": "Plus {points} points",
+    "cashEarned": "{cash} earned",
     "unlocks": "Unlocks {date}",
     "notEarningGeneric": "This watch didn't earn points.",
     "alreadyEarnedNotice": "You've already earned the points for this video. You can watch it again, but it won't earn more."
   },
   "terms": {
     "ariaLabel": "Reward terms",
+    "cash": "Earn up to {cash}",
+    "cashPerQuestion": "Earn up to {cash}: {each} for each right answer",
     "points": "Up to {points}",
     "pointsWithBonus": "Up to {points} with a full-accuracy bonus",
     "questionCount": "{count, plural, one {# question} other {# questions}} after the ad",
@@ -90,13 +93,6 @@
     "questionsAtEnd": "Answer {count, plural, one {# question} other {# questions}} after the ad",
     "retryHint": "Missed some? Try again to earn the rest.",
     "firstTimeBonus": "+{bonus} if you get them all right first time"
-  },
-  "quietHours": {
-    "message": "Quiet hours until 7am -- try again in the morning."
-  },
-  "watchTimeReminder": {
-    "body": "You've been watching a while -- take a break if you'd like.",
-    "dismiss": "Got it"
   },
   "refusal": {
     "title": "This video won't earn points",

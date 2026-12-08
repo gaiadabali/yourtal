@@ -6,7 +6,6 @@ import type { PointsExpiringEvent } from "@yourtal/contracts/ledger-internal/exp
 import { createSimulatedPush } from "@yourtal/drivers/push";
 import { defineJob } from "../job";
 import type { JobContext } from "../job";
-import { isTeenAccount } from "../teen-quiet-hours";
 import { isPushEnabledFor } from "../push-default";
 
 /**
@@ -34,11 +33,6 @@ export const job = defineJob<PointsExpiringEvent>({
     const event = jobRecord.data;
     const client = poolFor(config.databaseUrl);
 
-    // 12.4.d/#7: a teen never gets the expiry nudge at all, not only
-    // overnight -- "act now or lose it" pressure is exactly what teen mode
-    // exists to soften. No notification row, no push, any time of day.
-    if (await isTeenAccount(client, event.userId, new Date())) return;
-
     const category = "points_expiring";
     const title =
       event.milestoneDays === 30 ? "Points expiring in 30 days" : "Points expiring in 7 days";
@@ -62,9 +56,7 @@ export const job = defineJob<PointsExpiringEvent>({
       ],
     );
 
-    // 12.4.b (#8): no row means the DPIA's own default -- off for a teen,
-    // on for everyone else (`push-default.ts`'s own header).
-    if (!(await isPushEnabledFor(client, event.userId, category, new Date()))) return;
+    if (!(await isPushEnabledFor(client, event.userId, category))) return;
 
     await push.send({
       idempotencyKey: event.idempotencyKey,

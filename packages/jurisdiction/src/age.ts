@@ -1,9 +1,8 @@
 /**
- * Turning a date of birth into an age, and an age into the two account age
- * bands that can exist (1.4.a/1.4.b, TASKS.md). `identity.user_profile`
- * stores `date_of_birth` and nothing else age-related — `age_band` is
- * computed at read time, from here, never stored, so it cannot drift the
- * day a birthday passes without a write to refresh it.
+ * Turning a date of birth into an age, and an age into the adult check.
+ * `identity.user_profile` stores `date_of_birth` and nothing else
+ * age-related; age is computed at read time, from here, never stored, so it
+ * cannot drift the day a birthday passes.
  */
 
 /**
@@ -22,15 +21,7 @@ export function ageYearsFrom(dateOfBirth: string, now: Date): number {
   return age;
 }
 
-/**
- * The age band for an account that ALREADY EXISTS — never called for an age
- * that would have been refused at registration (under 13 has no account at
- * all; 1.4.b). Structurally the same two-value union
- * `@yourtal/contracts/audience`'s `AgeBand` declares, restated here rather
- * than imported so this package keeps its zero-dependency policy-data
- * discipline (AC3) — the two are the same shape by construction, not by
- * import.
- */
-export function ageBandFrom(ageYears: number): "teen" | "adult" {
-  return ageYears >= 18 ? "adult" : "teen";
+/** Accounts exist only for adults: 18 whole years or more. */
+export function isAdultAge(ageYears: number): boolean {
+  return ageYears >= 18;
 }

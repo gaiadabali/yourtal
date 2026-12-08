@@ -322,6 +322,17 @@ const completeSessionResponseSchema: Record<string, unknown> = {
     completed: { const: true },
     granted: { type: "boolean" },
     pendingPoints: { type: "integer", minimum: 0 },
+    cashEarned: {
+      type: "object",
+      description:
+        "Cash the campaign's basket paid for this score, in the region's own currency (AUD in AU, IDR in ID). Absent when the campaign pays none.",
+      properties: {
+        amountMinor: { type: "integer", minimum: 1 },
+        currency: { type: "string", enum: ["AUD", "IDR"] },
+      },
+      required: ["amountMinor", "currency"],
+      additionalProperties: false,
+    },
     unlockAt: { type: "string", format: "date-time" },
     reason: { type: "string" },
     missing: inlineSchema(identityCheckSchema.shape.missing),

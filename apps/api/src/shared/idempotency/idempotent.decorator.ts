@@ -76,7 +76,7 @@ export interface IdempotentOptions {
    * see its `scopeFor`'s own handling.
    *
    * Group 3.9.e: `"oidc_client"` scopes by the OIDC client a guard verified
-   * from its client-credentials token (`verifiedOidcClientId`, the teen invite
+   * from its client-credentials token (`verifiedOidcClientId`, the OIDC client
    * API), on the same terms as `"partner"`.
    */
   readonly scopeBy?: "session" | "device" | "partner" | "oidc_client";

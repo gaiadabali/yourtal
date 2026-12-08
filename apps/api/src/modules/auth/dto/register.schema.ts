@@ -10,9 +10,8 @@ import { displayLocaleSchema } from "@yourtal/contracts/identity/user-profile";
  * a breached-password check (HaveIBeenPwned-style), which is a reasonable
  * follow-on rather than something silently skipped.
  *
- * 1.4.c adds region, locale, display name, date of birth, timezone and (when
- * the caller is 13-17 under `TEEN_ACCOUNTS`) a guardian email — everything
- * `identity.user_profile` (1.4.a) needs to exist the moment an account does,
+ * 1.4.c adds region, locale, display name, date of birth and timezone —
+ * everything `identity.user_profile` (1.4.a) needs to exist the moment an account does,
  * rather than a profile row created empty and filled in later.
  */
 export const registerSchema = z.object({
@@ -22,16 +21,14 @@ export const registerSchema = z.object({
   /** Independent of `region` — a display-language choice, not a jurisdiction. */
   locale: displayLocaleSchema,
   displayName: z.string().trim().min(1).max(120),
-  /** `YYYY-MM-DD`. Discarded unread by `AuthService` for anyone under 13 (1.4.b). */
+  /** `YYYY-MM-DD`. Discarded unread by `AuthService` for anyone under 18. */
   dateOfBirth: z.iso.date(),
   /** The browser's IANA zone, e.g. "Australia/Sydney". */
   timezone: z.string().min(1).max(100),
-  /** Required only for a 13-17-year-old registering under `TEEN_ACCOUNTS`; ignored otherwise. */
-  guardianEmail: z.string().trim().toLowerCase().max(320).pipe(z.email()).optional(),
   /**
    * god/TASKS.md 9.1.b: the GOD Group Privacy Notice tick box. Optional in
-   * shape because a teen's tick is ignored; `AuthService.register` refuses an
-   * adult without `true` (`god_notice_required`).
+   * shape so `AuthService.register` can refuse without `true`
+   * (`god_notice_required`).
    */
   acceptGodNotice: z.boolean().optional(),
 });

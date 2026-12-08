@@ -36,7 +36,7 @@ beforeEach(() => vi.mocked(removeConnectedAppAction).mockReset());
 
 describe("MeConnectedAppsSection (docs/29 Y5)", () => {
   it("lists each app with its operator, date and what it gets, and a Remove for each", () => {
-    renderSection({ initialApps: [SNAP, FTR], isTeen: false });
+    renderSection({ initialApps: [SNAP, FTR] });
 
     expect(screen.getByRole("heading", { name: "Apps you sign in to with YourTal" })).toBeVisible();
     expect(screen.getByText("SnapApps")).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe("MeConnectedAppsSection (docs/29 Y5)", () => {
   });
 
   it("shows the empty state when no app is connected", () => {
-    renderSection({ initialApps: [], isTeen: false });
+    renderSection({ initialApps: [] });
 
     expect(screen.getByText("No apps yet")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
@@ -58,7 +58,7 @@ describe("MeConnectedAppsSection (docs/29 Y5)", () => {
 
   it("asks an adult with the adult copy, and Cancel removes nothing", async () => {
     const user = userEvent.setup();
-    renderSection({ initialApps: [SNAP], isTeen: false });
+    renderSection({ initialApps: [SNAP] });
 
     await user.click(screen.getByRole("button", { name: "Remove SnapApps" }));
     const dialog = await screen.findByRole("dialog", { name: "Remove SnapApps?" });
@@ -72,24 +72,13 @@ describe("MeConnectedAppsSection (docs/29 Y5)", () => {
     expect(screen.getByText("SnapApps")).toBeInTheDocument();
   });
 
-  it("asks a teen with the teen copy", async () => {
-    const user = userEvent.setup();
-    renderSection({ initialApps: [SNAP], isTeen: true });
-
-    await user.click(screen.getByRole("button", { name: "Remove SnapApps" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog).toHaveTextContent(
-      "Your SnapApps space will be deleted after 30 days, and you'll need a new invite from your parent to use SnapApps again.",
-    );
-  });
-
   it("removes the app, then shows the list the server returns", async () => {
     vi.mocked(removeConnectedAppAction).mockResolvedValue({
       ok: true,
       data: { connectedApps: [FTR] },
     });
     const user = userEvent.setup();
-    renderSection({ initialApps: [SNAP, FTR], isTeen: false });
+    renderSection({ initialApps: [SNAP, FTR] });
 
     await user.click(screen.getByRole("button", { name: "Remove SnapApps" }));
     const dialog = await screen.findByRole("dialog");
@@ -107,7 +96,7 @@ describe("MeConnectedAppsSection (docs/29 Y5)", () => {
       error: { kind: "network", message: "down" },
     });
     const user = userEvent.setup();
-    renderSection({ initialApps: [SNAP], isTeen: false });
+    renderSection({ initialApps: [SNAP] });
 
     await user.click(screen.getByRole("button", { name: "Remove SnapApps" }));
     const dialog = await screen.findByRole("dialog");

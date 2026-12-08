@@ -9,7 +9,7 @@ import { GOD } from "./god";
 
 export interface GodAppsPanelProps {
   locale: SupportedLocale;
-  /** Shows the adults-only brands (Spambank). False for a teen, a visitor, or when Mail is off. */
+  /** Shows the adults-only brands (Spambank). False for a visitor, or when Mail is off. */
   adult: boolean;
   triggerRef: RefObject<HTMLButtonElement | null>;
   setOpen: (open: boolean) => void;

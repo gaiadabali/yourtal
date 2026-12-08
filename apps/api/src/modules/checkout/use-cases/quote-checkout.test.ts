@@ -53,14 +53,14 @@ describe("quoteCheckout: online trust tier", () => {
     expect(result.isOk()).toBe(true);
   });
 
-  it("still refuses a teen a partner-bound adult listing", async () => {
+  it("still refuses a legacy under-18 buyer a partner-bound adult listing", async () => {
     const deps = makeDeps();
     const result = await quoteCheckout(deps, buyer("2012-01-01", 3), listing("snap-app"));
     expect(result._unsafeUnwrapErr()).toMatchObject({ code: "audience_blocked" });
     expect(quoteSpy).not.toHaveBeenCalled();
   });
 
-  it("refuses a teen a bound listing even when its audience says all ages", async () => {
+  it("refuses a legacy under-18 buyer a bound listing even when its audience says all ages", async () => {
     const deps = makeDeps();
     const open = { ...listing("snap-app"), audience: "all_ages" as const };
     const result = await quoteCheckout(deps, buyer("2012-01-01", 3), open);

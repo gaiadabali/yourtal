@@ -72,12 +72,31 @@ describe("login and create", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
-      "/login?returnTo=%2Fconnect%2Fuid_123-abc",
+      "/login?returnTo=%2Fconnect%2Fuid_123-abc&app=snapapp",
     );
     expect(screen.getByText(/New to YourTal\?/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute(
       "href",
-      "/register?returnTo=%2Fconnect%2Fuid_123-abc",
+      "/register?returnTo=%2Fconnect%2Fuid_123-abc&app=snapapp",
+    );
+    // GOD apps (2026-12-08): the app's logo beside YourTal's, from the client registry's brand.
+    expect(screen.getByRole("img", { name: "SnapApps and YourTal" })).toBeInTheDocument();
+  });
+
+  it("shows the neutral GOD mark for a client the web does not know", () => {
+    renderScreen(
+      details({
+        screen: "login",
+        account: null,
+        sharing: null,
+        client: { ...details().client, name: "New app", brand: "someday" },
+      }),
+    );
+    const logos = screen.getByRole("img", { name: "New app and YourTal" });
+    expect(logos).toHaveAttribute("data-app-brand", "god");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      "/login?returnTo=%2Fconnect%2Fuid_123-abc&app=god",
     );
   });
 
@@ -85,11 +104,11 @@ describe("login and create", () => {
     renderScreen(details({ screen: "create", account: null, sharing: null }));
     expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute(
       "href",
-      "/register?returnTo=%2Fconnect%2Fuid_123-abc",
+      "/register?returnTo=%2Fconnect%2Fuid_123-abc&app=snapapp",
     );
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
-      "/login?returnTo=%2Fconnect%2Fuid_123-abc",
+      "/login?returnTo=%2Fconnect%2Fuid_123-abc&app=snapapp",
     );
   });
 });

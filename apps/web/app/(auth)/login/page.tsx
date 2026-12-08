@@ -5,6 +5,8 @@ import { LoginForm } from "@/features/auth/login-form";
 import { PasskeySignInButton } from "@/features/auth/passkey-sign-in-button";
 import { DemoSignIn } from "@/features/auth/demo-sign-in";
 import { parseReturnTo } from "@/features/onboarding/onboarding-return-to";
+import { authAppBrandFor } from "@/features/auth/app-branding";
+import { appBrandCard } from "@/features/auth-popup/app-brand-card";
 
 export interface LoginPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -27,17 +29,25 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const returnTo = parseReturnTo(params["returnTo"]);
   const errorEntry = params["error"];
   const errorCode = typeof errorEntry === "string" ? errorEntry : undefined;
+  // Signing in for another GOD app (Spambank, SnapApps...): both logos and its name in the heading.
+  const app = authAppBrandFor(returnTo, params["app"]);
+  const branded = app ? await appBrandCard(app, "signInTo") : null;
 
   return (
     <AuthCard
-      title={t("heading")}
-      description={t("intro")}
+      title={branded?.title ?? t("heading")}
+      description={branded?.description ?? t("intro")}
+      brand={branded?.brand ?? null}
       footer={
         <>
           {t("signUpPrompt")}{" "}
-          {/* Switching between sign-in and sign-up keeps where the viewer was going. */}
+          {/* Switching between sign-in and sign-up keeps where the viewer was going, and for which app. */}
           <Link
-            href={returnTo ? { pathname: "/register", query: { returnTo } } : "/register"}
+            href={
+              returnTo
+                ? { pathname: "/register", query: { returnTo, ...(app ? { app: app.key } : {}) } }
+                : "/register"
+            }
             className="text-accent-text underline underline-offset-4"
           >
             {t("signUpCta")}

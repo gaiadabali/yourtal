@@ -27,6 +27,7 @@ type ApiConnectUidGet200ResponseClient struct {
 	PrivacyUrl string `json:"privacyUrl"`
 	TermsUrl string `json:"termsUrl"`
 	ReturnHost string `json:"returnHost"`
+	Brand *string `json:"brand,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -224,6 +225,38 @@ func (o *ApiConnectUidGet200ResponseClient) SetReturnHost(v string) {
 	o.ReturnHost = v
 }
 
+// GetBrand returns the Brand field value if set, zero value otherwise.
+func (o *ApiConnectUidGet200ResponseClient) GetBrand() string {
+	if o == nil || IsNil(o.Brand) {
+		var ret string
+		return ret
+	}
+	return *o.Brand
+}
+
+// GetBrandOk returns a tuple with the Brand field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiConnectUidGet200ResponseClient) GetBrandOk() (*string, bool) {
+	if o == nil || IsNil(o.Brand) {
+		return nil, false
+	}
+	return o.Brand, true
+}
+
+// HasBrand returns a boolean if a field has been set.
+func (o *ApiConnectUidGet200ResponseClient) HasBrand() bool {
+	if o != nil && !IsNil(o.Brand) {
+		return true
+	}
+
+	return false
+}
+
+// SetBrand gets a reference to the given string and assigns it to the Brand field.
+func (o *ApiConnectUidGet200ResponseClient) SetBrand(v string) {
+	o.Brand = &v
+}
+
 func (o ApiConnectUidGet200ResponseClient) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -241,6 +274,9 @@ func (o ApiConnectUidGet200ResponseClient) ToMap() (map[string]interface{}, erro
 	toSerialize["privacyUrl"] = o.PrivacyUrl
 	toSerialize["termsUrl"] = o.TermsUrl
 	toSerialize["returnHost"] = o.ReturnHost
+	if !IsNil(o.Brand) {
+		toSerialize["brand"] = o.Brand
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -297,6 +333,7 @@ func (o *ApiConnectUidGet200ResponseClient) UnmarshalJSON(data []byte) (err erro
 		delete(additionalProperties, "privacyUrl")
 		delete(additionalProperties, "termsUrl")
 		delete(additionalProperties, "returnHost")
+		delete(additionalProperties, "brand")
 		o.AdditionalProperties = additionalProperties
 	}
 

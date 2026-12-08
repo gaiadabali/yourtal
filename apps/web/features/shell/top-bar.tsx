@@ -13,6 +13,8 @@ import { useShellBalance } from "./shell-balance";
 import { Wordmark } from "./wordmark";
 import { MailNavLink } from "@/features/spambank/mail-nav-link";
 import { GodAppsMenu } from "@/features/god-bar/god-apps-menu";
+import { AuthPopupLink } from "@/features/auth-popup/auth-popup-link";
+import { getAuthPopupTranslator } from "@/features/auth-popup/auth-popup-i18n";
 
 export interface TopBarProps {
   locale: SupportedLocale;
@@ -118,12 +120,24 @@ export function TopBar({
           {godBar ? (
             <GodAppsMenu locale={locale} label={t("godApps")} adult={godBar.adult} />
           ) : null}
-          <a
+          {/* GOD apps (2026-12-08): both open the sign-in as a popup window, and are plain links without one. */}
+          <AuthPopupLink
+            pathname="/login"
+            next="/home"
+            locale={locale}
+            className="hidden h-8 shrink-0 items-center px-2 text-label font-sans font-semibold text-fg-muted hover:text-fg min-[380px]:inline-flex"
+          >
+            {getAuthPopupTranslator(locale)("logIn")}
+          </AuthPopupLink>
+          <AuthPopupLink
+            pathname="/register"
             href={signedOutCta.href}
+            next="/home"
+            locale={locale}
             className="inline-flex h-8 shrink-0 items-center rounded-pill bg-accent px-3 text-label font-sans font-bold text-fg-on-accent"
           >
             {signedOutCta.label}
-          </a>
+          </AuthPopupLink>
         </>
       ) : (
         <>

@@ -1,0 +1,15 @@
+{
+  "waitingTitle": "Lanjutkan di jendela yang baru terbuka",
+  "waitingBody": "Selesaikan di sana dengan akun YourTal kamu. Halaman ini akan diperbarui sendiri setelah selesai.",
+  "closedTitle": "Jendela masuk sudah ditutup",
+  "closedBody": "Prosesnya belum selesai. Buka lagi untuk melanjutkan, atau batalkan.",
+  "show": "Tampilkan jendela",
+  "openAgain": "Buka lagi",
+  "cancel": "Batal",
+  "logIn": "Masuk",
+  "signInTo": "Masuk ke {app} dengan akun YourTal kamu",
+  "signUpFor": "Daftar ke {app} dengan akun YourTal",
+  "logos": "{app} dan YourTal",
+  "oneAccount": "Satu akun YourTal bisa dipakai di {app} dan aplikasi GOD lainnya.",
+  "returning": "Sedang masuk…"
+}

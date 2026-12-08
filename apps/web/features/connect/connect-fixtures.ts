@@ -13,6 +13,7 @@ export function details(overrides: Partial<InteractionDetails> = {}): Interactio
       privacyUrl: "https://snapapps.gaiada.com/privacy",
       termsUrl: "https://snapapps.gaiada.com/terms",
       returnHost: "snapapps.gaiada.com",
+      brand: "snapapp",
     },
     account: { name: "Ana", email: "ana@example.com" },
     sharing: { claims: ["name", "email", "age_band", "region"], ageBand: "adult", region: "AU" },

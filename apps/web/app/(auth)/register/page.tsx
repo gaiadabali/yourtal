@@ -5,6 +5,8 @@ import { AuthCard } from "@/features/auth/auth-card";
 import { RegisterForm } from "@/features/auth/register-form";
 import { parseRegisterDraft, REGISTER_DRAFT_COOKIE } from "@/features/auth/register-draft";
 import { parseReturnTo } from "@/features/onboarding/onboarding-return-to";
+import { authAppBrandFor } from "@/features/auth/app-branding";
+import { appBrandCard } from "@/features/auth-popup/app-brand-card";
 import { getRegion } from "@/features/region/get-region";
 import { getDisplayLocale } from "@/i18n/get-locale";
 import { isStaging } from "@/features/shell/app-env";
@@ -35,17 +37,25 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
       ? parseRegisterDraft((await cookies()).get(REGISTER_DRAFT_COOKIE)?.value)
       : {};
   const [defaultRegion, defaultLocale] = await Promise.all([getRegion(), getDisplayLocale()]);
+  // Signing up for another GOD app (Spambank, SnapApps...): both logos and its name in the heading.
+  const app = authAppBrandFor(returnTo, params["app"]);
+  const branded = app ? await appBrandCard(app, "signUpFor") : null;
 
   return (
     <AuthCard
-      title={t("heading")}
-      description={t("intro")}
+      title={branded?.title ?? t("heading")}
+      description={branded?.description ?? t("intro")}
+      brand={branded?.brand ?? null}
       footer={
         <>
           {t("signInPrompt")}{" "}
-          {/* Switching between sign-in and sign-up keeps where the viewer was going. */}
+          {/* Switching between sign-in and sign-up keeps where the viewer was going, and for which app. */}
           <Link
-            href={returnTo ? { pathname: "/login", query: { returnTo } } : "/login"}
+            href={
+              returnTo
+                ? { pathname: "/login", query: { returnTo, ...(app ? { app: app.key } : {}) } }
+                : "/login"
+            }
             className="text-accent-text underline underline-offset-4"
           >
             {t("signInCta")}

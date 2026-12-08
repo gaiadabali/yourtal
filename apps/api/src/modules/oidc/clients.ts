@@ -53,6 +53,11 @@ export interface SignInClient extends ClientBase {
   readonly termsUrl: string;
   /** "You'll go back to {returnHost}." */
   readonly returnHost: string;
+  /**
+   * The GOD brand whose logo the sign-in screens show beside YourTal's (the web's brand list):
+   * `snapapp`, `ftr`, or `god` for the neutral GOD mark.
+   */
+  readonly brand: "snapapp" | "ftr" | "god";
 }
 
 export interface MachineClient extends ClientBase {
@@ -71,6 +76,7 @@ type Definition<T> = T extends YourTalClient ? Omit<T, "operator"> : never;
 const SNAPAPP = {
   name: "SnapApps",
   app: "snapapp",
+  brand: "snapapp",
   externalOperator: false,
   sector: "snapapp-staging",
   // The website moved to snapapps.gaiada.com on 2026-11-27; the old host 301s to it. `returnHost` is only the
@@ -87,6 +93,7 @@ const SNAPAPP = {
 const FTR = {
   name: "Free Tax Returns",
   app: "ftr",
+  brand: "ftr",
   externalOperator: true,
   teens: "refuse",
   // F110: Australia only.
@@ -173,6 +180,7 @@ const DEFINITIONS: readonly Definition<YourTalClient>[] = [
     clientId: "god-dashboard",
     name: "GOD dashboard",
     app: "god",
+    brand: "god",
     externalOperator: false,
     sector: "god-staging",
     kind: "web",

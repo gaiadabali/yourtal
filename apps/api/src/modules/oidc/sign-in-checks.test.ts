@@ -81,7 +81,7 @@ describe("the docs/26 §1.5 checks", () => {
     expect(await screen({ account: MINOR, client: SNAPAPP })).toBe("refused:account_on_hold");
   });
 
-  it("4. the 18th birthday on the UTC calendar lifts the hold", async () => {
+  it("4. the 18th birthday on the UTC calendar lifts the hold", () => {
     const born = { ...ADULT, dateOfBirth: "2008-10-21" };
     const eve = new Date("2026-10-20T23:59:59Z");
     expect(signInBlock(born, SNAPAPP, eve)).toEqual({ ok: false, block: "account_on_hold" });

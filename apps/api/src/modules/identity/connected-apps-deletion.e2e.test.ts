@@ -71,7 +71,6 @@ const oidcRows = async (userId: string): Promise<number> =>
   ).rowCount ?? 0;
 
 const DELETED = "urn:yourtal:event:account-deleted";
-const ENDED = "urn:yourtal:event:access-ended";
 
 describe("deleting an account tells the apps", () => {
   it("self-delete: one account-deleted row per app, the report shows connected_apps, oidc rows gone", async () => {

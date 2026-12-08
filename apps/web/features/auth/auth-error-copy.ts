@@ -2,7 +2,7 @@
  * Every (auth) screen's own `errors.<code>` catalogue entry, keyed by
  * whatever `ApiError` produces (`lib/api/actions.ts`'s own `errorCode`
  * convention: a domain code from the API — `invalid_credentials`,
- * `too_young`, `token_invalid`, ... — or `network`/`invalid_response` for a
+ * `below_minimum_age`, `token_invalid`, ... — or `network`/`invalid_response` for a
  * plumbing failure). Falls back to that namespace's own `errors.unknown`
  * for a code the catalogue doesn't name explicitly, so a new API error
  * variant degrades to a generic plain-language message instead of a raw

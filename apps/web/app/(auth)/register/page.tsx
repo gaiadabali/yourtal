@@ -1,29 +1,20 @@
-import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { AuthCard } from "@/features/auth/auth-card";
 import { RegisterForm } from "@/features/auth/register-form";
-import { parseRegisterDraft, REGISTER_DRAFT_COOKIE } from "@/features/auth/register-draft";
 import { parseReturnTo } from "@/features/onboarding/onboarding-return-to";
 import { authAppBrandFor } from "@/features/auth/app-branding";
 import { appBrandCard } from "@/features/auth-popup/app-brand-card";
 import { getRegion } from "@/features/region/get-region";
 import { getDisplayLocale } from "@/i18n/get-locale";
-import { isStaging } from "@/features/shell/app-env";
 
 export interface RegisterPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /**
- * `/register` (6.2.a). The guardian-email field only ever appears for a
- * 13-17 date of birth while teen registration is open (F4). The
- * `TEEN_ACCOUNTS` flag itself is never sent to the browser — it reaches
- * minors, and `env.schema.ts`'s own comment is explicit that this stays
- * server-only — so this page uses `isStaging()` as the client-visible
- * proxy F4 ties it to ("on in staging only, pending counsel review").
- * Cosmetic either way: `AuthService.register` (1.4.b) is the real gate
- * regardless of what this page shows or hides.
+ * `/register` (6.2.a). YourTal is 18+ only: `AuthService.register` refuses a younger date of
+ * birth with `below_minimum_age`, and the form shows that as a final refusal.
  */
 export default async function RegisterPage({ searchParams }: RegisterPageProps) {
   const params = await searchParams;
@@ -31,11 +22,6 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
   const returnTo = parseReturnTo(params["returnTo"]);
   const errorEntry = params["error"];
   const errorCode = typeof errorEntry === "string" ? errorEntry : undefined;
-  // Only the guardian-email step uses the draft; the action deletes it on any other outcome.
-  const draft =
-    errorCode === "guardian_email_required"
-      ? parseRegisterDraft((await cookies()).get(REGISTER_DRAFT_COOKIE)?.value)
-      : {};
   const [defaultRegion, defaultLocale] = await Promise.all([getRegion(), getDisplayLocale()]);
   // Signing up for another GOD app (Spambank, SnapApps...): both logos and its name in the heading.
   const app = authAppBrandFor(returnTo, params["app"]);
@@ -65,10 +51,8 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
     >
       <RegisterForm
         returnTo={returnTo}
-        defaultRegion={draft.region ?? defaultRegion}
-        defaultLocale={draft.locale ?? defaultLocale}
-        draft={draft}
-        teenModeEnabled={isStaging()}
+        defaultRegion={defaultRegion}
+        defaultLocale={defaultLocale}
         {...(errorCode ? { errorCode } : {})}
       />
     </AuthCard>

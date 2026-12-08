@@ -16,13 +16,7 @@ vi.mock("./auth-actions", () => ({ registerAction: vi.fn() }));
 function renderForm(props: Partial<React.ComponentProps<typeof RegisterForm>> = {}) {
   return render(
     <NextIntlClientProvider locale="en-AU" messages={{ auth: enAU, godNotice: godNoticeEnAU }}>
-      <RegisterForm
-        returnTo={null}
-        defaultRegion="AU"
-        defaultLocale="en-AU"
-        teenModeEnabled={false}
-        {...props}
-      />
+      <RegisterForm returnTo={null} defaultRegion="AU" defaultLocale="en-AU" {...props} />
     </NextIntlClientProvider>,
   );
 }
@@ -37,32 +31,22 @@ function isoDateYearsAgo(years: number): string {
 }
 
 describe("RegisterForm — the neutral age gate (6.2.a, 12.4.d/#5)", () => {
-  it("shows no computed age and no guardian field, no matter what date of birth is typed", () => {
+  it("shows no computed age and no extra field, no matter what date of birth is typed", () => {
     renderForm();
     const dob = screen.getByLabelText("Date of birth");
 
     fireEvent.change(dob, { target: { value: isoDateYearsAgo(15) } });
-    expect(screen.queryByLabelText(/parent or guardian/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("textbox")).toHaveLength(2);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
     fireEvent.change(dob, { target: { value: isoDateYearsAgo(10) } });
-    expect(screen.queryByLabelText(/parent or guardian/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("textbox")).toHaveLength(2);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 
     fireEvent.change(dob, { target: { value: isoDateYearsAgo(30) } });
-    expect(screen.queryByLabelText(/parent or guardian/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("textbox")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Create account" })).toBeEnabled();
-  });
-
-  it("after a guardian_email_required refusal: values typed before are refilled and the guardian field is focused", () => {
-    renderForm({
-      errorCode: "guardian_email_required",
-      draft: { email: "kid@example.test", displayName: "Kid", dateOfBirth: "2011-06-01" },
-    });
-    expect(screen.getByLabelText("Email")).toHaveValue("kid@example.test");
-    expect(screen.getByLabelText("Date of birth")).toHaveValue("2011-06-01");
-    expect(screen.getByLabelText(/parent or guardian/i)).toHaveFocus();
   });
 
   it("the submit button is never disabled by anything typed client-side", () => {
@@ -73,34 +57,12 @@ describe("RegisterForm — the neutral age gate (6.2.a, 12.4.d/#5)", () => {
     expect(screen.getByRole("button", { name: "Create account" })).toBeEnabled();
   });
 
-  it("guardian_email_required: reveals the guardian-email field, an info notice, and a Continue button — the form stays open", () => {
-    renderForm({ errorCode: "guardian_email_required" });
-
-    expect(
-      screen.getByText("A parent or guardian's email is required for your age."),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("status")).toBeInTheDocument();
-    expect(screen.getByLabelText(/parent or guardian/i)).toBeInTheDocument();
-    expect(screen.getByLabelText("Email")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
-  });
-
-  it("too_young: a final refusal screen with no form at all — the date of birth cannot be edited and resubmitted", () => {
-    renderForm({ errorCode: "too_young" });
-
-    expect(screen.getByText("You can't create an account yet.")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Date of birth")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Start over" })).toHaveAttribute("href", "/register");
-  });
-
-  it("below_minimum_age: the same final refusal screen (teen registration closed)", () => {
+  it("below_minimum_age: a final refusal screen with no form at all — the date of birth cannot be edited and resubmitted", () => {
     renderForm({ errorCode: "below_minimum_age" });
 
-    expect(
-      screen.getByText("You don't meet the minimum age to create an account."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("You need to be 18 or over to join YourTal.")).toBeInTheDocument();
     expect(screen.queryByLabelText("Date of birth")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Start over" })).toBeInTheDocument();
   });
 
@@ -108,7 +70,7 @@ describe("RegisterForm — the neutral age gate (6.2.a, 12.4.d/#5)", () => {
     renderForm({ errorCode: "email_already_registered" });
     expect(screen.getByText("An account with this email already exists.")).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
-    expect(screen.queryByLabelText(/parent or guardian/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("textbox")).toHaveLength(2);
   });
 
   it("an unrecognised errorCode falls back to the generic message", () => {
@@ -133,13 +95,5 @@ describe("RegisterForm: the GOD Group Privacy Notice (god/TASKS.md 9.1.b)", () =
       "href",
       "https://god.gaiada.com/privacy-notice/",
     );
-  });
-
-  it("on the guardian step, shows the teen what GOD means instead of a tick", () => {
-    renderForm({ errorCode: "guardian_email_required" });
-    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-    expect(
-      screen.getByText("We never use anything about alcohol, vapes, gambling or health for teens."),
-    ).toBeInTheDocument();
   });
 });

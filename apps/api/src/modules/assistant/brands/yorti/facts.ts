@@ -1,7 +1,9 @@
 import type { Fact, FactStatus } from "../../core/types";
 
 /**
- * DRAFT: owner approval required before enabling. Every fact below has `approvedOn: null` until the owner signs it.
+ * APPROVED: the owner approved the 83 LIVE rows on 2026-12-09 (APPROVED_ON below). NOT_BUILT and LEGAL_HOLD rows
+ * carry no approval and cannot: parseFacts throws if one is listed. A row that becomes LIVE later stays unapproved
+ * until the owner signs it and its id is added to APPROVED_ON under that date.
  *
  * What YORTI may stand on (docs/32 §3). One fact per row:
  *
@@ -19,6 +21,9 @@ import type { Fact, FactStatus } from "../../core/types";
  * Status follows the claims register (2026-12-04, updates to 2026-12-08) and yourtal main at 728d268: cash, cash-out,
  * the $2 wallet, trading, the other reward kinds, competitions and the avatar's phone and P.O. Box are not live.
  * When a feature ships, the PR that ships it changes its rows here (plan §6).
+ *
+ * The tender's winning voucher is simulated: the commission is recorded at 0 and nothing is paid out. No fact may
+ * claim real commission, real payouts or money moving through the tender.
  */
 const TABLE = `
 what | LIVE | L600 | help | core | about what is yourtal how does it work | YourTal rewards you for taking part. You watch videos from local businesses, answer a few questions about them and earn GOD points, which you spend on vouchers from those businesses.
@@ -43,7 +48,7 @@ spambank-read | LIVE | L285 | home | - | spambank read phone mail app | You can 
 spambank-app | LIVE | L700 | help | - | app password gmail apple mail outlook | To read Spambank mail in a phone mail app, make an app password in your mail settings and use it in an app such as Gmail, Apple Mail or Outlook. Revoking the password cuts that app off at once.
 points | LIVE | L174 | home | - | god points earn spend | GOD points are earned for finishing a video and answering. Spend them on vouchers in the rewards catalogue.
 vouchers | LIVE | L184 | home | - | voucher coupon swap counter | Swap points for a voucher from a local business. Show the code at the counter.
-avatar | LIVE | reg:Avatar name is a name that isn't yours | home | - | avatar anonymous name email who | Every member gets an anonymous avatar: a name that isn't theirs and its own email address, issued by YourTal.
+avatar | LIVE | reg:Avatar name is a name that isn't yours | home | - | avatar anonymous name email who | Every member gets an anonymous avatar name made by YourTal, a name that isn't theirs. Members who switch on Spambank also get a free YourTal email address, and the avatar uses it.
 avatar-name | LIVE | reg:Avatar name is a name that isn't yours | home | - | avatar name choose pick | Avatar names are made by YourTal, so members can't type one in.
 final | LIVE | L301 | home | - | already member sign in | Joining is free, and members must be 18 or over. Already a member? Open YourTal and pick up where you left off.
 terms-first | LIVE | L358 | members | - | video page terms before | Each video has its own page. It tells you what you give and what you get, and then it keeps its word.
@@ -138,10 +143,113 @@ const PAGE: Readonly<Record<string, string>> = {
 const STATUSES: readonly FactStatus[] = ["LIVE", "NOT_BUILT", "LEGAL_HOLD"];
 const EN_AU = "yourtal-website@db406a1 src/i18n/en-AU.ts:";
 
+/**
+ * The owner's sign-offs, date to fact ids. Only a LIVE row may be listed: parseFacts throws on anything else, so a
+ * NOT_BUILT or LEGAL_HOLD row can never carry an approval.
+ */
+export const APPROVED_ON: Readonly<Record<string, readonly string[]>> = {
+  "2026-12-09": [
+    "what",
+    "adults",
+    "where",
+    "free",
+    "god",
+    "name",
+    "yorti",
+    "pick",
+    "play",
+    "bonus",
+    "counter",
+    "expire",
+    "rpa",
+    "bbf",
+    "library",
+    "tender",
+    "spambank",
+    "spambank-free",
+    "spambank-read",
+    "spambank-app",
+    "points",
+    "vouchers",
+    "avatar",
+    "avatar-name",
+    "final",
+    "terms-first",
+    "terms-length",
+    "terms-data",
+    "terms-reward",
+    "terms-bonus",
+    "terms-questions",
+    "terms-scoring",
+    "terms-kept",
+    "finish",
+    "questions",
+    "pending",
+    "streak",
+    "catalogue",
+    "voucher-use",
+    "gift-auction",
+    "no-public",
+    "your-info",
+    "daily-limit",
+    "one-account",
+    "email-check",
+    "web-app",
+    "start",
+    "join-link",
+    "biz-what",
+    "biz-earn-only",
+    "no-prices",
+    "audience",
+    "biz-register",
+    "biz-upload",
+    "biz-reward",
+    "biz-review",
+    "biz-terms",
+    "biz-vouchers",
+    "biz-reward-kinds",
+    "biz-budget",
+    "boost",
+    "reports",
+    "report-sources",
+    "no-figures",
+    "roles",
+    "two-person",
+    "biz-start",
+    "biz-final",
+    "how-earn",
+    "pending-why",
+    "points-wrong",
+    "redeem",
+    "partial",
+    "gift",
+    "delete",
+    "reviewed",
+    "contact",
+    "contact-biz",
+    "contact-help",
+    "contact-privacy",
+    "no-passwords",
+    "notice",
+    "trust",
+  ],
+};
+
 /** Parse the table. Any malformed row (no status, unknown page, no source, a repeated id) throws at load. */
-export function parseFacts(table: string): Fact[] {
+export function parseFacts(
+  table: string,
+  approvals: Readonly<Record<string, readonly string[]>> = {},
+): Fact[] {
+  const approvedOn = new Map<string, string>();
+  for (const [date, ids] of Object.entries(approvals)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`approval date "${date}" is bad`);
+    for (const id of ids) {
+      if (approvedOn.has(id)) throw new Error(`fact ${id} is approved twice`);
+      approvedOn.set(id, date);
+    }
+  }
   const seen = new Set<string>();
-  return table
+  const facts = table
     .split("\n")
     .filter((line) => line.trim() !== "")
     .map((line) => {
@@ -155,18 +263,23 @@ export function parseFacts(table: string): Fact[] {
       if (path === undefined) throw new Error(`fact ${id} has an unknown page`);
       if (!/^(?:L\d+|reg:.+|site:.+)$/.test(source)) throw new Error(`fact ${id} has no source`);
       if (text === "") throw new Error(`fact ${id} has no text`);
+      if (approvedOn.has(id) && status !== "LIVE")
+        throw new Error(`fact ${id} is ${status}, so it cannot carry an approval`);
       seen.add(id);
       return {
         id,
         text,
         status: status as FactStatus,
         source: source.startsWith("L") ? `${EN_AU}${source.slice(1)}` : source,
-        approvedOn: null,
+        approvedOn: approvedOn.get(id) ?? null,
         page: path,
         ...(keywords === "-" ? {} : { keywords }),
         ...(core === "core" ? { core: true } : {}),
       };
     });
+  for (const id of approvedOn.keys())
+    if (!seen.has(id)) throw new Error(`approved fact ${id} is not in the table`);
+  return facts;
 }
 
-export const FACTS: readonly Fact[] = Object.freeze(parseFacts(TABLE));
+export const FACTS: readonly Fact[] = Object.freeze(parseFacts(TABLE, APPROVED_ON));

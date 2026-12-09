@@ -1,0 +1,17 @@
+# /etc/logrotate.d/yourtal-api (root, 0644). YORTI A11 / D3 (docs/32 section 6): the API's log
+# lines, YORTI's answer lines among them, are kept 30 days and then deleted. pm2 keeps the file
+# open, so copytruncate; the logs dir is writable by uyourtal, so logrotate works as that user.
+# Only the API's two pm2 files: web, worker, ledger and voucher logs are not covered (owner call).
+/home/uyourtal/.pm2/logs/yourtal-api-out-*.log /home/uyourtal/.pm2/logs/yourtal-api-error-*.log {
+  su uyourtal uyourtal
+  daily
+  rotate 30
+  maxage 30
+  missingok
+  notifempty
+  copytruncate
+  compress
+  delaycompress
+  dateext
+  dateformat -%Y%m%d
+}

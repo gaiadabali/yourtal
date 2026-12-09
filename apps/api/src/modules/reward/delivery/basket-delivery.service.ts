@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import type { CampaignScoringRule } from "@yourtal/contracts/campaign";
 import type { Region } from "@yourtal/contracts/region";
 import { planBasketDelivery, type DeliveryPlan } from "@yourtal/contracts/reward/basket-delivery";
+import { deliveredItemsFrom, type DeliveredItem } from "@yourtal/contracts/reward/delivered-item";
 import { basketLineKindSchema } from "@yourtal/contracts/reward/reward-instrument";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
 import {
@@ -24,6 +25,9 @@ export interface DeliveryRequest {
   /** This attempt's score; a lower score than one already paid delivers nothing new. */
   readonly correct: number;
 }
+
+/** The plan that ran, plus what the member holds from this campaign now (WP3-T2). */
+export type BasketDeliveryResult = DeliveryPlan & { readonly items: readonly DeliveredItem[] };
 
 interface PendingVoucher {
   readonly sagaId: string;
@@ -58,7 +62,7 @@ export class BasketDelivery {
   ) {}
 
   /** Never throws: a basket problem must not undo or block the points already paid. */
-  async deliverSafely(request: DeliveryRequest): Promise<DeliveryPlan | null> {
+  async deliverSafely(request: DeliveryRequest): Promise<BasketDeliveryResult | null> {
     try {
       return await this.deliver(request);
     } catch (error) {
@@ -69,7 +73,7 @@ export class BasketDelivery {
     }
   }
 
-  async deliver(request: DeliveryRequest): Promise<DeliveryPlan | null> {
+  async deliver(request: DeliveryRequest): Promise<BasketDeliveryResult | null> {
     const { userId, campaignId } = request;
     const vouchers: PendingVoucher[] = [];
     const credits: PendingCredit[] = [];
@@ -223,7 +227,50 @@ export class BasketDelivery {
 
     for (const voucher of vouchers) await this.issueVoucher(request, voucher);
     for (const credit of credits) await this.creditPartner(request, credit);
-    return plan;
+    return { ...plan, items: await this.heldItems(userId, campaignId) };
+  }
+
+  /**
+   * What this member holds from this campaign: its holdings plus activated vouchers. Read back
+   * rather than taken from the plan, so a replayed or retried completion lists the same lines.
+   * A voucher whose reserve or activate failed stays `failed` and is not listed.
+   */
+  async heldItems(userId: string, campaignId: string): Promise<readonly DeliveredItem[]> {
+    const held = await this.db.execute<{
+      line_no: number;
+      kind: string;
+      title: string;
+      quantity: string;
+      demo_draw: boolean;
+    }>(sql`
+      SELECT h.line_no, h.kind, h.title, h.quantity::text AS quantity,
+             coalesce(c.mode = 'staging_simulation', false) AS demo_draw
+        FROM reward.holding h
+        LEFT JOIN reward.basket_line l ON l.campaign_id = h.campaign_id AND l.line_no = h.line_no
+        LEFT JOIN competition.competition c ON c.id::text = l.competition_id::text AND h.kind = 'competition_entry'
+       WHERE h.user_id = ${userId} AND h.campaign_id = ${campaignId} AND h.line_no IS NOT NULL
+       ORDER BY h.line_no`);
+    const vouchers = await this.db.execute<{ line_no: number; title: string }>(sql`
+      SELECT v.line_no, l.title
+        FROM reward.voucher_issue v
+        JOIN reward.basket_line l ON l.campaign_id = v.campaign_id AND l.line_no = v.line_no
+       WHERE v.user_id = ${userId} AND v.campaign_id = ${campaignId} AND v.state = 'activated'`);
+    return deliveredItemsFrom(
+      held.rows.flatMap((row) => {
+        const kind = basketLineKindSchema.parse(row.kind);
+        if (kind === "voucher") return [];
+        return [
+          {
+            lineNo: row.line_no,
+            kind,
+            title: row.title,
+            quantity: Number(row.quantity),
+            demoDraw: row.demo_draw,
+          },
+        ];
+      }),
+      vouchers.rows.map((row) => ({ lineNo: row.line_no, title: row.title })),
+    );
   }
 
   /** A failure here (the avatar read) skips this line only; it is issued on the next delivery. */

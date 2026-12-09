@@ -263,6 +263,11 @@ export const envSchema = z.object({
    */
   REWARD_CASH_TOPUP_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * WP3: how members receive freebies, gifts and prizes (counter, post, email). Off by default;
+   * handover methods are stored either way, and Studio shows the pickers only when this is on.
+   */
+  REWARD_HANDOVERS: z.enum(["true", "false"]).default("false"),
+  /**
    * WP1-T5/T6 (OD-4): how a demo cash-out settles. `book` (default) marks it paid after the
    * holdback, a book entry only. `payout` sends it through the payout-accounts driver (paysim on
    * staging) to the member's own payout account, AU only. Boot refuses `payout` in production.

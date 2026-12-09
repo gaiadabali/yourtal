@@ -75,6 +75,16 @@
     "claiming": "Checking your answers…",
     "earnedAriaLabel": "Plus {points} points",
     "cashEarned": "{cash} earned",
+    "alsoGot": "You also got:",
+    "itemKinds": {
+      "business_points": "Loyalty points",
+      "voucher": "Voucher",
+      "freebie": "Freebie",
+      "prize": "Prize",
+      "competition_entry": "Draw entry",
+      "instant_gift": "Gift"
+    },
+    "itemQuantity": "x {quantity}",
     "unlocks": "Unlocks {date}",
     "notEarningGeneric": "This watch didn't earn points.",
     "alreadyEarnedNotice": "You've already earned the points for this video. You can watch it again, but it won't earn more."

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PresentedQuestion } from "@yourtal/contracts/question/presented-question";
 import type { IdentityCheckStep } from "@yourtal/contracts/identity/earning-check";
+import type { DeliveredItem } from "@yourtal/contracts/reward/delivered-item";
 import type { QuizRetryStatus } from "@yourtal/contracts/watch/quiz-retry";
 import { questionsAskedFor, type QuestionPlacement } from "./question-schedule";
 import { MIN_RESUMABLE_SECONDS } from "./resume-position";
@@ -68,6 +69,8 @@ export type WatchEarnPhase =
       unlockAt: string | null;
       /** Cash the basket paid for this watch, when the campaign pays any. */
       cash?: { amountMinor: number; currency: "AUD" | "IDR" };
+      /** The basket the member holds from this campaign; sent only when handovers are on. */
+      delivered?: readonly DeliveredItem[];
       sessionId: string;
       /** Per-question campaigns: the first attempt's score. */
       firstAttempt?: { asked: number; correct: number };
@@ -704,6 +707,9 @@ export function useWatchEarnSession(campaignId: string) {
             points: completed.data.pendingPoints,
             unlockAt: completed.data.unlockAt ?? null,
             ...(completed.data.cashEarned === undefined ? {} : { cash: completed.data.cashEarned }),
+            ...(completed.data.delivered === undefined
+              ? {}
+              : { delivered: completed.data.delivered }),
             sessionId: sessionIdRef.current,
             ...(completed.data.firstAttempt === undefined
               ? {}

@@ -95,6 +95,8 @@ export interface AppConfig {
     readonly topUpEnabled: boolean;
     readonly cashOutRail: "book" | "payout";
   };
+  /** WP3: handover methods (counter, post, email). Absent is off. */
+  readonly rewardHandovers?: { readonly enabled: boolean };
   /** WP1-T9 (OD-5): the wallet terms. Absent is unpublished and nothing is gated. */
   readonly walletTerms?: { readonly published: boolean; readonly version: string | null };
   /** docs/16 AC2: the under-age sweep erases only when this is on. Absent means off. */
@@ -220,6 +222,7 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
       topUpEnabled: env.REWARD_CASH_TOPUP_ENABLED === "true",
       cashOutRail: env.REWARD_CASH_OUT_RAIL,
     },
+    rewardHandovers: { enabled: env.REWARD_HANDOVERS === "true" },
     walletTerms: {
       published: env.WALLET_TERMS_PUBLISHED === "true",
       version: env.WALLET_TERMS_VERSION ?? null,

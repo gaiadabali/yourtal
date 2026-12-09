@@ -160,6 +160,7 @@ export function StaticAdPlayer({
           points={phase.points}
           unlockAt={phase.unlockAt}
           cash={phase.cash}
+          delivered={phase.delivered}
           locale={locale}
         />
       ) : null}

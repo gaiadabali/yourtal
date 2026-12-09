@@ -23,6 +23,7 @@ import {
   type RewardCashSettings,
   rewardCashSettingsProvider,
   rewardCashSimProvider,
+  rewardHandoversProvider,
 } from "./reward.tokens";
 import { WalletHoldingsController } from "./wallet-holdings.controller";
 import { EarningCheckModule } from "../auth/earning-check/earning-check.module";
@@ -71,6 +72,7 @@ import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complet
   ],
   providers: [
     rewardCashSimProvider,
+    rewardHandoversProvider,
     rewardCashSettingsProvider,
     walletTermsSettingsProvider,
     WalletTermsService,

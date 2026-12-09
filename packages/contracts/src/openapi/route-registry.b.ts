@@ -12,6 +12,7 @@ import {
   type RouteQueryParam,
 } from "./route-registry-shared";
 import { identityCheckSchema } from "../identity/earning-check";
+import { deliveredItemSchema } from "../reward/delivered-item";
 
 /**
  * Area B's routes (viewer app — `apps/api/src/modules/{watch,campaign,me}/**`,
@@ -332,6 +333,14 @@ const completeSessionResponseSchema: Record<string, unknown> = {
       },
       required: ["amountMinor", "currency"],
       additionalProperties: false,
+    },
+    delivered: {
+      type: "array",
+      description:
+        "What the member holds from this campaign's basket (instant gifts, freebies, vouchers, " +
+        "prizes, competition entries, business points), the same list on every replay. Present only " +
+        "while REWARD_HANDOVERS is on. `simulated` is true for an entry in a demo draw.",
+      items: inlineSchema(deliveredItemSchema),
     },
     unlockAt: { type: "string", format: "date-time" },
     reason: { type: "string" },

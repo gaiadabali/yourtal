@@ -39,7 +39,12 @@ function session(over: Partial<WatchSession>): WatchSession {
   };
 }
 
-function build(opts: { current: WatchSession; resumed: boolean; holdOk: boolean }) {
+function build(opts: {
+  current: WatchSession;
+  resumed: boolean;
+  holdOk: boolean;
+  handovers?: boolean;
+}) {
   const sessions = {
     startOrResume: vi.fn().mockResolvedValue({ session: opts.current, resumed: opts.resumed }),
     finalizeEarningOutcome: vi.fn().mockResolvedValue(undefined),
@@ -102,8 +107,16 @@ function build(opts: { current: WatchSession; resumed: boolean; holdOk: boolean 
     { verdictFor: () => Promise.resolve({ mayEarn: true }) },
     // No per_question terms here: retries never run, attempt 1 is recorded by a stub.
     {} as never,
-    { afterFirstGrant: vi.fn().mockResolvedValue(undefined) } as never,
+    {
+      afterFirstGrant: vi.fn().mockResolvedValue(undefined),
+      heldItems: vi
+        .fn()
+        .mockResolvedValue([
+          { kind: "instant_gift", title: "Tote bag", quantity: 1, simulated: false },
+        ]),
+    } as never,
     ...watchExtrasStubs(),
+    opts.handovers ?? false,
   );
   return { controller, sessions, ledger };
 }
@@ -149,6 +162,16 @@ describe("completing a session whose grant did not land", () => {
     expect(ledger.grantReward).toHaveBeenCalledTimes(1);
     expect(sessions.markGranted).toHaveBeenCalledWith(completed.id);
     expect(result).toMatchObject({ completed: true, granted: true, pendingPoints: 100 });
+  });
+
+  it("lists the basket held only while REWARD_HANDOVERS is on", async () => {
+    const completed = session({ state: "completed", completedAt: "2026-11-27T01:05:00.000Z" });
+    const on = build({ current: completed, resumed: true, holdOk: true, handovers: true });
+    expect(await on.controller.complete(request, completed.id)).toMatchObject({
+      delivered: [{ kind: "instant_gift", title: "Tote bag", quantity: 1, simulated: false }],
+    });
+    const off = build({ current: completed, resumed: true, holdOk: true });
+    expect(await off.controller.complete(request, completed.id)).not.toHaveProperty("delivered");
   });
 
   it("never grants again for a session that was already granted", async () => {

@@ -240,6 +240,50 @@ describe("basket delivery", () => {
   });
 });
 
+describe("the basket a member holds, as the finish screen lists it (WP3-T2)", () => {
+  it("lists the gift and the freebie, and a replayed delivery returns the same list and issues nothing twice", async () => {
+    const ctx = await fundedCampaign(10_000, 1_000);
+    const a = await sessionFor(app, { jurisdiction: "AU" });
+
+    const first = await deliver(a, ctx.campaignId, 3);
+    // Attempt 1 is under the freebie's threshold of 5: the gift is listed, the freebie is not yet.
+    expect(first?.items.map((item) => item.kind)).toEqual([
+      "competition_entry",
+      "prize",
+      "business_points",
+      "instant_gift",
+    ]);
+    const better = await deliver(a, ctx.campaignId, 5);
+    expect(better?.items).toEqual(
+      expect.arrayContaining([
+        { kind: "instant_gift", title: "Tote bag", quantity: 1, simulated: false },
+        { kind: "freebie", title: "Free coffee", quantity: 1, simulated: false },
+      ]),
+    );
+    // The draw runs as a staging simulation here, so its entry carries the Demo marker.
+    expect(better?.items.find((item) => item.kind === "competition_entry")?.simulated).toBe(true);
+
+    const issued = async () =>
+      (
+        await db.execute<{ issued_units: string }>(
+          sql`SELECT issued_units FROM reward.basket_line WHERE campaign_id = ${ctx.campaignId} ORDER BY line_no`,
+        )
+      ).rows.map((row) => row.issued_units);
+    const before = await issued();
+    const replay = await deliver(a, ctx.campaignId, 5);
+    expect(replay?.items).toEqual(better?.items);
+    expect(await issued()).toEqual(before);
+    const gifts = await db.execute(
+      sql`SELECT 1 FROM reward.holding WHERE user_id = ${a.userId} AND campaign_id = ${ctx.campaignId} AND kind = 'instant_gift'`,
+    );
+    expect(gifts.rows).toHaveLength(1);
+    // Reading back without delivering gives the same list (what a replayed `complete` returns).
+    expect(
+      await app.get(BasketDelivery, { strict: false }).heldItems(a.userId, ctx.campaignId),
+    ).toEqual(better?.items);
+  });
+});
+
 describe("the wallet with cash", () => {
   it("cashes out, tops up, spends at a partner outlet, trades a prize and claims it, and refunds at the end", async () => {
     const ctx = await fundedCampaign(10_000, 5_000);

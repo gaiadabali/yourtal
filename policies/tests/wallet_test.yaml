@@ -119,3 +119,22 @@ tests:
       - principal: anon
         resource: wallet_wina
         actions: { accept_terms: EFFECT_DENY }
+
+  - name: the payout account is for the owner in good standing
+    input:
+      principals: [wina, wina_suspended, anon]
+      resources: [wallet_wina, wallet_someone_else]
+      actions: [manage_payout_account]
+    expected:
+      - principal: wina
+        resource: wallet_wina
+        actions: { manage_payout_account: EFFECT_ALLOW }
+      - principal: wina
+        resource: wallet_someone_else
+        actions: { manage_payout_account: EFFECT_DENY }
+      - principal: wina_suspended
+        resource: wallet_wina
+        actions: { manage_payout_account: EFFECT_DENY }
+      - principal: anon
+        resource: wallet_wina
+        actions: { manage_payout_account: EFFECT_DENY }

@@ -32,6 +32,21 @@ export const createCashRequestSchema = z.object({
 });
 export type CreateCashRequest = z.infer<typeof createCashRequestSchema>;
 
+/** `reward.cash_payout.status`, the payout rail's own state (WP1-T6). No payout row means the book rail. */
+export const CASH_PAYOUT_STATUSES = [
+  "transfer_pending",
+  "payout_pending",
+  "paid",
+  "failed",
+] as const;
+export const cashPayoutStatusSchema = z.enum(CASH_PAYOUT_STATUSES);
+export type CashPayoutStatus = z.infer<typeof cashPayoutStatusSchema>;
+
+const bankLast4Schema = z
+  .string()
+  .regex(/^[0-9]{4}$/)
+  .nullable();
+
 export const cashRequestViewSchema = z.object({
   requestId: z.uuid(),
   direction: cashRequestDirectionSchema,
@@ -42,6 +57,11 @@ export const cashRequestViewSchema = z.object({
   identityCheck: z.enum(["passed", "not_needed"]),
   createdAt: z.iso.datetime(),
   settledAt: z.iso.datetime().nullable(),
+  /**
+   * WP1-T6: the payout behind a cash-out on the payout rail, with the account it goes to.
+   * Null for a top-up and for a cash-out on the book rail.
+   */
+  payout: z.object({ status: cashPayoutStatusSchema, bankLast4: bankLast4Schema }).nullable(),
 });
 export type CashRequestView = z.infer<typeof cashRequestViewSchema>;
 
@@ -91,6 +111,20 @@ export const walletCashDetailSchema = z.object({
   topUpEnabled: z.boolean(),
 });
 export type WalletCashDetail = z.infer<typeof walletCashDetailSchema>;
+
+/**
+ * WP1-T5: the member's own payout account for cash-out (payout rail, AU only). `ready` once the
+ * processor says payouts are enabled and the details are in; `bankLast4` from the processor.
+ */
+export const memberPayoutAccountViewSchema = z.object({
+  state: z.enum(["none", "needs_details", "ready"]),
+  bankLast4: bankLast4Schema,
+});
+export type MemberPayoutAccountView = z.infer<typeof memberPayoutAccountViewSchema>;
+
+/** The processor's onboarding page for the member's payout account; it returns to /wallet/cash. */
+export const payoutAccountLinkSchema = z.object({ url: z.url() });
+export type PayoutAccountLink = z.infer<typeof payoutAccountLinkSchema>;
 
 export type CashRequestRefusal =
   "below_minimum" | "above_maximum" | "insufficient_cash" | "identity_check_required";

@@ -263,6 +263,12 @@ export const envSchema = z.object({
    */
   REWARD_CASH_TOPUP_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * WP1-T5/T6 (OD-4): how a demo cash-out settles. `book` (default) marks it paid after the
+   * holdback, a book entry only. `payout` sends it through the payout-accounts driver (paysim on
+   * staging) to the member's own payout account, AU only. Boot refuses `payout` in production.
+   */
+  REWARD_CASH_OUT_RAIL: z.enum(["book", "payout"]).default("book"),
+  /**
    * WP1-T9 (OD-5): the wallet terms gate cash-out, outlet spends and priced trades. The text is the
    * legal team's, so it is off by default and nothing is gated. Switching it on needs a version;
    * boot refuses PUBLISHED=true without one.

@@ -48,9 +48,10 @@ describe("REWARD_CASH_TOPUP_ENABLED", () => {
   };
 
   it("is off unless set, and can be switched on", () => {
-    expect(loadAppConfig(base).rewardCash).toEqual({ topUpEnabled: false });
+    expect(loadAppConfig(base).rewardCash).toEqual({ topUpEnabled: false, cashOutRail: "book" });
     expect(loadAppConfig({ ...base, REWARD_CASH_TOPUP_ENABLED: "true" }).rewardCash).toEqual({
       topUpEnabled: true,
+      cashOutRail: "book",
     });
   });
 
@@ -88,5 +89,31 @@ describe("WALLET_TERMS_PUBLISHED", () => {
 
   it("refuses a typo rather than reading it as on", () => {
     expect(() => loadAppConfig({ ...base, WALLET_TERMS_PUBLISHED: "yes" })).toThrow();
+  });
+});
+
+// WP1-T5/T6 (OD-4): cash-out settles as a book entry unless the payout rail is asked for, never in production.
+describe("REWARD_CASH_OUT_RAIL", () => {
+  const base = {
+    DATABASE_URL: "postgres://yourtal_app:app_local_only@127.0.0.1:26432/yourtal",
+    CHECKPOINT_TOKEN_SECRET: "test-only-checkpoint-signing-key-not-a-real-secret",
+    WEBHOOK_SECRET_ENCRYPTION_KEY: "test-only-webhook-secret-encryption-key-not-a-real-secret",
+    SNAP_APP_PARTNER_SECRET: "test-only-snap-app-partner-secret-not-a-real-secret",
+    HLS_SIGNING_SECRET: "test-only-hls-signing-secret-not-a-real-one",
+    TOTP_SECRET_ENCRYPTION_KEY: "test-only-totp-secret-encryption-key-not-a-real-one",
+  };
+
+  it("is book unless set to payout", () => {
+    expect(loadAppConfig(base).rewardCash?.cashOutRail).toBe("book");
+    expect(loadAppConfig({ ...base, REWARD_CASH_OUT_RAIL: "payout" }).rewardCash?.cashOutRail).toBe(
+      "payout",
+    );
+  });
+
+  it("refuses payout in production, and a typo anywhere", () => {
+    expect(() =>
+      loadAppConfig({ ...base, APP_ENV: "production", REWARD_CASH_OUT_RAIL: "payout" }),
+    ).toThrow(/REWARD_CASH_OUT_RAIL=payout is refused/);
+    expect(() => loadAppConfig({ ...base, REWARD_CASH_OUT_RAIL: "bank" })).toThrow();
   });
 });

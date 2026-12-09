@@ -25,6 +25,7 @@ describe("Stripe Connect payout accounts", () => {
   it.each([
     { kind: "business" as const, businessType: "company", schedule: "manual" as const },
     { kind: "charity" as const, businessType: "non_profit", schedule: "daily" as const },
+    { kind: "member" as const, businessType: "individual", schedule: "manual" as const },
   ])(
     "creates an AU Express account for a $kind on the $schedule schedule",
     async ({ kind, businessType, schedule }) => {
@@ -49,7 +50,7 @@ describe("Stripe Connect payout accounts", () => {
         "email=owner@example.test",
         `business_type=${businessType}`,
         "capabilities[transfers][requested]=true",
-        "capabilities[card_payments][requested]=true",
+        ...(kind === "member" ? [] : ["capabilities[card_payments][requested]=true"]),
         `settings[payouts][schedule][interval]=${schedule}`,
         `metadata[reference]=${kind}:1`,
         `metadata[kind]=${kind}`,

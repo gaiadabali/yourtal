@@ -327,7 +327,8 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   disputeResolutionResultSchema:
     "10.5.b's dispute resolve. Same as staffUserSearchQuerySchema above.",
   // --- staff/cash-outs (WP1-T8): the row is published as StaffCashOutRow; these are its pieces.
-  cashPayoutStatusSchema: "WP1-T8: the payout status enum, published inside StaffCashOutRow.",
+  cashPayoutStatusSchema:
+    "WP1-T6/T8: the payout status enum (reward/wallet-cash), published inside CashRequestView and StaffCashOutRow.",
   staffCashOutQuerySchema:
     "WP1-T8: the `state` query parameter, documented in route-registry.c-demo-money.ts.",
   staffCashOutListSchema:

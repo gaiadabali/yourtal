@@ -66,3 +66,11 @@ resourcePolicy:
       effect: EFFECT_ALLOW
       derivedRoles:
         - account_owner
+
+    - name: manage-the-payout-account-for-your-own-wallet
+      # WP1-T5: the member's own payout account for cash-out (read it, open the processor's
+      # onboarding page). Owner only, and in good standing, like cashing out itself.
+      actions: ["manage_payout_account"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - account_owner_in_good_standing

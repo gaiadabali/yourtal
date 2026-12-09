@@ -3935,7 +3935,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). `terms_not_accepted`: a cash-out or outlet spend needs the current wallet terms accepted (only once published). `payout_account_needed`: on the payout rail (REWARD_CASH_OUT_RAIL=payout) a cash-out needs a ready payout account. Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4010,7 +4010,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). `terms_not_accepted`: a cash-out or outlet spend needs the current wallet terms accepted (only once published). `payout_account_needed`: on the payout rail (REWARD_CASH_OUT_RAIL=payout) a cash-out needs a ready payout account. Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4188,7 +4188,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). `terms_not_accepted`: a cash-out or outlet spend needs the current wallet terms accepted (only once published). `payout_account_needed`: on the payout rail (REWARD_CASH_OUT_RAIL=payout) a cash-out needs a ready payout account. Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4344,7 +4344,7 @@
             }
           },
           "409": {
-            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash` or `not_open`.",
+            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, or `terms_not_accepted` (a priced offer needs the current wallet terms accepted, once published).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4430,7 +4430,7 @@
             }
           },
           "409": {
-            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash` or `not_open`.",
+            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, or `terms_not_accepted` (a priced offer needs the current wallet terms accepted, once published).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4759,6 +4759,342 @@
           },
           "403": {
             "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/cash-outs": {
+      "get": {
+        "summary": "The cash-out queue, newest first, for finance",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Narrows the queue to cash-out requests in this state.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "paid",
+                "refused"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 100 cash-out requests, newest first, each with its payout status and the payout account's last four digits. Read only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffCashOutRow"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/wallet-terms": {
+      "get": {
+        "summary": "Whether the wallet terms are published, and which version",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Public. `published: false` and a null version until the legal text is live.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicWalletTerms"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/terms": {
+      "get": {
+        "summary": "Which wallet terms the caller has accepted",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Per feature, whether the current version is accepted. All false while unpublished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletTermsAcceptance"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/terms/{feature}/accept": {
+      "post": {
+        "summary": "Accept the current wallet terms for one feature",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [
+          {
+            "name": "feature",
+            "in": "path",
+            "required": true,
+            "description": "The feature the terms cover: `cash_out`, `outlets` or `trading`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cash_out",
+                "outlets",
+                "trading"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The version the member read.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptWalletTerms"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The caller's acceptance after this one. Accepting twice changes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletTermsAcceptance"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such feature, or no wallet for the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`terms_not_published`: the wallet terms are switched off, so there is nothing to accept. `terms_version_mismatch`: the version sent is not the current one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/cash/payout-account": {
+      "get": {
+        "summary": "The caller's own payout account for cash-out",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "`none`, `needs_details` or `ready`, with the bank account's last four digits once known. Payout rail only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPayoutAccountView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: cash-out settles as a book entry here (REWARD_CASH_OUT_RAIL=book, the default) or cash is off. `not_in_region`: payout accounts are Australia only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`provider_failed`: the payment provider refused or could not be reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/cash/payout-account/link": {
+      "post": {
+        "summary": "Open the processor's page to add bank details for cash-out",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The onboarding page; it returns to /wallet/cash. The account is keyed on the member, so calling twice reuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutAccountLink"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: cash-out settles as a book entry here (REWARD_CASH_OUT_RAIL=book, the default) or cash is off. `not_in_region`: payout accounts are Australia only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`provider_failed`: the payment provider refused or could not be reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36627,6 +36963,21 @@
         ],
         "additionalProperties": false
       },
+      "AcceptWalletTerms": {
+        "description": "The version of the wallet terms the member read; it must be the current one.",
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "additionalProperties": false
+      },
       "AgeBand": {
         "description": "Computed from date of birth when a profile is read, never stored (1.4.a). Only 18+ accounts exist, so this has one value.",
         "type": "string",
@@ -39352,6 +39703,43 @@
                 "type": "null"
               }
             ]
+          },
+          "payout": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "transfer_pending",
+                      "payout_pending",
+                      "paid",
+                      "failed"
+                    ]
+                  },
+                  "bankLast4": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "bankLast4"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -39362,7 +39750,8 @@
           "state",
           "identityCheck",
           "createdAt",
-          "settledAt"
+          "settledAt",
+          "payout"
         ],
         "additionalProperties": false
       },
@@ -42664,6 +43053,36 @@
         ],
         "additionalProperties": false
       },
+      "MemberPayoutAccountView": {
+        "description": "The member's own payout account for cash-out (payout rail, AU): its state and the bank account's last four digits.",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "needs_details",
+              "ready"
+            ]
+          },
+          "bankLast4": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "bankLast4"
+        ],
+        "additionalProperties": false
+      },
       "MemberTender": {
         "description": "A member's tender with its offers (lowest price first) and, once accepted, the voucher.",
         "type": "object",
@@ -43416,6 +43835,20 @@
           "state",
           "bankLast4",
           "hostedOnboarding"
+        ],
+        "additionalProperties": false
+      },
+      "PayoutAccountLink": {
+        "description": "The processor's onboarding page for the member's payout account.",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "url"
         ],
         "additionalProperties": false
       },
@@ -44245,6 +44678,32 @@
           "imageUrl",
           "channel",
           "partialRedemption"
+        ],
+        "additionalProperties": false
+      },
+      "PublicWalletTerms": {
+        "description": "Whether the wallet terms are published, and which version. Version is null while unpublished.",
+        "type": "object",
+        "properties": {
+          "published": {
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "published",
+          "version"
         ],
         "additionalProperties": false
       },
@@ -45739,6 +46198,79 @@
           "pending",
           "approved"
         ]
+      },
+      "StaffCashOutRow": {
+        "description": "One cash-out request in the staff queue: request state, payout status (null on the book rail) and the payout account's last four digits.",
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "amountMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "refused"
+            ]
+          },
+          "payoutStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "transfer_pending",
+                  "payout_pending",
+                  "paid",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failureCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accountLast4": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "requestId",
+          "userId",
+          "currency",
+          "amountMinor",
+          "state",
+          "payoutStatus",
+          "failureCode",
+          "accountLast4"
+        ],
+        "additionalProperties": false
       },
       "StaffDisbursement": {
         "description": "The staff settlement screen's view of one approved payout's transfer and payout.",
@@ -47940,6 +48472,57 @@
           "pending",
           "expiringPoints",
           "expiringAt"
+        ],
+        "additionalProperties": false
+      },
+      "WalletTermsAcceptance": {
+        "description": "Per feature (cash_out, outlets, trading), whether the caller accepted the current version of the wallet terms.",
+        "type": "object",
+        "properties": {
+          "published": {
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "feature": {
+                  "type": "string",
+                  "enum": [
+                    "cash_out",
+                    "outlets",
+                    "trading"
+                  ]
+                },
+                "accepted": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "feature",
+                "accepted"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "published",
+          "version",
+          "features"
         ],
         "additionalProperties": false
       },

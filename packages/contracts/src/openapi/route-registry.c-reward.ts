@@ -44,6 +44,7 @@ const CASH_OFF: RouteErrorResponse = {
     "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). " +
     "`top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). " +
     "`terms_not_accepted`: a cash-out or outlet spend needs the current wallet terms accepted (only once published). " +
+    "`payout_account_needed`: on the payout rail (REWARD_CASH_OUT_RAIL=payout) a cash-out needs a ready payout account. " +
     "Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
   documented: true,
 };

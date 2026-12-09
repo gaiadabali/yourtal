@@ -91,7 +91,10 @@ export interface AppConfig {
   /** docs/16 X5: the simulated reward cash. Optional so hand-built test configs need not name it; absent is off. */
   readonly rewardCashSim?: { readonly enabled: boolean };
   /** WP1: member top-up (off by default, OD-3). */
-  readonly rewardCash?: { readonly topUpEnabled: boolean };
+  readonly rewardCash?: {
+    readonly topUpEnabled: boolean;
+    readonly cashOutRail: "book" | "payout";
+  };
   /** WP1-T9 (OD-5): the wallet terms. Absent is unpublished and nothing is gated. */
   readonly walletTerms?: { readonly published: boolean; readonly version: string | null };
   /** docs/16 AC2: the under-age sweep erases only when this is on. Absent means off. */
@@ -135,6 +138,11 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
   if (env.APP_ENV === "production" && env.REWARD_CASH_SIM_ENABLED === "true") {
     throw new Error(
       "REWARD_CASH_SIM_ENABLED is refused on APP_ENV=production: reward cash is a simulation.",
+    );
+  }
+  if (env.APP_ENV === "production" && env.REWARD_CASH_OUT_RAIL === "payout") {
+    throw new Error(
+      "REWARD_CASH_OUT_RAIL=payout is refused on APP_ENV=production: cash-out payouts are a demo through the payment simulator.",
     );
   }
   if (env.WALLET_TERMS_PUBLISHED === "true" && env.WALLET_TERMS_VERSION === undefined) {
@@ -208,7 +216,10 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
     },
     spambank: spambankConfigFrom(env, { appEnv: env.APP_ENV, webOrigin }),
     rewardCashSim: { enabled: env.REWARD_CASH_SIM_ENABLED === "true" },
-    rewardCash: { topUpEnabled: env.REWARD_CASH_TOPUP_ENABLED === "true" },
+    rewardCash: {
+      topUpEnabled: env.REWARD_CASH_TOPUP_ENABLED === "true",
+      cashOutRail: env.REWARD_CASH_OUT_RAIL,
+    },
     walletTerms: {
       published: env.WALLET_TERMS_PUBLISHED === "true",
       version: env.WALLET_TERMS_VERSION ?? null,

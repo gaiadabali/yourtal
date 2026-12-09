@@ -62,6 +62,8 @@
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],
@@ -144,6 +146,8 @@
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],
@@ -165,6 +169,8 @@
   },
   "user@AU": {
     "wallet-AU": [
+      "accept_terms",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
       "transfer",
@@ -172,6 +178,8 @@
       "view_history"
     ],
     "wallet-ID": [
+      "accept_terms",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
       "transfer",
@@ -335,6 +343,8 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],
@@ -360,6 +370,8 @@
   },
   "user@ID": {
     "wallet-AU": [
+      "accept_terms",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
       "transfer",
@@ -367,6 +379,8 @@
       "view_history"
     ],
     "wallet-ID": [
+      "accept_terms",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
       "transfer",
@@ -530,6 +544,8 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],
@@ -555,6 +571,8 @@
   },
   "business_user@AU": {
     "wallet-AU": [
+      "accept_terms",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
       "transfer",
@@ -562,6 +580,8 @@
       "view_history"
     ],
     "wallet-ID": [
+      "accept_terms",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
       "transfer",
@@ -763,6 +783,8 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],
@@ -800,6 +822,8 @@
   },
   "business_user@ID": {
     "wallet-AU": [
+      "accept_terms",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
       "transfer",
@@ -807,6 +831,8 @@
       "view_history"
     ],
     "wallet-ID": [
+      "accept_terms",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
       "transfer",
@@ -1008,6 +1034,8 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],
@@ -1084,6 +1112,8 @@
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],
@@ -1144,6 +1174,8 @@
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],
@@ -1308,6 +1340,8 @@
     "spambank_lead-ID": [
       "view"
     ],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [
@@ -1486,6 +1520,8 @@
     "spambank_lead-ID": [
       "view"
     ],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [
@@ -1656,6 +1692,8 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [
@@ -1828,6 +1866,8 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [
@@ -2000,6 +2040,8 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [
@@ -2178,6 +2220,8 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [
@@ -2380,6 +2424,12 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [
+      "view"
+    ],
+    "reward_cash_out-ID": [
+      "view"
+    ],
     "ledger_adjustment-AU": [
       "approve",
       "approve_listing_price",
@@ -2596,6 +2646,12 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [
+      "view"
+    ],
+    "reward_cash_out-ID": [
+      "view"
+    ],
     "ledger_adjustment-AU": [
       "approve",
       "approve_listing_price",
@@ -2840,6 +2896,8 @@
       "update",
       "view"
     ],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [
@@ -3052,6 +3110,8 @@
       "update",
       "view"
     ],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [
@@ -3126,6 +3186,8 @@
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],
@@ -3196,6 +3258,8 @@
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
     "staff_console-AU": [],

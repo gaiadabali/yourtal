@@ -1,17 +1,10 @@
 import * as z from "zod";
 import { minorUnitsSchema } from "../money/money";
 import { currencySchema } from "../money/money-value";
-import { cashRequestStateSchema } from "../reward/wallet-cash";
+import { cashPayoutStatusSchema, cashRequestStateSchema } from "../reward/wallet-cash";
 
-/** `reward.cash_payout.status`: the payout rail's own state. Null on a row means the book rail (no payout row). */
-export const CASH_PAYOUT_STATUSES = [
-  "transfer_pending",
-  "payout_pending",
-  "paid",
-  "failed",
-] as const;
-export const cashPayoutStatusSchema = z.enum(CASH_PAYOUT_STATUSES);
-export type CashPayoutStatus = z.infer<typeof cashPayoutStatusSchema>;
+/** The payout rail's own state (defined with the member's cash contract). Null on a row means the book rail. */
+export type { CashPayoutStatus } from "../reward/wallet-cash";
 
 /** The queue never returns more than this many rows, newest first. */
 export const STAFF_CASH_OUT_LIMIT = 100;

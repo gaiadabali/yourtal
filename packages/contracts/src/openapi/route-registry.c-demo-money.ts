@@ -23,6 +23,20 @@ const TERMS_REFUSED: RouteErrorResponse = {
   documented: true,
 };
 
+const PAYOUT_ACCOUNT_OFF: RouteErrorResponse = {
+  status: 409,
+  description:
+    "`feature_off`: cash-out settles as a book entry here (REWARD_CASH_OUT_RAIL=book, the default) or cash is off. " +
+    "`not_in_region`: payout accounts are Australia only.",
+  documented: true,
+};
+
+const PAYOUT_PROVIDER_FAILED: RouteErrorResponse = {
+  status: 502,
+  description: "`provider_failed`: the payment provider refused or could not be reached.",
+  documented: true,
+};
+
 const TERMS_NOT_FOUND: RouteErrorResponse = {
   status: 404,
   description: "No such feature, or no wallet for the caller.",
@@ -98,5 +112,29 @@ export const DEMO_MONEY_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     successDescription: "The caller's acceptance after this one. Accepting twice changes nothing.",
     successSchema: ref("WalletTermsAcceptance"),
     errors: [VALIDATION_400, TERMS_NOT_FOUND, TERMS_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "get",
+    path: "/api/wallet/cash/payout-account",
+    summary: "The caller's own payout account for cash-out",
+    tags: ["wallet"],
+    pathParams: [],
+    successStatus: 200,
+    successDescription:
+      "`none`, `needs_details` or `ready`, with the bank account's last four digits once known. Payout rail only.",
+    successSchema: ref("MemberPayoutAccountView"),
+    errors: [PAYOUT_ACCOUNT_OFF, PAYOUT_PROVIDER_FAILED, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
+    path: "/api/wallet/cash/payout-account/link",
+    summary: "Open the processor's page to add bank details for cash-out",
+    tags: ["wallet"],
+    pathParams: [],
+    successStatus: 200,
+    successDescription:
+      "The onboarding page; it returns to /wallet/cash. The account is keyed on the member, so calling twice reuses it.",
+    successSchema: ref("PayoutAccountLink"),
+    errors: [PAYOUT_ACCOUNT_OFF, PAYOUT_PROVIDER_FAILED, FORBIDDEN, PDP_UNAVAILABLE],
   },
 ];

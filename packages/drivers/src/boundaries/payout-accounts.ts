@@ -7,7 +7,7 @@ import type { DriverMode } from "../driver-mode";
 import { toProviderAmount } from "./provider-amount";
 
 /**
- * Accounts that YourTal pays out to (businesses' statements, charities' auction proceeds): Stripe Connect Express
+ * Accounts that YourTal pays out to (businesses' statements, charities' auction proceeds, members' cash-outs): Stripe Connect Express
  * accounts in AU, this simulator in ID (F104) and in tests. Moving money to an account is a `transfer` from the
  * platform balance; `payout` then moves the account's balance to its bank.
  */
@@ -23,7 +23,8 @@ export interface PayoutAccount {
 export interface CreatePayoutAccountRequest {
   readonly idempotencyKey: string;
   readonly reference: string;
-  readonly kind: "business" | "charity";
+  /** `member`: a member's own account for cash-out (WP1-T5), an individual who only receives transfers. */
+  readonly kind: "business" | "charity" | "member";
   readonly email?: string;
   readonly payoutSchedule: "manual" | "daily";
 }

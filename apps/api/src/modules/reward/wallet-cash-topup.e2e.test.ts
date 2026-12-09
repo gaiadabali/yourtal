@@ -11,8 +11,9 @@ import { sessionFor } from "../../shared/testing/session-for";
 import { REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
 
 /**
- * WP1-T4 (OD-3) over HTTP and Postgres, with the cash simulation on and the top-up switch
- * left at its default: a top-up is refused and nothing offers one.
+ * WP1-T4 (OD-3) and WP1-T5 over HTTP and Postgres, with the cash simulation on and the WP1
+ * switches at their defaults: a top-up is refused and nothing offers one, and the payout
+ * account routes are off because cash-out settles on the book rail.
  */
 let app: NestFastifyApplication;
 
@@ -64,5 +65,19 @@ describe("top-up, switched off by default", () => {
       ).json(),
     );
     expect(holdings.cash?.topUpEnabled).toBe(false);
+  });
+});
+
+describe("payout account on the book rail (the default)", () => {
+  it("answers feature_off on both routes", async () => {
+    const member = await sessionFor(app, { jurisdiction: "AU" });
+    for (const [method, url] of [
+      ["GET", "/api/wallet/cash/payout-account"],
+      ["POST", "/api/wallet/cash/payout-account/link"],
+    ] as const) {
+      const response = await app.inject({ method, url, headers: { cookie: member.cookie } });
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toMatchObject({ code: "feature_off" });
+    }
   });
 });

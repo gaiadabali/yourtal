@@ -5,6 +5,7 @@ import {
   walletTermsAcceptanceSchema,
 } from "../reward/wallet-terms";
 import { staffSimulationsSchema } from "../staff/simulations";
+import { memberPayoutAccountViewSchema, payoutAccountLinkSchema } from "../reward/wallet-cash";
 import type { ContractComponent } from "./schema-registry";
 
 /** WP1 (plan 2026-12-09): demo money labels, the simulations register, cash-out and wallet terms. */
@@ -41,6 +42,19 @@ export const DEMO_MONEY_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     id: "AcceptWalletTerms",
     schema: acceptWalletTermsSchema,
     description: "The version of the wallet terms the member read; it must be the current one.",
+    crossFieldRules: [],
+  },
+  {
+    id: "MemberPayoutAccountView",
+    schema: memberPayoutAccountViewSchema,
+    description:
+      "The member's own payout account for cash-out (payout rail, AU): its state and the bank account's last four digits.",
+    crossFieldRules: [],
+  },
+  {
+    id: "PayoutAccountLink",
+    schema: payoutAccountLinkSchema,
+    description: "The processor's onboarding page for the member's payout account.",
     crossFieldRules: [],
   },
 ];

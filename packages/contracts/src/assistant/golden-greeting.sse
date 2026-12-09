@@ -1,0 +1,27 @@
+event: meta
+data: {"id":"golden0001","intent":"greeting"}
+
+event: delta
+data: {"t":"G'day, I'm YORTI. "}
+
+event: delta
+data: {"t":"Ask me anything "}
+
+event: delta
+data: {"t":"about YourTal: how "}
+
+event: delta
+data: {"t":"it works, joining, "}
+
+event: delta
+data: {"t":"rewards or running "}
+
+event: delta
+data: {"t":"a campaign."}
+
+event: actions
+data: {"chips":["How does it work?","How do I join?","I'm a business"]}
+
+event: done
+data: {"sources":[],"ms":0}
+

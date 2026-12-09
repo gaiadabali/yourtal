@@ -799,6 +799,17 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "spambank/mail.ts's POST .../unsubscribe body — same as mailApiErrorSchema.",
   unsubscribeResultSchema:
     "spambank/mail.ts's POST .../unsubscribe response — same as mailApiErrorSchema.",
+  // --- website assistant (docs/32): raw Fastify routes, not Nest controllers ---
+  chatRequestSchema:
+    "assistant/chat.ts (docs/32): the website assistant's SSE wire contract on raw Fastify routes (/api/assistant/yorti/*) for anonymous website visitors, outside the route registry like /oidc; the website keeps its own copy and the golden fixture.",
+  statusResponseSchema: "assistant/chat.ts — same as chatRequestSchema.",
+  metaEventSchema: "assistant/chat.ts — same as chatRequestSchema.",
+  deltaEventSchema: "assistant/chat.ts — same as chatRequestSchema.",
+  replaceEventSchema: "assistant/chat.ts — same as chatRequestSchema.",
+  actionsEventSchema: "assistant/chat.ts — same as chatRequestSchema.",
+  sourceSchema: "assistant/chat.ts — same as chatRequestSchema.",
+  doneEventSchema: "assistant/chat.ts — same as chatRequestSchema.",
+  errorEventSchema: "assistant/chat.ts — same as chatRequestSchema.",
 };
 
 function exportedSchemaNames(): string[] {

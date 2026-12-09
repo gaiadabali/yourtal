@@ -41,6 +41,7 @@ export const BOUNDARY_NAMES = [
   "webhook",
   "app_events",
   "spambank",
+  "yorti_assistant",
 ] as const;
 
 export type BoundaryName = (typeof BOUNDARY_NAMES)[number];
@@ -215,6 +216,19 @@ export const BOUNDARIES: Record<BoundaryName, BoundaryDefinition> = {
       "Our own Stalwart v1.2.1 on Helios, reached on loopback (SPAMBANK_STALWART_URL). Allowed live on " +
       "staging: it is the one boundary whose real mail is the point (spambank/BUILD.md C2).",
     liveTicket: "10.2",
+  },
+  yorti_assistant: {
+    name: "yorti_assistant",
+    purpose:
+      "YORTI, the YourTal website assistant (docs/32): an anonymous visitor's question, the last few messages and " +
+      "public website facts go to a language model. No account, no member data and no database behind it.",
+    modeEnvVar: "YT_ASSISTANT_DRIVER",
+    liveCredentialEnvVars: ["YT_ASSISTANT_OPENROUTER_API_KEY"],
+    liveVendor:
+      "OpenRouter, on YourTal's own key with its own credit cap (never another app's key), provider routing " +
+      "data_collection=deny. Streamed by apps/api modules/assistant/core/llm.ts, not built through createDrivers. " +
+      "Allowed live on staging (owner D1, 2026-12-09): it sees anonymous website questions only.",
+    liveTicket: "14.33",
   },
 };
 

@@ -132,7 +132,8 @@ export function describeProblem(problem: DriverConfigProblem): string {
  * (docs/26 §2.4, docs/29 §5): the sender posts only to the receivers in
  * `event-receivers.ts`, our own sister apps, never an address from the database. Spambank may be live
  * (spambank/BUILD.md C2): staging's testers use real mailboxes on our own Stalwart, and the driver only
- * ever calls the address in `SPAMBANK_STALWART_URL`. `assertDriversConfigured`
+ * ever calls the address in `SPAMBANK_STALWART_URL`. The YORTI website assistant may be live (owner D1,
+ * 2026-12-09): it sends anonymous website questions and public facts, never member data. `assertDriversConfigured`
  * alone would let a correctly configured live boundary through in every
  * environment, staging included; this is the additional, staging-only rule.
  * Not folded into `resolveDriverMode`/`assertDriversConfigured` because those
@@ -158,7 +159,7 @@ export class StagingDriverModeError extends Error {
         : boundary === "email"
           ? "EMAIL_LIVE_ALLOWLIST is empty"
           : "no staging exception";
-    // app_events and spambank are always exempt on staging, so they never reach this message.
+    // app_events, spambank and yorti_assistant are always exempt on staging, so they never reach this message.
     super(
       `APP_ENV=staging requires every external driver to be simulated, but ` +
         `${boundaries.length === 1 ? "this one is" : "these are"} live: ` +
@@ -172,7 +173,8 @@ export class StagingDriverModeError extends Error {
         `real vendor with simulated money. Set ${boundaries.map((boundary) => BOUNDARIES[boundary].modeEnvVar).join("/")} to "simulated". ` +
         `The only exceptions: PAYMENTS_DRIVER and DISBURSEMENT_DRIVER with a test-mode STRIPE_SECRET_KEY (the payment ` +
         `simulation's, or Stripe test mode; F106), email when EMAIL_LIVE_ALLOWLIST is a non-empty list (F115), ` +
-        `APP_EVENTS_DRIVER (docs/29 §5), and SPAMBANK_DRIVER (spambank/BUILD.md C2).`,
+        `APP_EVENTS_DRIVER (docs/29 §5), SPAMBANK_DRIVER (spambank/BUILD.md C2), and YT_ASSISTANT_DRIVER (the ` +
+        `anonymous website assistant, docs/32, owner D1).`,
     );
     this.name = "StagingDriverModeError";
     this.boundaries = boundaries;
@@ -200,7 +202,8 @@ export function assertStagingDriversSimulated(
     (testKey && STRIPE_BOUNDARIES.includes(boundary)) ||
     (boundary === "email" && emailAllowed) ||
     boundary === "app_events" ||
-    boundary === "spambank";
+    boundary === "spambank" ||
+    boundary === "yorti_assistant";
   const refused = BOUNDARY_NAMES.filter(
     (boundary) => modes[boundary] === "live" && !exempt(boundary),
   );
@@ -323,6 +326,7 @@ export function assertDriversConfigured(env: Environment): Record<BoundaryName, 
     webhook: modeOf("webhook"),
     app_events: modeOf("app_events"),
     spambank: modeOf("spambank"),
+    yorti_assistant: modeOf("yorti_assistant"),
   };
 }
 

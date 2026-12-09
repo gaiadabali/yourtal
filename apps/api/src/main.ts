@@ -16,6 +16,8 @@ import { mountSpambankOptout } from "./modules/spambank/autoreply/mount-optout";
 import type { OptoutContext } from "./modules/spambank/autoreply/mount-optout";
 import { mountSpambankReach } from "./modules/spambank/reach/mount-reach";
 import type { ReachContext } from "./modules/spambank/reach/mount-reach";
+import { mountAssistant } from "./modules/assistant/mount";
+import { assistantConfigFrom } from "./config/assistant-config";
 import {
   SPAMBANK_OPTOUT_CONTEXT,
   SPAMBANK_REACH_CONTEXT,
@@ -94,6 +96,8 @@ async function bootstrap(): Promise<void> {
     app.getHttpAdapter().getInstance(),
     app.get<ReachContext>(SPAMBANK_REACH_CONTEXT),
   );
+  // YORTI, the website assistant (docs/32): off unless every YT_ASSISTANT_* value it needs is set.
+  await mountAssistant(app.getHttpAdapter().getInstance(), assistantConfigFrom(process.env));
   await app.listen(config.port, config.host ?? "127.0.0.1");
 }
 

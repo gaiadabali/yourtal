@@ -153,7 +153,11 @@ describe("the boot check", () => {
 });
 
 /** The boundaries `assertStagingDriversSimulated` never refuses live on staging. */
-const ALWAYS_ALLOWED_ON_STAGING: readonly BoundaryName[] = ["app_events", "spambank"];
+const ALWAYS_ALLOWED_ON_STAGING: readonly BoundaryName[] = [
+  "app_events",
+  "spambank",
+  "yorti_assistant",
+];
 
 describe("staging posture (2.3.b)", () => {
   // Fully-configured live credentials for every boundary — the case
@@ -298,6 +302,58 @@ describe("staging posture (2.3.b)", () => {
         "dev",
       ),
     ).toThrow(DriverConfigurationError);
+  });
+
+  it("staging boots with the YORTI assistant live (owner D1) and still refuses moderation live", () => {
+    const yortiLive: Environment = {
+      ...allSimulated,
+      YT_ASSISTANT_DRIVER: "live",
+      YT_ASSISTANT_OPENROUTER_API_KEY: "present",
+    };
+    expect(assertDriversConfiguredForBoot(yortiLive, "staging").yorti_assistant).toBe("live");
+    let thrown: unknown;
+    try {
+      assertDriversConfiguredForBoot(
+        { ...yortiLive, MODERATION_DRIVER: "live", MODERATION_API_KEY: "k" },
+        "staging",
+      );
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(StagingDriverModeError);
+    const failure = thrown as StagingDriverModeError;
+    // The LLM row that is NOT exempt stays refused: the exemption is YORTI's, not "any LLM".
+    expect(failure.boundaries).toStrictEqual(["moderation"]);
+    expect(failure.message).toContain("YT_ASSISTANT_DRIVER");
+  });
+
+  it("YORTI live without its own key refuses the boot (the platform rule), naming only YourTal's key", () => {
+    let thrown: unknown;
+    try {
+      assertDriversConfiguredForBoot({ YT_ASSISTANT_DRIVER: "live" }, "staging");
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(DriverConfigurationError);
+    const message = (thrown as DriverConfigurationError).message;
+    expect(message).toContain("YT_ASSISTANT_OPENROUTER_API_KEY");
+    // Another app's key never satisfies it.
+    expect(() =>
+      assertDriversConfiguredForBoot(
+        { YT_ASSISTANT_DRIVER: "live", OPENROUTER_API_KEY: "someone-elses" },
+        "dev",
+      ),
+    ).toThrow(DriverConfigurationError);
+  });
+
+  it("YORTI unset or simulated boots everywhere: it ships off", () => {
+    for (const appEnv of ["dev", "staging", "production"]) {
+      expect(assertDriversConfiguredForBoot(noEnv, appEnv).yorti_assistant).toBe("simulated");
+      expect(
+        assertDriversConfiguredForBoot({ YT_ASSISTANT_DRIVER: "simulated" }, appEnv)
+          .yorti_assistant,
+      ).toBe("simulated");
+    }
   });
 
   it("refuses app events live anywhere but staging and production: dev's receivers are real apps", () => {

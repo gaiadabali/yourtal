@@ -108,3 +108,56 @@ describe("walletHoldingsSchema", () => {
     ).toBe(false);
   });
 });
+
+describe("groupHoldings with loyalty accounts (WP3-T7)", () => {
+  const account = {
+    businessId: "biz-1",
+    programme: "Bean Club",
+    pointsLabel: "beans",
+    memberRef: "YT-ABCDEFGH23",
+  };
+
+  it("adds the label, member number and demo marker to the scheme that has an account", () => {
+    const grouped = groupHoldings(
+      [
+        holding({ kind: "business_points", title: "Bean Club", quantity: 50 }),
+        holding({ kind: "business_points", title: "Bean Club", quantity: 70 }),
+        holding({
+          kind: "business_points",
+          title: "Other club",
+          quantity: 10,
+          businessId: "biz-2",
+        }),
+      ],
+      [account],
+    );
+    const bean = grouped.businessPoints.find((b) => b.programme === "Bean Club");
+    // The sum per business and scheme is unchanged.
+    expect(bean).toMatchObject({
+      points: 120,
+      pointsLabel: "beans",
+      memberRef: "YT-ABCDEFGH23",
+      simulated: true,
+    });
+    const other = grouped.businessPoints.find((b) => b.programme === "Other club");
+    expect(other).not.toHaveProperty("memberRef");
+    expect(other).not.toHaveProperty("simulated");
+  });
+
+  it("does not mix a scheme's account into another scheme of the same business", () => {
+    const grouped = groupHoldings(
+      [holding({ kind: "business_points", title: "Bean Club VIP", quantity: 5 })],
+      [account],
+    );
+    expect(grouped.businessPoints[0]).not.toHaveProperty("memberRef");
+  });
+
+  it("is the old shape without accounts", () => {
+    const grouped = groupHoldings([holding({ kind: "business_points", quantity: 5 })]);
+    expect(grouped.businessPoints[0]).toEqual({
+      businessId: "biz-1",
+      programme: "Free coffee",
+      points: 5,
+    });
+  });
+});

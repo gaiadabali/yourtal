@@ -102,3 +102,48 @@ describe("toWalletHoldings", () => {
     ]);
   });
 });
+
+describe("toWalletHoldings business points with a loyalty account (WP3-T7)", () => {
+  it("carries the scheme's label, our member number and the demo marker", () => {
+    const wallet = toWalletHoldings({
+      ...BASE,
+      holdings: [
+        holding({ kind: "business_points", title: "Bean Club", quantity: 70 }),
+        holding({
+          id: "00000000-0000-4000-8000-000000000102",
+          kind: "business_points",
+          title: "Bean Club",
+          quantity: 50,
+        }),
+      ],
+      loyaltyAccounts: [
+        {
+          businessId: "biz-1",
+          programme: "Bean Club",
+          pointsLabel: "beans",
+          memberRef: "YT-ABCDEFGH23",
+        },
+      ],
+    });
+    expect(wallet.businessPoints).toEqual([
+      {
+        businessId: "biz-1",
+        programme: "Bean Club",
+        points: 120,
+        pointsLabel: "beans",
+        memberRef: "YT-ABCDEFGH23",
+        simulated: true,
+      },
+    ]);
+  });
+
+  it("leaves a scheme without an account exactly as before", () => {
+    const wallet = toWalletHoldings({
+      ...BASE,
+      holdings: [holding({ kind: "business_points", title: "Bean Club", quantity: 70 })],
+    });
+    expect(wallet.businessPoints).toEqual([
+      { businessId: "biz-1", programme: "Bean Club", points: 70 },
+    ]);
+  });
+});

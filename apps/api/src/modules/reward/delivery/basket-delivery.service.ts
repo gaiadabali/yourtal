@@ -40,6 +40,8 @@ interface PendingCredit {
   readonly programme: string;
   readonly points: number;
   readonly businessId: string;
+  /** The line's own word for its points; null means "points". */
+  readonly pointsLabel: string | null;
 }
 
 /**
@@ -110,8 +112,9 @@ export class BasketDelivery {
         listing_id: string | null;
         competition_id: string | null;
         valid_days: number | null;
+        points_label: string | null;
       }>(sql`SELECT line_no, kind, title, units_per_viewer, threshold_correct, max_units, issued_units,
-                    listing_id, competition_id::text AS competition_id, valid_days
+                    listing_id, competition_id::text AS competition_id, valid_days, points_label
                FROM reward.basket_line WHERE campaign_id = ${campaignId} ORDER BY line_no`);
       const held = await tx.execute<{ line_no: number }>(sql`
         SELECT line_no FROM reward.holding WHERE campaign_id = ${campaignId} AND line_no IS NOT NULL
@@ -218,6 +221,7 @@ export class BasketDelivery {
             programme: line.title,
             points: issue.units,
             businessId: basket.business_id,
+            pointsLabel: line.points_label,
           });
         }
       }
@@ -330,13 +334,17 @@ export class BasketDelivery {
   }
 
   private async creditPartner(request: DeliveryRequest, credit: PendingCredit): Promise<void> {
-    const outcome = await this.loyalty.credit({
-      businessId: credit.businessId,
-      programme: credit.programme,
-      memberRef: `holding:${credit.holdingId}`,
-      points: credit.points,
-      region: request.region,
-    });
+    const outcome = await this.loyalty.credit(
+      {
+        businessId: credit.businessId,
+        programme: credit.programme,
+        memberRef: `holding:${credit.holdingId}`,
+        points: credit.points,
+        region: request.region,
+        ...(credit.pointsLabel === null ? {} : { pointsLabel: credit.pointsLabel }),
+      },
+      { holdingId: credit.holdingId, userId: request.userId },
+    );
     await this.db.execute(sql`
       UPDATE reward.holding SET partner_credit_state = ${outcome.ok ? "credited" : "failed"},
                                 partner_credit_ref = ${outcome.ok ? outcome.ref : null}

@@ -24,6 +24,13 @@ const DATA: StaffSimulations = {
       simulated: false,
       realNeeds: [],
     },
+    {
+      id: "loyalty_credit",
+      switchName: "LOYALTY_PARTNER_DRIVER",
+      mode: "record_only",
+      simulated: false,
+      realNeeds: ["loyalty_signed_event", "loyalty_ack_endpoint", "loyalty_business_agreement"],
+    },
   ],
 };
 
@@ -63,7 +70,23 @@ describe("StaffSimulationsScreen", () => {
   it("has a table with one row per leg", () => {
     render(<StaffSimulationsScreen data={DATA} t={t("en-AU")} />);
     const table = screen.getAllByRole("table", { hidden: true })[0]!;
-    expect(table.querySelectorAll("tbody tr")).toHaveLength(2);
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(3);
+  });
+
+  it("lists business loyalty points with its mode and what going real needs, in both languages", () => {
+    render(<StaffSimulationsScreen data={DATA} t={t("en-AU")} />);
+    expect(screen.getAllByText("Business loyalty points").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("LOYALTY_PARTNER_DRIVER").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Reference only (no balance kept)").length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("An endpoint where the business acknowledges each credit.").length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("reads loyalty in Bahasa Indonesia", () => {
+    render(<StaffSimulationsScreen data={DATA} t={t("id-ID")} />);
+    expect(screen.getAllByText("Poin loyalti bisnis").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Hanya referensi (tanpa saldo)").length).toBeGreaterThan(0);
   });
 
   it("reads in Bahasa Indonesia", () => {

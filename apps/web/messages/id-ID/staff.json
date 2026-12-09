@@ -803,7 +803,8 @@
       "payment_simulation": "Simulasi pembayaran (paysim)",
       "avatar_contacts": "Telepon dan Kotak Pos avatar",
       "avatar_email": "Email avatar",
-      "competition_draws": "Undian kompetisi"
+      "competition_draws": "Undian kompetisi",
+      "loyalty_credit": "Poin loyalti bisnis"
     },
     "modes": {
       "on": "Aktif",
@@ -812,6 +813,7 @@
       "live": "Nyata",
       "book": "Hanya catatan buku",
       "payout": "Pencairan lewat paysim",
+      "record_only": "Hanya referensi (tanpa saldo)",
       "invalid": "Nilai tidak valid"
     },
     "needs": {
@@ -823,7 +825,10 @@
       "phone_vendor": "Vendor nomor virtual.",
       "po_box_vendor": "Vendor Kotak Pos atau layanan penerimaan surat.",
       "payer": "Pihak yang menanggung biaya vendor.",
-      "spambank_mail_live": "Email Spambank sudah aktif di host. Di staging, domain Spambank juga harus ada di daftar izin email."
+      "spambank_mail_live": "Email Spambank sudah aktif di host. Di staging, domain Spambank juga harus ada di daftar izin email.",
+      "loyalty_signed_event": "Event loyalty.credit_requested yang ditandatangani, dikirim ke bisnis lewat webhook.",
+      "loyalty_ack_endpoint": "Endpoint tempat bisnis mengonfirmasi setiap penambahan poin.",
+      "loyalty_business_agreement": "Perjanjian dengan tiap bisnis untuk menjalankan program poinnya lewat kami."
     }
   },
   "cashOuts": {

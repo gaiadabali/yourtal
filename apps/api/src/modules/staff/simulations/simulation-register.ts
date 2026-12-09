@@ -49,6 +49,7 @@ export function simulationRegister(env: Environment): StaffSimulations {
   const draws = flag(env, "COMPETITIONS_STAGING_MODE");
   const paysim = flag(env, "PAYSIM_ENABLED");
   const email = emailMode(env);
+  const loyalty = word(env, "LOYALTY_PARTNER_DRIVER", ["record_only", "simulated"], "record_only");
   const legs: SimulationLeg[] = [
     {
       id: "wallet_cash",
@@ -103,6 +104,13 @@ export function simulationRegister(env: Environment): StaffSimulations {
       mode: draws,
       simulated: draws === "on",
       realNeeds: ["permits"],
+    },
+    {
+      id: "loyalty_credit",
+      switchName: "LOYALTY_PARTNER_DRIVER",
+      mode: loyalty,
+      simulated: loyalty === "simulated" && appEnv !== "production",
+      realNeeds: ["loyalty_signed_event", "loyalty_ack_endpoint", "loyalty_business_agreement"],
     },
   ];
   return { appEnv, legs };

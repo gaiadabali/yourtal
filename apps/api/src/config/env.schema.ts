@@ -268,6 +268,12 @@ export const envSchema = z.object({
    */
   REWARD_HANDOVERS: z.enum(["true", "false"]).default("false"),
   /**
+   * WP3-T7 (OD-8): who credits a business's loyalty points. `record_only` (default) records a
+   * reference and nothing else. `simulated` also keeps a demo balance per avatar-held account in
+   * `reward.*`, under a member number we issue. Boot refuses `simulated` on APP_ENV=production.
+   */
+  LOYALTY_PARTNER_DRIVER: z.enum(["record_only", "simulated"]).default("record_only"),
+  /**
    * WP1-T5/T6 (OD-4): how a demo cash-out settles. `book` (default) marks it paid after the
    * holdback, a book entry only. `payout` sends it through the payout-accounts driver (paysim on
    * staging) to the member's own payout account, AU only. Boot refuses `payout` in production.

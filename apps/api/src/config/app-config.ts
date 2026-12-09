@@ -97,6 +97,8 @@ export interface AppConfig {
   };
   /** WP3: handover methods (counter, post, email). Absent is off. */
   readonly rewardHandovers?: { readonly enabled: boolean };
+  /** WP3-T7: who credits a business's loyalty points. Absent is `record_only`. */
+  readonly loyaltyPartner?: { readonly driver: "record_only" | "simulated" };
   /** WP1-T9 (OD-5): the wallet terms. Absent is unpublished and nothing is gated. */
   readonly walletTerms?: { readonly published: boolean; readonly version: string | null };
   /** docs/16 AC2: the under-age sweep erases only when this is on. Absent means off. */
@@ -145,6 +147,11 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
   if (env.APP_ENV === "production" && env.REWARD_CASH_OUT_RAIL === "payout") {
     throw new Error(
       "REWARD_CASH_OUT_RAIL=payout is refused on APP_ENV=production: cash-out payouts are a demo through the payment simulator.",
+    );
+  }
+  if (env.APP_ENV === "production" && env.LOYALTY_PARTNER_DRIVER === "simulated") {
+    throw new Error(
+      "LOYALTY_PARTNER_DRIVER=simulated is refused on APP_ENV=production: loyalty points on the demo ledger are not a real scheme's points.",
     );
   }
   if (env.WALLET_TERMS_PUBLISHED === "true" && env.WALLET_TERMS_VERSION === undefined) {
@@ -223,6 +230,7 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
       cashOutRail: env.REWARD_CASH_OUT_RAIL,
     },
     rewardHandovers: { enabled: env.REWARD_HANDOVERS === "true" },
+    loyaltyPartner: { driver: env.LOYALTY_PARTNER_DRIVER },
     walletTerms: {
       published: env.WALLET_TERMS_PUBLISHED === "true",
       version: env.WALLET_TERMS_VERSION ?? null,

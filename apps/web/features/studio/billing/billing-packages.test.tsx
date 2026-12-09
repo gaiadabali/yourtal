@@ -40,25 +40,25 @@ describe("BillingPackagePicker, Australia (F118/F122)", () => {
     picker(au);
     const grow = card("Grow");
     expect(grow.getByLabelText("10,000 points")).toBeInTheDocument();
-    expect(grow.getByText("$42.75 per 1,000 points, ex-GST")).toBeInTheDocument();
-    expect(grow.getByText("Saves $22.50 ex-GST")).toBeInTheDocument();
+    expect(grow.getByText("AUD $42.75 per 1,000 points, ex-GST")).toBeInTheDocument();
+    expect(grow.getByText("Saves AUD $22.50 ex-GST")).toBeInTheDocument();
     expect(grow.getByText("Price excl. GST")).toBeInTheDocument();
-    expect(grow.getByText("$427.50")).toBeInTheDocument();
+    expect(grow.getByText("AUD $427.50")).toBeInTheDocument();
     expect(grow.getByText("GST (10%)")).toBeInTheDocument();
-    expect(grow.getByText("$42.75")).toBeInTheDocument();
-    expect(grow.getByText("$470.25")).toBeInTheDocument();
+    expect(grow.getByText("AUD $42.75")).toBeInTheDocument();
+    expect(grow.getByText("AUD $470.25")).toBeInTheDocument();
 
     const scale = card("Scale");
-    expect(scale.getByText("$40.50 per 1,000 points, ex-GST")).toBeInTheDocument();
-    expect(scale.getByText("Saves $225.00 ex-GST")).toBeInTheDocument();
-    expect(scale.getByText("$2,227.50")).toBeInTheDocument();
+    expect(scale.getByText("AUD $40.50 per 1,000 points, ex-GST")).toBeInTheDocument();
+    expect(scale.getByText("Saves AUD $225.00 ex-GST")).toBeInTheDocument();
+    expect(scale.getByText("AUD $2,227.50")).toBeInTheDocument();
   });
 
   it("shows no saving on the Starter package", () => {
     picker(au);
     const starter = card("Starter");
     expect(starter.queryByText(/Saves/)).not.toBeInTheDocument();
-    expect(starter.getByText("$49.50")).toBeInTheDocument();
+    expect(starter.getByText("AUD $49.50")).toBeInTheDocument();
   });
 
   it("offers one Buy and the first package is chosen to begin with", () => {
@@ -78,9 +78,9 @@ describe("BillingPackagePicker, Australia (F118/F122)", () => {
   it("writes every amount in the viewer's locale, not the currency's", () => {
     picker(au, { locale: "id-ID" });
     const grow = card("Tumbuh");
-    expect(grow.getByText(/Hemat AU\$22,50/)).toBeInTheDocument();
-    expect(grow.getByText(/AU\$42,75 per 1\.000 poin/)).toBeInTheDocument();
-    expect(grow.queryByText(/\$22\.50/)).not.toBeInTheDocument();
+    expect(grow.getByText(/Hemat AUD \$22,50/)).toBeInTheDocument();
+    expect(grow.getByText(/AUD \$42,75 per 1\.000 poin/)).toBeInTheDocument();
+    expect(grow.queryByText(/AUD \$22\.50/)).not.toBeInTheDocument();
   });
 
   it("posts the chosen package's tier key and the currency", async () => {
@@ -107,7 +107,7 @@ describe("BillingPackagePicker, Australia (F118/F122)", () => {
     expect(screen.queryByRole("button", { name: "Buy" })).not.toBeInTheDocument();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     expect(screen.getByText("Grow")).toBeInTheDocument();
-    expect(screen.getByText("$470.25")).toBeInTheDocument();
+    expect(screen.getByText("AUD $470.25")).toBeInTheDocument();
   });
 });
 

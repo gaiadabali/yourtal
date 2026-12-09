@@ -33,12 +33,12 @@ describe("en-AU / AUD (YT-0405)", () => {
   it("formats the points price and AUD face value together", () => {
     const result = formatListingPrice(toPoints(2_500), audCents(5_000), "en-AU", "AUD");
     expect(result.pointsLabel).toBe("2,500 points");
-    expect(result.faceValueLabel).toBe("Worth $50.00");
+    expect(result.faceValueLabel).toBe("Worth AUD $50.00");
   });
 
   it("writes an AUD face value the Indonesian way in Indonesian prose, never as a bare $", () => {
     const result = formatListingPrice(toPoints(2_500), audCents(5_000), "id-ID", "AUD");
-    expect(result.faceValueLabel).toBe("Senilai AU$50,00");
+    expect(result.faceValueLabel).toBe("Senilai AUD $50,00");
   });
 
   it("formats stock remaining and sold-out in English", () => {

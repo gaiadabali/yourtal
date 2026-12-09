@@ -47,18 +47,18 @@ describe("MerchantTodayLogPanel", () => {
   });
 
   it("sums every entry's amount into the running total — every entry here IS confirmed, since the server only ever logs a real capture", () => {
-    // 1_000 + 2_000 cents sums to a $30.00 total distinct from either row's own amount.
+    // 1_000 + 2_000 cents sums to a AUD $30.00 total distinct from either row's own amount.
     renderPanel([
       makeEntry({ captureId: "a", amountMinor: toMinorUnits(1_000) }),
       makeEntry({ captureId: "b", amountMinor: toMinorUnits(2_000) }),
     ]);
-    expect(screen.getByText("$30.00")).toBeInTheDocument();
+    expect(screen.getByText("AUD $30.00")).toBeInTheDocument();
   });
 
   it("names each redemption by its voucher, with its amount and time, and never shows the order id", () => {
     renderPanel([makeEntry({ capturedAt: "2026-09-19T09:00:00.000Z" })]);
     expect(screen.getByText("Free coffee")).toBeInTheDocument();
-    expect(screen.getAllByText("$100.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("AUD $100.00").length).toBeGreaterThan(0);
     // 09:00 UTC is 7:00 pm in Sydney (AEST, +10).
     expect(screen.getByText(/^7:00\s?pm$/iu)).toBeInTheDocument();
     expect(screen.queryByText(/ord_/u)).not.toBeInTheDocument();

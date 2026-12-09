@@ -57,7 +57,7 @@ describe("ReportsRedemptionLedgerPanel", () => {
 
   it("renders AUD via formatMoney using the vouchers' own currency, never a hardcoded Rp", () => {
     render(<ReportsRedemptionLedgerPanel summary={summary("AUD")} locale="en-AU" />);
-    expect(screen.getAllByText(/^\$800\.00$/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^AUD \$800\.00$/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/^Rp/)).not.toBeInTheDocument();
   });
 
@@ -68,7 +68,7 @@ describe("ReportsRedemptionLedgerPanel", () => {
 
   it("keeps the vouchers' own currency but the viewer's number format, so dollars never read as Rupiah in Indonesian", () => {
     render(<ReportsRedemptionLedgerPanel summary={summary("AUD")} locale="id-ID" />);
-    expect(screen.getAllByText(/^AU\$800,00$/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^AUD \$800,00$/).length).toBeGreaterThan(0);
   });
 
   it("states plainly that this ledger is not attributed to a source campaign", () => {

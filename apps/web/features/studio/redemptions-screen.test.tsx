@@ -24,7 +24,7 @@ describe("RedemptionsScreen", () => {
   it("writes amounts in the viewer's language, in the capture's own currency", () => {
     render(<RedemptionsScreen entries={[entry()]} locale="id-ID" />);
     // The total and the row.
-    expect(screen.getAllByText("AU$45,00").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("AUD $45,00").length).toBeGreaterThanOrEqual(2);
   });
 
   it("writes Rupiah in English the English way, and dollars with a dollar sign", () => {
@@ -37,7 +37,7 @@ describe("RedemptionsScreen", () => {
     expect(screen.getAllByText(/^IDR\s80,000$/).length).toBeGreaterThanOrEqual(2);
     unmount();
     render(<RedemptionsScreen entries={[entry()]} locale="en-AU" />);
-    expect(screen.getAllByText("$45.00").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("AUD $45.00").length).toBeGreaterThanOrEqual(2);
   });
 
   it("shows the capture time in the counter's zone, not the server's", () => {

@@ -33,7 +33,7 @@ describe("TendersScreen", () => {
     const shoes = card("Running shoes, size 10");
     expect(within(shoes).getByText(/Sport and outdoors/)).toBeInTheDocument();
     expect(within(shoes).getByText(/Area: Bondi/)).toBeInTheDocument();
-    expect(within(shoes).getByText("Budget $80.00 to $150.00")).toBeInTheDocument();
+    expect(within(shoes).getByText("Budget AUD $80.00 to AUD $150.00")).toBeInTheDocument();
     expect(within(shoes).getByText(/3 offers/)).toBeInTheDocument();
     expect(within(shoes).getByText("You haven't made an offer yet.")).toBeInTheDocument();
   });
@@ -41,8 +41,8 @@ describe("TendersScreen", () => {
   it("shows this business's own offer and no bid form on a tender it already bid on", () => {
     renderScreen();
     const hair = card("Haircut and colour");
-    expect(within(hair).getByTestId("my-offer")).toHaveTextContent("Your offer: $155.00");
-    expect(within(hair).getByText(/Commission: \$0\.00/)).toBeInTheDocument();
+    expect(within(hair).getByTestId("my-offer")).toHaveTextContent("Your offer: AUD $155.00");
+    expect(within(hair).getByText(/Commission: AUD \$0\.00/)).toBeInTheDocument();
     expect(within(hair).queryByRole("button", { name: "Send offer" })).not.toBeInTheDocument();
   });
 
@@ -73,7 +73,7 @@ describe("TendersScreen", () => {
       validDays: 14,
     });
     expect(await within(shoes).findByText("Offer sent.")).toBeInTheDocument();
-    expect(within(shoes).getByTestId("my-offer")).toHaveTextContent("Your offer: $95.00");
+    expect(within(shoes).getByTestId("my-offer")).toHaveTextContent("Your offer: AUD $95.00");
     expect(within(shoes).queryByRole("button", { name: "Send offer" })).not.toBeInTheDocument();
   });
 

@@ -397,7 +397,7 @@ describe("VoucherDetailView (en-AU)", () => {
     expect(screen.getByText("Remaining value")).toBeInTheDocument();
     expect(screen.getByText("Valid until")).toBeInTheDocument();
     expect(screen.getByText("How to redeem")).toBeInTheDocument();
-    expect(screen.getByText(/^\$/)).toBeInTheDocument();
+    expect(screen.getByText(/^AUD \$/)).toBeInTheDocument();
     expect(screen.queryByText(/^Rp/)).not.toBeInTheDocument();
     expect(
       screen.getByRole("progressbar", { name: "Time until the QR code refreshes" }),

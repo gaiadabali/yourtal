@@ -33,7 +33,7 @@ const healthyPreview: CounterVoucherPreview = {
   partialRedemptionPolicy: "single_use",
 };
 
-/** A $50.00 balance-carrying voucher: the cashier types how much to take. */
+/** A AUD $50.00 balance-carrying voucher: the cashier types how much to take. */
 const balancePreview: CounterVoucherPreview = {
   ...healthyPreview,
   partialRedemptionPolicy: "balance_carrying",
@@ -240,7 +240,7 @@ describe("MerchantRedemptionScreen", () => {
       expect(counterAuthorizeAction).not.toHaveBeenCalled();
     });
 
-    it("converts 4.50 dollars to 450 cents, shows 'Redeem $4.50 of $50.00?' and commits only after Confirm", async () => {
+    it("converts 4.50 dollars to 450 cents, shows 'Redeem AUD $4.50 of AUD $50.00?' and commits only after Confirm", async () => {
       counterLookupAction.mockResolvedValue({ ok: true, data: balancePreview });
       counterAuthorizeAction.mockResolvedValue(authorizationOf(450));
       counterCaptureAction.mockResolvedValue(captureOf(450));
@@ -251,8 +251,8 @@ describe("MerchantRedemptionScreen", () => {
       await user.type(await screen.findByLabelText("Amount to redeem (AUD)"), "4.50");
       await user.click(screen.getByRole("button", { name: "Review" }));
 
-      expect(await screen.findByText("Redeem $4.50 of $50.00?")).toBeInTheDocument();
-      expect(screen.getByText(/\$45\.50 will stay on the voucher/u)).toBeInTheDocument();
+      expect(await screen.findByText("Redeem AUD $4.50 of AUD $50.00?")).toBeInTheDocument();
+      expect(screen.getByText(/AUD \$45\.50 will stay on the voucher/u)).toBeInTheDocument();
       expect(counterAuthorizeAction).not.toHaveBeenCalled();
 
       await user.click(screen.getByRole("button", { name: "Confirm redemption" }));
@@ -283,7 +283,7 @@ describe("MerchantRedemptionScreen", () => {
       await user.type(await screen.findByLabelText("Amount to redeem (AUD)"), "50.01");
       await user.click(screen.getByRole("button", { name: "Review" }));
 
-      expect(await screen.findByText(/only has \$50\.00 left/u)).toBeInTheDocument();
+      expect(await screen.findByText(/only has AUD \$50\.00 left/u)).toBeInTheDocument();
       expect(screen.queryByText(/^Redeem \$/u)).not.toBeInTheDocument();
       expect(counterAuthorizeAction).not.toHaveBeenCalled();
     });
@@ -294,12 +294,12 @@ describe("MerchantRedemptionScreen", () => {
       render(<MerchantRedemptionScreen device={device} />);
       await lookUp(user);
       await user.click(
-        await screen.findByRole("button", { name: "Use the full balance ($50.00)" }),
+        await screen.findByRole("button", { name: "Use the full balance (AUD $50.00)" }),
       );
       expect(screen.getByLabelText("Amount to redeem (AUD)")).toHaveValue("50.00");
       await user.click(screen.getByRole("button", { name: "Review" }));
 
-      expect(await screen.findByText("Redeem $50.00 of $50.00?")).toBeInTheDocument();
+      expect(await screen.findByText("Redeem AUD $50.00 of AUD $50.00?")).toBeInTheDocument();
       expect(counterAuthorizeAction).not.toHaveBeenCalled();
     });
 
@@ -309,7 +309,7 @@ describe("MerchantRedemptionScreen", () => {
       render(<MerchantRedemptionScreen device={device} />);
       await lookUp(user);
 
-      expect(await screen.findByText("Redeem $50.00 of $50.00?")).toBeInTheDocument();
+      expect(await screen.findByText("Redeem AUD $50.00 of AUD $50.00?")).toBeInTheDocument();
       expect(screen.getByText("This voucher can only be redeemed in full.")).toBeInTheDocument();
       expect(screen.queryByLabelText(/Amount to redeem/u)).not.toBeInTheDocument();
       expect(counterAuthorizeAction).not.toHaveBeenCalled();
@@ -353,7 +353,7 @@ describe("MerchantRedemptionScreen", () => {
           status: 422,
           code: "amount_exceeds_remaining_value",
           message: "this amount cannot be redeemed against this voucher",
-          // Differs from the lookup's $50.00: the voucher was partly used since.
+          // Differs from the lookup's AUD $50.00: the voucher was partly used since.
           remainingValueMinor: 3_000,
         },
       });
@@ -364,7 +364,7 @@ describe("MerchantRedemptionScreen", () => {
       await user.click(screen.getByRole("button", { name: "Review" }));
       await user.click(await screen.findByRole("button", { name: "Confirm redemption" }));
 
-      expect(await screen.findByText(/only has \$30\.00 remaining/u)).toBeInTheDocument();
+      expect(await screen.findByText(/only has AUD \$30\.00 remaining/u)).toBeInTheDocument();
     });
   });
 });

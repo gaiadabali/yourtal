@@ -14,7 +14,7 @@ export interface AuctionBidFormProps {
   auctionId: string;
   currency: "AUD" | "IDR";
   minimumNextBidMinor: number;
-  /** Already formatted, e.g. "$21.00". */
+  /** Already formatted, e.g. "AUD $21.00". */
   minimumLabel: string;
 }
 

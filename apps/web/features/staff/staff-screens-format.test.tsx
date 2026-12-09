@@ -219,7 +219,7 @@ describe("the settlement queue", () => {
 
   it("formats the closing amount in the viewer's language, in the statement's currency", () => {
     show("id-ID");
-    expect(screen.getAllByText("AU$45,00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("AUD $45,00").length).toBeGreaterThan(0);
     expect(screen.getAllByText("21 Okt 2026").length).toBeGreaterThan(0);
   });
 });

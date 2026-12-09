@@ -10,6 +10,10 @@ import {
   type CounterLogEntry,
   type CounterVoucherPreview,
 } from "@yourtal/contracts/device/counter-redemption";
+import {
+  counterPickupResultSchema,
+  type CounterPickupResult,
+} from "@yourtal/contracts/reward/holding-handover";
 import type { Currency } from "@yourtal/contracts/money/currency";
 import { apiFetch, type ApiResult } from "@/lib/api/api-fetch";
 import { readDeviceBinding } from "./provisioning/device-session-cookie";
@@ -114,5 +118,36 @@ export async function counterCaptureAction(
 export async function counterLogAction(): Promise<ApiResult<{ entries: CounterLogEntry[] }>> {
   return withDeviceAuth((authorization) =>
     apiFetch("/api/counter/log", counterLogResultSchema, { headers: { authorization } }),
+  );
+}
+
+/**
+ * WP3-T4: reward pickup. The API answers with the item and the avatar's name only, never anything
+ * else about the member. Errors come back as `pickup_not_found`, `pickup_expired`,
+ * `pickup_not_open` or `feature_off`.
+ */
+export async function counterPickupLookupAction(
+  code: string,
+): Promise<ApiResult<CounterPickupResult>> {
+  return withDeviceAuth((authorization) =>
+    apiFetch("/api/counter/pickups/lookup", counterPickupResultSchema, {
+      method: "POST",
+      headers: { authorization },
+      body: { code },
+    }),
+  );
+}
+
+export async function counterPickupCaptureAction(params: {
+  code: string;
+  /** Minted once by the caller and reused on a retry of the same handover. */
+  idempotencyKey: string;
+}): Promise<ApiResult<CounterPickupResult>> {
+  return withDeviceAuth((authorization) =>
+    apiFetch("/api/counter/pickups/capture", counterPickupResultSchema, {
+      method: "POST",
+      headers: { authorization, "idempotency-key": params.idempotencyKey },
+      body: { code: params.code },
+    }),
   );
 }

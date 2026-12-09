@@ -77,6 +77,46 @@
       "body": "A network problem interrupted this redemption. The voucher has not been charged — try again."
     }
   },
+  "modes": {
+    "label": "What are you doing?",
+    "vouchers": "Vouchers",
+    "pickup": "Reward pickup"
+  },
+  "pickup": {
+    "manualCodeLabel": "Pickup code",
+    "manualCodeHelp": "Ask the customer to open their freebie, gift or prize in their Wallet and show the code.",
+    "manualCodePlaceholder": "e.g. K7M2Q9XT4P",
+    "lookUpButton": "Look up pickup",
+    "scanHint": "Point the camera at the QR code on the customer's pickup screen.",
+    "lookingUp": "Looking up…",
+    "foundHeading": "Hand this over?",
+    "foundBody": "Give the customer the item below, then confirm. Nothing is recorded until you confirm.",
+    "itemLabel": "Item",
+    "quantityLabel": "Quantity",
+    "avatarLabel": "Customer",
+    "confirmButton": "Confirm handover",
+    "processing": "Recording the handover…",
+    "successHeading": "Handed over",
+    "newPickupButton": "Hand over another",
+    "error": {
+      "notFound": {
+        "heading": "Code not found",
+        "body": "No pickup matches that code. Check it with the customer, or ask them to open a new code in their Wallet."
+      },
+      "expired": {
+        "heading": "Code expired",
+        "body": "That code is older than 15 minutes. Ask the customer to open a new one in their Wallet."
+      },
+      "alreadyUsed": {
+        "heading": "Already handed over",
+        "body": "This pickup has already been used. Don't hand the item over again."
+      },
+      "featureOff": {
+        "heading": "Reward pickup isn't switched on",
+        "body": "Ask your business's Admin to switch it on, then try again."
+      }
+    }
+  },
   "provisioning": {
     "unlockHeading": "Unlock this device",
     "unlockPinHelp": "This PIN only locks this device's screen while it's not in use — it isn't a personal account. Anyone at the shop who knows it can use it.",

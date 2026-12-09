@@ -88,6 +88,12 @@ describe("the real facts", () => {
     expect(statusOf("cash-out")).toBe("SIMULATED");
     expect(statusOf("deposit")).toBe("SIMULATED");
     expect(statusOf("cash-out-help")).toBe("NOT_BUILT");
+    // WP3-T8: a business's loyalty points are added on a demo partner ledger.
+    expect(statusOf("loyalty")).toBe("SIMULATED");
+    // Freebies, gifts, prizes and effortless wait for the owner's signature (APPROVED_ON) and the switch-on.
+    for (const id of ["freebies", "gifts", "prizes", "effortless"]) {
+      expect(statusOf(id), id).toBe("NOT_BUILT");
+    }
     expect(statusOf("wallet-terms")).toBe("NOT_BUILT");
     expect(FACTS.filter((f) => f.status === "LEGAL_HOLD").map((f) => f.id)).toEqual([
       "levels",

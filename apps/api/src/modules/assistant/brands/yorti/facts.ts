@@ -117,7 +117,7 @@ cash-out-help | NOT_BUILT | L649 | help | - | - | Cash rewards come out of your 
 wallet-2 | NOT_BUILT | L158 | home | - | - | Spend at partner outlets and each dollar in your wallet can be worth up to $2.
 trade | NOT_BUILT | L162 | home | - | - | Trade or sell what is in your wallet.
 wallet-terms | NOT_BUILT | L441 | members | - | - | Cash, cash-out, partner outlets and trading each have their own terms.
-loyalty | NOT_BUILT | L179 | home | - | - | A business's loyalty points, added for you.
+loyalty | SIMULATED | L179 | home | - | - | A business's loyalty points, added for you.
 freebies | NOT_BUILT | L189 | home | - | - | Freebies: samples and giveaways for the people who take part.
 prizes | NOT_BUILT | L194 | home | - | - | Prizes for the winners of a draw, kept in a prize vault.
 entries | NOT_BUILT | L199 | home | - | - | Competition entries in the business's draw and GOD's draw.

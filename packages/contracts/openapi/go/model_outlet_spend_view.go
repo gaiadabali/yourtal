@@ -30,6 +30,7 @@ type OutletSpendView struct {
 	ExpiresAt time.Time `json:"expiresAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	CreatedAt time.Time `json:"createdAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	CapturedAt NullableTime `json:"capturedAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
+	Simulated bool `json:"simulated"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -39,7 +40,7 @@ type _OutletSpendView OutletSpendView
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewOutletSpendView(spendId string, outletId string, outletName NullableString, state string, funding CounterOutletSpendResultFunding, expiresAt time.Time, createdAt time.Time, capturedAt NullableTime) *OutletSpendView {
+func NewOutletSpendView(spendId string, outletId string, outletName NullableString, state string, funding CounterOutletSpendResultFunding, expiresAt time.Time, createdAt time.Time, capturedAt NullableTime, simulated bool) *OutletSpendView {
 	this := OutletSpendView{}
 	this.SpendId = spendId
 	this.OutletId = outletId
@@ -49,6 +50,7 @@ func NewOutletSpendView(spendId string, outletId string, outletName NullableStri
 	this.ExpiresAt = expiresAt
 	this.CreatedAt = createdAt
 	this.CapturedAt = capturedAt
+	this.Simulated = simulated
 	return &this
 }
 
@@ -298,6 +300,30 @@ func (o *OutletSpendView) SetCapturedAt(v time.Time) {
 	o.CapturedAt.Set(&v)
 }
 
+// GetSimulated returns the Simulated field value
+func (o *OutletSpendView) GetSimulated() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.Simulated
+}
+
+// GetSimulatedOk returns a tuple with the Simulated field value
+// and a boolean to check if the value has been set.
+func (o *OutletSpendView) GetSimulatedOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Simulated, true
+}
+
+// SetSimulated sets field value
+func (o *OutletSpendView) SetSimulated(v bool) {
+	o.Simulated = v
+}
+
 func (o OutletSpendView) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -319,6 +345,7 @@ func (o OutletSpendView) ToMap() (map[string]interface{}, error) {
 	toSerialize["expiresAt"] = o.ExpiresAt
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["capturedAt"] = o.CapturedAt.Get()
+	toSerialize["simulated"] = o.Simulated
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -340,6 +367,7 @@ func (o *OutletSpendView) UnmarshalJSON(data []byte) (err error) {
 		"expiresAt",
 		"createdAt",
 		"capturedAt",
+		"simulated",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -378,6 +406,7 @@ func (o *OutletSpendView) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "expiresAt")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "capturedAt")
+		delete(additionalProperties, "simulated")
 		o.AdditionalProperties = additionalProperties
 	}
 

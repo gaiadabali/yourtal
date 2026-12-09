@@ -27,6 +27,7 @@ import { PayoutsModule } from "../payouts/payouts.module";
 import { BillingModule } from "../billing/billing.module";
 import { PaymentProvidersModule } from "../../shared/drivers/payment-providers.module";
 import { StaffAuditInterceptor } from "./staff-audit.interceptor";
+import { StaffSimulationsController } from "./simulations/staff-simulations.controller";
 import { UserAccountAttributeLoader } from "./user-account-attribute-loader";
 import {
   PostgresStaffAuditRepository,
@@ -85,6 +86,7 @@ class StaffPoolShutdown implements OnApplicationShutdown {
     StaffSettlementController,
     StaffDisbursementsController,
     StaffDisbursementRecoveryController,
+    StaffSimulationsController,
   ],
   providers: [
     {

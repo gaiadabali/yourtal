@@ -140,6 +140,7 @@ export class OutletSpends {
       expiresAt: expiresAt.toISOString(),
       createdAt: new Date(row.created_at).toISOString(),
       capturedAt: null,
+      simulated: true,
     };
   }
 
@@ -258,6 +259,7 @@ function toView(row: SpendRow, now: Date): OutletSpendView {
     expiresAt: new Date(row.expires_at).toISOString(),
     createdAt: new Date(row.created_at).toISOString(),
     capturedAt: row.captured_at === null ? null : new Date(row.captured_at).toISOString(),
+    simulated: true,
   };
 }
 

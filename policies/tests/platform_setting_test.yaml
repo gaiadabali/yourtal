@@ -128,3 +128,35 @@ tests:
       - principal: budi_owner
         resource: kill_switch
         actions: { reset_demo_world: EFFECT_DENY }
+
+  - name: ops, finance and admin read the simulations register; support and members do not
+    input:
+      principals: [ops_zul, finance_yani, admin_root, support_sari, wina]
+      resources: [simulations_register]
+      actions: [view]
+    expected:
+      - principal: ops_zul
+        resource: simulations_register
+        actions: { view: EFFECT_ALLOW }
+      - principal: finance_yani
+        resource: simulations_register
+        actions: { view: EFFECT_ALLOW }
+      - principal: admin_root
+        resource: simulations_register
+        actions: { view: EFFECT_ALLOW }
+      - principal: support_sari
+        resource: simulations_register
+        actions: { view: EFFECT_DENY }
+      - principal: wina
+        resource: simulations_register
+        actions: { view: EFFECT_DENY }
+
+  - name: finance's read is the simulations key only, not every platform setting
+    input:
+      principals: [finance_yani]
+      resources: [kill_switch]
+      actions: [view]
+    expected:
+      - principal: finance_yani
+        resource: kill_switch
+        actions: { view: EFFECT_DENY }

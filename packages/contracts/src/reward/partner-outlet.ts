@@ -30,7 +30,11 @@ export const partnerOutletSchema = z.object({
 });
 export type PartnerOutlet = z.infer<typeof partnerOutletSchema>;
 
-export const partnerOutletListSchema = z.object({ outlets: z.array(partnerOutletSchema) });
+export const partnerOutletListSchema = z.object({
+  outlets: z.array(partnerOutletSchema),
+  /** True while spends are paid in demo cash (the cash simulation); members see a Demo badge. */
+  simulated: z.boolean(),
+});
 export type PartnerOutletList = z.infer<typeof partnerOutletListSchema>;
 
 /** The uplift for a spend: the outlet's rate, capped by what the business has left. */
@@ -69,6 +73,8 @@ export const outletSpendViewSchema = z.object({
   expiresAt: z.iso.datetime(),
   createdAt: z.iso.datetime(),
   capturedAt: z.iso.datetime().nullable(),
+  /** The member's part is demo cash: no real money changes hands. */
+  simulated: z.boolean(),
 });
 export type OutletSpendView = z.infer<typeof outletSpendViewSchema>;
 

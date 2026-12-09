@@ -22,6 +22,7 @@ var _ MappedNullable = &PartnerOutletList{}
 // PartnerOutletList The partner outlets in the member's region.
 type PartnerOutletList struct {
 	Outlets []PartnerOutlet `json:"outlets"`
+	Simulated bool `json:"simulated"`
 }
 
 type _PartnerOutletList PartnerOutletList
@@ -30,9 +31,10 @@ type _PartnerOutletList PartnerOutletList
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPartnerOutletList(outlets []PartnerOutlet) *PartnerOutletList {
+func NewPartnerOutletList(outlets []PartnerOutlet, simulated bool) *PartnerOutletList {
 	this := PartnerOutletList{}
 	this.Outlets = outlets
+	this.Simulated = simulated
 	return &this
 }
 
@@ -68,6 +70,30 @@ func (o *PartnerOutletList) SetOutlets(v []PartnerOutlet) {
 	o.Outlets = v
 }
 
+// GetSimulated returns the Simulated field value
+func (o *PartnerOutletList) GetSimulated() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.Simulated
+}
+
+// GetSimulatedOk returns a tuple with the Simulated field value
+// and a boolean to check if the value has been set.
+func (o *PartnerOutletList) GetSimulatedOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Simulated, true
+}
+
+// SetSimulated sets field value
+func (o *PartnerOutletList) SetSimulated(v bool) {
+	o.Simulated = v
+}
+
 func (o PartnerOutletList) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -79,6 +105,7 @@ func (o PartnerOutletList) MarshalJSON() ([]byte, error) {
 func (o PartnerOutletList) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["outlets"] = o.Outlets
+	toSerialize["simulated"] = o.Simulated
 	return toSerialize, nil
 }
 
@@ -88,6 +115,7 @@ func (o *PartnerOutletList) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"outlets",
+		"simulated",
 	}
 
 	allProperties := make(map[string]interface{})

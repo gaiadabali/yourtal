@@ -21,6 +21,7 @@ function prize(overrides: Partial<VaultPrize>): VaultPrize {
     earnedAt: "2026-12-01T00:00:00.000Z",
     claimBy: "2026-12-20T00:00:00.000Z",
     daysLeft: 13,
+    simulated: false,
     ...overrides,
   };
 }

@@ -105,7 +105,10 @@ export class WalletCompleteController {
   @Get("outlets")
   async outletList(@Req() request: FastifyRequest): Promise<PartnerOutletList> {
     const profile = await this.profile(request);
-    return { outlets: await this.outlets.listOutlets(profile.region) };
+    return {
+      outlets: await this.outlets.listOutlets(profile.region),
+      simulated: this.cashSimEnabled,
+    };
   }
 
   @Idempotent({ retentionMs: DAY_MS })

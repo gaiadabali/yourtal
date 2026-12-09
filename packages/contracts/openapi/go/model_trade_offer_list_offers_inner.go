@@ -32,6 +32,7 @@ type TradeOfferListOffersInner struct {
 	CreatedAt time.Time `json:"createdAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	ExpiresAt time.Time `json:"expiresAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	ResolvedAt NullableTime `json:"resolvedAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
+	Simulated bool `json:"simulated"`
 	Audit []TradeOfferListOffersInnerAuditInner `json:"audit"`
 }
 
@@ -41,7 +42,7 @@ type _TradeOfferListOffersInner TradeOfferListOffersInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTradeOfferListOffersInner(offerId string, direction string, itemKind string, itemTitle NullableString, counterpartAvatar NullableString, price NullableTradeOfferListOffersInnerPrice, state string, createdAt time.Time, expiresAt time.Time, resolvedAt NullableTime, audit []TradeOfferListOffersInnerAuditInner) *TradeOfferListOffersInner {
+func NewTradeOfferListOffersInner(offerId string, direction string, itemKind string, itemTitle NullableString, counterpartAvatar NullableString, price NullableTradeOfferListOffersInnerPrice, state string, createdAt time.Time, expiresAt time.Time, resolvedAt NullableTime, simulated bool, audit []TradeOfferListOffersInnerAuditInner) *TradeOfferListOffersInner {
 	this := TradeOfferListOffersInner{}
 	this.OfferId = offerId
 	this.Direction = direction
@@ -53,6 +54,7 @@ func NewTradeOfferListOffersInner(offerId string, direction string, itemKind str
 	this.CreatedAt = createdAt
 	this.ExpiresAt = expiresAt
 	this.ResolvedAt = resolvedAt
+	this.Simulated = simulated
 	this.Audit = audit
 	return &this
 }
@@ -313,6 +315,30 @@ func (o *TradeOfferListOffersInner) SetResolvedAt(v time.Time) {
 	o.ResolvedAt.Set(&v)
 }
 
+// GetSimulated returns the Simulated field value
+func (o *TradeOfferListOffersInner) GetSimulated() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.Simulated
+}
+
+// GetSimulatedOk returns a tuple with the Simulated field value
+// and a boolean to check if the value has been set.
+func (o *TradeOfferListOffersInner) GetSimulatedOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Simulated, true
+}
+
+// SetSimulated sets field value
+func (o *TradeOfferListOffersInner) SetSimulated(v bool) {
+	o.Simulated = v
+}
+
 // GetAudit returns the Audit field value
 func (o *TradeOfferListOffersInner) GetAudit() []TradeOfferListOffersInnerAuditInner {
 	if o == nil {
@@ -357,6 +383,7 @@ func (o TradeOfferListOffersInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["expiresAt"] = o.ExpiresAt
 	toSerialize["resolvedAt"] = o.ResolvedAt.Get()
+	toSerialize["simulated"] = o.Simulated
 	toSerialize["audit"] = o.Audit
 	return toSerialize, nil
 }
@@ -376,6 +403,7 @@ func (o *TradeOfferListOffersInner) UnmarshalJSON(data []byte) (err error) {
 		"createdAt",
 		"expiresAt",
 		"resolvedAt",
+		"simulated",
 		"audit",
 	}
 

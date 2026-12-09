@@ -92,6 +92,7 @@ export class WalletCashService {
         createdAt: new Date(row.created_at).toISOString(),
         ...(row.label === null ? {} : { label: row.label }),
       })),
+      simulated: true,
     });
   }
 

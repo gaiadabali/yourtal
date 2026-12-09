@@ -88,6 +88,7 @@
     "./staff/economy": "./src/staff/staff-economy.ts",
     "./staff/settlement": "./src/staff/staff-settlement.ts",
     "./staff/parked-purchases": "./src/staff/staff-parked-purchases.ts",
+    "./staff/simulations": "./src/staff/simulations.ts",
     "./region/mock": "./src/region/region.mock.ts",
     "./identity/user-profile": "./src/identity/user-profile.ts",
     "./identity/earning-check": "./src/identity/earning-check.ts",

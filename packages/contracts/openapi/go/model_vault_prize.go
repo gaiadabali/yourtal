@@ -30,6 +30,7 @@ type VaultPrize struct {
 	EarnedAt time.Time `json:"earnedAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	ClaimBy NullableTime `json:"claimBy" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	DaysLeft NullableInt64 `json:"daysLeft"`
+	Simulated bool `json:"simulated"`
 }
 
 type _VaultPrize VaultPrize
@@ -38,7 +39,7 @@ type _VaultPrize VaultPrize
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewVaultPrize(holdingId string, title string, step string, state string, earnedAt time.Time, claimBy NullableTime, daysLeft NullableInt64) *VaultPrize {
+func NewVaultPrize(holdingId string, title string, step string, state string, earnedAt time.Time, claimBy NullableTime, daysLeft NullableInt64, simulated bool) *VaultPrize {
 	this := VaultPrize{}
 	this.HoldingId = holdingId
 	this.Title = title
@@ -47,6 +48,7 @@ func NewVaultPrize(holdingId string, title string, step string, state string, ea
 	this.EarnedAt = earnedAt
 	this.ClaimBy = claimBy
 	this.DaysLeft = daysLeft
+	this.Simulated = simulated
 	return &this
 }
 
@@ -262,6 +264,30 @@ func (o *VaultPrize) SetDaysLeft(v int64) {
 	o.DaysLeft.Set(&v)
 }
 
+// GetSimulated returns the Simulated field value
+func (o *VaultPrize) GetSimulated() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.Simulated
+}
+
+// GetSimulatedOk returns a tuple with the Simulated field value
+// and a boolean to check if the value has been set.
+func (o *VaultPrize) GetSimulatedOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Simulated, true
+}
+
+// SetSimulated sets field value
+func (o *VaultPrize) SetSimulated(v bool) {
+	o.Simulated = v
+}
+
 func (o VaultPrize) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -282,6 +308,7 @@ func (o VaultPrize) ToMap() (map[string]interface{}, error) {
 	toSerialize["earnedAt"] = o.EarnedAt
 	toSerialize["claimBy"] = o.ClaimBy.Get()
 	toSerialize["daysLeft"] = o.DaysLeft.Get()
+	toSerialize["simulated"] = o.Simulated
 	return toSerialize, nil
 }
 
@@ -297,6 +324,7 @@ func (o *VaultPrize) UnmarshalJSON(data []byte) (err error) {
 		"earnedAt",
 		"claimBy",
 		"daysLeft",
+		"simulated",
 	}
 
 	allProperties := make(map[string]interface{})

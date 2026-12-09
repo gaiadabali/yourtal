@@ -292,6 +292,7 @@ export class TradeService {
       createdAt: new Date(offer.created_at).toISOString(),
       expiresAt: new Date(offer.expires_at).toISOString(),
       resolvedAt: offer.resolved_at === null ? null : new Date(offer.resolved_at).toISOString(),
+      simulated: offer.price_minor !== null,
     };
   }
 

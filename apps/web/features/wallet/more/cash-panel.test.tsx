@@ -18,6 +18,7 @@ const detail: WalletCashDetail = {
   minCashOutMinor: 1_000,
   minTopUpMinor: 500,
   maxTopUpMinor: 50_000,
+  simulated: true,
   requests: [
     {
       requestId: "00000000-0000-4000-8000-000000000a01",

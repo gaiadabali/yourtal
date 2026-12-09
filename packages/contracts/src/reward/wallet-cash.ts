@@ -85,6 +85,8 @@ export const walletCashDetailSchema = z.object({
   maxTopUpMinor: minorUnitsSchema,
   requests: z.array(cashRequestViewSchema),
   history: z.array(cashHistoryEntrySchema),
+  /** Always true today: wallet cash is demo cash (docs/16 AA3); members see a Demo badge. */
+  simulated: z.boolean(),
 });
 export type WalletCashDetail = z.infer<typeof walletCashDetailSchema>;
 

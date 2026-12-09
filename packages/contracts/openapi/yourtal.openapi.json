@@ -4739,6 +4739,47 @@
         }
       }
     },
+    "/api/staff/simulations": {
+      "get": {
+        "summary": "Every simulated money or vendor leg, its switch and mode",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "One row per leg. Modes are fixed words; no variable's value is ever returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSimulations"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/profile": {
       "get": {
         "summary": "The caller's profile level, sources and pay uplift",
@@ -43163,6 +43204,9 @@
                 "type": "null"
               }
             ]
+          },
+          "simulated": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -43173,7 +43217,8 @@
           "funding",
           "expiresAt",
           "createdAt",
-          "capturedAt"
+          "capturedAt",
+          "simulated"
         ],
         "additionalProperties": false
       },
@@ -43258,10 +43303,14 @@
             "items": {
               "$ref": "#/components/schemas/PartnerOutlet"
             }
+          },
+          "simulated": {
+            "type": "boolean"
           }
         },
         "required": [
-          "outlets"
+          "outlets",
+          "simulated"
         ],
         "additionalProperties": false
       },
@@ -45944,6 +45993,89 @@
         ],
         "additionalProperties": false
       },
+      "StaffSimulations": {
+        "description": "Every simulated money or vendor leg: its switch by name, its mode as a fixed word, and what going real needs.",
+        "type": "object",
+        "properties": {
+          "appEnv": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "staging",
+              "production"
+            ]
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "wallet_cash",
+                    "cash_out_payout",
+                    "business_deposit",
+                    "payment_simulation",
+                    "avatar_contacts",
+                    "avatar_email",
+                    "competition_draws"
+                  ]
+                },
+                "switchName": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]*$"
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "on",
+                    "off",
+                    "simulated",
+                    "live",
+                    "book",
+                    "payout",
+                    "invalid"
+                  ]
+                },
+                "simulated": {
+                  "type": "boolean"
+                },
+                "realNeeds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "legal_position",
+                      "cash_ledger_project",
+                      "stripe_live_key",
+                      "stripe_reward_payouts",
+                      "permits",
+                      "phone_vendor",
+                      "po_box_vendor",
+                      "payer",
+                      "spambank_mail_live"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "switchName",
+                "mode",
+                "simulated",
+                "realNeeds"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "appEnv",
+          "legs"
+        ],
+        "additionalProperties": false
+      },
       "StartBidderCardBody": {
         "description": "Optionally the auction the bidder came from, so the card page returns there. Never a URL.",
         "type": "object",
@@ -46616,6 +46748,9 @@
                     }
                   ]
                 },
+                "simulated": {
+                  "type": "boolean"
+                },
                 "audit": {
                   "type": "array",
                   "items": {
@@ -46661,6 +46796,7 @@
                 "createdAt",
                 "expiresAt",
                 "resolvedAt",
+                "simulated",
                 "audit"
               ],
               "additionalProperties": false
@@ -46757,6 +46893,9 @@
                 "type": "null"
               }
             ]
+          },
+          "simulated": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -46769,7 +46908,8 @@
           "state",
           "createdAt",
           "expiresAt",
-          "resolvedAt"
+          "resolvedAt",
+          "simulated"
         ],
         "additionalProperties": false
       },
@@ -46885,6 +47025,9 @@
                 "type": "null"
               }
             ]
+          },
+          "simulated": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -46894,7 +47037,8 @@
           "state",
           "earnedAt",
           "claimBy",
-          "daysLeft"
+          "daysLeft",
+          "simulated"
         ],
         "additionalProperties": false
       },
@@ -47249,6 +47393,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "simulated": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -47259,7 +47406,8 @@
           "minTopUpMinor",
           "maxTopUpMinor",
           "requests",
-          "history"
+          "history",
+          "simulated"
         ],
         "additionalProperties": false
       },

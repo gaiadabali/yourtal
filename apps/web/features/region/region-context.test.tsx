@@ -16,7 +16,7 @@ import { useRegion } from "./use-region";
 // proven: these three cannot drift apart because nothing here can set them
 // independently.
 // A raw minor-unit integer, deliberately NOT tied to a currency: the whole
-// point of this test is that the same stored value renders as $45.50 under
+// point of this test is that the same stored value renders as AUD $45.50 under
 // AU and Rp 4.550 under ID, decided only by what `useRegion()` returns. AUD
 // is two-decimal and IDR is whole Rupiah (FOUNDER DECISION T-1, exponent 0),
 // so the same 4_550 minor units means two different real amounts — that is
@@ -54,7 +54,7 @@ describe("useRegion() outside a RegionProvider", () => {
 describe("region wiring: currency, number formatting and copy cannot drift apart", () => {
   it("AU renders AUD currency and the English points word together", () => {
     renderPriceCard("AU");
-    expect(screen.getByTestId("price").textContent).toContain("$45.50");
+    expect(screen.getByTestId("price").textContent).toContain("AUD $45.50");
     expect(screen.getByTestId("points").textContent).toBe("2,400 points");
   });
 
@@ -85,7 +85,7 @@ describe("region wiring: currency, number formatting and copy cannot drift apart
     // All three signals moved together off the one prop flip: currency
     // symbol, number grouping and the points word.
     expect(idPrice).toContain("Rp");
-    expect(auPrice.startsWith("$")).toBe(true);
+    expect(auPrice.startsWith("AUD $")).toBe(true);
     expect(idPoints.endsWith("poin")).toBe(true);
     expect(auPoints.endsWith("points")).toBe(true);
     expect(auPrice).not.toBe(idPrice);

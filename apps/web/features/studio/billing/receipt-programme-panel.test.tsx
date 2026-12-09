@@ -52,13 +52,13 @@ describe("ReceiptProgrammePanel (2.10.b, F127)", () => {
     expect(starter.getByText("Starter")).toBeInTheDocument();
     expect(starter.getByLabelText("1,000 points")).toBeInTheDocument();
     expect(starter.getByText("Price excl. GST")).toBeInTheDocument();
-    expect(starter.getByText("$30.00")).toBeInTheDocument();
+    expect(starter.getByText("AUD $30.00")).toBeInTheDocument();
     expect(starter.getByText("GST (10%)")).toBeInTheDocument();
-    expect(starter.getByText("$3.00")).toBeInTheDocument();
-    expect(starter.getByText("$33.00")).toBeInTheDocument();
+    expect(starter.getByText("AUD $3.00")).toBeInTheDocument();
+    expect(starter.getByText("AUD $33.00")).toBeInTheDocument();
     const scale = within(items[2] as HTMLElement);
-    expect(scale.getByText("$1,500.00")).toBeInTheDocument();
-    expect(scale.getByText("$1,650.00")).toBeInTheDocument();
+    expect(scale.getByText("AUD $1,500.00")).toBeInTheDocument();
+    expect(scale.getByText("AUD $1,650.00")).toBeInTheDocument();
   });
 
   it("shows no tax line in Indonesia", () => {

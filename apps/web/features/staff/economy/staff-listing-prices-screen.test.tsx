@@ -79,7 +79,9 @@ describe("the listing points price screen (2.8.g)", () => {
   it("shows the ledger price, the staff price and what buyers pay", () => {
     show([row({})]);
     expect(screen.getByRole("heading", { name: "50 SnapApps scans" })).toBeInTheDocument();
-    expect(screen.getByText("Snap App · $5.00 face value · Redeemed in snap-app")).toBeVisible();
+    expect(
+      screen.getByText("Snap App · AUD $5.00 face value · Redeemed in snap-app"),
+    ).toBeVisible();
     expect(screen.getByText("Ledger price").nextElementSibling).toHaveTextContent("167 points");
     expect(screen.getByText("Staff price").nextElementSibling).toHaveTextContent("200 points");
     expect(screen.getByText("Buyers pay").nextElementSibling).toHaveTextContent("200 points");

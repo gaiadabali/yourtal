@@ -24,10 +24,10 @@ describe("TenderOffers", () => {
     const offers = screen.getAllByTestId("tender-offer");
     expect(offers).toHaveLength(3);
     expect(within(offers[0]!).getByText("Stride Sports")).toBeInTheDocument();
-    expect(within(offers[0]!).getByText("$99.00")).toBeInTheDocument();
+    expect(within(offers[0]!).getByText("AUD $99.00")).toBeInTheDocument();
     expect(within(offers[0]!).getByText("Last season's model, boxed.")).toBeInTheDocument();
     expect(within(offers[0]!).getByText(/Valid until/)).toBeInTheDocument();
-    expect(within(offers[2]!).getByText("$139.00")).toBeInTheDocument();
+    expect(within(offers[2]!).getByText("AUD $139.00")).toBeInTheDocument();
   });
 
   it("asks before accepting and does nothing until confirmed", async () => {
@@ -35,7 +35,9 @@ describe("TenderOffers", () => {
     const first = screen.getAllByTestId("tender-offer")[0]!;
     await userEvent.click(within(first).getByRole("button", { name: "Accept this offer" }));
     expect(accept).not.toHaveBeenCalled();
-    expect(within(first).getByText("Accept Stride Sports's offer of $99.00?")).toBeInTheDocument();
+    expect(
+      within(first).getByText("Accept Stride Sports's offer of AUD $99.00?"),
+    ).toBeInTheDocument();
     expect(within(first).getByText(/No payment is taken/)).toBeInTheDocument();
     await userEvent.click(within(first).getByRole("button", { name: "Not yet" }));
     expect(within(first).getByRole("button", { name: "Accept this offer" })).toBeInTheDocument();
@@ -80,7 +82,7 @@ describe("TenderOffers", () => {
 describe("TenderAwardVoucher", () => {
   it("shows worth, code and the simulated label", () => {
     renderOffers(<TenderAwardVoucher award={TENDER_AWARD} region="AU" />);
-    expect(screen.getByText("Worth $99.00")).toBeInTheDocument();
+    expect(screen.getByText("Worth AUD $99.00")).toBeInTheDocument();
     expect(screen.getByTestId("voucher-code")).toHaveTextContent("TND-7QK4-M2XF");
     expect(screen.getByText("Simulated voucher — no payment is taken")).toBeInTheDocument();
     expect(screen.getByText("Ready to use")).toBeInTheDocument();

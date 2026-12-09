@@ -79,14 +79,14 @@ describe("BurnSummary (en-AU, YT-0405)", () => {
     renderWithRegion(<BurnSummary listing={listing} />, "AU");
 
     expect(screen.getByText(/points$/)).toBeInTheDocument();
-    expect(screen.getByText(/^\$/)).toBeInTheDocument();
+    expect(screen.getByText(/^AUD \$/)).toBeInTheDocument();
     expect(screen.queryByText(/Rp|\bpoin\b/)).not.toBeInTheDocument();
   });
 
   it("writes an AUD voucher value the Indonesian way for an Indonesian viewer", () => {
     const listing = makeListingFixture({ currency: "AUD", faceValueMinor: 5_000 });
     renderWithRegion(<BurnSummary listing={listing} />, "ID");
-    expect(screen.getByText("AU$50,00")).toBeInTheDocument();
+    expect(screen.getByText("AUD $50,00")).toBeInTheDocument();
   });
 
   it("shows the confirmation heading in English", () => {

@@ -55,7 +55,7 @@ const SCREENS = [
     ready: (p: Page) => p.getByText("Simulated voucher — no payment is taken").first(),
   },
   { name: "tender-new", ready: (p: Page) => p.getByRole("button", { name: "Post tender" }) },
-  { name: "library", ready: (p: Page) => p.getByText("Worth $50.00").first() },
+  { name: "library", ready: (p: Page) => p.getByText("Worth AUD $50.00").first() },
   {
     name: "library-empty",
     ready: (p: Page) => p.getByRole("heading", { name: "What are you about to buy?" }),

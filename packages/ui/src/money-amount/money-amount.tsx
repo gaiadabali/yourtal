@@ -6,7 +6,13 @@ export type Currency = "AUD" | "IDR";
 /** Minor-unit exponent per currency (K6): AUD has cents, IDR has none. */
 const EXPONENT: Record<Currency, number> = { AUD: 2, IDR: 0 };
 
-/** The string `MoneyAmount` renders, for prose that embeds an amount (the same locale, symbol and digits as everywhere else). */
+/** The symbol cash is written with: Australian dollars as "AUD $" (never a bare "$"), rupiah as "Rp". */
+const CASH_SYMBOL: Record<Currency, string> = { AUD: "AUD $", IDR: "Rp" };
+
+/**
+ * The string `MoneyAmount` renders, for prose that embeds an amount (the same locale, symbol and digits as everywhere else).
+ * Australian dollars read "AUD $12.50", never a bare "$"; other currencies keep Intl's own symbol.
+ */
 export function formatMoneyAmount(
   amountMinor: number,
   currency: Currency,
@@ -18,15 +24,15 @@ export function formatMoneyAmount(
     currency,
     minimumFractionDigits: exponent,
     maximumFractionDigits: exponent,
-  }).format(amountMinor / 10 ** exponent);
+  })
+    .formatToParts(amountMinor / 10 ** exponent)
+    .map((part) => (part.type === "currency" && currency === "AUD" ? CASH_SYMBOL.AUD : part.value))
+    .join("");
 }
-
-/** The symbol cash is written with: Australian dollars as "AUD $" (never a bare "$"), rupiah as "Rp". */
-const CASH_SYMBOL: Record<Currency, string> = { AUD: "AUD $", IDR: "Rp" };
 
 /**
  * Cash for member copy ("Earn AUD $12.50", "Dapat Rp25.000"). Same digits and grouping as
- * `formatMoneyAmount`, with the currency symbol swapped so AUD never reads as a bare "$".
+ * `formatMoneyAmount`, with rupiah also shortened to "Rp" (Intl writes "IDR" in en-AU).
  */
 export function formatCashAmount(
   amountMinor: number,

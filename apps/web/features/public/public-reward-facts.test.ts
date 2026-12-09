@@ -59,7 +59,7 @@ describe("computeOfferRewardFacts", () => {
 
   it("writes the face value in the page's language, in the listing's own currency", () => {
     const aud = { ...soldOutListingFixture, currency: "AUD", faceValueMinor: 3_000 } as never;
-    expect(computeOfferRewardFacts(aud, publicLocaleConfig("id")).worthLabel).toBe("AU$30,00");
-    expect(computeOfferRewardFacts(aud, publicLocaleConfig("au")).worthLabel).toBe("$30.00");
+    expect(computeOfferRewardFacts(aud, publicLocaleConfig("id")).worthLabel).toBe("AUD $30,00");
+    expect(computeOfferRewardFacts(aud, publicLocaleConfig("au")).worthLabel).toBe("AUD $30.00");
   });
 });

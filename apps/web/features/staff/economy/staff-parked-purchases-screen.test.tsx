@@ -87,7 +87,7 @@ describe("the parked purchases screen (5.1.g)", () => {
     const table = screen.getAllByRole("table")[0]!;
     expect(within(table).getByText("Acme Pty Ltd")).toBeInTheDocument();
     expect(within(table).getByText("1,000")).toBeInTheDocument();
-    expect(within(table).getByText("$49.50")).toBeInTheDocument();
+    expect(within(table).getByText("AUD $49.50")).toBeInTheDocument();
     expect(
       within(table).getByText("The rate rose while the checkout was open."),
     ).toBeInTheDocument();
@@ -218,7 +218,7 @@ describe("the parked purchases screen (5.1.g)", () => {
 
   it("writes the amount in the viewer's language, in the purchase's own currency", () => {
     show([row({})], "id-ID");
-    expect(screen.getAllByText("AU$49,50").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("AUD $49,50").length).toBeGreaterThan(0);
   });
 
   it("speaks Indonesian", () => {

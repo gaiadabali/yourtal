@@ -100,9 +100,9 @@ describe("Pay to reach: member screen", () => {
   it("shows the price, the simulated earnings and the invoices", () => {
     renderIntl(<ReachScreen initial={overview()} senders={senders} />);
     expect(screen.getByRole("heading", { level: 1, name: "Pay to reach" })).toBeInTheDocument();
-    expect(screen.getByTestId("reach-current-price")).toHaveTextContent("Your price: $1.00");
+    expect(screen.getByTestId("reach-current-price")).toHaveTextContent("Your price: AUD $1.00");
     expect(screen.getByText("Default price")).toBeInTheDocument();
-    expect(screen.getByTestId("reach-earnings")).toHaveTextContent("$3.50");
+    expect(screen.getByTestId("reach-earnings")).toHaveTextContent("AUD $3.50");
     expect(screen.getByTestId("reach-earnings")).toHaveTextContent("2 paid messages");
     expect(
       screen.getAllByText("Simulated for now: these earnings are not real yet.").length,
@@ -126,7 +126,7 @@ describe("Pay to reach: member screen", () => {
     await user.click(screen.getByRole("button", { name: "Save price" }));
     expect(actions.setReachPriceAction).toHaveBeenCalledWith(250);
     expect(await screen.findByText("Price saved.")).toBeInTheDocument();
-    expect(screen.getByTestId("reach-current-price")).toHaveTextContent("Your price: $2.50");
+    expect(screen.getByTestId("reach-current-price")).toHaveTextContent("Your price: AUD $2.50");
     expect(screen.queryByText("Default price")).not.toBeInTheDocument();
   });
 
@@ -136,11 +136,11 @@ describe("Pay to reach: member screen", () => {
     const input = screen.getByLabelText("Price (AUD)");
     await user.clear(input);
     await user.type(input, "0.10");
-    expect(screen.getByText("The lowest price is $0.50.")).toBeInTheDocument();
+    expect(screen.getByText("The lowest price is AUD $0.50.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save price" })).toBeDisabled();
     await user.clear(input);
     await user.type(input, "99");
-    expect(screen.getByText("The highest price is $50.00.")).toBeInTheDocument();
+    expect(screen.getByText("The highest price is AUD $50.00.")).toBeInTheDocument();
     expect(actions.setReachPriceAction).not.toHaveBeenCalled();
   });
 

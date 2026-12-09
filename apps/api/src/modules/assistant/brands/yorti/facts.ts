@@ -1,17 +1,19 @@
 import type { Fact, FactStatus } from "../../core/types";
 
 /**
- * APPROVED: the owner approved the 83 LIVE rows on 2026-12-09 (APPROVED_ON below). NOT_BUILT and LEGAL_HOLD rows
- * carry no approval and cannot: parseFacts throws if one is listed. A row that becomes LIVE later stays unapproved
- * until the owner signs it and its id is added to APPROVED_ON under that date.
+ * APPROVED: the owner approved the 83 LIVE rows on 2026-12-09 (APPROVED_ON below). NOT_BUILT, LEGAL_HOLD and
+ * SIMULATED rows carry no approval and cannot: parseFacts throws if one is listed. A row that becomes LIVE later
+ * stays unapproved until the owner signs it and its id is added to APPROVED_ON under that date.
  *
  * What YORTI may stand on (docs/32 §3). One fact per row:
  *
  *   id | status | source | page | core | keywords | text
  *
- *   status   LIVE (built and in production on yourtal main), NOT_BUILT, or LEGAL_HOLD (built, but the wording waits
- *            on the owner's legal update). Only LIVE facts are indexed, given to the model or allowed to state a
- *            figure; NOT_BUILT and LEGAL_HOLD rows are kept for the record and answered by a fixed line (canned.ts).
+ *   status   LIVE (built and in production on yourtal main), NOT_BUILT, LEGAL_HOLD (built, but the wording waits
+ *            on the owner's legal update), or SIMULATED (works in the app as a demo, no real money or post; the
+ *            owner approved the status, OD-2). Only LIVE facts are indexed, given to the model or
+ *            allowed to state a figure; the other rows are kept for the record and answered by a fixed line
+ *            (canned.ts). A SIMULATED row is answered by the one approved demo line and is never called live.
  *   source   `L<n>` is yourtal-website@db406a1 `src/i18n/en-AU.ts` line n; `reg:` is a row of
  *            god/websites/redesign-2026-12-04/yourtal-claims.md; `site:` is that repo's `src/lib/site.ts`.
  *            LIVE text is the site's words, trimmed where a sentence mixed a LIVE claim with a held one.
@@ -109,7 +111,7 @@ contact-privacy | LIVE | L762 | contact | - | privacy request see correct delete
 no-passwords | LIVE | L767 | contact | - | password card send | Please don't send passwords or full card numbers by email.
 notice | LIVE | L732 | home | - | privacy notice policy | The GOD brands share one GOD Group Privacy Notice.
 trust | LIVE | site:TRUST_URL | home | - | trust privacy data stored | The GOD Group Privacy Notice and how YourTal handles information are on the trust and privacy page, https://god.gaiada.com/trust-and-privacy/.
-cash | NOT_BUILT | L169 | home | - | - | Cash: Australian dollars for taking part, paid into your wallet.
+cash | SIMULATED | L169 | home | - | - | Cash: Australian dollars for taking part, paid into your wallet.
 cash-out | NOT_BUILT | L155 | home | - | - | Cash out: take the cash part of your rewards out whenever you like.
 cash-out-help | NOT_BUILT | L649 | help | - | - | Cash rewards come out of your wallet, and the rules for cash-out and trading are in the terms.
 wallet-2 | NOT_BUILT | L158 | home | - | - | Spend at partner outlets and each dollar in your wallet can be worth up to $2.
@@ -124,7 +126,7 @@ effortless | NOT_BUILT | L111 | home | - | - | Effortless Freebies: entry forms 
 avatar-contact | NOT_BUILT | L209 | home | - | - | The avatar's own phone number and a real P.O. Box in its name.
 avatar-mail | NOT_BUILT | L409 | members | - | - | Competitions, freebies and business mail go to the avatar.
 channels | NOT_BUILT | L495 | business | - | - | One plan rewards participation in TV, radio, print, online, direct mail, text, sampling and events.
-deposit | NOT_BUILT | L500 | business | - | - | Cash rewards on deposit, unspent cash refunded, other rewards continue after the cash runs out.
+deposit | SIMULATED | L500 | business | - | - | Cash rewards on deposit, unspent cash refunded, other rewards continue after the cash runs out.
 levels | LEGAL_HOLD | L291 | home | - | - | Higher profile levels open better-paying offers.
 groups-only | LEGAL_HOLD | L412 | members | - | - | Businesses never see your name, email address or individual activity.
 no-sell | LEGAL_HOLD | L683 | help | - | - | We don't sell your personal information.
@@ -140,12 +142,12 @@ const PAGE: Readonly<Record<string, string>> = {
   help: "/help/",
   contact: "/contact/",
 };
-const STATUSES: readonly FactStatus[] = ["LIVE", "NOT_BUILT", "LEGAL_HOLD"];
+const STATUSES: readonly FactStatus[] = ["LIVE", "NOT_BUILT", "LEGAL_HOLD", "SIMULATED"];
 const EN_AU = "yourtal-website@db406a1 src/i18n/en-AU.ts:";
 
 /**
  * The owner's sign-offs, date to fact ids. Only a LIVE row may be listed: parseFacts throws on anything else, so a
- * NOT_BUILT or LEGAL_HOLD row can never carry an approval.
+ * NOT_BUILT, LEGAL_HOLD or SIMULATED row can never carry an approval.
  */
 export const APPROVED_ON: Readonly<Record<string, readonly string[]>> = {
   "2026-12-09": [

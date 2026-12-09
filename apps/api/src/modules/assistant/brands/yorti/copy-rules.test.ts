@@ -115,7 +115,7 @@ describe("YORTI facts", () => {
     expect(FACTS.length).toBeGreaterThanOrEqual(90);
     expect(live.length).toBeGreaterThanOrEqual(70);
     for (const f of FACTS) {
-      expect(["LIVE", "NOT_BUILT", "LEGAL_HOLD"]).toContain(f.status);
+      expect(["LIVE", "NOT_BUILT", "LEGAL_HOLD", "SIMULATED"]).toContain(f.status);
       expect(f.source).toMatch(
         /^(?:yourtal-website@db406a1 src\/i18n\/en-AU\.ts:\d+|reg:.+|site:.+)$/,
       );
@@ -207,7 +207,10 @@ describe("YORTI pre-route (plan §4.3)", () => {
     ["How do I get rewarded for an ad?", null],
     ["What is an avatar?", null],
     ["How much does it cost to join?", null],
-    ["Can I cash out? When does it launch?", "cash"],
+    ["Can I cash out? When does it launch?", "cashOut"],
+    ["Is the cash in my wallet real money?", "cash"],
+    ["Do businesses deposit cash, and is unspent cash refunded?", "deposit"],
+    ["Can I get a refund on a voucher?", null],
     ["Is each dollar worth $2?", "wallet2"],
     ["Can I trade or sell my rewards?", "trade"],
     ["Can my avatar get a phone number or P.O. Box?", "avatarContact"],

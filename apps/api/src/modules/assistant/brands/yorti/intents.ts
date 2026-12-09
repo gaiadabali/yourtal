@@ -141,10 +141,25 @@ const RULES: readonly Rule[] = [
     ),
   },
   {
+    key: "cashOut",
+    route: "canned",
+    test: anyOf(
+      /\bcash(?:ing)?[\s-]?outs?\b|\bcashed out\b|\bwithdraw\w*|\bpay ?outs?\b|\bpaid out\b|\bbank (?:account|transfer|deposit)|\bpaypal\b/i,
+    ),
+  },
+  {
+    key: "deposit",
+    route: "canned",
+    test: anyOf(
+      /\bdeposit\w*|\bunspent\b/i,
+      /\brefund\w*.{0,30}\b(?:budget|cash|campaign)\b|\b(?:budget|cash|campaign)\b.{0,30}\brefund\w*/i,
+    ),
+  },
+  {
     key: "cash",
     route: "canned",
     test: anyOf(
-      /\bcash\w*|\bwithdraw\w*|\bpay ?outs?\b|\bpaid out\b|\bbank (?:account|transfer|deposit)|\bpaypal\b|\breal money\b/i,
+      /\bcash\w*|\breal money\b/i,
       /\b(?:points|rewards?)\b.{0,25}\b(?:into|for|to)\s+(?:money|dollars)\b/i,
     ),
   },

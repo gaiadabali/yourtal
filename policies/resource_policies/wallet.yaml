@@ -74,3 +74,11 @@ resourcePolicy:
       effect: EFFECT_ALLOW
       derivedRoles:
         - account_owner_in_good_standing
+
+    - name: use-your-own-rewards-for-your-own-wallet
+      # WP3-T4/T5: make a counter pickup code for a freebie, gift or prize, claim one by post or
+      # email, and confirm it arrived. Owner only, and in good standing, like spending.
+      actions: ["request_pickup", "claim_holding"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - account_owner_in_good_standing

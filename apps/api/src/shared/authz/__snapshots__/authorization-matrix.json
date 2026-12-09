@@ -170,18 +170,22 @@
   "user@AU": {
     "wallet-AU": [
       "accept_terms",
+      "claim_holding",
       "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
     ],
     "wallet-ID": [
       "accept_terms",
+      "claim_holding",
       "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
@@ -371,18 +375,22 @@
   "user@ID": {
     "wallet-AU": [
       "accept_terms",
+      "claim_holding",
       "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
     ],
     "wallet-ID": [
       "accept_terms",
+      "claim_holding",
       "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
@@ -572,18 +580,22 @@
   "business_user@AU": {
     "wallet-AU": [
       "accept_terms",
+      "claim_holding",
       "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
     ],
     "wallet-ID": [
       "accept_terms",
+      "claim_holding",
       "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
@@ -823,18 +835,22 @@
   "business_user@ID": {
     "wallet-AU": [
       "accept_terms",
+      "claim_holding",
       "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
     ],
     "wallet-ID": [
       "accept_terms",
+      "claim_holding",
       "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"

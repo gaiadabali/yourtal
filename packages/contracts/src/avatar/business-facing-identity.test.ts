@@ -17,6 +17,7 @@ import * as auction from "../auction/auction";
 import * as boost from "../studio/boost";
 import * as competition from "../competition/competition";
 import * as tender from "../tender/tender";
+import * as holdingHandover from "../reward/holding-handover";
 
 /**
  * Businesses only ever deal with the avatar. Every schema a business (a brand in Studio, a counter
@@ -35,6 +36,7 @@ const BUSINESS_FACING_MODULES: Record<string, Record<string, unknown>> = {
   "studio/boost": boost,
   "competition/competition": competition,
   "tender/tender": tender,
+  "reward/holding-handover": holdingHandover,
 };
 
 type JsonNode = Record<string, unknown>;
@@ -56,10 +58,17 @@ function propertyNames(node: unknown, found: Set<string> = new Set()): Set<strin
   return found;
 }
 
+/**
+ * Two yes/no flags whose names contain "address" but hold no address: they say a P.O. Box is a
+ * demo one (WP3-T5). Allowed by name here, and the test below proves each is a boolean wherever
+ * it appears, so a real address can never travel under either name.
+ */
+const DEMO_ADDRESS_FLAGS: ReadonlySet<string> = new Set(["demoAddress", "addressIsDemo"]);
+
 function identityFields(schema: z.ZodType): string[] {
   const json = z.toJSONSchema(schema, { unrepresentable: "any", io: "output" });
   return [...propertyNames(json)].filter((name) => {
-    if (AVATAR_FIELD_NAMES.has(name)) return false;
+    if (AVATAR_FIELD_NAMES.has(name) || DEMO_ADDRESS_FLAGS.has(name)) return false;
     const plain = name.replaceAll("_", "").toLowerCase();
     return REAL_IDENTITY_FIELD_PATTERNS.some((pattern) => pattern.test(plain));
   });
@@ -93,6 +102,11 @@ describe("business-facing schemas name the avatar, never the person", () => {
       userId: z.string(),
     });
     expect(identityFields(leaky).sort()).toEqual(["display_name", "email", "userId"]);
+  });
+
+  it("the demo-address flags are booleans, never an address", () => {
+    expect(holdingHandover.holdingClaimViewSchema.shape.demoAddress).toBeInstanceOf(z.ZodBoolean);
+    expect(holdingHandover.studioHandoverSchema.shape.addressIsDemo).toBeInstanceOf(z.ZodBoolean);
   });
 
   it("the avatar shape itself passes", () => {

@@ -56,8 +56,16 @@ export class PrizeVaultService {
     const updated = await this.db.transaction(async (tx) => {
       const moved = await tx.execute(sql`
         UPDATE reward.holding SET claim_step = ${next}, state = ${done ? "used" : "ready"}
-         WHERE id = ${holdingId} AND user_id = ${userId} AND claim_step = ${step} AND state = 'ready'`);
+         WHERE id = ${holdingId} AND user_id = ${userId} AND coalesce(claim_step, 'to_claim') = ${step}
+           AND state = 'ready'`);
       if ((moved.rowCount ?? 0) === 0) return false;
+      // WP3-T5: a post or email claim on this prize is settled by the member's own confirmation too.
+      if (done) {
+        await tx.execute(sql`
+          UPDATE reward.holding_claim SET state = 'received', sent_at = coalesce(sent_at, now()),
+                 received_at = now()
+           WHERE holding_id = ${holdingId} AND state IN ('requested', 'sent')`);
+      }
       await tx.execute(sql`
         INSERT INTO reward.holding_event (user_id, region, item_kind, holding_id, title, quantity, event, external_ref)
         VALUES (${userId}, ${row.region}, 'prize', ${holdingId}, ${row.title}, 1,

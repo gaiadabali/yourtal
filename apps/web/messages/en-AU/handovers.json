@@ -1,0 +1,56 @@
+{
+  "waysLabel": "Ways to get {title}",
+  "action": {
+    "counter": "Show at the counter",
+    "post": "Claim by post",
+    "email": "Claim by email",
+    "forItem": "{action}: {title}"
+  },
+  "status": {
+    "requested": "Waiting for the business",
+    "sent": "On its way",
+    "received": "Received",
+    "byPost": "Claimed by post",
+    "byEmail": "Claimed by email"
+  },
+  "gotIt": "I got it",
+  "pickup": {
+    "title": "Show this at the counter",
+    "intro": "Show this code to the person at the counter. They will hand over {title}.",
+    "loading": "Getting your code…",
+    "codeLabel": "Your pickup code",
+    "qrLabel": "QR code for your pickup code",
+    "qrFallback": "Read the code out to the person at the counter instead.",
+    "expires": "Works for {minutes} minutes. Expires at {time}.",
+    "timeLeft": "{time} left",
+    "shownOnce": "This code is shown once. If you close this, you will need a new one.",
+    "expired": "This code has expired.",
+    "newCode": "Get a new code",
+    "close": "Close"
+  },
+  "claim": {
+    "titlePost": "Claim {title} by post",
+    "titleEmail": "Claim {title} by email",
+    "intro": "This is exactly what the business will receive. They never see your own name, address or contact details.",
+    "nameLabel": "Name",
+    "emailLabel": "Email",
+    "poBoxLabel": "P.O. Box",
+    "missingEmail": "Your avatar doesn't have an email address yet. Set it up, then claim again.",
+    "missingPoBox": "Your avatar doesn't have a P.O. Box yet. Set it up, then claim again.",
+    "setUpEmail": "Set up your avatar's email",
+    "setUpPoBox": "Open your avatar",
+    "noAvatar": "We couldn't load your avatar's details just now. Try again in a moment.",
+    "confirm": "Send my claim",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "error": {
+    "feature_off": "Claiming isn't switched on yet.",
+    "method_not_allowed": "The business doesn't offer that way to receive this.",
+    "already_claimed": "This has already been claimed.",
+    "avatar_email_needed": "Your avatar needs an email address before you can claim by email.",
+    "avatar_po_box_needed": "Your avatar needs a P.O. Box before you can claim by post.",
+    "not_found": "We couldn't find this item. It may already be used or have expired.",
+    "failed": "Something went wrong. Please try again."
+  }
+}

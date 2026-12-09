@@ -213,6 +213,7 @@ const NOT_FOUND = new Set([
 
 const MESSAGES: Readonly<Record<string, string>> = {
   cash_sim_disabled: "Cash is not available here.",
+  top_up_disabled: "Adding cash is not available.",
   below_minimum: "That is below the minimum.",
   above_maximum: "That is above the maximum.",
   insufficient_cash: "You do not have that much cash.",

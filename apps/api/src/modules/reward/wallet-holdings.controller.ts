@@ -30,7 +30,11 @@ import {
 } from "../identity/persistence/user-profile.repository";
 import { toWalletSummary, toWalletVoucher } from "../wallet/wallet-mapping";
 import { HOLDINGS_REPOSITORY, type HoldingsRepository } from "./persistence/holdings.repository";
-import { REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
+import {
+  REWARD_CASH_SETTINGS,
+  REWARD_CASH_SIM_ENABLED,
+  type RewardCashSettings,
+} from "./reward.tokens";
 import { toWalletHoldings } from "./wallet-holdings-mapping";
 
 const VOUCHER_PAGE = 20;
@@ -53,6 +57,7 @@ export class WalletHoldingsController {
     @Inject(BUSINESS_ACCOUNT_REPOSITORY) private readonly businesses: BusinessAccountRepository,
     @Inject(HOLDINGS_REPOSITORY) private readonly holdings: HoldingsRepository,
     @Inject(REWARD_CASH_SIM_ENABLED) private readonly cashSimEnabled: boolean,
+    @Inject(REWARD_CASH_SETTINGS) private readonly settings: RewardCashSettings,
   ) {}
 
   @Authorize({ kind: "wallet", action: "view" })
@@ -80,6 +85,7 @@ export class WalletHoldingsController {
       vouchersHasMore: page.hasMore,
       holdings: held,
       cashEntries,
+      topUpEnabled: this.settings.topUpEnabled,
       businessNames: names,
       nowMs: Date.now(),
     });

@@ -18,6 +18,8 @@ const detail: WalletCashDetail = {
   minCashOutMinor: 1_000,
   minTopUpMinor: 500,
   maxTopUpMinor: 50_000,
+  // Most cases below top up; OD-3's default (off) has its own case.
+  topUpEnabled: true,
   simulated: true,
   requests: [
     {
@@ -183,5 +185,15 @@ describe("CashPanel", () => {
     expect(
       screen.getByText("Penarikan demo. Tidak ada dana yang masuk ke rekening bank sungguhan."),
     ).toBeInTheDocument();
+  });
+
+  it("offers only cash out while top-up is switched off, whatever the link asked for", () => {
+    mount("top_up", "en-AU", { ...detail, topUpEnabled: false });
+    expect(screen.queryByRole("radio", { name: "Top up" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Top up" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cash out" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("radiogroup", { name: "What would you like to do?" }),
+    ).not.toBeInTheDocument();
   });
 });

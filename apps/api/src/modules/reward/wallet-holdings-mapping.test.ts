@@ -55,6 +55,7 @@ describe("toWalletHoldings", () => {
     });
     expect(wallet.cash).toEqual({
       simulated: true,
+      topUpEnabled: false,
       currency: "AUD",
       availableMinor: 500,
       pendingMinor: 200,

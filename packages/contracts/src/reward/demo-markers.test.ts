@@ -13,6 +13,7 @@ const cash = {
   minCashOutMinor: 1_000,
   minTopUpMinor: 500,
   maxTopUpMinor: 50_000,
+  topUpEnabled: false,
   requests: [],
   history: [],
 };

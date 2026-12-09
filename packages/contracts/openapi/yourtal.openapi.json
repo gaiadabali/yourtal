@@ -3935,7 +3935,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4010,7 +4010,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4188,7 +4188,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47315,6 +47315,9 @@
           },
           "pendingMinor": {
             "$ref": "#/components/schemas/MinorUnits"
+          },
+          "topUpEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -47396,6 +47399,9 @@
           },
           "simulated": {
             "type": "boolean"
+          },
+          "topUpEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -47407,7 +47413,8 @@
           "maxTopUpMinor",
           "requests",
           "history",
-          "simulated"
+          "simulated",
+          "topUpEnabled"
         ],
         "additionalProperties": false
       },

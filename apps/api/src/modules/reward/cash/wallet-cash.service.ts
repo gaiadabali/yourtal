@@ -22,11 +22,16 @@ import {
   USER_PROFILE_REPOSITORY,
   type UserProfileRepository,
 } from "../../identity/persistence/user-profile.repository";
-import { REWARD_CASH_SIM_ENABLED } from "../reward.tokens";
+import {
+  REWARD_CASH_SETTINGS,
+  REWARD_CASH_SIM_ENABLED,
+  type RewardCashSettings,
+} from "../reward.tokens";
 import { cashBalance, lockMemberCash, writeCashEntry } from "./cash-book";
 import { CASH_RAIL, SIMULATED_SETTLE_SECONDS, type CashRail } from "./simulated-cash-rail";
 
-export type WalletCashError = "cash_sim_disabled" | "no_profile" | CashRequestRefusal;
+export type WalletCashError =
+  "cash_sim_disabled" | "no_profile" | "top_up_disabled" | CashRequestRefusal;
 
 type RequestRow = {
   id: string;
@@ -57,6 +62,7 @@ export class WalletCashService {
     @Inject(EARNING_IDENTITY_CHECK) private readonly identity: EarningIdentityCheck,
     @Inject(USER_PROFILE_REPOSITORY) private readonly profiles: UserProfileRepository,
     @Inject(REWARD_CASH_SIM_ENABLED) private readonly cashSimEnabled: boolean,
+    @Inject(REWARD_CASH_SETTINGS) private readonly settings: RewardCashSettings,
   ) {}
 
   async detail(
@@ -93,6 +99,7 @@ export class WalletCashService {
         ...(row.label === null ? {} : { label: row.label }),
       })),
       simulated: true,
+      topUpEnabled: this.settings.topUpEnabled,
     });
   }
 
@@ -104,6 +111,8 @@ export class WalletCashService {
     if (!this.cashSimEnabled) return "cash_sim_disabled";
     const profile = await this.profiles.findByUserId(userId);
     if (profile === null) return "no_profile";
+    // OD-3: top-up creates demo cash out of nothing, so it is off unless switched on.
+    if (body.direction === "top_up" && !this.settings.topUpEnabled) return "top_up_disabled";
     const currency = basketCurrencyFor(profile.region);
     if (body.direction === "cash_out") {
       // The identity check before cash leaves (stub: a verified adult in good standing).

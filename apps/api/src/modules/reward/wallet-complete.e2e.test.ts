@@ -19,7 +19,7 @@ import { CashPoolService } from "./cash/cash-pool.service";
 import { WalletCashService } from "./cash/wallet-cash.service";
 import { BasketDelivery } from "./delivery/basket-delivery.service";
 import { OutletSpends } from "./outlets/outlet-spends";
-import { REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
+import { REWARD_CASH_SETTINGS, REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
 
 /**
  * docs/16 AA end to end over HTTP and Postgres, with the cash simulation on
@@ -37,6 +37,9 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(REWARD_CASH_SIM_ENABLED)
     .useValue(true)
+    // These journeys predate OD-3 and top up on purpose; the switch-off is in wallet-cash-topup.e2e.
+    .overrideProvider(REWARD_CASH_SETTINGS)
+    .useValue({ topUpEnabled: true })
     .compile();
   app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   app.useGlobalPipes(new ZodValidationPipe());

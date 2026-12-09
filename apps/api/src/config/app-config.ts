@@ -90,6 +90,8 @@ export interface AppConfig {
   };
   /** docs/16 X5: the simulated reward cash. Optional so hand-built test configs need not name it; absent is off. */
   readonly rewardCashSim?: { readonly enabled: boolean };
+  /** WP1: member top-up (off by default, OD-3). */
+  readonly rewardCash?: { readonly topUpEnabled: boolean };
   /** docs/16 AC2: the under-age sweep erases only when this is on. Absent means off. */
   readonly underAgeSweep?: { readonly enabled: boolean };
   /** docs/16 AB: competitions without a permit, as a named staging simulation. Absent is off. */
@@ -199,6 +201,7 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
     },
     spambank: spambankConfigFrom(env, { appEnv: env.APP_ENV, webOrigin }),
     rewardCashSim: { enabled: env.REWARD_CASH_SIM_ENABLED === "true" },
+    rewardCash: { topUpEnabled: env.REWARD_CASH_TOPUP_ENABLED === "true" },
     underAgeSweep: { enabled: env.UNDER_AGE_SWEEP === "on" },
     competitionsStaging: { enabled: env.COMPETITIONS_STAGING_MODE === "true" },
   };

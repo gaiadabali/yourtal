@@ -12,3 +12,18 @@ export const rewardCashSimProvider: FactoryProvider<boolean> = {
     config.appEnv !== "production" && config.rewardCashSim?.enabled === true,
   inject: [APP_CONFIG],
 };
+
+/** WP1 switches on top of the cash simulation (top-up, OD-3). */
+export interface RewardCashSettings {
+  readonly topUpEnabled: boolean;
+}
+
+export const REWARD_CASH_SETTINGS = Symbol("REWARD_CASH_SETTINGS");
+
+export const rewardCashSettingsProvider: FactoryProvider<RewardCashSettings> = {
+  provide: REWARD_CASH_SETTINGS,
+  useFactory: (config: AppConfig): RewardCashSettings => ({
+    topUpEnabled: config.rewardCash?.topUpEnabled === true,
+  }),
+  inject: [APP_CONFIG],
+};

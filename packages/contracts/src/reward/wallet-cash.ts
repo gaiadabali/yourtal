@@ -87,6 +87,8 @@ export const walletCashDetailSchema = z.object({
   history: z.array(cashHistoryEntrySchema),
   /** Always true today: wallet cash is demo cash (docs/16 AA3); members see a Demo badge. */
   simulated: z.boolean(),
+  /** OD-3: top-up is off unless REWARD_CASH_TOPUP_ENABLED; the panel then offers cash-out only. */
+  topUpEnabled: z.boolean(),
 });
 export type WalletCashDetail = z.infer<typeof walletCashDetailSchema>;
 

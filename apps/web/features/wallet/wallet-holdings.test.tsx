@@ -131,7 +131,13 @@ describe("WalletHoldingsSection (en-AU)", () => {
     locale = "en-AU";
     const { container } = await show(
       empty({
-        cash: { simulated: true, currency: "AUD", availableMinor: 1_250, pendingMinor: 300 },
+        cash: {
+          simulated: true,
+          topUpEnabled: true,
+          currency: "AUD",
+          availableMinor: 1_250,
+          pendingMinor: 300,
+        },
       } as Partial<WalletHoldings>),
     );
     expect(screen.getByText("Cash")).toBeInTheDocument();
@@ -150,6 +156,17 @@ describe("WalletHoldingsSection (en-AU)", () => {
       "/wallet/outlets",
     );
     expect(container.textContent).not.toMatch(/simulat|test balance/i);
+  });
+
+  it("leaves the Top up link out while top-up is switched off (OD-3)", async () => {
+    locale = "en-AU";
+    await show(
+      empty({
+        cash: { simulated: true, currency: "AUD", availableMinor: 1_250, pendingMinor: 0 },
+      } as Partial<WalletHoldings>),
+    );
+    expect(screen.queryByRole("link", { name: "Top up" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Cash out" })).toBeInTheDocument();
   });
 
   it("shows each holding's history newest first, cash lines signed, trades by avatar name", async () => {
@@ -220,7 +237,13 @@ describe("WalletHoldingsSection (id-ID)", () => {
     const { container } = await show(
       empty({
         region: "ID",
-        cash: { simulated: true, currency: "IDR", availableMinor: 0, pendingMinor: 0 },
+        cash: {
+          simulated: true,
+          topUpEnabled: true,
+          currency: "IDR",
+          availableMinor: 0,
+          pendingMinor: 0,
+        },
       } as Partial<WalletHoldings>),
     );
     expect(screen.getByText("Isi dompetmu")).toBeInTheDocument();

@@ -42,6 +42,7 @@ const CASH_OFF: RouteErrorResponse = {
   status: 409,
   description:
     "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). " +
+    "`top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). " +
     "Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
   documented: true,
 };

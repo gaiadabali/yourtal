@@ -45,7 +45,10 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
   const locale = useLocale() as SupportedLocale;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [direction, setDirection] = useState(initialDirection);
+  // OD-3: top-up stays switched off unless the API says otherwise; then only cash out is offered.
+  const [direction, setDirection] = useState<CashRequestDirection>(
+    detail.topUpEnabled ? initialDirection : "cash_out",
+  );
   const [amount, setAmount] = useState("");
   const [problem, setProblem] = useState<Problem | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -123,19 +126,21 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
       </section>
 
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <SegmentedControl<CashRequestDirection>
-          label={t("direction")}
-          value={direction}
-          onChange={(next) => {
-            setDirection(next);
-            setProblem(null);
-            setDone(null);
-          }}
-          options={[
-            { value: "top_up", label: t("topUp") },
-            { value: "cash_out", label: t("cashOut") },
-          ]}
-        />
+        {detail.topUpEnabled ? (
+          <SegmentedControl<CashRequestDirection>
+            label={t("direction")}
+            value={direction}
+            onChange={(next) => {
+              setDirection(next);
+              setProblem(null);
+              setDone(null);
+            }}
+            options={[
+              { value: "top_up", label: t("topUp") },
+              { value: "cash_out", label: t("cashOut") },
+            ]}
+          />
+        ) : null}
         {detail.simulated && !topUp ? <DemoBadge caption="cashOut" /> : null}
         <Input
           label={t("amountLabel", { currency })}

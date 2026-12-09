@@ -258,6 +258,11 @@ export const envSchema = z.object({
    */
   REWARD_CASH_SIM_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * WP1-T4 (OD-3): a member adding demo cash with no payment step. Off by default: it creates
+   * cash out of nothing, and a real version would be a member buying stored value (docs/24 AU-2).
+   */
+  REWARD_CASH_TOPUP_ENABLED: z.enum(["true", "false"]).default("false"),
+  /**
    * docs/16 AC2: whether the under-age sweep erases legacy under-18 accounts. Off by default:
    * they stay suspended and signed out, and nothing is erased until an operator sets `on`.
    */

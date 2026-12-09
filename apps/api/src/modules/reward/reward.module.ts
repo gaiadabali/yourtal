@@ -12,7 +12,7 @@ import { BASKET_REPOSITORY } from "./persistence/basket.repository";
 import { DrizzleBasketRepository } from "./persistence/drizzle-basket.repository";
 import { DrizzleHoldingsRepository } from "./persistence/drizzle-holdings.repository";
 import { HOLDINGS_REPOSITORY } from "./persistence/holdings.repository";
-import { rewardCashSimProvider } from "./reward.tokens";
+import { rewardCashSettingsProvider, rewardCashSimProvider } from "./reward.tokens";
 import { WalletHoldingsController } from "./wallet-holdings.controller";
 import { EarningCheckModule } from "../auth/earning-check/earning-check.module";
 import { CashPoolController } from "./cash/cash-pool.controller";
@@ -47,6 +47,7 @@ import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complet
   ],
   providers: [
     rewardCashSimProvider,
+    rewardCashSettingsProvider,
     {
       provide: CAMPAIGN_DRAFT_REPOSITORY,
       useFactory: (db: AppDb) => new DrizzleCampaignDraftRepository(db),

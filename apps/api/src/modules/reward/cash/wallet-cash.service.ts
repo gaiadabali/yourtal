@@ -249,8 +249,8 @@ function toView(row: RequestRow): CashRequestView {
     createdAt: new Date(row.created_at).toISOString(),
     settledAt: row.settled_at === null ? null : new Date(row.settled_at).toISOString(),
     payout:
-      row.payout_status === null || row.payout_status === undefined
+      row.payout_status === null
         ? null
-        : { status: row.payout_status, bankLast4: row.payout_last4 ?? null },
+        : { status: row.payout_status, bankLast4: row.payout_last4 },
   };
 }

@@ -1,0 +1,55 @@
+{
+  "title": "Penyerahan",
+  "intro": "Hadiah utama, item gratis, dan hadiah langsung yang diklaim anggota lewat pos atau email. Kirim satu per satu, lalu tandai sudah dikirim.",
+  "notAvailable": "Penyerahan belum diaktifkan.",
+  "loadFailed": "Daftar penyerahan Anda belum bisa dimuat. Coba lagi sebentar lagi.",
+  "tabsLabel": "Penyerahan menurut tahap",
+  "tab": {
+    "to_send": "Perlu dikirim",
+    "sent": "Terkirim",
+    "done": "Selesai"
+  },
+  "empty": {
+    "to_send": {
+      "title": "Belum ada yang perlu dikirim",
+      "body": "Kalau anggota mengklaim hadiah utama, item gratis, atau hadiah langsung lewat pos atau email, tampilnya di sini."
+    },
+    "sent": {
+      "title": "Belum ada yang sedang dikirim",
+      "body": "Item yang sudah Anda tandai terkirim menunggu di sini sampai anggota mengonfirmasi sudah menerimanya."
+    },
+    "done": {
+      "title": "Belum ada yang diterima",
+      "body": "Item yang sudah dikonfirmasi anggota muncul di sini."
+    }
+  },
+  "kind": {
+    "prize": "Hadiah utama",
+    "freebie": "Item gratis",
+    "instant_gift": "Hadiah langsung"
+  },
+  "source": {
+    "campaign": "Dari kampanye",
+    "competition": "Dari kompetisi"
+  },
+  "quantity": "× {count}",
+  "avatarLabel": "Avatar",
+  "method": {
+    "post": "Lewat pos",
+    "email": "Lewat email"
+  },
+  "emailLabel": "Email",
+  "poBoxLabel": "Kotak Pos",
+  "demoAddress": "Alamat demo. Tidak ada yang perlu dikirim lewat pos.",
+  "requestedAt": "Diklaim {date}",
+  "sentAt": "Dikirim {date}",
+  "receivedAt": "Diterima {date}",
+  "markSent": "Tandai sudah dikirim",
+  "markSentFor": "Tandai sudah dikirim: {title}",
+  "marked": "Sudah ditandai terkirim.",
+  "error": {
+    "feature_off": "Penyerahan belum diaktifkan.",
+    "not_found": "Penyerahan ini tidak ditemukan. Mungkin sudah berubah. Muat ulang halamannya.",
+    "failed": "Ada yang tidak beres. Coba lagi ya."
+  }
+}

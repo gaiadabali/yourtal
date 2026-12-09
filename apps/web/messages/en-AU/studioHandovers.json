@@ -1,0 +1,55 @@
+{
+  "title": "Handovers",
+  "intro": "Prizes, freebies and gifts that members claimed by post or email. Send each one, then mark it as sent.",
+  "notAvailable": "Handovers are not switched on yet.",
+  "loadFailed": "We couldn't load your handovers. Try again in a moment.",
+  "tabsLabel": "Handovers by stage",
+  "tab": {
+    "to_send": "To send",
+    "sent": "Sent",
+    "done": "Done"
+  },
+  "empty": {
+    "to_send": {
+      "title": "Nothing to send",
+      "body": "When a member claims a prize, freebie or gift by post or email, it shows up here."
+    },
+    "sent": {
+      "title": "Nothing on its way",
+      "body": "Items you mark as sent wait here until the member confirms they arrived."
+    },
+    "done": {
+      "title": "Nothing received yet",
+      "body": "Items the member has confirmed appear here."
+    }
+  },
+  "kind": {
+    "prize": "Prize",
+    "freebie": "Freebie",
+    "instant_gift": "Gift"
+  },
+  "source": {
+    "campaign": "From a campaign",
+    "competition": "From a competition"
+  },
+  "quantity": "× {count}",
+  "avatarLabel": "Avatar",
+  "method": {
+    "post": "By post",
+    "email": "By email"
+  },
+  "emailLabel": "Email",
+  "poBoxLabel": "P.O. Box",
+  "demoAddress": "Demo address. There is nothing to post.",
+  "requestedAt": "Claimed {date}",
+  "sentAt": "Sent {date}",
+  "receivedAt": "Received {date}",
+  "markSent": "Mark as sent",
+  "markSentFor": "Mark as sent: {title}",
+  "marked": "Marked as sent.",
+  "error": {
+    "feature_off": "Handovers are not switched on yet.",
+    "not_found": "We couldn't find this handover. It may have changed. Refresh the page.",
+    "failed": "Something went wrong. Please try again."
+  }
+}

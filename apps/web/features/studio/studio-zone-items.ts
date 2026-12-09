@@ -11,6 +11,7 @@ export type ZonePath =
   | "/studio"
   | "/studio/campaigns"
   | "/studio/competitions"
+  | "/studio/handovers"
   | "/studio/inventory"
   | "/studio/tenders"
   | "/studio/reports"
@@ -24,6 +25,7 @@ export type ZonePath =
 const ZONE_PATHS: Record<StudioZone, ZonePath> = {
   campaigns: "/studio/campaigns",
   competitions: "/studio/competitions",
+  handovers: "/studio/handovers",
   inventory: "/studio/inventory",
   tenders: "/studio/tenders",
   reports: "/studio/reports",

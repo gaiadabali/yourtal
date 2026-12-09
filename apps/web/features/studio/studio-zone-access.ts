@@ -13,6 +13,7 @@ import type { BusinessTeamRole as StudioRole } from "@yourtal/contracts/business
 export const STUDIO_ZONES = [
   "campaigns",
   "competitions",
+  "handovers",
   "inventory",
   "tenders",
   "reports",
@@ -58,6 +59,7 @@ interface ZoneAccessRule {
  * | campaigns  | advertiser   | owner, admin, marketer, analyst                  | owner, admin, marketer        |
  * | inventory  | supplier     | owner, admin, merchandiser, analyst              | owner, admin, merchandiser    |
  * | competitions | advertiser | as campaigns (competitions run through the campaign resource) | as campaigns |
+ * | handovers  | advertiser   | as campaigns (freebies and gifts come from campaign baskets, prizes from competitions) | as campaigns |
  * | tenders    | supplier     | as inventory (bids run through the listing resource) | as inventory |
  * | reports    | —            | owner, admin, marketer, merchandiser, finance, analyst | (view only, no edit action)   |
  * | billing    | —            | owner, admin, finance                            | owner, finance                |
@@ -79,6 +81,12 @@ export const ZONE_ACCESS: Record<StudioZone, ZoneAccessRule> = {
   // docs/16 AB: a business runs competitions through the campaign resource and bids on tenders
   // through the listing resource (competition.controller.ts, tender.controller.ts).
   competitions: {
+    relationship: "advertiser",
+    view: ["owner", "admin", "marketer", "analyst"],
+    edit: ["owner", "admin", "marketer"],
+  },
+  // WP3-T6: what members claimed by post or email. It follows the campaign resource it comes from.
+  handovers: {
     relationship: "advertiser",
     view: ["owner", "admin", "marketer", "analyst"],
     edit: ["owner", "admin", "marketer"],

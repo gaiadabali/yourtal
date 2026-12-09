@@ -1399,6 +1399,7 @@
     "developers": "Pengembang",
     "channel": "Pengaturan kanal",
     "competitions": "Kompetisi",
+    "handovers": "Penyerahan",
     "tenders": "Tender"
   },
   "zoneBlurbs": {
@@ -1412,6 +1413,7 @@
     "developers": "Kredensial API, webhook, dan dokumentasi integrasi.",
     "channel": "Logo, gambar sampul, dan nama pengguna publik Anda.",
     "competitions": "Adakan kompetisi dengan hadiah dan undian yang adil.",
+    "handovers": "Hadiah utama, item gratis, dan hadiah langsung yang diklaim anggota lewat pos atau email, siap Anda kirim.",
     "tenders": "Penawaran untuk apa yang mau dibeli member."
   },
   "roles": {

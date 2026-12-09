@@ -46,12 +46,12 @@
   "dependencies": {
     "@yourtal/contracts": "workspace:*",
     "neverthrow": "8.2.0",
-    "nodemailer": "10.6.1"
+    "nodemailer": "10.6.3"
   },
   "devDependencies": {
     "@yourtal/paysim": "workspace:*",
     "@yourtal/tsconfig": "workspace:*",
     "typescript": "6.0.3",
-    "vitest": "5.0.5"
+    "vitest": "5.1.2"
   }
 }

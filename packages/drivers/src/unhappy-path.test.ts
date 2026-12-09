@@ -172,6 +172,11 @@ const EXERCISES: readonly Exercise[] = [
         quotaBytes: 2_147_483_648,
       }),
   },
+  {
+    boundary: "yorti_assistant",
+    describe: "answering a website visitor",
+    call: (fault) => driversWith("yorti_assistant", fault).yortiAssistant.answer("How do I join?"),
+  },
 ];
 
 describe("every boundary is covered", () => {
@@ -339,6 +344,8 @@ function boundCall(
           domain: "yourtal.gaiada.com",
           quotaBytes: 2_147_483_648,
         });
+    case "yorti_assistant":
+      return () => drivers.yortiAssistant.answer(`question ${nextKey()}`);
   }
 }
 

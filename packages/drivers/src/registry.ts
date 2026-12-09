@@ -18,6 +18,10 @@ import { type PushDriver, createPushDriver } from "./boundaries/push";
 import { type WebhookDriver, createWebhookDriver } from "./boundaries/webhook";
 import { type AppEventsDriver, createAppEventsDriver } from "./boundaries/app-events";
 import { type SpambankDriver, createSpambankDriver } from "./boundaries/spambank";
+import {
+  type YortiAssistantDriver,
+  createYortiAssistantDriver,
+} from "./boundaries/yorti-assistant";
 
 /**
  * Every external boundary, constructed together. YT-0535.
@@ -58,6 +62,7 @@ export interface Drivers {
   readonly webhook: WebhookDriver;
   readonly appEvents: AppEventsDriver;
   readonly spambank: SpambankDriver;
+  readonly yortiAssistant: YortiAssistantDriver;
 }
 
 export type FaultPlans = Partial<Record<BoundaryName, FaultPlan>>;
@@ -94,6 +99,7 @@ export function createDrivers(env: Environment, faults: FaultPlans = {}): Driver
     webhook: createWebhookDriver(modes.webhook, env, faults.webhook),
     appEvents: createAppEventsDriver(modes.app_events, faults.app_events),
     spambank: createSpambankDriver(modes.spambank, env, faults.spambank),
+    yortiAssistant: createYortiAssistantDriver(modes.yorti_assistant, faults.yorti_assistant),
   };
 }
 
@@ -113,4 +119,5 @@ export const DRIVER_KEY_TO_BOUNDARY: Record<keyof Drivers, BoundaryName> = {
   webhook: "webhook",
   appEvents: "app_events",
   spambank: "spambank",
+  yortiAssistant: "yorti_assistant",
 };

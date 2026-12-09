@@ -10,6 +10,7 @@
     "start:dist": "node --enable-source-maps dist/main.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "assistant:report": "node --import @swc-node/register/esm-register src/modules/assistant/report-cli.ts",
     "test": "node ../../packages/db/scripts/with-test-db.mjs -- vitest run"
   },
   "dependencies": {

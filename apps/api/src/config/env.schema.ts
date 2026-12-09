@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assistantEnvShape } from "./assistant-config";
 import { spambankEnvShape } from "./spambank-config";
 
 /**
@@ -312,6 +313,9 @@ export const envSchema = z.object({
 
   /** Spambank (spambank/BUILD.md §5.8): its own file, `spambank-config.ts`. */
   ...spambankEnvShape,
+
+  /** YORTI, the website assistant (docs/32): its own file, `assistant-config.ts`. Never fails the boot. */
+  ...assistantEnvShape,
 });
 
 export type Env = z.infer<typeof envSchema>;

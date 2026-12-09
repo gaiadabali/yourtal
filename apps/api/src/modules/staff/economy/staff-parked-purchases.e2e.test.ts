@@ -222,7 +222,7 @@ describe("parked purchases and their refund (5.1.g)", () => {
     });
     expect(String(refunded["refund_ref"])).toMatch(/^re_/);
     expect(refunded["refunded_at"]).not.toBeNull();
-    // The whole payment went back: what was paid (A$49.50), not what the purchase expected.
+    // The whole payment went back: what was paid (AUD $49.50), not what the purchase expected.
     const refund = (await paysim.store.listObjects("refund")).find(
       (r) => r.id === refunded["refund_ref"],
     );

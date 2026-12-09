@@ -53,7 +53,7 @@ describe("describeFeedItemTerms (11.1.b, F12)", () => {
   it("leads with the cash, then the points, when the campaign pays cash", () => {
     const rewardCash = { amountMinor: 500, currency: "AUD" };
     expect(describeFeedItemTerms(feedItem({ rewardCash }), publicLocaleConfig("au"))).toBe(
-      "18 min · 3 questions · up to A$5.00 + 112 pts · ~120 MB · finish to earn",
+      "18 min · 3 questions · up to AUD $5.00 + 112 pts · ~120 MB · finish to earn",
     );
     expect(
       describeFeedItemTerms(

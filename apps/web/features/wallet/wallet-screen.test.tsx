@@ -118,7 +118,7 @@ describe("WalletScreen cash (en-AU)", () => {
     gifts: [],
   } as unknown as WalletHoldings;
 
-  it("leads the balance with cash in A$ and puts the points after it", async () => {
+  it("leads the balance with cash in AUD $ and puts the points after it", async () => {
     locale = "en-AU";
     render(
       await WalletScreen({
@@ -131,7 +131,7 @@ describe("WalletScreen cash (en-AU)", () => {
       }),
     );
     const cash = screen.getByTestId("wallet-cash-balance");
-    expect(cash).toHaveTextContent("A$12.50");
+    expect(cash).toHaveTextContent("AUD $12.50");
     const points = screen.getByText("Available to spend");
     expect(cash.compareDocumentPosition(points) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

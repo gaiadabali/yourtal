@@ -35,14 +35,14 @@ describe("MoneyAmount", () => {
 });
 
 describe("formatCashAmount", () => {
-  it("writes AUD as A$ with cents", () => {
-    expect(formatCashAmount(1250, "AUD")).toBe("A$12.50");
-    expect(formatCashAmount(5, "AUD")).toBe("A$0.05");
-    expect(formatCashAmount(123456, "AUD", "en-AU")).toBe("A$1,234.56");
+  it("writes AUD as AUD $ with cents", () => {
+    expect(formatCashAmount(1250, "AUD")).toBe("AUD $12.50");
+    expect(formatCashAmount(5, "AUD")).toBe("AUD $0.05");
+    expect(formatCashAmount(123456, "AUD", "en-AU")).toBe("AUD $1,234.56");
   });
 
-  it("keeps A$ for an Indonesian-locale reader of an AUD amount", () => {
-    expect(formatCashAmount(1250, "AUD", "id-ID")).toBe("A$12,50");
+  it("keeps AUD $ for an Indonesian-locale reader of an AUD amount", () => {
+    expect(formatCashAmount(1250, "AUD", "id-ID")).toBe("AUD $12,50");
   });
 
   it("writes IDR as Rp with no decimals and the id-ID grouping", () => {

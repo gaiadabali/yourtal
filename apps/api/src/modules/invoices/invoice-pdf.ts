@@ -40,10 +40,10 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-AU", {
   timeZone: "Australia/Sydney",
 });
 
-/** A$1,234.56 (en-AU); IDR is whole rupiah. */
+/** AUD $1,234.56 (en-AU); IDR is whole rupiah. */
 export function formatInvoiceMoney(minor: number, currency: Invoice["currency"]): string {
   return currency === "AUD"
-    ? `A$${NUMBER_FORMAT.AUD.format(minor / 100)}`
+    ? `AUD $${NUMBER_FORMAT.AUD.format(minor / 100)}`
     : `Rp${NUMBER_FORMAT.IDR.format(minor)}`;
 }
 
@@ -110,7 +110,7 @@ function drawParties(doc: PDFKit.PDFDocument, invoice: Invoice, top: number): nu
       width: PAGE_RIGHT - 320,
     });
   doc.font("Helvetica").fontSize(10);
-  // The ATO wants the buyer's identity or ABN from A$1,000: the legal name is
+  // The ATO wants the buyer's identity or ABN from AUD $1,000: the legal name is
   // always printed, and the ABN too when the business has one.
   if (buyer.abn !== null) doc.text(`ABN ${formatAbn(buyer.abn)}`, 320);
   return Math.max(fromBottom, doc.y) + 24;

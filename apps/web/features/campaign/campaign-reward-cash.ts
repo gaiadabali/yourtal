@@ -7,13 +7,13 @@ export interface CashAmount {
   readonly currency: Currency;
 }
 
-/** "A$5.00" in en-AU, "Rp25.000" in id-ID: the amount the server holds, never points converted. */
+/** "AUD $5.00" in en-AU, "Rp25.000" in id-ID: the amount the server holds, never points converted. */
 export function formatRewardCash(cash: CashAmount, locale: string): string {
   return formatCashAmount(cash.amountMinor, cash.currency, locale);
 }
 
 /**
- * A reward written cash first, points second ("A$5.00 + 120 points"). A campaign that
+ * A reward written cash first, points second ("AUD $5.00 + 120 points"). A campaign that
  * pays no cash keeps the points alone, since points are then the whole reward.
  */
 export function rewardWithCash(

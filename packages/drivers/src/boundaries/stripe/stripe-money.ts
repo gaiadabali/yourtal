@@ -9,7 +9,7 @@ import { fromProviderAmount, toProviderAmount } from "../provider-amount";
  */
 export const STRIPE_EXPONENTS: Partial<Record<Currency, number>> = { AUD: 2 };
 
-/** Stripe's documented minimum charge, in OUR minor units (A$0.50). */
+/** Stripe's documented minimum charge, in OUR minor units (AUD $0.50). */
 export const STRIPE_MINIMUM_CHARGE_MINOR: Partial<Record<Currency, number>> = { AUD: 50 };
 
 function declined(boundary: string, detail: string): BoundaryFailure {

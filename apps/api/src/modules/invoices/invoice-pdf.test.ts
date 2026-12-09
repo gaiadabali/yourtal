@@ -39,9 +39,9 @@ const BASE: Invoice = invoiceSchema.parse({
 
 describe("formatInvoiceMoney", () => {
   it("writes en-AU dollars with grouping and cents", () => {
-    expect(formatInvoiceMoney(123_456, "AUD")).toBe("A$1,234.56");
-    expect(formatInvoiceMoney(5, "AUD")).toBe("A$0.05");
-    expect(formatInvoiceMoney(0, "AUD")).toBe("A$0.00");
+    expect(formatInvoiceMoney(123_456, "AUD")).toBe("AUD $1,234.56");
+    expect(formatInvoiceMoney(5, "AUD")).toBe("AUD $0.05");
+    expect(formatInvoiceMoney(0, "AUD")).toBe("AUD $0.00");
   });
 });
 
@@ -64,12 +64,12 @@ describe("renderInvoicePdf", () => {
     expect(text).toContain("ABN 12 345 678 901");
     expect(text).toContain("1,000,000 YourTal points");
     expect(text).toContain("Subtotal (ex GST)");
-    expect(text).toContain("A$45,000.00");
+    expect(text).toContain("AUD $45,000.00");
     expect(text).toContain("GST (10%)");
-    expect(text).toContain("A$4,500.00");
+    expect(text).toContain("AUD $4,500.00");
     expect(text).toContain("Total (incl GST)");
-    expect(text).toContain("A$49,500.00");
-    expect(text).toContain("Total price includes GST of A$4,500.00.");
+    expect(text).toContain("AUD $49,500.00");
+    expect(text).toContain("Total price includes GST of AUD $4,500.00.");
     expect(text).toContain("Payment reference: pi_123456789");
   });
 
@@ -102,7 +102,7 @@ describe("renderInvoicePdf", () => {
     expect(demo).toContain("DEMO");
     // Everything a real one carries is still there.
     expect(demo).toContain("ABN 24 872 547 145");
-    expect(demo).toContain("Total price includes GST of A$4,500.00.");
+    expect(demo).toContain("Total price includes GST of AUD $4,500.00.");
     expect(pdfText(await renderInvoicePdf(BASE, PRODUCTION))).not.toContain("Demo document");
   });
 

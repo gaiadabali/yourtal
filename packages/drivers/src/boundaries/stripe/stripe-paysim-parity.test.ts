@@ -23,7 +23,7 @@ afterAll(async () => {
   await h.close();
 });
 
-const asked = 12_345; // A$123.45
+const asked = 12_345; // AUD $123.45
 
 function readsBack(recordedAmount: unknown): number {
   expect(recordedAmount).toBeTypeOf("number");

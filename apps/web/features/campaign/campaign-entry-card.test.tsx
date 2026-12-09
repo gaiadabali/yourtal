@@ -126,7 +126,7 @@ describe("CampaignEntryCard (en-AU, YT-0405)", () => {
     expect(container.textContent).not.toMatch(/Durasi|Jaminan|Mulai video|ketentuan/i);
   });
 
-  it("shows the cash a viewer can earn as its own row, in A$ for Australia and Rp for Indonesia", () => {
+  it("shows the cash a viewer can earn as its own row, in AUD $ for Australia and Rp for Indonesia", () => {
     const { unmount } = render(
       <CampaignEntryCard
         campaign={{ ...withBonus, rewardCash: { amountMinor: 500, currency: "AUD" } } as Campaign}
@@ -135,7 +135,7 @@ describe("CampaignEntryCard (en-AU, YT-0405)", () => {
       />,
     );
     expect(screen.getByText("Cash")).toBeInTheDocument();
-    expect(screen.getByText("Up to A$5.00")).toBeInTheDocument();
+    expect(screen.getByText("Up to AUD $5.00")).toBeInTheDocument();
     unmount();
     render(
       <CampaignEntryCard

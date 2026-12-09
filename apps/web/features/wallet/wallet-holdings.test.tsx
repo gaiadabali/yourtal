@@ -109,8 +109,8 @@ describe("WalletHoldingsSection (en-AU)", () => {
       } as Partial<WalletHoldings>),
     );
     expect(screen.getByText("Cash")).toBeInTheDocument();
-    expect(screen.getByText("A$12.50")).toBeInTheDocument();
-    expect(screen.getByText("A$3.00 on hold")).toBeInTheDocument();
+    expect(screen.getByText("AUD $12.50")).toBeInTheDocument();
+    expect(screen.getByText("AUD $3.00 on hold")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Top up" })).toHaveAttribute(
       "href",
       "/wallet/cash?do=top_up",
@@ -163,9 +163,9 @@ describe("WalletHoldingsSection (en-AU)", () => {
       activity,
     );
     const text = container.textContent ?? "";
-    expect(text).toContain("−A$5.00");
+    expect(text).toContain("−AUD $5.00");
     expect(text).toContain("Spent at Bean Co");
-    expect(text.indexOf("Spent at Bean Co")).toBeLessThan(text.indexOf("+A$20.00"));
+    expect(text.indexOf("Spent at Bean Co")).toBeLessThan(text.indexOf("+AUD $20.00"));
     expect(text).toContain("Received from Brave Otter");
     // Kinds with nothing to show say so, each in its own card.
     expect(screen.getAllByText("Nothing yet.").length).toBeGreaterThanOrEqual(4);

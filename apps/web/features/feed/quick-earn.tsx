@@ -70,7 +70,7 @@ export function QuickEarnVideo({ earn, title, active }: QuickEarnVideoProps) {
 export interface QuickEarnActionProps {
   earn: QuickEarnState;
   rewardPoints: number;
-  /** The cash this campaign pays; the button then says "Earn A$5.00" and points are the small print. */
+  /** The cash this campaign pays; the button then says "Earn AUD $5.00" and points are the small print. */
   rewardCash?: CashAmount | null | undefined;
   locale: FeedLocale;
 }

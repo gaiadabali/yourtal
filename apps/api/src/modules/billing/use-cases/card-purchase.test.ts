@@ -202,7 +202,7 @@ describe("point packages (F118, F122)", () => {
     const d = deps(createSimulatedPayments());
     const { packages } = (await listPackages(d, BUSINESS))._unsafeUnwrap();
     expect(packages.map((p) => p.tierKey)).toEqual(["starter", "grow"]);
-    // Grow: A$427.50 ex-GST, A$42.75 GST, A$470.25 total; A$42.75 per 1,000; A$22.50 saved.
+    // Grow: AUD $427.50 ex-GST, AUD $42.75 GST, AUD $470.25 total; AUD $42.75 per 1,000; AUD $22.50 saved.
     expect(packages[1]).toMatchObject({
       subtotalMinor: 42_750,
       taxMinor: 4_275,

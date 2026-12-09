@@ -41,7 +41,7 @@ export function upliftPreviewMinor(
   return Math.max(0, Math.min(raw, budgetLeftMinor));
 }
 
-/** "A$1" and "A$2": what the base amount is worth at the outlet's rate, for "Every A$1 is worth up to A$2". */
+/** "AUD $1" and "AUD $2": what the base amount is worth at the outlet's rate, for "Every AUD $1 is worth up to AUD $2". */
 export function outletWorth(
   upliftBps: number,
   currency: Currency,
@@ -49,7 +49,7 @@ export function outletWorth(
 ): { base: string; worth: string } {
   const base = outletLabelBase(currency);
   const worth = base + upliftPreviewMinor(base, upliftBps, Number.MAX_SAFE_INTEGER);
-  // "A$1.00" reads as "A$1"; Rupiah has no decimals to drop.
+  // "AUD $1.00" reads as "AUD $1"; Rupiah has no decimals to drop.
   const compact = (n: number) =>
     minorUnitExponent(currency) === 0
       ? formatCashAmount(n, currency, locale)
@@ -57,7 +57,7 @@ export function outletWorth(
   return { base: compact(base), worth: compact(worth) };
 }
 
-/** Cash anywhere in the wallet: "A$12.50" for AUD, "Rp25.000" for IDR. */
+/** Cash anywhere in the wallet: "AUD $12.50" for AUD, "Rp25.000" for IDR. */
 export function formatMinor(amountMinor: number, currency: Currency, locale: string): string {
   return formatCashAmount(amountMinor, currency, locale);
 }

@@ -3,7 +3,7 @@ import type { Currency } from "@yourtal/contracts/money/currency";
 import { toMinorUnits, toPoints } from "@yourtal/contracts/money";
 
 /**
- * Fixture-only copy of the launch catalogue (AU: A$45.00 per 1,000 points
+ * Fixture-only copy of the launch catalogue (AU: AUD $45.00 per 1,000 points
  * ex-GST, 5% and 10% off the bigger packages; ID: Rp 9.000 and no tax). The
  * real `GET .../billing/packages` is what this stands in for, so the page
  * renders without the API; the server prices every real purchase.
@@ -51,8 +51,8 @@ export function mockPackages(currency: Currency): PointPackage[] {
 }
 
 /**
- * Fixture-only receipt package catalogue and programme view (docs/27: A$30
- * / A$300 / A$1,500 ex-GST, IDR 6,000 / 60,000 / 300,000, no discount). The
+ * Fixture-only receipt package catalogue and programme view (docs/27: AUD $30
+ * / AUD $300 / AUD $1,500 ex-GST, IDR 6,000 / 60,000 / 300,000, no discount). The
  * mock Billing source answers "not a funder"; tests and screenshots build a
  * funder from this.
  */

@@ -35,7 +35,7 @@ const checkout = {
 };
 
 describe("the Stripe payments driver", () => {
-  it("declares AUD cents, no IDR, Stripe's A$0.50 minimum, and needs a saved card", () => {
+  it("declares AUD cents, no IDR, Stripe's AUD $0.50 minimum, and needs a saved card", () => {
     const { payments } = driver();
     expect(payments.mode).toBe("live");
     expect(payments.provider).toBe("stripe");

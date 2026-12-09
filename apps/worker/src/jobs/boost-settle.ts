@@ -11,7 +11,7 @@ import type { BoostOwner, ChargeCard } from "./boost-settle-card";
  * 13.23.c / 5.1.a: charges closed days of boost spend to the business's saved
  * card, once. A day is closed when it is over on its region's clock (F16).
  * GST is added on top at the region's rate (F118). Days whose total is below
- * the processor's minimum (Stripe: A$0.50) wait and are charged together.
+ * the processor's minimum (Stripe: AUD $0.50) wait and are charged together.
  *
  * A batch row is written BEFORE the card is charged and keyed on its days, so
  * a crash or a timeout after the charge retries the same key for the same

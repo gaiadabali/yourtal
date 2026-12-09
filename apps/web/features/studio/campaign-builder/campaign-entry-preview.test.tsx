@@ -121,7 +121,7 @@ describe("CampaignEntryPreview", () => {
     expect(screen.queryByText(/not saved/)).not.toBeInTheDocument();
   });
 
-  it("says what viewers earn in cash, in A$ for an Australian campaign", () => {
+  it("says what viewers earn in cash, in AUD $ for an Australian campaign", () => {
     const draft = { ...liveDraft({ durationSeconds: 20 }), title: "Cash campaign" };
     render(
       <StudioIntlProvider>
@@ -132,7 +132,7 @@ describe("CampaignEntryPreview", () => {
     );
 
     expect(screen.getByText("Viewers earn")).toBeInTheDocument();
-    expect(screen.getByText("Up to A$5.00")).toBeInTheDocument();
+    expect(screen.getByText("Up to AUD $5.00")).toBeInTheDocument();
   });
 
   it("leaves the cash row out when the basket pays none", () => {

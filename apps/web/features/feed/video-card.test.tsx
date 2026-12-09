@@ -90,11 +90,11 @@ describe("VideoCard format", () => {
     expect(container.querySelector("svg[aria-hidden='true']")).toBeInTheDocument();
   });
 
-  it("leads with the cash in A$ on the badge when the campaign pays cash, and drops the coin", () => {
+  it("leads with the cash in AUD $ on the badge when the campaign pays cash, and drops the coin", () => {
     renderCard({
       rewardCash: { amountMinor: toMinorUnits(500), currency: "AUD" },
     });
-    const badge = screen.getByText("up to A$5.00");
+    const badge = screen.getByText("up to AUD $5.00");
     expect(screen.queryByText(/up to 100/)).not.toBeInTheDocument();
     expect(badge.querySelector("svg")).toBeNull();
   });

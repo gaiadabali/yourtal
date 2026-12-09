@@ -21,11 +21,11 @@ export function formatMoneyAmount(
   }).format(amountMinor / 10 ** exponent);
 }
 
-/** The symbol cash is written with: Australian dollars as "A$" (never a bare "$"), rupiah as "Rp". */
-const CASH_SYMBOL: Record<Currency, string> = { AUD: "A$", IDR: "Rp" };
+/** The symbol cash is written with: Australian dollars as "AUD $" (never a bare "$"), rupiah as "Rp". */
+const CASH_SYMBOL: Record<Currency, string> = { AUD: "AUD $", IDR: "Rp" };
 
 /**
- * Cash for member copy ("Earn A$12.50", "Dapat Rp25.000"). Same digits and grouping as
+ * Cash for member copy ("Earn AUD $12.50", "Dapat Rp25.000"). Same digits and grouping as
  * `formatMoneyAmount`, with the currency symbol swapped so AUD never reads as a bare "$".
  */
 export function formatCashAmount(

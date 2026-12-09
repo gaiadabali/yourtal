@@ -84,9 +84,9 @@ describe("CampaignBasketDeposit", () => {
     // The movements list repeats "Deposit" as an event name, so read the rows from the list of totals.
     const totals = section.querySelector("dl") as HTMLElement;
     const row = (label: string) => within(totals).getByText(label).nextElementSibling;
-    expect(row("Deposit")).toHaveTextContent("A$100.00");
-    expect(row("Paid out to viewers")).toHaveTextContent("A$25.00");
-    expect(row("Still held")).toHaveTextContent("A$75.00");
+    expect(row("Deposit")).toHaveTextContent("AUD $100.00");
+    expect(row("Paid out to viewers")).toHaveTextContent("AUD $25.00");
+    expect(row("Still held")).toHaveTextContent("AUD $75.00");
     expect(row("Refunded to you")).toHaveTextContent("After the campaign ends");
     expect(screen.queryByRole("button", { name: "Pay deposit" })).not.toBeInTheDocument();
   });
@@ -108,7 +108,7 @@ describe("CampaignBasketDeposit", () => {
     mount();
     const section = await screen.findByRole("region", { name: "Deposit and reconciliation" });
     expect(within(section).getByText("Refunded to you").nextElementSibling).toHaveTextContent(
-      "A$75.00",
+      "AUD $75.00",
     );
     expect(within(section).getByText(/unspent cash was refunded to you/)).toBeInTheDocument();
   });

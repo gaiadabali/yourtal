@@ -179,6 +179,8 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "13.10: GET .../studio/reports/vouchers, not yet in a route registry, same as the campaign report beside it.",
   voucherStatusReportSchema: "Same as voucherStatusReportRowSchema above.",
   questionFunnelRowSchema: "A row of CampaignReport.questionFunnel, inlined there.",
+  channelBreakdownRowSchema:
+    "A row of CampaignReport.channelBreakdown (and the suppressed form), inlined there.",
   topUpAttestationSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   grantTopUpRequestSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   topUpSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
@@ -195,6 +197,9 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "A leaf enum of CreateCompetition and StudioCompetition, inlined there.",
   competitionModeSchema: "A leaf enum of StudioCompetition and MemberCompetition, inlined there.",
   competitionStateSchema: "A leaf enum of StudioCompetition and MemberCompetition, inlined there.",
+  competitionPromoterSchema:
+    "A leaf enum of StudioCompetition and MemberCompetition, inlined there.",
+  godDrawStatusSchema: "A leaf enum of MemberGodDraw, inlined there.",
   tenderCategorySchema: "A leaf enum of PostTender, MemberTender and OpenTender, inlined there.",
   tenderStateSchema: "A leaf enum of MemberTender, inlined there.",
   bidStateSchema: "A leaf enum of TenderOffer and OpenTender, inlined there.",

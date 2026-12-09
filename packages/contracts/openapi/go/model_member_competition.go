@@ -25,6 +25,7 @@ type MemberCompetition struct {
 	CompetitionId string `json:"competitionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	BusinessName string `json:"businessName"`
 	Region Region `json:"region"`
+	Promoter string `json:"promoter"`
 	Mode string `json:"mode"`
 	Title string `json:"title"`
 	PrizeTitle string `json:"prizeTitle"`
@@ -46,11 +47,12 @@ type _MemberCompetition MemberCompetition
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewMemberCompetition(competitionId string, businessName string, region Region, mode string, title string, prizeTitle string, prizeDescription string, terms string, opensAt time.Time, closesAt time.Time, state string, seedCommitment string, entered bool, enteredAt NullableTime, won NullableBool, draw NullableCompetitionDraw) *MemberCompetition {
+func NewMemberCompetition(competitionId string, businessName string, region Region, promoter string, mode string, title string, prizeTitle string, prizeDescription string, terms string, opensAt time.Time, closesAt time.Time, state string, seedCommitment string, entered bool, enteredAt NullableTime, won NullableBool, draw NullableCompetitionDraw) *MemberCompetition {
 	this := MemberCompetition{}
 	this.CompetitionId = competitionId
 	this.BusinessName = businessName
 	this.Region = region
+	this.Promoter = promoter
 	this.Mode = mode
 	this.Title = title
 	this.PrizeTitle = prizeTitle
@@ -145,6 +147,30 @@ func (o *MemberCompetition) GetRegionOk() (*Region, bool) {
 // SetRegion sets field value
 func (o *MemberCompetition) SetRegion(v Region) {
 	o.Region = v
+}
+
+// GetPromoter returns the Promoter field value
+func (o *MemberCompetition) GetPromoter() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.Promoter
+}
+
+// GetPromoterOk returns a tuple with the Promoter field value
+// and a boolean to check if the value has been set.
+func (o *MemberCompetition) GetPromoterOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Promoter, true
+}
+
+// SetPromoter sets field value
+func (o *MemberCompetition) SetPromoter(v string) {
+	o.Promoter = v
 }
 
 // GetMode returns the Mode field value
@@ -478,6 +504,7 @@ func (o MemberCompetition) ToMap() (map[string]interface{}, error) {
 	toSerialize["competitionId"] = o.CompetitionId
 	toSerialize["businessName"] = o.BusinessName
 	toSerialize["region"] = o.Region
+	toSerialize["promoter"] = o.Promoter
 	toSerialize["mode"] = o.Mode
 	toSerialize["title"] = o.Title
 	toSerialize["prizeTitle"] = o.PrizeTitle
@@ -502,6 +529,7 @@ func (o *MemberCompetition) UnmarshalJSON(data []byte) (err error) {
 		"competitionId",
 		"businessName",
 		"region",
+		"promoter",
 		"mode",
 		"title",
 		"prizeTitle",

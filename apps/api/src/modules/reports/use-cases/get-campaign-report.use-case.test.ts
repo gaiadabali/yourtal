@@ -9,6 +9,7 @@ import type {
   ReportedCampaign,
   SessionAggregates,
 } from "../persistence/campaign-report.repository";
+import type { ChannelRedemptionCount } from "../channel-breakdown";
 import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
 import { COHORT_FLOOR } from "../cohort-floor";
 import { getCampaignReport } from "./get-campaign-report.use-case";
@@ -23,6 +24,7 @@ function fakeRepo(overrides: {
   openViewCount?: number;
   attempts?: AttemptAggregates;
   positions?: FunnelPositionStat[];
+  channelCounts?: ChannelRedemptionCount[];
 }): CampaignReportRepository {
   return {
     findOwnedCampaign: () =>
@@ -54,6 +56,7 @@ function fakeRepo(overrides: {
         },
       ),
     questionPositionStats: () => Promise.resolve(overrides.positions ?? []),
+    channelRedemptionCounts: () => Promise.resolve(overrides.channelCounts ?? []),
     brandAttemptAggregates: () => Promise.resolve([]),
   };
 }
@@ -234,5 +237,73 @@ describe("getCampaignReport", () => {
       code: "region_mismatch",
       message: "wrong region",
     });
+  });
+});
+
+describe("getCampaignReport channel breakdown (WP5-T5)", () => {
+  const counts: ChannelRedemptionCount[] = [
+    { channel: "print_code", medium: null, redemptions: 40 },
+    { channel: "direct_mail", medium: null, redemptions: COHORT_FLOOR },
+    { channel: "broadcast_response", medium: "tv", redemptions: 25 },
+    { channel: "broadcast_response", medium: "radio", redemptions: COHORT_FLOOR - 1 },
+    { channel: "sampling", medium: null, redemptions: 0 },
+  ];
+  const run = (channelBreakdown: boolean, repo = fakeRepo({ channelCounts: counts })) =>
+    getCampaignReport(repo, fakeLedger(), fakeVouchers(), BUSINESS_ID, CAMPAIGN_ID, {
+      channelBreakdown,
+    });
+
+  it("lists each channel with TV and radio apart, hiding counts under the floor", async () => {
+    const report = (await run(true))._unsafeUnwrap();
+    expect(report.channelBreakdown).toStrictEqual([
+      { channel: "print_code", medium: null, redemptions: 40 },
+      { channel: "direct_mail", medium: null, redemptions: COHORT_FLOOR },
+      { channel: "broadcast_response", medium: "tv", redemptions: 25 },
+      // Hidden, not shown as a number or a zero.
+      { channel: "broadcast_response", medium: "radio", redemptions: null },
+      { channel: "sampling", medium: null, redemptions: null },
+    ]);
+  });
+
+  it("leaves the field out, and never reads the batches, with the flag off", async () => {
+    let read = false;
+    const repo = {
+      ...fakeRepo({ channelCounts: counts }),
+      channelRedemptionCounts: () => {
+        read = true;
+        return Promise.resolve(counts);
+      },
+    };
+    const report = (await run(false, repo))._unsafeUnwrap();
+    expect("channelBreakdown" in report).toBe(false);
+    expect(read).toBe(false);
+  });
+
+  it("also rides on a suppressed report, since code entries are a separate population", async () => {
+    const report = (
+      await run(
+        true,
+        fakeRepo({
+          channelCounts: counts,
+          sessions: { rewardedViews: 2, completions: 1, averageWatchTimeSeconds: 10 },
+        }),
+      )
+    )._unsafeUnwrap();
+    expect(report.suppressed).toBe(true);
+    expect(report.channelBreakdown).toHaveLength(5);
+  });
+
+  it("does not read the batches for a campaign that is not the business's own", async () => {
+    let read = false;
+    const repo = {
+      ...fakeRepo({ campaign: null }),
+      channelRedemptionCounts: () => {
+        read = true;
+        return Promise.resolve(counts);
+      },
+    };
+    const result = await run(true, repo);
+    expect(result.isErr()).toBe(true);
+    expect(read).toBe(false);
   });
 });

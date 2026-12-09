@@ -16,59 +16,59 @@ import (
 	"fmt"
 )
 
-// checks if the ApiStaffCompetitionsGet200Response type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &ApiStaffCompetitionsGet200Response{}
+// checks if the StaffCompetitionListGodDraw type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &StaffCompetitionListGodDraw{}
 
-// ApiStaffCompetitionsGet200Response struct for ApiStaffCompetitionsGet200Response
-type ApiStaffCompetitionsGet200Response struct {
-	Competitions []StudioCompetition `json:"competitions"`
+// StaffCompetitionListGodDraw struct for StaffCompetitionListGodDraw
+type StaffCompetitionListGodDraw struct {
+	Enabled bool `json:"enabled"`
 }
 
-type _ApiStaffCompetitionsGet200Response ApiStaffCompetitionsGet200Response
+type _StaffCompetitionListGodDraw StaffCompetitionListGodDraw
 
-// NewApiStaffCompetitionsGet200Response instantiates a new ApiStaffCompetitionsGet200Response object
+// NewStaffCompetitionListGodDraw instantiates a new StaffCompetitionListGodDraw object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffCompetitionsGet200Response(competitions []StudioCompetition) *ApiStaffCompetitionsGet200Response {
-	this := ApiStaffCompetitionsGet200Response{}
-	this.Competitions = competitions
+func NewStaffCompetitionListGodDraw(enabled bool) *StaffCompetitionListGodDraw {
+	this := StaffCompetitionListGodDraw{}
+	this.Enabled = enabled
 	return &this
 }
 
-// NewApiStaffCompetitionsGet200ResponseWithDefaults instantiates a new ApiStaffCompetitionsGet200Response object
+// NewStaffCompetitionListGodDrawWithDefaults instantiates a new StaffCompetitionListGodDraw object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewApiStaffCompetitionsGet200ResponseWithDefaults() *ApiStaffCompetitionsGet200Response {
-	this := ApiStaffCompetitionsGet200Response{}
+func NewStaffCompetitionListGodDrawWithDefaults() *StaffCompetitionListGodDraw {
+	this := StaffCompetitionListGodDraw{}
 	return &this
 }
 
-// GetCompetitions returns the Competitions field value
-func (o *ApiStaffCompetitionsGet200Response) GetCompetitions() []StudioCompetition {
+// GetEnabled returns the Enabled field value
+func (o *StaffCompetitionListGodDraw) GetEnabled() bool {
 	if o == nil {
-		var ret []StudioCompetition
+		var ret bool
 		return ret
 	}
 
-	return o.Competitions
+	return o.Enabled
 }
 
-// GetCompetitionsOk returns a tuple with the Competitions field value
+// GetEnabledOk returns a tuple with the Enabled field value
 // and a boolean to check if the value has been set.
-func (o *ApiStaffCompetitionsGet200Response) GetCompetitionsOk() ([]StudioCompetition, bool) {
+func (o *StaffCompetitionListGodDraw) GetEnabledOk() (*bool, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Competitions, true
+	return &o.Enabled, true
 }
 
-// SetCompetitions sets field value
-func (o *ApiStaffCompetitionsGet200Response) SetCompetitions(v []StudioCompetition) {
-	o.Competitions = v
+// SetEnabled sets field value
+func (o *StaffCompetitionListGodDraw) SetEnabled(v bool) {
+	o.Enabled = v
 }
 
-func (o ApiStaffCompetitionsGet200Response) MarshalJSON() ([]byte, error) {
+func (o StaffCompetitionListGodDraw) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -76,18 +76,18 @@ func (o ApiStaffCompetitionsGet200Response) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o ApiStaffCompetitionsGet200Response) ToMap() (map[string]interface{}, error) {
+func (o StaffCompetitionListGodDraw) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["competitions"] = o.Competitions
+	toSerialize["enabled"] = o.Enabled
 	return toSerialize, nil
 }
 
-func (o *ApiStaffCompetitionsGet200Response) UnmarshalJSON(data []byte) (err error) {
+func (o *StaffCompetitionListGodDraw) UnmarshalJSON(data []byte) (err error) {
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"competitions",
+		"enabled",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -104,53 +104,53 @@ func (o *ApiStaffCompetitionsGet200Response) UnmarshalJSON(data []byte) (err err
 		}
 	}
 
-	varApiStaffCompetitionsGet200Response := _ApiStaffCompetitionsGet200Response{}
+	varStaffCompetitionListGodDraw := _StaffCompetitionListGodDraw{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiStaffCompetitionsGet200Response)
+	err = decoder.Decode(&varStaffCompetitionListGodDraw)
 
 	if err != nil {
 		return err
 	}
 
-	*o = ApiStaffCompetitionsGet200Response(varApiStaffCompetitionsGet200Response)
+	*o = StaffCompetitionListGodDraw(varStaffCompetitionListGodDraw)
 
 	return err
 }
 
-type NullableApiStaffCompetitionsGet200Response struct {
-	value *ApiStaffCompetitionsGet200Response
+type NullableStaffCompetitionListGodDraw struct {
+	value *StaffCompetitionListGodDraw
 	isSet bool
 }
 
-func (v NullableApiStaffCompetitionsGet200Response) Get() *ApiStaffCompetitionsGet200Response {
+func (v NullableStaffCompetitionListGodDraw) Get() *StaffCompetitionListGodDraw {
 	return v.value
 }
 
-func (v *NullableApiStaffCompetitionsGet200Response) Set(val *ApiStaffCompetitionsGet200Response) {
+func (v *NullableStaffCompetitionListGodDraw) Set(val *StaffCompetitionListGodDraw) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableApiStaffCompetitionsGet200Response) IsSet() bool {
+func (v NullableStaffCompetitionListGodDraw) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableApiStaffCompetitionsGet200Response) Unset() {
+func (v *NullableStaffCompetitionListGodDraw) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableApiStaffCompetitionsGet200Response(val *ApiStaffCompetitionsGet200Response) *NullableApiStaffCompetitionsGet200Response {
-	return &NullableApiStaffCompetitionsGet200Response{value: val, isSet: true}
+func NewNullableStaffCompetitionListGodDraw(val *StaffCompetitionListGodDraw) *NullableStaffCompetitionListGodDraw {
+	return &NullableStaffCompetitionListGodDraw{value: val, isSet: true}
 }
 
-func (v NullableApiStaffCompetitionsGet200Response) MarshalJSON() ([]byte, error) {
+func (v NullableStaffCompetitionListGodDraw) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableApiStaffCompetitionsGet200Response) UnmarshalJSON(src []byte) error {
+func (v *NullableStaffCompetitionListGodDraw) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

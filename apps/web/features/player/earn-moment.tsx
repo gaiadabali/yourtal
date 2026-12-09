@@ -6,6 +6,7 @@ import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/identity-ch
 import type { IdentityCheckStep } from "@yourtal/contracts/identity/earning-check";
 import { DemoBadgeView } from "@/features/shell/demo-badge";
 import { getDemoTranslator } from "@/features/shell/demo-i18n";
+import { GodDrawNote } from "./god-draw-note-lazy";
 import { IdentityCheckPrompt } from "./identity-check-prompt";
 import { REGION_TIME_ZONE } from "@/features/region/region-time-zone";
 import type { PlayerT } from "./player-format-i18n";
@@ -86,6 +87,8 @@ export function EarnMoment({ points, unlockAt, locale, cash, delivered }: EarnMo
           </ul>
         </div>
       ) : null}
+      {/* WP5-T3: GOD's draw entry, or the ask to set an area; nothing while it is off. */}
+      <GodDrawNote locale={locale} />
     </div>
   );
 }

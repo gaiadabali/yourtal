@@ -131,5 +131,13 @@
     "verifyEmailFailed": "Email tidak bisa dikirim. Coba lagi sebentar lagi.",
     "usePermanentEmail": "Gunakan alamat email permanen untuk mendapatkan poin. Mengganti email akun belum tersedia.",
     "addPasskeyCta": "Tambahkan passkey"
+  },
+  "godDraw": {
+    "entered": "Avatarmu sudah ikut undian GOD untuk {state}.",
+    "enteredNoState": "Avatarmu sudah ikut undian GOD.",
+    "noPrize": "Untuk sekarang undian GOD masih demo, jadi pemenangnya tidak dikirimi hadiah.",
+    "needsArea": "Atur wilayahmu supaya ikut undian GOD di negara bagianmu.",
+    "setArea": "Atur wilayah",
+    "areaUnclear": "Kode posmu melewati batas negara bagian, jadi tidak bisa masuk ke undian satu negara bagian."
   }
 }

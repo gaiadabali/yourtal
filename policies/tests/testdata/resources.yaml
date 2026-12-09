@@ -496,6 +496,13 @@ resources:
     attr:
       key: "merchant.kill_switch"
 
+  # WP5-T3: GOD's own draw, created and drawn from the staff console.
+  god_draws_setting:
+    kind: platform_setting
+    id: competition.god_draws
+    attr:
+      key: "competition.god_draws"
+
   # 1.2.f: a still-pending region_setting proposal, `proposedBy` set so the
   # separation-of-duties rule (nobody-approves-their-own-setting-proposal)
   # has something to compare `P.id` against.

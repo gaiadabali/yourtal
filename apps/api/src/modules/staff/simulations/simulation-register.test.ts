@@ -31,8 +31,21 @@ describe("the simulation register", () => {
       avatar_email: "simulated",
       competition_draws: "off",
       loyalty_credit: "record_only",
+      god_draw: "off",
     });
     expect(register.legs.find((leg) => leg.id === "wallet_cash")?.simulated).toBe(true);
+  });
+
+  it("lists GOD's draw as simulated only while it runs on the staging switch", () => {
+    const leg = (env: Record<string, string>) =>
+      simulationRegister({ APP_ENV: "staging", ...env }).legs.find((l) => l.id === "god_draw");
+    expect(leg({ GOD_DRAW: "true", COMPETITIONS_STAGING_MODE: "true" })).toMatchObject({
+      mode: "on",
+      simulated: true,
+      realNeeds: ["god_permits", "prize_funding"],
+    });
+    expect(leg({ GOD_DRAW: "true" })?.simulated).toBe(false);
+    expect(leg({})?.mode).toBe("off");
   });
 
   it("never carries the value of a key, secret, token or URL variable", () => {

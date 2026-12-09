@@ -11,6 +11,8 @@ import {
   StudioCompetitionController,
 } from "./competition/competition.controller";
 import { StaffCompetitionController } from "./competition/staff-competition.controller";
+import { GodDrawService } from "./competition/god-draw.service";
+import { GodDrawStore } from "./competition/god-draw.store";
 import { LibraryController } from "./library/library.controller";
 import { CompetitionAttributeLoader, TenderAttributeLoader } from "./offers-attribute-loaders";
 import { OffersDb } from "./offers-db";
@@ -50,6 +52,27 @@ import { TenderStore } from "./tender/tender.store";
       inject: [OffersDb, AvatarService, APP_CONFIG],
     },
     {
+      // WP5-T3: GOD's own draw, off unless GOD_DRAW names a house business.
+      provide: GodDrawService,
+      useFactory: (
+        db: OffersDb,
+        competitions: CompetitionService,
+        avatars: AvatarService,
+        config: AppConfig,
+      ) =>
+        new GodDrawService({
+          competitions,
+          store: new CompetitionStore(db.pool),
+          godStore: new GodDrawStore(),
+          avatars,
+          enabled: config.godDraw?.enabled === true,
+          houseBusinessId: config.godDraw?.businessId ?? null,
+          stagingEnabled:
+            config.appEnv !== "production" && config.competitionsStaging?.enabled === true,
+        }),
+      inject: [OffersDb, CompetitionService, AvatarService, APP_CONFIG],
+    },
+    {
       provide: TenderService,
       useFactory: (db: OffersDb) => new TenderService(new TenderStore(db.pool)),
       inject: [OffersDb],
@@ -58,7 +81,7 @@ import { TenderStore } from "./tender/tender.store";
     CompetitionAttributeLoader,
     TenderAttributeLoader,
   ],
-  exports: [CompetitionAttributeLoader, TenderAttributeLoader, TenderService],
+  exports: [CompetitionAttributeLoader, TenderAttributeLoader, TenderService, GodDrawService],
 })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS module classes carry only decorator metadata
 export class OffersModule {}

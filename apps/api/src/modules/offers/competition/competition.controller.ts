@@ -9,6 +9,7 @@ import {
   type StudioCompetitionList,
 } from "@yourtal/contracts/competition/competition";
 import type { CompetitionEntryForm } from "@yourtal/contracts/competition/competition-entry";
+import type { MemberGodDraw } from "@yourtal/contracts/competition/god-draw";
 import { AsyncPrincipalResolver } from "../../../shared/authz/async-principal-resolver";
 import { Authorize } from "../../../shared/authz/authorize.decorator";
 import { NotValueMoving } from "../../../shared/idempotency/idempotent.decorator";
@@ -17,6 +18,7 @@ import { personOf } from "../../avatar/avatar.controller";
 import { offerParam } from "../offer-params";
 import { CompetitionService } from "./competition.service";
 import { toCompetitionHttp } from "./competition-http";
+import { GodDrawService } from "./god-draw.service";
 
 class CreateCompetitionDto extends createZodDto(createCompetitionSchema) {}
 
@@ -89,6 +91,7 @@ export class MemberCompetitionController {
   constructor(
     private readonly principals: AsyncPrincipalResolver,
     private readonly competitions: CompetitionService,
+    private readonly godDraws: GodDrawService,
   ) {}
 
   @Authorize({ kind: "competition", action: "view" })
@@ -105,6 +108,15 @@ export class MemberCompetitionController {
   async mine(@Req() request: FastifyRequest): Promise<MemberCompetitionList> {
     const person = personOf(await this.principals.resolve(request));
     return { competitions: await this.competitions.myEntries(person) };
+  }
+
+  /** WP5-T3: where the caller stands with GOD's draw (`off` while GOD_DRAW is off). */
+  @Authorize({ kind: "competition", action: "view" })
+  @NotValueMoving("A read.")
+  @Get("god-draw")
+  async godDraw(@Req() request: FastifyRequest): Promise<MemberGodDraw> {
+    const person = personOf(await this.principals.resolve(request));
+    return toCompetitionHttp(() => this.godDraws.statusFor(person));
   }
 
   @Authorize({ kind: "competition", action: "view" })

@@ -12,7 +12,6 @@ package contracts
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
@@ -27,6 +26,8 @@ type CampaignReportSuppressed struct {
 	Suppressed bool `json:"suppressed"`
 	Floor int64 `json:"floor"`
 	OpenViews NullableInt64 `json:"openViews"`
+	ChannelBreakdown []CampaignReportChannelBreakdownInner `json:"channelBreakdown,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignReportSuppressed CampaignReportSuppressed
@@ -214,6 +215,38 @@ func (o *CampaignReportSuppressed) SetOpenViews(v int64) {
 	o.OpenViews.Set(&v)
 }
 
+// GetChannelBreakdown returns the ChannelBreakdown field value if set, zero value otherwise.
+func (o *CampaignReportSuppressed) GetChannelBreakdown() []CampaignReportChannelBreakdownInner {
+	if o == nil || IsNil(o.ChannelBreakdown) {
+		var ret []CampaignReportChannelBreakdownInner
+		return ret
+	}
+	return o.ChannelBreakdown
+}
+
+// GetChannelBreakdownOk returns a tuple with the ChannelBreakdown field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CampaignReportSuppressed) GetChannelBreakdownOk() ([]CampaignReportChannelBreakdownInner, bool) {
+	if o == nil || IsNil(o.ChannelBreakdown) {
+		return nil, false
+	}
+	return o.ChannelBreakdown, true
+}
+
+// HasChannelBreakdown returns a boolean if a field has been set.
+func (o *CampaignReportSuppressed) HasChannelBreakdown() bool {
+	if o != nil && !IsNil(o.ChannelBreakdown) {
+		return true
+	}
+
+	return false
+}
+
+// SetChannelBreakdown gets a reference to the given []CampaignReportChannelBreakdownInner and assigns it to the ChannelBreakdown field.
+func (o *CampaignReportSuppressed) SetChannelBreakdown(v []CampaignReportChannelBreakdownInner) {
+	o.ChannelBreakdown = v
+}
+
 func (o CampaignReportSuppressed) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -234,6 +267,14 @@ func (o CampaignReportSuppressed) ToMap() (map[string]interface{}, error) {
 	toSerialize["suppressed"] = o.Suppressed
 	toSerialize["floor"] = o.Floor
 	toSerialize["openViews"] = o.OpenViews.Get()
+	if !IsNil(o.ChannelBreakdown) {
+		toSerialize["channelBreakdown"] = o.ChannelBreakdown
+	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -264,15 +305,26 @@ func (o *CampaignReportSuppressed) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignReportSuppressed := _CampaignReportSuppressed{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignReportSuppressed)
+	err = json.Unmarshal(data, &varCampaignReportSuppressed)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignReportSuppressed(varCampaignReportSuppressed)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "suppressed")
+		delete(additionalProperties, "floor")
+		delete(additionalProperties, "openViews")
+		delete(additionalProperties, "channelBreakdown")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

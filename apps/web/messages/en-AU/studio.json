@@ -729,6 +729,14 @@
       "event_scan": "Event scan",
       "sampling": "Sampling",
       "broadcast_response": "TV or radio"
+    },
+    "channelBreakdown": {
+      "title": "Channels in this plan",
+      "intro": "How many people entered a code from each channel, not counting voided entries. A channel with only a few entries is hidden to protect privacy.",
+      "caption": "Code entries by channel",
+      "hidden": "Too few to show",
+      "tv": "TV",
+      "radio": "Radio"
     }
   },
   "team": {

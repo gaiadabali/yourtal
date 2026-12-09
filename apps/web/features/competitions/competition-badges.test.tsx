@@ -25,6 +25,22 @@ describe("CompetitionBadges", () => {
     expect(screen.queryByText(DEMO_DRAW)).not.toBeInTheDocument();
   });
 
+  it("marks GOD's draw and says no prize is sent", () => {
+    renderOffers(
+      <CompetitionBadges
+        competition={{ ...OPEN_COMPETITION, promoter: "god", entered: true }}
+        nowMs={OFFERS_NOW_MS}
+      />,
+    );
+    expect(screen.getByText("GOD's draw")).toBeInTheDocument();
+    expect(screen.getByText(/no prize is sent to the winner/)).toBeInTheDocument();
+  });
+
+  it("says nothing about GOD on a business's own draw", () => {
+    renderOffers(<CompetitionBadges competition={OPEN_COMPETITION} nowMs={OFFERS_NOW_MS} />);
+    expect(screen.queryByText("GOD's draw")).not.toBeInTheDocument();
+  });
+
   it("reads in Bahasa Indonesia", () => {
     renderOffers(
       <CompetitionBadges competition={OPEN_COMPETITION} nowMs={OFFERS_NOW_MS} />,

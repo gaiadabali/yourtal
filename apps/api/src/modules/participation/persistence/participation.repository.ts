@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { CodeBatch } from "@yourtal/contracts/profile/api";
 import type {
+  BroadcastMedium,
   CodeKind,
   ParticipationChannel,
   RedemptionState,
@@ -38,6 +39,8 @@ export interface ParticipationRepository {
     channel: ParticipationChannel;
     kind: CodeKind;
     label: string;
+    /** Only for `broadcast_response`: said on TV or on radio. */
+    medium?: BroadcastMedium | undefined;
     createdBy: string;
     codes: readonly { hash: string; plain: string }[];
   }): Promise<string>;
@@ -97,14 +100,15 @@ export class DrizzleParticipationRepository implements ParticipationRepository {
     channel: ParticipationChannel;
     kind: CodeKind;
     label: string;
+    medium?: BroadcastMedium | undefined;
     createdBy: string;
     codes: readonly { hash: string; plain: string }[];
   }): Promise<string> {
     return this.db.transaction(async (tx) => {
       const batch = await tx.execute<{ id: string }>(sql`
-        INSERT INTO campaign.participation_code_batch (campaign_id, region, channel, kind, code_count, label, created_by)
+        INSERT INTO campaign.participation_code_batch (campaign_id, region, channel, kind, code_count, label, medium, created_by)
         VALUES (${input.campaignId}, ${input.region}, ${input.channel}, ${input.kind},
-                ${input.codes.length}, ${input.label}, ${input.createdBy})
+                ${input.codes.length}, ${input.label}, ${input.medium ?? null}, ${input.createdBy})
         RETURNING id`);
       const batchId = batch.rows[0]?.id;
       if (batchId === undefined) throw new Error("The code batch was not created.");
@@ -124,13 +128,14 @@ export class DrizzleParticipationRepository implements ParticipationRepository {
       kind: CodeKind;
       code_count: number;
       label: string;
+      medium: BroadcastMedium | null;
       created_at: Date | string;
       exported: boolean;
       verified: string;
       completed: string;
       voided: string;
     }>(sql`
-      SELECT b.id, b.channel, b.kind, b.code_count, b.label, b.created_at,
+      SELECT b.id, b.channel, b.kind, b.code_count, b.label, b.medium, b.created_at,
              (b.exported_at IS NOT NULL) AS exported,
              count(r.id) FILTER (WHERE r.state = 'verified')  AS verified,
              count(r.id) FILTER (WHERE r.state = 'completed') AS completed,
@@ -147,6 +152,7 @@ export class DrizzleParticipationRepository implements ParticipationRepository {
       kind: row.kind,
       count: row.code_count,
       label: row.label,
+      medium: row.medium,
       createdAt: new Date(row.created_at).toISOString(),
       exported: row.exported,
       redemptions: {

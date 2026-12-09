@@ -19,12 +19,13 @@ import (
 // checks if the CreateCodeBatch type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateCodeBatch{}
 
-// CreateCodeBatch A new batch of participation codes for an off-line channel.
+// CreateCodeBatch A new batch of participation codes for an off-line channel.  Rules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are enforced only by the Zod schema in @yourtal/contracts):   - medium (tv or radio) is only valid when channel is broadcast_response.
 type CreateCodeBatch struct {
 	Channel string `json:"channel"`
 	Kind string `json:"kind"`
 	Count int32 `json:"count"`
 	Label string `json:"label"`
+	Medium *string `json:"medium,omitempty"`
 }
 
 type _CreateCodeBatch CreateCodeBatch
@@ -148,6 +149,38 @@ func (o *CreateCodeBatch) SetLabel(v string) {
 	o.Label = v
 }
 
+// GetMedium returns the Medium field value if set, zero value otherwise.
+func (o *CreateCodeBatch) GetMedium() string {
+	if o == nil || IsNil(o.Medium) {
+		var ret string
+		return ret
+	}
+	return *o.Medium
+}
+
+// GetMediumOk returns a tuple with the Medium field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateCodeBatch) GetMediumOk() (*string, bool) {
+	if o == nil || IsNil(o.Medium) {
+		return nil, false
+	}
+	return o.Medium, true
+}
+
+// HasMedium returns a boolean if a field has been set.
+func (o *CreateCodeBatch) HasMedium() bool {
+	if o != nil && !IsNil(o.Medium) {
+		return true
+	}
+
+	return false
+}
+
+// SetMedium gets a reference to the given string and assigns it to the Medium field.
+func (o *CreateCodeBatch) SetMedium(v string) {
+	o.Medium = &v
+}
+
 func (o CreateCodeBatch) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -162,6 +195,9 @@ func (o CreateCodeBatch) ToMap() (map[string]interface{}, error) {
 	toSerialize["kind"] = o.Kind
 	toSerialize["count"] = o.Count
 	toSerialize["label"] = o.Label
+	if !IsNil(o.Medium) {
+		toSerialize["medium"] = o.Medium
+	}
 	return toSerialize, nil
 }
 

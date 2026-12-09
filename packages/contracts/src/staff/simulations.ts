@@ -14,6 +14,7 @@ export const SIMULATION_LEG_IDS = [
   "avatar_email",
   "competition_draws",
   "loyalty_credit",
+  "god_draw",
 ] as const;
 const simulationLegIdSchema = z.enum(SIMULATION_LEG_IDS);
 export type SimulationLegId = z.infer<typeof simulationLegIdSchema>;
@@ -49,6 +50,8 @@ export const SIMULATION_REAL_NEEDS = [
   "loyalty_signed_event",
   "loyalty_ack_endpoint",
   "loyalty_business_agreement",
+  "god_permits",
+  "prize_funding",
 ] as const;
 const simulationRealNeedSchema = z.enum(SIMULATION_REAL_NEEDS);
 export type SimulationRealNeed = z.infer<typeof simulationRealNeedSchema>;

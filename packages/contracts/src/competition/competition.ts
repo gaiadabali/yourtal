@@ -22,6 +22,10 @@ export type CompetitionMode = z.infer<typeof competitionModeSchema>;
 export const competitionStateSchema = z.enum(["open", "drawn", "cancelled"]);
 export type CompetitionState = z.infer<typeof competitionStateSchema>;
 
+/** Who runs it: the business (its own draw), or GOD's house draw (WP5-T3, staff-run). */
+export const competitionPromoterSchema = z.enum(["business", "god"]);
+export type CompetitionPromoter = z.infer<typeof competitionPromoterSchema>;
+
 /** How a winner index comes from the seed; recorded with every draw. */
 export const DRAW_ALGORITHM = "hmac-sha256(seed, competitionId:entriesDigest) mod n, v1";
 
@@ -67,6 +71,7 @@ export const memberCompetitionSchema = z.object({
   competitionId: z.uuid(),
   businessName: z.string(),
   region: regionSchema,
+  promoter: competitionPromoterSchema,
   mode: competitionModeSchema,
   title: z.string(),
   prizeTitle: z.string(),
@@ -109,6 +114,7 @@ export const studioCompetitionSchema = z.object({
   competitionId: z.uuid(),
   region: regionSchema,
   jurisdiction: competitionJurisdictionSchema,
+  promoter: competitionPromoterSchema,
   mode: competitionModeSchema,
   title: z.string(),
   prizeTitle: z.string(),
@@ -190,5 +196,7 @@ export const COMPETITION_ERROR_CODES = [
   "competition_not_closed",
   "competition_already_drawn",
   "competition_jurisdiction_region",
+  "god_draw_off",
+  "god_draw_already_open",
 ] as const;
 export type CompetitionErrorCode = (typeof COMPETITION_ERROR_CODES)[number];

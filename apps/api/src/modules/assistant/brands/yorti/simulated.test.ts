@@ -87,6 +87,7 @@ describe("the real facts", () => {
     expect(statusOf("cash")).toBe("SIMULATED");
     expect(statusOf("cash-out")).toBe("SIMULATED");
     expect(statusOf("deposit")).toBe("SIMULATED");
+    expect(statusOf("entries")).toBe("SIMULATED");
     expect(statusOf("cash-out-help")).toBe("NOT_BUILT");
     // WP3-T8: a business's loyalty points are added on a demo partner ledger.
     expect(statusOf("loyalty")).toBe("SIMULATED");
@@ -111,6 +112,7 @@ describe("the real facts", () => {
       "Is the cash in my wallet real money?",
       "Can I cash out?",
       "Do businesses deposit cash?",
+      "Is there a competition I can enter?",
     ]) {
       const plan = h.plan(ask(q));
       expect(plan.kind, q).toBe("canned");

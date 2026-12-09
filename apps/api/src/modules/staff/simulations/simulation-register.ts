@@ -47,6 +47,7 @@ export function simulationRegister(env: Environment): StaffSimulations {
     appEnv === "production" ? "off" : "simulated",
   );
   const draws = flag(env, "COMPETITIONS_STAGING_MODE");
+  const godDraw = flag(env, "GOD_DRAW");
   const paysim = flag(env, "PAYSIM_ENABLED");
   const email = emailMode(env);
   const loyalty = word(env, "LOYALTY_PARTNER_DRIVER", ["record_only", "simulated"], "record_only");
@@ -111,6 +112,14 @@ export function simulationRegister(env: Environment): StaffSimulations {
       mode: loyalty,
       simulated: loyalty === "simulated" && appEnv !== "production",
       realNeeds: ["loyalty_signed_event", "loyalty_ack_endpoint", "loyalty_business_agreement"],
+    },
+    {
+      // WP5-T3: without GOD's own permits its draw runs only as the staging demo.
+      id: "god_draw",
+      switchName: "GOD_DRAW",
+      mode: godDraw,
+      simulated: godDraw === "on" && draws === "on" && appEnv !== "production",
+      realNeeds: ["god_permits", "prize_funding"],
     },
   ];
   return { appEnv, legs };

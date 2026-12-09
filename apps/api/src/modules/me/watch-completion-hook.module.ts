@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 import { WATCH_COMPLETION_HOOK } from "../watch/watch-completion-hook";
+import { GodDrawCompletionHook } from "../offers/competition/god-draw-completion-hook";
+import { GodDrawService } from "../offers/competition/god-draw.service";
+import { OffersModule } from "../offers/offers.module";
 import { MeModule } from "./me.module";
 import { RealWatchCompletionHook } from "./watch-completion-streak-hook";
 
@@ -10,12 +13,20 @@ import { RealWatchCompletionHook } from "./watch-completion-streak-hook";
  * `MeModule` for `StreakService`, and is what `WatchModule` imports instead
  * of providing `NoopWatchCompletionHook` locally.
  *
- * NOT wired into `WatchModule` yet — see this session's report for the
- * exact (out-of-area) change `watch.module.ts` still needs.
+ * WP5-T3 adds GOD's draw after the streak: `OffersModule` for `GodDrawService`, which does
+ * nothing while GOD_DRAW is off.
  */
 @Module({
-  imports: [MeModule],
-  providers: [{ provide: WATCH_COMPLETION_HOOK, useClass: RealWatchCompletionHook }],
+  imports: [MeModule, OffersModule],
+  providers: [
+    RealWatchCompletionHook,
+    {
+      provide: WATCH_COMPLETION_HOOK,
+      useFactory: (streak: RealWatchCompletionHook, godDraws: GodDrawService) =>
+        new GodDrawCompletionHook(streak, godDraws),
+      inject: [RealWatchCompletionHook, GodDrawService],
+    },
+  ],
   exports: [WATCH_COMPLETION_HOOK],
 })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS module classes carry only decorator metadata, YT-0100

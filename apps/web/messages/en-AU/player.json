@@ -131,5 +131,13 @@
     "verifyEmailFailed": "The email couldn't be sent. Try again in a minute.",
     "usePermanentEmail": "Use a permanent email address to earn points. Changing the email on an account isn't available yet.",
     "addPasskeyCta": "Add a passkey"
+  },
+  "godDraw": {
+    "entered": "Your avatar is in GOD's draw for {state}.",
+    "enteredNoState": "Your avatar is in GOD's draw.",
+    "noPrize": "GOD's draw is a demo for now, so no prize is sent to the winner.",
+    "needsArea": "Set your area to be entered in GOD's draw for your state.",
+    "setArea": "Set your area",
+    "areaUnclear": "Your postcode crosses a state border, so it can't go into one state's draw."
   }
 }

@@ -1,4 +1,6 @@
 import { Controller, Get, Inject, NotFoundException, Param } from "@nestjs/common";
+import type { AppConfig } from "../../config/app-config";
+import { APP_CONFIG } from "../../config/app-config.module";
 import type { VoucherStatusReport } from "@yourtal/contracts/report/voucher-status-report";
 import type { AppDb } from "../../shared/persistence/drizzle-client";
 import { Authorize } from "../../shared/authz/authorize.decorator";
@@ -28,6 +30,7 @@ export class ReportsController {
     @Inject(LEDGER_INTERNAL_CLIENT) private readonly ledger: LedgerInternalClient,
     @Inject(VOUCHER_INTERNAL_CLIENT) private readonly vouchers: VoucherInternalClient,
     @Inject(REPORTS_DB) private readonly db: AppDb,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   /** 13.10: the business's own vouchers by status, cohort-floored. */
@@ -64,6 +67,7 @@ export class ReportsController {
       this.vouchers,
       tenantId,
       campaignId,
+      { channelBreakdown: this.config.channelBreakdown?.enabled === true },
     );
     if (result.isErr()) throw mapReportsErrorToHttpException(result.error);
     return result.value;

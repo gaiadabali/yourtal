@@ -64,4 +64,5 @@ export type TradeRefusal =
   | "item_already_offered"
   | "price_needs_cash"
   | "insufficient_cash"
-  | "not_open";
+  | "not_open"
+  | "terms_not_accepted";

@@ -437,5 +437,13 @@
   "llms": {
     "summary": "YourTal is a video app where people earn points for watching videos from local businesses and answering a few questions about them, then spend the points on vouchers from those businesses.",
     "regions": "Australia and Indonesia are separate regions, each with its own points, rewards and businesses. Points earned in one region can only be spent there."
+  },
+  "walletTermsPage": {
+    "title": "Wallet terms",
+    "description": "The terms for cashing out, spending at partner outlets and trading.",
+    "lead": "The terms that apply when you cash out, spend at a partner outlet or sell an item.",
+    "noticeTitle": "Placeholder",
+    "noticeBody": "Placeholder: the legal team's approved terms replace this text.",
+    "version": "Version {version}"
   }
 }

@@ -9,6 +9,7 @@ import { NativeSelect } from "@yourtal/ui/native-select";
 import { Notice } from "@yourtal/ui/notice";
 import { SegmentedControl } from "@yourtal/ui/segmented-control";
 import { DemoBadge } from "@/features/shell/demo-badge";
+import { TermsAcceptSheet } from "../terms-accept-sheet";
 import { createTradeOfferAction } from "../wallet-plus-actions";
 import { formatMinor, parseMajorToMinor } from "../wallet-money";
 import type { TradeItemOption } from "./trade-items";
@@ -34,6 +35,8 @@ export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormPr
   const [price, setPrice] = useState("");
   const [error, setError] = useState<{ field: "price" | "form"; text: string } | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const termsT = useTranslations("walletExtras.terms");
 
   if (items.length === 0) {
     return <p className="text-body-sm font-sans text-fg-muted">{t("noItems")}</p>;
@@ -71,7 +74,9 @@ export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormPr
           "price_needs_cash",
           "insufficient_cash",
           "not_open",
+          "terms_not_accepted",
         ];
+        if (result.code === "terms_not_accepted") setTermsOpen(true);
         setError({
           field: "form",
           text: known.includes(result.code) ? t(`refusal.${result.code}`) : common("failed"),
@@ -136,6 +141,16 @@ export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormPr
       <Button type="submit" className="w-fit" loading={pending}>
         {t("send")}
       </Button>
+      <TermsAcceptSheet
+        feature="trading"
+        open={termsOpen}
+        onOpenChange={setTermsOpen}
+        onAccepted={() => {
+          setTermsOpen(false);
+          setError(null);
+          setSent(termsT("accepted"));
+        }}
+      />
     </form>
   );
 }

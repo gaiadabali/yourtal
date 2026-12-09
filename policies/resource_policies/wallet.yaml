@@ -58,3 +58,11 @@ resourcePolicy:
       effect: EFFECT_ALLOW
       derivedRoles:
         - account_owner_in_good_standing
+
+    - name: accept-the-wallet-terms-for-your-own-wallet
+      # WP1-T9: accepting terms moves no value, so ownership is enough (a suspended
+      # member can still accept; the gates they open stay shut for them).
+      actions: ["accept_terms"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - account_owner

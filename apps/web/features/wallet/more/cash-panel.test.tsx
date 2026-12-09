@@ -10,6 +10,16 @@ import { WalletExtrasIntl } from "./wallet-extras-test-i18n";
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("../wallet-plus-actions", () => ({ createCashRequestAction: vi.fn() }));
+vi.mock("../wallet-terms-actions", () => ({
+  loadWalletTermsAction: vi.fn().mockResolvedValue({
+    ok: true,
+    value: { published: true, version: "v1", features: [] },
+  }),
+  acceptWalletTermsAction: vi.fn().mockResolvedValue({
+    ok: true,
+    value: { published: true, version: "v1", features: [] },
+  }),
+}));
 
 const detail: WalletCashDetail = {
   currency: "AUD",
@@ -124,6 +134,20 @@ describe("CashPanel", () => {
     await user.click(screen.getByRole("button", { name: "Cash out" }));
     expect(await screen.findByText(/We need to check it's you/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open your account" })).toHaveAttribute("href", "/me");
+  });
+
+  it("opens the wallet terms when the API asks for them, then asks to submit again", async () => {
+    vi.mocked(createCashRequestAction).mockResolvedValue({ ok: false, code: "terms_not_accepted" });
+    const user = userEvent.setup();
+    mount("cash_out");
+    await user.type(screen.getByLabelText("Amount (AUD)"), "10");
+    await user.click(screen.getByRole("button", { name: "Cash out" }));
+    expect(await screen.findByText("Before you continue")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "I've read and accept" }));
+    expect(
+      await screen.findByText("Thanks, that's saved. Submit again to carry on."),
+    ).toBeInTheDocument();
+    expect(createCashRequestAction).toHaveBeenCalledTimes(1);
   });
 
   it("says something plain for an unknown failure", async () => {

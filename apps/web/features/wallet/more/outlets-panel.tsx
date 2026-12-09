@@ -7,7 +7,9 @@ import type { Currency } from "@yourtal/contracts/money/currency";
 import type { OutletSpendView, PartnerOutlet } from "@yourtal/contracts/reward/partner-outlet";
 import { Button } from "@yourtal/ui/button";
 import { Input } from "@yourtal/ui/input";
+import { Notice } from "@yourtal/ui/notice";
 import { DemoBadge } from "@/features/shell/demo-badge";
+import { TermsAcceptSheet } from "../terms-accept-sheet";
 import { createOutletSpendAction } from "../wallet-plus-actions";
 import { formatClockTime, formatShortDate, type SupportedLocale } from "../wallet-format";
 import { formatMinor, outletWorth, parseMajorToMinor, upliftPreviewMinor } from "../wallet-money";
@@ -84,6 +86,9 @@ function SpendForm({
   const [pending, startTransition] = useTransition();
   const [amount, setAmount] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [termsDone, setTermsDone] = useState(false);
+  const termsT = useTranslations("walletExtras.terms");
   const { currency } = outlet;
   const minor = parseMajorToMinor(amount, currency);
   const uplift =
@@ -92,6 +97,7 @@ function SpendForm({
 
   function submit(event: React.SyntheticEvent) {
     event.preventDefault();
+    setTermsDone(false);
     if (minor === null) {
       return setError(t("invalidAmount", { example: formatMinor(1_000, currency, locale) }));
     }
@@ -101,10 +107,13 @@ function SpendForm({
       const result = await createOutletSpendAction(outlet.outletId, { amountMinor: minor });
       if (!result.ok) {
         setError(
-          result.code === "insufficient_cash" || result.code === "cash_sim_disabled"
+          result.code === "insufficient_cash" ||
+            result.code === "cash_sim_disabled" ||
+            result.code === "terms_not_accepted"
             ? t(`refusal.${result.code}`)
             : common("failed"),
         );
+        if (result.code === "terms_not_accepted") setTermsOpen(true);
         return;
       }
       setAmount("");
@@ -133,9 +142,20 @@ function SpendForm({
           labels={labels}
         />
       )}
+      {termsDone ? <Notice tone="success">{termsT("accepted")}</Notice> : null}
       <Button type="submit" className="w-fit" loading={pending}>
         {t("create")}
       </Button>
+      <TermsAcceptSheet
+        feature="outlets"
+        open={termsOpen}
+        onOpenChange={setTermsOpen}
+        onAccepted={() => {
+          setTermsOpen(false);
+          setError(null);
+          setTermsDone(true);
+        }}
+      />
     </form>
   );
 }

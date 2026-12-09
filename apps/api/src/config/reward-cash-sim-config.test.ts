@@ -58,3 +58,35 @@ describe("REWARD_CASH_TOPUP_ENABLED", () => {
     expect(() => loadAppConfig({ ...base, REWARD_CASH_TOPUP_ENABLED: "on" })).toThrow();
   });
 });
+
+// WP1-T9 (OD-5): the wallet terms are the legal team's, so they are off until published.
+describe("WALLET_TERMS_PUBLISHED", () => {
+  const base = {
+    DATABASE_URL: "postgres://yourtal_app:app_local_only@127.0.0.1:26432/yourtal",
+    CHECKPOINT_TOKEN_SECRET: "test-only-checkpoint-signing-key-not-a-real-secret",
+    WEBHOOK_SECRET_ENCRYPTION_KEY: "test-only-webhook-secret-encryption-key-not-a-real-secret",
+    SNAP_APP_PARTNER_SECRET: "test-only-snap-app-partner-secret-not-a-real-secret",
+    HLS_SIGNING_SECRET: "test-only-hls-signing-secret-not-a-real-one",
+    TOTP_SECRET_ENCRYPTION_KEY: "test-only-totp-secret-encryption-key-not-a-real-one",
+  };
+
+  it("is unpublished unless set", () => {
+    expect(loadAppConfig(base).walletTerms).toEqual({ published: false, version: null });
+  });
+
+  it("publishes with a version, in production too", () => {
+    const env = { ...base, WALLET_TERMS_PUBLISHED: "true", WALLET_TERMS_VERSION: "2026-12-a" };
+    expect(loadAppConfig(env).walletTerms).toEqual({ published: true, version: "2026-12-a" });
+    expect(loadAppConfig({ ...env, APP_ENV: "production" }).walletTerms?.published).toBe(true);
+  });
+
+  it("refuses to boot published without a version", () => {
+    expect(() => loadAppConfig({ ...base, WALLET_TERMS_PUBLISHED: "true" })).toThrow(
+      /WALLET_TERMS_VERSION/,
+    );
+  });
+
+  it("refuses a typo rather than reading it as on", () => {
+    expect(() => loadAppConfig({ ...base, WALLET_TERMS_PUBLISHED: "yes" })).toThrow();
+  });
+});

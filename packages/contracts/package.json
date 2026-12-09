@@ -90,6 +90,7 @@
     "./staff/parked-purchases": "./src/staff/staff-parked-purchases.ts",
     "./staff/simulations": "./src/staff/simulations.ts",
     "./staff/cash-outs": "./src/staff/cash-outs.ts",
+    "./reward/wallet-terms": "./src/reward/wallet-terms.ts",
     "./region/mock": "./src/region/region.mock.ts",
     "./identity/user-profile": "./src/identity/user-profile.ts",
     "./identity/earning-check": "./src/identity/earning-check.ts",

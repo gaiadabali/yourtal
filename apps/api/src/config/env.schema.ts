@@ -263,6 +263,13 @@ export const envSchema = z.object({
    */
   REWARD_CASH_TOPUP_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * WP1-T9 (OD-5): the wallet terms gate cash-out, outlet spends and priced trades. The text is the
+   * legal team's, so it is off by default and nothing is gated. Switching it on needs a version;
+   * boot refuses PUBLISHED=true without one.
+   */
+  WALLET_TERMS_PUBLISHED: z.enum(["true", "false"]).default("false"),
+  WALLET_TERMS_VERSION: z.string().min(1).max(40).optional(),
+  /**
    * docs/16 AC2: whether the under-age sweep erases legacy under-18 accounts. Off by default:
    * they stay suspended and signed out, and nothing is erased until an operator sets `on`.
    */

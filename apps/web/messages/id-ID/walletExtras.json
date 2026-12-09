@@ -37,7 +37,8 @@
       "above_maximum": "Sekali isi saldo maksimal {max}.",
       "insufficient_cash": "Saldo yang tersedia hanya {available}.",
       "identity_check_required": "Sebelum menarik tunai, kami perlu memastikan ini benar-benar kamu. Verifikasi emailmu atau tambahkan passkey di akunmu, lalu coba lagi.",
-      "cash_sim_disabled": "Uang tunai belum tersedia sekarang."
+      "cash_sim_disabled": "Uang tunai belum tersedia sekarang.",
+      "terms_not_accepted": "Baca dan setujui dulu ketentuan dompet."
     },
     "goToAccount": "Buka akunmu"
   },
@@ -69,7 +70,8 @@
     },
     "refusal": {
       "insufficient_cash": "Saldo tunaimu belum cukup.",
-      "cash_sim_disabled": "Uang tunai belum tersedia sekarang."
+      "cash_sim_disabled": "Uang tunai belum tersedia sekarang.",
+      "terms_not_accepted": "Baca dan setujui dulu ketentuan dompet."
     }
   },
   "trades": {
@@ -133,7 +135,8 @@
       "item_already_offered": "Item itu sudah ada di tawaran yang masih terbuka.",
       "price_needs_cash": "Harga membutuhkan uang tunai, dan itu belum tersedia sekarang.",
       "insufficient_cash": "Saldo tunaimu belum cukup untuk ini.",
-      "not_open": "Tawaran itu sudah tidak terbuka."
+      "not_open": "Tawaran itu sudah tidak terbuka.",
+      "terms_not_accepted": "Baca dan setujui dulu ketentuan dompet."
     }
   },
   "prizes": {
@@ -156,5 +159,22 @@
     "markReceived": "Tandai sudah diterima",
     "state": { "used": "Selesai", "expired": "Kedaluwarsa", "void": "Dibatalkan" },
     "actionLabel": "{action}: {title}"
+  },
+  "terms": {
+    "title": "Sebelum lanjut",
+    "intro": {
+      "cash_out": "Untuk menarik tunai, baca dan setujui dulu ketentuan dompet untuk penarikan tunai.",
+      "outlets": "Untuk berbelanja di outlet mitra, baca dan setujui dulu ketentuan dompet untuk belanja di outlet.",
+      "trading": "Untuk menjual item dengan harga, baca dan setujui dulu ketentuan dompet untuk jual beli."
+    },
+    "readTerms": "Baca ketentuan dompet (dibuka di tab baru)",
+    "version": "Versi {version}",
+    "accept": "Sudah saya baca dan saya setuju",
+    "cancel": "Nanti saja",
+    "close": "Tutup",
+    "loading": "Memuat ketentuan...",
+    "notPublished": "Ketentuan dompet belum tersedia sekarang. Coba lagi nanti ya.",
+    "changed": "Ketentuan baru saja diperbarui. Baca lagi, lalu setujui.",
+    "accepted": "Terima kasih, sudah tersimpan. Kirim lagi untuk melanjutkan."
   }
 }

@@ -135,7 +135,7 @@ export const RESOURCE_ACTIONS = {
   merchant_location: ["view", "create", "edit", "archive"],
 
   /** A consumer's own balance, history and vouchers. */
-  wallet: ["view", "view_history", "redeem", "transfer", "receive_voucher"],
+  wallet: ["view", "view_history", "redeem", "transfer", "receive_voucher", "accept_terms"],
 
   /**
    * 13.22 (F86): a charity auction in the caller's region.

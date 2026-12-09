@@ -13,6 +13,7 @@ import { Notice } from "@yourtal/ui/notice";
 import { SegmentedControl } from "@yourtal/ui/segmented-control";
 import { useRouter } from "next/navigation";
 import { DemoBadge } from "@/features/shell/demo-badge";
+import { TermsAcceptSheet } from "../terms-accept-sheet";
 import { createCashRequestAction } from "../wallet-plus-actions";
 import { formatShortDate, type SupportedLocale } from "../wallet-format";
 import { formatMinor, parseMajorToMinor } from "../wallet-money";
@@ -52,6 +53,8 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
   const [amount, setAmount] = useState("");
   const [problem, setProblem] = useState<Problem | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const termsT = useTranslations("walletExtras.terms");
   const { currency } = detail;
   const money = (n: number) => formatMinor(n, currency, locale);
   const min = direction === "top_up" ? detail.minTopUpMinor : detail.minCashOutMinor;
@@ -68,6 +71,7 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
       case "insufficient_cash":
         return t("refusal.insufficient_cash", { available: money(detail.availableMinor) });
       case "identity_check_required":
+      case "terms_not_accepted":
       case "cash_sim_disabled":
         return t(`refusal.${code}`);
       default:
@@ -86,6 +90,7 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
     startTransition(async () => {
       const result = await createCashRequestAction({ direction, amountMinor: minor });
       if (!result.ok) {
+        if (result.code === "terms_not_accepted") setTermsOpen(true);
         setProblem(
           result.code === "failed" ? { kind: "failed" } : { kind: "refusal", code: result.code },
         );
@@ -168,6 +173,16 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
         </Button>
         {done ? <Notice tone="success">{done}</Notice> : null}
       </form>
+      <TermsAcceptSheet
+        feature="cash_out"
+        open={termsOpen}
+        onOpenChange={setTermsOpen}
+        onAccepted={() => {
+          setTermsOpen(false);
+          setProblem(null);
+          setDone(termsT("accepted"));
+        }}
+      />
 
       <section aria-labelledby="cash-requests" className="flex flex-col gap-3">
         <h2 id="cash-requests" className="font-display text-title font-bold text-fg">

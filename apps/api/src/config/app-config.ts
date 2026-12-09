@@ -92,6 +92,8 @@ export interface AppConfig {
   readonly rewardCashSim?: { readonly enabled: boolean };
   /** WP1: member top-up (off by default, OD-3). */
   readonly rewardCash?: { readonly topUpEnabled: boolean };
+  /** WP1-T9 (OD-5): the wallet terms. Absent is unpublished and nothing is gated. */
+  readonly walletTerms?: { readonly published: boolean; readonly version: string | null };
   /** docs/16 AC2: the under-age sweep erases only when this is on. Absent means off. */
   readonly underAgeSweep?: { readonly enabled: boolean };
   /** docs/16 AB: competitions without a permit, as a named staging simulation. Absent is off. */
@@ -133,6 +135,11 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
   if (env.APP_ENV === "production" && env.REWARD_CASH_SIM_ENABLED === "true") {
     throw new Error(
       "REWARD_CASH_SIM_ENABLED is refused on APP_ENV=production: reward cash is a simulation.",
+    );
+  }
+  if (env.WALLET_TERMS_PUBLISHED === "true" && env.WALLET_TERMS_VERSION === undefined) {
+    throw new Error(
+      "WALLET_TERMS_PUBLISHED=true needs WALLET_TERMS_VERSION: say which text is live.",
     );
   }
 
@@ -202,6 +209,10 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
     spambank: spambankConfigFrom(env, { appEnv: env.APP_ENV, webOrigin }),
     rewardCashSim: { enabled: env.REWARD_CASH_SIM_ENABLED === "true" },
     rewardCash: { topUpEnabled: env.REWARD_CASH_TOPUP_ENABLED === "true" },
+    walletTerms: {
+      published: env.WALLET_TERMS_PUBLISHED === "true",
+      version: env.WALLET_TERMS_VERSION ?? null,
+    },
     underAgeSweep: { enabled: env.UNDER_AGE_SWEEP === "on" },
     competitionsStaging: { enabled: env.COMPETITIONS_STAGING_MODE === "true" },
   };

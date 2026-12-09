@@ -37,7 +37,8 @@
       "above_maximum": "The most you can top up at once is {max}.",
       "insufficient_cash": "You only have {available} to cash out.",
       "identity_check_required": "We need to check it's you before you cash out. Verify your email or add a passkey in your account, then try again.",
-      "cash_sim_disabled": "Cash isn't available right now."
+      "cash_sim_disabled": "Cash isn't available right now.",
+      "terms_not_accepted": "Read and accept the wallet terms first."
     },
     "goToAccount": "Open your account"
   },
@@ -69,7 +70,8 @@
     },
     "refusal": {
       "insufficient_cash": "You don't have that much cash available.",
-      "cash_sim_disabled": "Cash isn't available right now."
+      "cash_sim_disabled": "Cash isn't available right now.",
+      "terms_not_accepted": "Read and accept the wallet terms first."
     }
   },
   "trades": {
@@ -133,7 +135,8 @@
       "item_already_offered": "That item is already in an open offer.",
       "price_needs_cash": "A price needs cash, which isn't available right now.",
       "insufficient_cash": "You don't have enough cash for that.",
-      "not_open": "That offer isn't open any more."
+      "not_open": "That offer isn't open any more.",
+      "terms_not_accepted": "Read and accept the wallet terms first."
     }
   },
   "prizes": {
@@ -156,5 +159,22 @@
     "markReceived": "Mark as received",
     "state": { "used": "Done", "expired": "Expired", "void": "Cancelled" },
     "actionLabel": "{action}: {title}"
+  },
+  "terms": {
+    "title": "Before you continue",
+    "intro": {
+      "cash_out": "To cash out, read and accept the wallet terms for cash-outs.",
+      "outlets": "To spend at a partner outlet, read and accept the wallet terms for outlet spends.",
+      "trading": "To sell an item for a price, read and accept the wallet terms for trading."
+    },
+    "readTerms": "Read the wallet terms (opens in a new tab)",
+    "version": "Version {version}",
+    "accept": "I've read and accept",
+    "cancel": "Not now",
+    "close": "Close",
+    "loading": "Loading the terms...",
+    "notPublished": "The wallet terms aren't available right now. Please try again later.",
+    "changed": "The terms have just been updated. Read them again, then accept.",
+    "accepted": "Thanks, that's saved. Submit again to carry on."
   }
 }

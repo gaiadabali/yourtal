@@ -43,6 +43,7 @@ const CASH_OFF: RouteErrorResponse = {
   description:
     "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). " +
     "`top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). " +
+    "`terms_not_accepted`: a cash-out or outlet spend needs the current wallet terms accepted (only once published). " +
     "Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
   documented: true,
 };
@@ -57,7 +58,7 @@ const TRADE_REFUSED: RouteErrorResponse = {
   status: 409,
   description:
     "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, " +
-    "`price_needs_cash`, `insufficient_cash` or `not_open`.",
+    "`price_needs_cash`, `insufficient_cash`, `not_open`, or `terms_not_accepted` (a priced offer needs the current wallet terms accepted, once published).",
   documented: true,
 };
 

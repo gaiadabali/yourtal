@@ -1,4 +1,9 @@
 import { staffCashOutRowSchema } from "../staff/cash-outs";
+import {
+  acceptWalletTermsSchema,
+  publicWalletTermsSchema,
+  walletTermsAcceptanceSchema,
+} from "../reward/wallet-terms";
 import { staffSimulationsSchema } from "../staff/simulations";
 import type { ContractComponent } from "./schema-registry";
 
@@ -16,6 +21,26 @@ export const DEMO_MONEY_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: staffCashOutRowSchema,
     description:
       "One cash-out request in the staff queue: request state, payout status (null on the book rail) and the payout account's last four digits.",
+    crossFieldRules: [],
+  },
+  {
+    id: "PublicWalletTerms",
+    schema: publicWalletTermsSchema,
+    description:
+      "Whether the wallet terms are published, and which version. Version is null while unpublished.",
+    crossFieldRules: [],
+  },
+  {
+    id: "WalletTermsAcceptance",
+    schema: walletTermsAcceptanceSchema,
+    description:
+      "Per feature (cash_out, outlets, trading), whether the caller accepted the current version of the wallet terms.",
+    crossFieldRules: [],
+  },
+  {
+    id: "AcceptWalletTerms",
+    schema: acceptWalletTermsSchema,
+    description: "The version of the wallet terms the member read; it must be the current one.",
     crossFieldRules: [],
   },
 ];

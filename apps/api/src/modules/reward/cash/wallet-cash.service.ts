@@ -27,11 +27,16 @@ import {
   REWARD_CASH_SIM_ENABLED,
   type RewardCashSettings,
 } from "../reward.tokens";
+import { WalletTermsService } from "../terms/wallet-terms.service";
 import { cashBalance, lockMemberCash, writeCashEntry } from "./cash-book";
 import { CASH_RAIL, SIMULATED_SETTLE_SECONDS, type CashRail } from "./simulated-cash-rail";
 
 export type WalletCashError =
-  "cash_sim_disabled" | "no_profile" | "top_up_disabled" | CashRequestRefusal;
+  | "cash_sim_disabled"
+  | "no_profile"
+  | "top_up_disabled"
+  | "terms_not_accepted"
+  | CashRequestRefusal;
 
 type RequestRow = {
   id: string;
@@ -63,6 +68,7 @@ export class WalletCashService {
     @Inject(USER_PROFILE_REPOSITORY) private readonly profiles: UserProfileRepository,
     @Inject(REWARD_CASH_SIM_ENABLED) private readonly cashSimEnabled: boolean,
     @Inject(REWARD_CASH_SETTINGS) private readonly settings: RewardCashSettings,
+    private readonly terms: WalletTermsService,
   ) {}
 
   async detail(
@@ -115,6 +121,8 @@ export class WalletCashService {
     if (body.direction === "top_up" && !this.settings.topUpEnabled) return "top_up_disabled";
     const currency = basketCurrencyFor(profile.region);
     if (body.direction === "cash_out") {
+      const blocked = await this.terms.gate(userId, "cash_out"); // WP1-T9: only once published
+      if (blocked !== null) return blocked;
       // The identity check before cash leaves (stub: a verified adult in good standing).
       const adult = isAdultAge(ageYearsFrom(profile.dateOfBirth, now));
       const verdict = await this.identity.verdictFor(userId, profile.region);

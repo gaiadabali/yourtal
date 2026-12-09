@@ -20,6 +20,9 @@ import { CashPoolService } from "./cash/cash-pool.service";
 import { CASH_RAIL, SimulatedCashRail } from "./cash/simulated-cash-rail";
 import { WalletCashService } from "./cash/wallet-cash.service";
 import { OutletSpends } from "./outlets/outlet-spends";
+import { WalletTermsController } from "./terms/wallet-terms.controller";
+import { WalletTermsService } from "./terms/wallet-terms.service";
+import { walletTermsSettingsProvider } from "./terms/wallet-terms.tokens";
 import { TradeService } from "./trades/trade.service";
 import { PrizeVaultService } from "./vault/prize-vault.service";
 import { WalletActivityService } from "./vault/wallet-activity.service";
@@ -44,10 +47,13 @@ import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complet
     WalletHoldingsController,
     CashPoolController,
     WalletCompleteController,
+    WalletTermsController,
   ],
   providers: [
     rewardCashSimProvider,
     rewardCashSettingsProvider,
+    walletTermsSettingsProvider,
+    WalletTermsService,
     {
       provide: CAMPAIGN_DRAFT_REPOSITORY,
       useFactory: (db: AppDb) => new DrizzleCampaignDraftRepository(db),
@@ -73,8 +79,8 @@ import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complet
     WalletActivityService,
     {
       provide: WALLET_OUTLET_SPENDS,
-      useFactory: (db: AppDb) => new OutletSpends(db),
-      inject: [CAMPAIGN_DB],
+      useFactory: (db: AppDb, terms: WalletTermsService) => new OutletSpends(db, terms),
+      inject: [CAMPAIGN_DB, WalletTermsService],
     },
   ],
 })

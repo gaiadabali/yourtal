@@ -12,10 +12,16 @@ import {
 } from "@yourtal/contracts/reward/partner-outlet";
 import type { Region } from "@yourtal/contracts/region";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
+import type { WalletTermsService } from "../terms/wallet-terms.service";
 import { cashBalance, lockMemberCash, writeCashEntry } from "../cash/cash-book";
 
 export type OutletSpendError =
-  "outlet_not_found" | "insufficient_cash" | "spend_not_found" | "spend_expired" | "spend_not_open";
+  | "terms_not_accepted"
+  | "outlet_not_found"
+  | "insufficient_cash"
+  | "spend_not_found"
+  | "spend_expired"
+  | "spend_not_open";
 
 type OutletRow = {
   id: string;
@@ -85,7 +91,11 @@ const SPEND_COLUMNS = sql`s.id, s.outlet_id, o.name AS outlet_name, o.business_i
  * share one implementation without importing each other's modules.
  */
 export class OutletSpends {
-  constructor(private readonly db: AppDb) {}
+  /** `terms` is the wallet terms gate (WP1-T9); the counter's copy never creates a spend, so it has none. */
+  constructor(
+    private readonly db: AppDb,
+    private readonly terms?: Pick<WalletTermsService, "gate">,
+  ) {}
 
   async listOutlets(region: Region): Promise<PartnerOutlet[]> {
     const rows = await this.db.execute<OutletRow>(sql`
@@ -113,6 +123,8 @@ export class OutletSpends {
     amountMinor: number,
     now: Date = new Date(),
   ): Promise<OutletSpendView | OutletSpendError> {
+    const blocked = await this.terms?.gate(userId, "outlets");
+    if (blocked) return blocked;
     const outlets = await this.db.execute<OutletRow>(sql`
       SELECT id, region, business_id::text AS business_id, name, district, uplift_bps, currency,
              uplift_budget_minor, uplift_spent_minor

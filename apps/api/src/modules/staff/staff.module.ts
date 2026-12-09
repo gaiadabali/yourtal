@@ -28,6 +28,8 @@ import { BillingModule } from "../billing/billing.module";
 import { PaymentProvidersModule } from "../../shared/drivers/payment-providers.module";
 import { StaffAuditInterceptor } from "./staff-audit.interceptor";
 import { StaffSimulationsController } from "./simulations/staff-simulations.controller";
+import { StaffCashOutsController } from "./cash-outs/staff-cash-outs.controller";
+import { PostgresStaffCashOutQueue, STAFF_CASH_OUT_QUEUE } from "./cash-outs/staff-cash-out-queue";
 import { UserAccountAttributeLoader } from "./user-account-attribute-loader";
 import {
   PostgresStaffAuditRepository,
@@ -87,6 +89,7 @@ class StaffPoolShutdown implements OnApplicationShutdown {
     StaffDisbursementsController,
     StaffDisbursementRecoveryController,
     StaffSimulationsController,
+    StaffCashOutsController,
   ],
   providers: [
     {
@@ -136,6 +139,12 @@ class StaffPoolShutdown implements OnApplicationShutdown {
       // 2.8.g: the staff listing price screen's reads and its one write.
       provide: LISTING_PRICE_REPOSITORY,
       useFactory: (pool: Pool) => new PostgresListingPriceRepository(pool),
+      inject: [STAFF_DB_POOL],
+    },
+    {
+      // WP1-T8: finance's read-only cash-out queue.
+      provide: STAFF_CASH_OUT_QUEUE,
+      useFactory: (pool: Pool) => new PostgresStaffCashOutQueue(pool),
       inject: [STAFF_DB_POOL],
     },
     ParkedPurchasesService,

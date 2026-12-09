@@ -389,6 +389,13 @@ export const RESOURCE_ACTIONS = {
   voucher_dispute: ["view", "resolve"],
 
   /**
+   * WP1-T8: finance's read-only queue of member cash-out requests and their payout
+   * status. No attributes, same "only the working role matters" shape as
+   * `voucher_dispute`; every other staff role is refused.
+   */
+  reward_cash_out: ["view"],
+
+  /**
    * TASKS.md 10.5.a: the real RiskGate's manual-review queue (10.4.b,
    * `ledger.risk_flag`). Same role as user_account's suspend/reinstate
    * (risk_analyst) -- releasing or suspending a flagged account is exactly

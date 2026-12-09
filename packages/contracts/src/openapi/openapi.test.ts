@@ -326,6 +326,12 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "10.5.b's dispute resolve. Same as staffUserSearchQuerySchema above.",
   disputeResolutionResultSchema:
     "10.5.b's dispute resolve. Same as staffUserSearchQuerySchema above.",
+  // --- staff/cash-outs (WP1-T8): the row is published as StaffCashOutRow; these are its pieces.
+  cashPayoutStatusSchema: "WP1-T8: the payout status enum, published inside StaffCashOutRow.",
+  staffCashOutQuerySchema:
+    "WP1-T8: the `state` query parameter, documented in route-registry.c-demo-money.ts.",
+  staffCashOutListSchema:
+    "WP1-T8: the response array of StaffCashOutRow, referenced by arrayOf() in route-registry.c-demo-money.ts.",
   regionSettingSchema:
     "1.2.f's ledger-internal settings row (getSettings/proposeSetting/approveSetting). Internal to the ledger and 9.5.d's staff console, not a public/business-facing HTTP contract -- same reason ledger-internal and voucher-internal's own operation types are not routed through this registry.",
 

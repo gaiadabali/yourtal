@@ -18,7 +18,8 @@
     "spambankLeads": "Spambank leads",
     "spambankAutoreply": "Auto-reply",
     "spambankBlocks": "Group blocks",
-    "simulations": "Simulations"
+    "simulations": "Simulations",
+    "cashOuts": "Cash-outs"
   },
   "overview": {
     "title": "Overview",
@@ -824,5 +825,35 @@
       "payer": "Someone to pay for the vendors.",
       "spambank_mail_live": "Spambank mail live on the host. On staging, the Spambank domain must also be on the email allowlist."
     }
+  },
+  "cashOuts": {
+    "title": "Cash-outs",
+    "intro": "Member cash-out requests, newest first (up to 100), with the payout status and the last four digits of the bank account. These are demo payouts: no real money moves. Read only.",
+    "caption": "Cash-out requests with their state, payout status and account",
+    "filterLabel": "Request state",
+    "filterAll": "All",
+    "states": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "refused": "Refused"
+    },
+    "payoutStatuses": {
+      "transfer_pending": "Transfer pending",
+      "payout_pending": "Payout pending",
+      "paid": "Paid out",
+      "failed": "Failed"
+    },
+    "columnRequest": "Request",
+    "columnMember": "Member",
+    "columnAmount": "Amount",
+    "columnState": "Request state",
+    "columnPayout": "Payout",
+    "columnFailure": "Failure code",
+    "columnAccount": "Account",
+    "noPayout": "Book entry, no payout",
+    "none": "None",
+    "accountEnding": "ending {last4}",
+    "emptyTitle": "No cash-outs",
+    "emptyDescription": "Member cash-out requests that match will show up here."
   }
 }

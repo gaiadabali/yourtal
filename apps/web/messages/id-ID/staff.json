@@ -18,7 +18,8 @@
     "spambankLeads": "Lead Spambank",
     "spambankAutoreply": "Balasan otomatis",
     "spambankBlocks": "Blokir kelompok",
-    "simulations": "Simulasi"
+    "simulations": "Simulasi",
+    "cashOuts": "Tarik tunai"
   },
   "overview": {
     "title": "Ringkasan",
@@ -824,5 +825,35 @@
       "payer": "Pihak yang menanggung biaya vendor.",
       "spambank_mail_live": "Email Spambank sudah aktif di host. Di staging, domain Spambank juga harus ada di daftar izin email."
     }
+  },
+  "cashOuts": {
+    "title": "Tarik tunai",
+    "intro": "Permintaan tarik tunai anggota, terbaru dulu (maksimal 100), beserta status pencairan dan empat digit terakhir rekening. Semuanya pencairan demo, tidak ada uang sungguhan yang berpindah. Hanya untuk dibaca.",
+    "caption": "Permintaan tarik tunai beserta status, status pencairan, dan rekening tujuan",
+    "filterLabel": "Status permintaan",
+    "filterAll": "Semua",
+    "states": {
+      "pending": "Menunggu",
+      "paid": "Dibayar",
+      "refused": "Ditolak"
+    },
+    "payoutStatuses": {
+      "transfer_pending": "Transfer menunggu",
+      "payout_pending": "Pencairan menunggu",
+      "paid": "Sudah dicairkan",
+      "failed": "Gagal"
+    },
+    "columnRequest": "Permintaan",
+    "columnMember": "Anggota",
+    "columnAmount": "Jumlah",
+    "columnState": "Status permintaan",
+    "columnPayout": "Pencairan",
+    "columnFailure": "Kode gagal",
+    "columnAccount": "Rekening",
+    "noPayout": "Catatan buku, tanpa pencairan",
+    "none": "Tidak ada",
+    "accountEnding": "berakhiran {last4}",
+    "emptyTitle": "Belum ada tarik tunai",
+    "emptyDescription": "Permintaan tarik tunai anggota yang sesuai akan muncul di sini."
   }
 }

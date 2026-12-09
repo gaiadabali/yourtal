@@ -459,6 +459,11 @@ resources:
     id: self
     attr: {}
 
+  cash_out_queue_self:
+    kind: reward_cash_out
+    id: self
+    attr: {}
+
   risk_flag_self:
     kind: risk_flag
     id: self

@@ -39,6 +39,8 @@ export const tradeOfferViewSchema = z.object({
   createdAt: z.iso.datetime(),
   expiresAt: z.iso.datetime(),
   resolvedAt: z.iso.datetime().nullable(),
+  /** True for a sale: the price is paid in demo cash. A giveaway moves no money. */
+  simulated: z.boolean(),
 });
 export type TradeOfferView = z.infer<typeof tradeOfferViewSchema>;
 
@@ -62,4 +64,5 @@ export type TradeRefusal =
   | "item_already_offered"
   | "price_needs_cash"
   | "insufficient_cash"
-  | "not_open";
+  | "not_open"
+  | "terms_not_accepted";

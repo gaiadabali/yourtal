@@ -71,4 +71,19 @@ describe("the earn moment with cash", () => {
     render(<EarnMoment points={120} unlockAt={null} locale="en-AU" />);
     expect(screen.getByRole("status").textContent).not.toMatch(/A\$|earned/);
   });
+
+  it("marks the cash with the Demo badge, and shows none without cash", () => {
+    const { unmount } = render(
+      <EarnMoment
+        points={120}
+        unlockAt={null}
+        locale="en-AU"
+        cash={{ amountMinor: 500, currency: "AUD" }}
+      />,
+    );
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    unmount();
+    render(<EarnMoment points={120} unlockAt={null} locale="en-AU" />);
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+  });
 });

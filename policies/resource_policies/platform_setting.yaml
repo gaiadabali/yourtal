@@ -51,6 +51,16 @@ resourcePolicy:
         match:
           expr: "!R.attr.key.startsWith('region_setting.')"
 
+    - name: finance-reads-the-simulations-register
+      # WP1-T2: Staff > Simulations lists every simulated money leg; finance
+      # owns the money side of going real, so it reads this one key too.
+      actions: ["view"]
+      effect: EFFECT_ALLOW
+      roles: ["finance"]
+      condition:
+        match:
+          expr: R.attr.key == 'staff.simulations'
+
     - name: ops-trips-the-merchant-kill-switch
       # docs/14 section 6: "One click in the ops console, auditable."
       actions: ["view", "trip_kill_switch"]

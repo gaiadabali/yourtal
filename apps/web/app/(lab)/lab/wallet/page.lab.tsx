@@ -9,7 +9,13 @@ import { WalletHoldingsSection } from "@/features/wallet/wallet-holdings";
 const HOLDINGS = {
   region: "AU",
   points: { availablePoints: 1240, pendingPoints: 60 },
-  cash: { simulated: true, currency: "AUD", availableMinor: 1_250, pendingMinor: 300 },
+  cash: {
+    simulated: true,
+    topUpEnabled: true,
+    currency: "AUD",
+    availableMinor: 1_250,
+    pendingMinor: 300,
+  },
   vouchers: { items: [], hasMore: false },
   businessPoints: [
     { businessId: "biz-1", businessName: "Bean Co", programme: "Bean Club", points: 40 },

@@ -22,6 +22,7 @@ import { avatarNameKey } from "../../avatar/naming/avatar-name";
 import { CAMPAIGN_DB } from "../../campaign/campaign.module";
 import { REWARD_CASH_SIM_ENABLED } from "../reward.tokens";
 import { cashBalance, lockMemberCash, writeCashEntry } from "../cash/cash-book";
+import { WalletTermsService } from "../terms/wallet-terms.service";
 
 type OfferRow = {
   id: string;
@@ -64,6 +65,7 @@ export class TradeService {
     @Inject(CAMPAIGN_DB) private readonly db: AppDb,
     @Inject(VOUCHER_INTERNAL_CLIENT) private readonly vouchers: VoucherInternalClient,
     @Inject(REWARD_CASH_SIM_ENABLED) private readonly cashSimEnabled: boolean,
+    private readonly terms: WalletTermsService,
   ) {}
 
   async list(userId: string, now: Date = new Date()): Promise<TradeOfferList> {
@@ -103,6 +105,11 @@ export class TradeService {
     if (recipient?.userId === userId) return "trade_to_self";
     if (recipient === null || recipient.region !== sender.region) return "recipient_not_found";
     if (body.priceMinor !== null && !this.cashSimEnabled) return "price_needs_cash";
+    // WP1-T9: selling for a price needs the trading terms; giving an item away never does.
+    if (body.priceMinor !== null) {
+      const blocked = await this.terms.gate(userId, "trading");
+      if (blocked !== null) return blocked;
+    }
 
     const item = await this.ownedItem(userId, body.itemKind, body.itemId);
     if (item === null) return "item_not_tradeable";
@@ -292,6 +299,7 @@ export class TradeService {
       createdAt: new Date(offer.created_at).toISOString(),
       expiresAt: new Date(offer.expires_at).toISOString(),
       resolvedAt: offer.resolved_at === null ? null : new Date(offer.resolved_at).toISOString(),
+      simulated: offer.price_minor !== null,
     };
   }
 

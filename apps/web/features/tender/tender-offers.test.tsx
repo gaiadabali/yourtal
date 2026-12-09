@@ -55,7 +55,7 @@ describe("TenderOffers", () => {
       "9d2f0000-0000-4000-8000-000000000001",
     );
     expect(await screen.findByTestId("voucher-code")).toHaveTextContent("TND-7QK4-M2XF");
-    expect(screen.getByText("Simulated voucher — no payment is taken")).toBeInTheDocument();
+    expect(screen.getByText("Demo voucher: no payment is taken")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Accept this offer" })).not.toBeInTheDocument();
   });
 
@@ -84,7 +84,7 @@ describe("TenderAwardVoucher", () => {
     renderOffers(<TenderAwardVoucher award={TENDER_AWARD} region="AU" />);
     expect(screen.getByText("Worth AUD $99.00")).toBeInTheDocument();
     expect(screen.getByTestId("voucher-code")).toHaveTextContent("TND-7QK4-M2XF");
-    expect(screen.getByText("Simulated voucher — no payment is taken")).toBeInTheDocument();
+    expect(screen.getByText("Demo voucher: no payment is taken")).toBeInTheDocument();
     expect(screen.getByText("Ready to use")).toBeInTheDocument();
   });
 
@@ -98,7 +98,7 @@ describe("TenderAwardVoucher", () => {
     );
     expect(screen.getByText(/Senilai Rp\s?150\.000/)).toBeInTheDocument();
     expect(
-      screen.getByText("Voucher simulasi — tidak ada pembayaran yang dipotong"),
+      screen.getByText("Voucher demo: tidak ada pembayaran yang dipotong"),
     ).toBeInTheDocument();
   });
 });

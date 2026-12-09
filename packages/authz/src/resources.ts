@@ -135,7 +135,15 @@ export const RESOURCE_ACTIONS = {
   merchant_location: ["view", "create", "edit", "archive"],
 
   /** A consumer's own balance, history and vouchers. */
-  wallet: ["view", "view_history", "redeem", "transfer", "receive_voucher"],
+  wallet: [
+    "view",
+    "view_history",
+    "redeem",
+    "transfer",
+    "receive_voucher",
+    "accept_terms",
+    "manage_payout_account",
+  ],
 
   /**
    * 13.22 (F86): a charity auction in the caller's region.
@@ -387,6 +395,13 @@ export const RESOURCE_ACTIONS = {
   // voucher_dispute.yaml's own header already named finance as "who
   // eventually posts the recovery line").
   voucher_dispute: ["view", "resolve"],
+
+  /**
+   * WP1-T8: finance's read-only queue of member cash-out requests and their payout
+   * status. No attributes, same "only the working role matters" shape as
+   * `voucher_dispute`; every other staff role is refused.
+   */
+  reward_cash_out: ["view"],
 
   /**
    * TASKS.md 10.5.a: the real RiskGate's manual-review queue (10.4.b,

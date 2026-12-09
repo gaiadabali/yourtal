@@ -7,6 +7,9 @@ import type { Currency } from "@yourtal/contracts/money/currency";
 import type { OutletSpendView, PartnerOutlet } from "@yourtal/contracts/reward/partner-outlet";
 import { Button } from "@yourtal/ui/button";
 import { Input } from "@yourtal/ui/input";
+import { Notice } from "@yourtal/ui/notice";
+import { DemoBadge } from "@/features/shell/demo-badge";
+import { TermsAcceptSheet } from "../terms-accept-sheet";
 import { createOutletSpendAction } from "../wallet-plus-actions";
 import { formatClockTime, formatShortDate, type SupportedLocale } from "../wallet-format";
 import { formatMinor, outletWorth, parseMajorToMinor, upliftPreviewMinor } from "../wallet-money";
@@ -18,6 +21,8 @@ const CODE_MINUTES = 15;
 export interface OutletsPanelProps {
   outlets: readonly PartnerOutlet[];
   spends: readonly OutletSpendView[];
+  /** The list's `simulated` marker: spends are paid in demo cash. */
+  simulated: boolean;
   cash: { currency: Currency; availableMinor: number };
 }
 
@@ -43,6 +48,7 @@ function IssuedCode({ spend }: { spend: OutletSpendView }) {
       <h2 id="outlet-code-heading" className="font-display text-title font-bold text-fg">
         {t("codeHeading", { outlet: spend.outletName })}
       </h2>
+      {spend.simulated ? <DemoBadge /> : null}
       <p
         data-testid="outlet-spend-code"
         className="select-all break-all font-mono text-display font-bold tracking-widest text-fg"
@@ -80,6 +86,9 @@ function SpendForm({
   const [pending, startTransition] = useTransition();
   const [amount, setAmount] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [termsDone, setTermsDone] = useState(false);
+  const termsT = useTranslations("walletExtras.terms");
   const { currency } = outlet;
   const minor = parseMajorToMinor(amount, currency);
   const uplift =
@@ -88,6 +97,7 @@ function SpendForm({
 
   function submit(event: React.SyntheticEvent) {
     event.preventDefault();
+    setTermsDone(false);
     if (minor === null) {
       return setError(t("invalidAmount", { example: formatMinor(1_000, currency, locale) }));
     }
@@ -97,10 +107,13 @@ function SpendForm({
       const result = await createOutletSpendAction(outlet.outletId, { amountMinor: minor });
       if (!result.ok) {
         setError(
-          result.code === "insufficient_cash" || result.code === "cash_sim_disabled"
+          result.code === "insufficient_cash" ||
+            result.code === "cash_sim_disabled" ||
+            result.code === "terms_not_accepted"
             ? t(`refusal.${result.code}`)
             : common("failed"),
         );
+        if (result.code === "terms_not_accepted") setTermsOpen(true);
         return;
       }
       setAmount("");
@@ -129,9 +142,20 @@ function SpendForm({
           labels={labels}
         />
       )}
+      {termsDone ? <Notice tone="success">{termsT("accepted")}</Notice> : null}
       <Button type="submit" className="w-fit" loading={pending}>
         {t("create")}
       </Button>
+      <TermsAcceptSheet
+        feature="outlets"
+        open={termsOpen}
+        onOpenChange={setTermsOpen}
+        onAccepted={() => {
+          setTermsOpen(false);
+          setError(null);
+          setTermsDone(true);
+        }}
+      />
     </form>
   );
 }
@@ -162,7 +186,7 @@ function SpendRow({ spend }: { spend: OutletSpendView }) {
 }
 
 /** Partner outlets with their uplift, the spend flow that ends in a counter code, and the spends so far. */
-export function OutletsPanel({ outlets, spends, cash }: OutletsPanelProps) {
+export function OutletsPanel({ outlets, spends, simulated, cash }: OutletsPanelProps) {
   const t = useTranslations("walletExtras.outlets");
   const locale = useLocale() as SupportedLocale;
   const router = useRouter();
@@ -171,6 +195,7 @@ export function OutletsPanel({ outlets, spends, cash }: OutletsPanelProps) {
 
   return (
     <div className="flex flex-col gap-8">
+      {simulated ? <DemoBadge caption="outlets" /> : null}
       {issued ? <IssuedCode spend={issued} /> : null}
 
       {outlets.length === 0 ? (

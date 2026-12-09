@@ -75,8 +75,10 @@ export const rewardInstrumentSchema = z.object({
 export type RewardInstrument = z.infer<typeof rewardInstrumentSchema>;
 
 /**
- * The taxonomy as data. `cash` is `not_redeemable` on purpose: cash-out is
- * not wired (licensing, docs/24 AU-2 / ID-1 / ID-2), see `cash-payout.ts`.
+ * The taxonomy as data. `cash` is spent at a partner outlet's counter with a
+ * one-time code (docs/16 AA4), so its path is `counter_code`. Cash-out is a demo
+ * payout through the payment simulation (WP1-T6, OD-4), not a redemption path:
+ * real cash-out waits on licensing (docs/24 AU-2 / ID-1 / ID-2).
  */
 export const REWARD_INSTRUMENTS: Readonly<Record<RewardKind, RewardInstrument>> = {
   points: {
@@ -92,7 +94,7 @@ export const REWARD_INSTRUMENTS: Readonly<Record<RewardKind, RewardInstrument>> 
     unit: "minor_units",
     fundedBy: "cash_deposit",
     expiry: "holdback_only",
-    redeemPath: "not_redeemable",
+    redeemPath: "counter_code",
     store: "cash_sim",
   },
   business_points: {

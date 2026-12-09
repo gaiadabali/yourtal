@@ -13,7 +13,6 @@ package contracts
 import (
 	"encoding/json"
 	"time"
-	"bytes"
 	"fmt"
 )
 
@@ -31,6 +30,8 @@ type CashRequestView struct {
 	IdentityCheck string `json:"identityCheck"`
 	CreatedAt time.Time `json:"createdAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	SettledAt NullableTime `json:"settledAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
+	Payout NullableCashRequestViewPayout `json:"payout"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CashRequestView CashRequestView
@@ -39,7 +40,7 @@ type _CashRequestView CashRequestView
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCashRequestView(requestId string, direction string, currency Currency, amountMinor int64, state string, identityCheck string, createdAt time.Time, settledAt NullableTime) *CashRequestView {
+func NewCashRequestView(requestId string, direction string, currency Currency, amountMinor int64, state string, identityCheck string, createdAt time.Time, settledAt NullableTime, payout NullableCashRequestViewPayout) *CashRequestView {
 	this := CashRequestView{}
 	this.RequestId = requestId
 	this.Direction = direction
@@ -49,6 +50,7 @@ func NewCashRequestView(requestId string, direction string, currency Currency, a
 	this.IdentityCheck = identityCheck
 	this.CreatedAt = createdAt
 	this.SettledAt = settledAt
+	this.Payout = payout
 	return &this
 }
 
@@ -254,6 +256,32 @@ func (o *CashRequestView) SetSettledAt(v time.Time) {
 	o.SettledAt.Set(&v)
 }
 
+// GetPayout returns the Payout field value
+// If the value is explicit nil, the zero value for CashRequestViewPayout will be returned
+func (o *CashRequestView) GetPayout() CashRequestViewPayout {
+	if o == nil || o.Payout.Get() == nil {
+		var ret CashRequestViewPayout
+		return ret
+	}
+
+	return *o.Payout.Get()
+}
+
+// GetPayoutOk returns a tuple with the Payout field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CashRequestView) GetPayoutOk() (*CashRequestViewPayout, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Payout.Get(), o.Payout.IsSet()
+}
+
+// SetPayout sets field value
+func (o *CashRequestView) SetPayout(v CashRequestViewPayout) {
+	o.Payout.Set(&v)
+}
+
 func (o CashRequestView) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -272,6 +300,12 @@ func (o CashRequestView) ToMap() (map[string]interface{}, error) {
 	toSerialize["identityCheck"] = o.IdentityCheck
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["settledAt"] = o.SettledAt.Get()
+	toSerialize["payout"] = o.Payout.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -288,6 +322,7 @@ func (o *CashRequestView) UnmarshalJSON(data []byte) (err error) {
 		"identityCheck",
 		"createdAt",
 		"settledAt",
+		"payout",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -306,15 +341,28 @@ func (o *CashRequestView) UnmarshalJSON(data []byte) (err error) {
 
 	varCashRequestView := _CashRequestView{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCashRequestView)
+	err = json.Unmarshal(data, &varCashRequestView)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CashRequestView(varCashRequestView)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "amountMinor")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "identityCheck")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "settledAt")
+		delete(additionalProperties, "payout")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

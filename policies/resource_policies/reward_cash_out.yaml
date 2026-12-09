@@ -1,0 +1,22 @@
+---
+apiVersion: api.cerbos.dev/v1
+description: |-
+  WP1-T8: the staff cash-out queue, a read of member cash-out requests with
+  their payout status and the payout account's last four digits. Finance owns
+  the money side of paying members out, so only finance reads it. Support,
+  moderator, risk, ops, business roles, devices, members and anonymous callers
+  are refused by default (no rule grants them). Read only: there is no action
+  here that approves, retries or changes a payout.
+resourcePolicy:
+  version: default
+  resource: reward_cash_out
+  schemas:
+    principalSchema:
+      ref: cerbos:///principal.json
+    resourceSchema:
+      ref: cerbos:///resource/reward_cash_out.json
+  rules:
+    - name: finance-reads-the-cash-out-queue
+      actions: ["view"]
+      effect: EFFECT_ALLOW
+      roles: ["finance"]

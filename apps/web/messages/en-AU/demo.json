@@ -1,0 +1,12 @@
+{
+  "badge": "Demo",
+  "cash": "Demo cash. It works everywhere in YourTal, but no real money moves.",
+  "cashOut": "Demo payout. Nothing is paid into a real bank account.",
+  "bankDetails": "Use the demo bank details: BSB 110-000, account 000123456.",
+  "outlets": "Demo spend. The outlet sees your total, but no real money changes hands.",
+  "tradeSale": "Sales are paid in demo cash.",
+  "loyalty": "Demo points. They show how a business's points are added for you.",
+  "contacts": "Demo number and P.O. Box. Anything sent to them shows up in your avatar's inbox. Nothing reaches a real phone or box.",
+  "draw": "Demo draw. The winner is picked the same way, but it runs without a permit.",
+  "parcel": "Demo parcel. Nothing was posted."
+}

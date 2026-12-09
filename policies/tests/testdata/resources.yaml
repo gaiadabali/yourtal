@@ -459,6 +459,11 @@ resources:
     id: self
     attr: {}
 
+  cash_out_queue_self:
+    kind: reward_cash_out
+    id: self
+    attr: {}
+
   risk_flag_self:
     kind: risk_flag
     id: self
@@ -494,6 +499,12 @@ resources:
   # 1.2.f: a still-pending region_setting proposal, `proposedBy` set so the
   # separation-of-duties rule (nobody-approves-their-own-setting-proposal)
   # has something to compare `P.id` against.
+  simulations_register:
+    kind: platform_setting
+    id: staff.simulations
+    attr:
+      key: "staff.simulations"
+
   region_setting_by_finance_yani:
     kind: platform_setting
     id: set-daily-earn-cap-au

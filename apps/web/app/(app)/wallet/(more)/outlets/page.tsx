@@ -26,6 +26,7 @@ export default async function WalletOutletsPage() {
         <OutletsPanel
           outlets={outlets.data.outlets}
           spends={spends.ok ? spends.data.spends : []}
+          simulated={outlets.data.simulated}
           cash={{ currency: cash.data.currency, availableMinor: cash.data.availableMinor }}
         />
       ) : (

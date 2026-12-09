@@ -1432,5 +1432,6 @@
     "endQuizNote": "{format, select, image {Pertanyaan muncul sebagai kuis setelah penonton selesai melihat gambar.} audio {Pertanyaan muncul sebagai kuis setelah klip selesai diputar.} other {Pertanyaan muncul sebagai kuis setelah video selesai. Ini juga berlaku untuk Short.}}",
     "retryNote": "Penonton yang masih salah bisa mencoba lagi untuk mendapatkan sisanya. Hasil percobaan ulang hanya menampilkan skor.",
     "previewEach": "Tiap jawaban benar"
-  }
+  },
+  "competitions": { "simulationBadge": "Simulasi staging: bukan undian dan izin sungguhan" }
 }

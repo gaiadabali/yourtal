@@ -25,16 +25,45 @@
     "requests": "Permintaanmu",
     "noRequests": "Belum ada permintaan.",
     "kind": { "top_up": "Isi saldo", "cash_out": "Tarik tunai" },
-    "state": { "pending": "Menunggu", "paid": "Berhasil", "refused": "Ditolak" },
+    "state": {
+      "pending": "Menunggu",
+      "paid": "Berhasil",
+      "refused": "Ditolak",
+      "demoPaid": "Selesai (penarikan demo)"
+    },
+    "payout": {
+      "transfer_pending": "Diajukan",
+      "payout_pending": "Sedang dikirim",
+      "paid": "Sudah masuk ke rekening {account}",
+      "paidNoAccount": "Sudah masuk ke rekeningmu",
+      "failed": "Gagal dibayarkan. Dananya sudah kembali ke dompetmu."
+    },
     "refusal": {
       "below_minimum_top_up": "Isi saldo minimal {min}.",
       "below_minimum_cash_out": "Tarik tunai minimal {min}.",
       "above_maximum": "Sekali isi saldo maksimal {max}.",
       "insufficient_cash": "Saldo yang tersedia hanya {available}.",
       "identity_check_required": "Sebelum menarik tunai, kami perlu memastikan ini benar-benar kamu. Verifikasi emailmu atau tambahkan passkey di akunmu, lalu coba lagi.",
-      "cash_sim_disabled": "Uang tunai belum tersedia sekarang."
+      "cash_sim_disabled": "Uang tunai belum tersedia sekarang.",
+      "payout_account_needed": "Tambahkan dulu data rekening bankmu, supaya kami tahu ke mana dana dikirim.",
+      "terms_not_accepted": "Baca dan setujui dulu ketentuan dompet."
     },
-    "goToAccount": "Buka akunmu"
+    "goToAccount": "Buka akunmu",
+    "goToBankDetails": "Ke data rekening bank",
+    "bank": {
+      "title": "Rekening bank",
+      "none": "Tambahkan rekening bank tujuan penarikan tunaimu.",
+      "needsDetails": "Data rekening bankmu belum selesai diisi.",
+      "add": "Tambah rekening bank",
+      "finish": "Selesaikan data rekening",
+      "ready": "Penarikan tunai dikirim ke rekening bank {account}.",
+      "readyNoAccount": "Penarikan tunai dikirim ke rekening bankmu.",
+      "update": "Ubah data rekening",
+      "saved": "Data rekening tersimpan.",
+      "notConfirmed": "Data rekeningmu belum terkonfirmasi. Kalau baru saja selesai, tunggu sebentar lalu muat ulang halaman ini.",
+      "unavailable": "Data rekening belum bisa dimuat. Muat ulang halaman ini untuk mencoba lagi.",
+      "failed": "Halaman data rekening belum bisa dibuka. Coba lagi sebentar lagi."
+    }
   },
   "outlets": {
     "title": "Outlet mitra",
@@ -64,7 +93,8 @@
     },
     "refusal": {
       "insufficient_cash": "Saldo tunaimu belum cukup.",
-      "cash_sim_disabled": "Uang tunai belum tersedia sekarang."
+      "cash_sim_disabled": "Uang tunai belum tersedia sekarang.",
+      "terms_not_accepted": "Baca dan setujui dulu ketentuan dompet."
     }
   },
   "trades": {
@@ -128,7 +158,8 @@
       "item_already_offered": "Item itu sudah ada di tawaran yang masih terbuka.",
       "price_needs_cash": "Harga membutuhkan uang tunai, dan itu belum tersedia sekarang.",
       "insufficient_cash": "Saldo tunaimu belum cukup untuk ini.",
-      "not_open": "Tawaran itu sudah tidak terbuka."
+      "not_open": "Tawaran itu sudah tidak terbuka.",
+      "terms_not_accepted": "Baca dan setujui dulu ketentuan dompet."
     }
   },
   "prizes": {
@@ -151,5 +182,22 @@
     "markReceived": "Tandai sudah diterima",
     "state": { "used": "Selesai", "expired": "Kedaluwarsa", "void": "Dibatalkan" },
     "actionLabel": "{action}: {title}"
+  },
+  "terms": {
+    "title": "Sebelum lanjut",
+    "intro": {
+      "cash_out": "Untuk menarik tunai, baca dan setujui dulu ketentuan dompet untuk penarikan tunai.",
+      "outlets": "Untuk berbelanja di outlet mitra, baca dan setujui dulu ketentuan dompet untuk belanja di outlet.",
+      "trading": "Untuk menjual item dengan harga, baca dan setujui dulu ketentuan dompet untuk jual beli."
+    },
+    "readTerms": "Baca ketentuan dompet (dibuka di tab baru)",
+    "version": "Versi {version}",
+    "accept": "Sudah saya baca dan saya setuju",
+    "cancel": "Nanti saja",
+    "close": "Tutup",
+    "loading": "Memuat ketentuan...",
+    "notPublished": "Ketentuan dompet belum tersedia sekarang. Coba lagi nanti ya.",
+    "changed": "Ketentuan baru saja diperbarui. Baca lagi, lalu setujui.",
+    "accepted": "Terima kasih, sudah tersimpan. Kirim lagi untuk melanjutkan."
   }
 }

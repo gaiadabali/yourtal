@@ -72,8 +72,10 @@ both parse it.
   promises; age; other countries; privacy and "are you an AI"; and every NOT_BUILT or LEGAL_HOLD topic (cash and
   cash-out, the $2 wallet, trading, the avatar's phone and P.O. Box, the other reward kinds, competitions, levels,
   guarantees, profile depth, budget run-out, selling data). Rules: `brands/yorti/intents.ts`; lines: `canned.ts`.
+  A SIMULATED topic (cash, cash-out and business deposit once their rows say so) is answered by the one approved
+  demo line instead, and never described as live (`profile.ts` `fixedLineFor`).
 - **The model:** everything else, with the LIVE facts that match (BM25, at most 6 and about 1,300 words) and the core
-  facts. NOT_BUILT and LEGAL_HOLD facts are never indexed and never sent.
+  facts. NOT_BUILT, LEGAL_HOLD and SIMULATED facts are never indexed and never sent.
 - **The output guard** (`core/guard-output.ts`) judges the whole answer so far before any of it is shown, holding back
   any word or phrase still being written. A figure not in a LIVE fact, a promise, banned website copy, an unbuilt
   topic or another app's name withdraws the answer (`replace` with a fixed safe reply). Links off the allow-list lose

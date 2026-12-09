@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/api/api-fetch";
 import {
   cashRequestViewSchema,
   createCashRequestSchema,
+  payoutAccountLinkSchema,
   type CashRequestView,
 } from "@yourtal/contracts/reward/wallet-cash";
 import {
@@ -58,6 +59,24 @@ export async function createCashRequestAction(input: {
 }): Promise<WalletPlusResult<CashRequestView>> {
   const body = checked(createCashRequestSchema, input);
   return body ? post("/api/wallet/cash/requests", cashRequestViewSchema, body) : INVALID;
+}
+
+/**
+ * The processor's page for the member's bank details (WP1-T5). Not value-moving, so no idempotency
+ * key. The client navigates to the url; the processor sends the member back to `/wallet/cash`.
+ */
+export async function startPayoutAccountLinkAction(): Promise<WalletPlusResult<{ url: string }>> {
+  const result = await apiFetch("/api/wallet/cash/payout-account/link", payoutAccountLinkSchema, {
+    method: "POST",
+  });
+  if (!result.ok) {
+    return { ok: false, code: result.error.kind === "http" ? result.error.code : "failed" };
+  }
+  // Only a web address is ever navigated to, whatever the API sent.
+  const protocol = new URL(result.data.url).protocol;
+  return protocol === "https:" || protocol === "http:"
+    ? { ok: true, value: { url: result.data.url } }
+    : INVALID;
 }
 
 export async function createOutletSpendAction(

@@ -3,6 +3,8 @@ import { formatRewardCash, type CashAmount } from "@/features/campaign/campaign-
 import { identityCheckKey, nonEarningReasonKey } from "./non-earning-reason";
 import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/identity-check-code";
 import type { IdentityCheckStep } from "@yourtal/contracts/identity/earning-check";
+import { DemoBadgeView } from "@/features/shell/demo-badge";
+import { getDemoTranslator } from "@/features/shell/demo-i18n";
 import { IdentityCheckPrompt } from "./identity-check-prompt";
 import { REGION_TIME_ZONE } from "@/features/region/region-time-zone";
 import type { PlayerT } from "./player-format-i18n";
@@ -39,9 +41,12 @@ export function EarnMoment({ points, unlockAt, locale, cash }: EarnMomentProps) 
       className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface-raised p-6 text-center"
     >
       {cash ? (
-        <p className="font-display text-headline font-bold text-fg">
-          {t("earn.cashEarned", { cash: formatRewardCash(cash, locale) })}
-        </p>
+        <>
+          <p className="font-display text-headline font-bold text-fg">
+            {t("earn.cashEarned", { cash: formatRewardCash(cash, locale) })}
+          </p>
+          <DemoBadgeView label={getDemoTranslator(locale)("badge")} />
+        </>
       ) : null}
       <PointsChip
         value={points}

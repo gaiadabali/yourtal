@@ -3,8 +3,8 @@ import type { FixedLine, SafeWhy } from "../../core/types";
 
 /**
  * YORTI's fixed lines (decision D2: drafted here, the owner edits and approves them before the assistant is
- * switched on). The server sends these itself, with no model call: small talk, refusals, every NOT_BUILT and
- * LEGAL_HOLD topic in facts.ts, the safe replies the output guard swaps in, and the error texts.
+ * switched on). The server sends these itself, with no model call: small talk, refusals, every NOT_BUILT,
+ * LEGAL_HOLD and SIMULATED topic in facts.ts, the safe replies the output guard swaps in, and the error texts.
  *
  * Rules (copy-rules.test.ts holds them): plain Australian English, 18 or over, AUD $, no country but Australia,
  * no em dashes, no dates, no "coming soon", no figure but the ones listed in FIXED_FIGURES, and no `$` amount at
@@ -74,11 +74,29 @@ export const FIXED_LINES: Readonly<Record<string, FixedLine>> = Object.freeze({
     cta: "trust",
   },
 
+  // SIMULATED topics (facts.ts): the one approved demo line, for every SIMULATED fact. The owner reviews the
+  // wording (OD-2); it never calls the feature live, and it names no amount.
+  simulated: {
+    text: "In the app this works as a demo: you can try it, but no real money or post is involved, and it isn't fully live. The team can tell you more.",
+    chips: ["How does it work?"],
+    cta: "contact",
+  },
+
   // NOT_BUILT and LEGAL_HOLD topics (facts.ts): one line each, neither yes nor no.
   cash: {
     text: "I can't go into cash or cash-out in this chat. The team can help with that one.",
     chips: ["How do I earn points?"],
     cta: "contact",
+  },
+  cashOut: {
+    text: "I can't go into cash or cash-out in this chat. The team can help with that one.",
+    chips: ["How do I earn points?"],
+    cta: "contact",
+  },
+  deposit: {
+    text: "I can't go into deposits or refunds in this chat. The team can help with that one.",
+    chips: [],
+    cta: "business",
   },
   wallet2: {
     text: "I can't go into spending at partner outlets in this chat. The team can help with that one.",

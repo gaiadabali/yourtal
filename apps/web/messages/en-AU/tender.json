@@ -72,7 +72,7 @@
     "accept": "Accept this offer",
     "accepted": "Accepted",
     "confirmTitle": "Accept {business}'s offer of {price}?",
-    "confirmBody": "It becomes a simulated voucher in your wallet. No payment is taken, and the other businesses are told.",
+    "confirmBody": "It becomes a demo voucher in your wallet. No payment is taken, and the other businesses are told.",
     "confirm": "Yes, accept",
     "cancel": "Not yet",
     "accepting": "Accepting...",
@@ -85,7 +85,7 @@
   },
   "voucher": {
     "heading": "Your voucher",
-    "simulated": "Simulated voucher — no payment is taken",
+    "simulated": "Demo voucher: no payment is taken",
     "worth": "Worth {value}",
     "code": "Code",
     "useBy": "Use by {date}",
@@ -98,7 +98,7 @@
   },
   "wallet": {
     "heading": "Tender vouchers",
-    "intro": "Vouchers from offers you accepted. They're simulated, so no payment is taken.",
+    "intro": "Vouchers from offers you accepted. They're demo vouchers, so no payment is taken.",
     "empty": "No tender vouchers yet.",
     "cta": "Post a tender"
   },
@@ -132,7 +132,7 @@
     "bid": {
       "heading": "Make an offer",
       "price": "Your price ({currency})",
-      "priceHelp": "If the member accepts, this becomes a simulated voucher at this price.",
+      "priceHelp": "If the member accepts, this becomes a demo voucher at this price.",
       "note": "Note (optional)",
       "noteHelp": "Up to 280 characters.",
       "validDays": "Offer valid for (days)",

@@ -33,6 +33,8 @@ type WalletCashDetail struct {
 	MaxTopUpMinor int64 `json:"maxTopUpMinor"`
 	Requests []CashRequestView `json:"requests"`
 	History []WalletCashDetailHistoryInner `json:"history"`
+	Simulated bool `json:"simulated"`
+	TopUpEnabled bool `json:"topUpEnabled"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -42,7 +44,7 @@ type _WalletCashDetail WalletCashDetail
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewWalletCashDetail(currency Currency, availableMinor int64, pendingMinor int64, minCashOutMinor int64, minTopUpMinor int64, maxTopUpMinor int64, requests []CashRequestView, history []WalletCashDetailHistoryInner) *WalletCashDetail {
+func NewWalletCashDetail(currency Currency, availableMinor int64, pendingMinor int64, minCashOutMinor int64, minTopUpMinor int64, maxTopUpMinor int64, requests []CashRequestView, history []WalletCashDetailHistoryInner, simulated bool, topUpEnabled bool) *WalletCashDetail {
 	this := WalletCashDetail{}
 	this.Currency = currency
 	this.AvailableMinor = availableMinor
@@ -52,6 +54,8 @@ func NewWalletCashDetail(currency Currency, availableMinor int64, pendingMinor i
 	this.MaxTopUpMinor = maxTopUpMinor
 	this.Requests = requests
 	this.History = history
+	this.Simulated = simulated
+	this.TopUpEnabled = topUpEnabled
 	return &this
 }
 
@@ -255,6 +259,54 @@ func (o *WalletCashDetail) SetHistory(v []WalletCashDetailHistoryInner) {
 	o.History = v
 }
 
+// GetSimulated returns the Simulated field value
+func (o *WalletCashDetail) GetSimulated() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.Simulated
+}
+
+// GetSimulatedOk returns a tuple with the Simulated field value
+// and a boolean to check if the value has been set.
+func (o *WalletCashDetail) GetSimulatedOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Simulated, true
+}
+
+// SetSimulated sets field value
+func (o *WalletCashDetail) SetSimulated(v bool) {
+	o.Simulated = v
+}
+
+// GetTopUpEnabled returns the TopUpEnabled field value
+func (o *WalletCashDetail) GetTopUpEnabled() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.TopUpEnabled
+}
+
+// GetTopUpEnabledOk returns a tuple with the TopUpEnabled field value
+// and a boolean to check if the value has been set.
+func (o *WalletCashDetail) GetTopUpEnabledOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.TopUpEnabled, true
+}
+
+// SetTopUpEnabled sets field value
+func (o *WalletCashDetail) SetTopUpEnabled(v bool) {
+	o.TopUpEnabled = v
+}
+
 func (o WalletCashDetail) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -273,6 +325,8 @@ func (o WalletCashDetail) ToMap() (map[string]interface{}, error) {
 	toSerialize["maxTopUpMinor"] = o.MaxTopUpMinor
 	toSerialize["requests"] = o.Requests
 	toSerialize["history"] = o.History
+	toSerialize["simulated"] = o.Simulated
+	toSerialize["topUpEnabled"] = o.TopUpEnabled
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -294,6 +348,8 @@ func (o *WalletCashDetail) UnmarshalJSON(data []byte) (err error) {
 		"maxTopUpMinor",
 		"requests",
 		"history",
+		"simulated",
+		"topUpEnabled",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -331,6 +387,8 @@ func (o *WalletCashDetail) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "maxTopUpMinor")
 		delete(additionalProperties, "requests")
 		delete(additionalProperties, "history")
+		delete(additionalProperties, "simulated")
+		delete(additionalProperties, "topUpEnabled")
 		o.AdditionalProperties = additionalProperties
 	}
 

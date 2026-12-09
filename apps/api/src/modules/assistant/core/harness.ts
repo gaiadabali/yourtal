@@ -14,7 +14,7 @@ import type { Actions, BrandProfile, ChatRequest, Fact, FixedLine, Source } from
  *                small talk; otherwise retrieve LIVE facts and build the model's messages
  *   filter(plan) the streaming output guard for that plan
  *
- * A NOT_BUILT or LEGAL_HOLD fact never reaches the model: the retriever indexes LIVE facts only, the core facts
+ * A NOT_BUILT, LEGAL_HOLD or SIMULATED fact never reaches the model: the retriever indexes LIVE facts only, the core facts
  * are LIVE facts, and the figures an answer may state come from LIVE facts only.
  */
 

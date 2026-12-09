@@ -857,6 +857,12 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
   "reward.trade_offer":
     "docs/16 AA5: TradeOfferView is a per-viewer projection: user ids become direction plus the counterpart's avatar name, which is never a column here.",
   "reward.trade_audit": "docs/16 AA5: TradeOfferList.offers[].audit items, inlined there.",
+  "reward.member_payout_account":
+    "WP1-T5: MemberPayoutAccountView is a projection (state derived from payouts_enabled and details_submitted, bank_last4 as bankLast4; account_ref, provider and region server-internal).",
+  "reward.cash_payout":
+    "WP1-T6: the payout saga behind a cash-out; CashRequestView and StaffCashOutRow carry its status, failure code and last4, never the row (transfer/payout refs and attempt server-internal).",
+  "reward.terms_acceptance":
+    "WP1-T9: WalletTermsAcceptance reports accepted-or-not per feature for the current version; the rows themselves are never returned.",
   "campaign.question_response":
     'Per-user checkpoint answers with their server-measured latency (YT-0122). Deliberately has no public contract and never will: `yourtal_app` holds INSERT and NO SELECT on it, so the application cannot read a row back — that missing grant IS the criterion "never exposed per-user to the business". A contract schema would describe a shape no application code can legitimately construct from a read.',
   "campaign.question_option": "Same question-bank note as campaign.question above.",

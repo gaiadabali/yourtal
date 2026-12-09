@@ -39,12 +39,15 @@ const issued: OutletSpendView = {
   capturedAt: null,
 } as unknown as OutletSpendView;
 
-function mount(spends: OutletSpendView[] = []) {
+const OUTLETS_LINE = "Demo spend. The outlet sees your total, but no real money changes hands.";
+
+function mount(spends: OutletSpendView[] = [], simulated = false) {
   return render(
     <WalletExtrasIntl>
       <OutletsPanel
         outlets={[outlet]}
         spends={spends}
+        simulated={simulated}
         cash={{ currency: "AUD", availableMinor: 2_000 }}
       />
     </WalletExtrasIntl>,
@@ -81,6 +84,7 @@ describe("OutletsPanel", () => {
         <OutletsPanel
           outlets={[{ ...outlet, upliftBudgetLeftMinor: 200 } as PartnerOutlet]}
           spends={[]}
+          simulated={false}
           cash={{ currency: "AUD", availableMinor: 2_000 }}
         />
       </WalletExtrasIntl>,
@@ -113,6 +117,31 @@ describe("OutletsPanel", () => {
     await user.click(screen.getByRole("button", { name: "Get my code" }));
     expect(screen.getByText("You don't have that much cash available.")).toBeInTheDocument();
     expect(createOutletSpendAction).not.toHaveBeenCalled();
+  });
+
+  it("shows the Demo badge and its line when the list is marked simulated", () => {
+    mount([], true);
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(screen.getByText(OUTLETS_LINE)).toBeInTheDocument();
+  });
+
+  it("shows no badge when the list is not simulated", () => {
+    mount([], false);
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+    expect(screen.queryByText(OUTLETS_LINE)).not.toBeInTheDocument();
+  });
+
+  it("marks a freshly issued code only when that spend was a demo", async () => {
+    vi.mocked(createOutletSpendAction).mockResolvedValue({
+      ok: true,
+      value: { ...issued, simulated: true },
+    });
+    const user = userEvent.setup();
+    mount([], false);
+    await user.type(screen.getByLabelText("Amount to spend (AUD)"), "5");
+    await user.click(screen.getByRole("button", { name: "Get my code" }));
+    const heading = await screen.findByRole("heading", { name: "Show this code at Bean Corner" });
+    expect(within(heading.closest("section")!).getByText("Demo")).toBeInTheDocument();
   });
 
   it("lists past spends with their funding and state, and never a code", () => {

@@ -13,10 +13,12 @@ import { renderOffers } from "@/features/offers/offers-test-i18n";
 import { CompetitionDetail } from "./competition-detail";
 import { CompetitionList } from "./competition-list";
 
+const DEMO_DRAW = "Demo draw. The winner is picked the same way, but it runs without a permit.";
+
 vi.mock("./competition-actions", () => ({ enterCompetitionAction: vi.fn() }));
 
 describe("CompetitionDetail", () => {
-  it("labels a staging simulation and shows the seed commitment with its one-line explainer", () => {
+  it("labels a demo draw and shows the seed commitment with its one-line explainer", () => {
     renderOffers(
       <CompetitionDetail
         competition={OPEN_COMPETITION}
@@ -24,7 +26,7 @@ describe("CompetitionDetail", () => {
         nowMs={OFFERS_NOW_MS}
       />,
     );
-    expect(screen.getByText("Staging simulation: no real draw or permit")).toBeInTheDocument();
+    expect(screen.getByText(DEMO_DRAW)).toBeInTheDocument();
     const commitment = screen.getByTestId("seed-commitment");
     expect(commitment.tagName).toBe("CODE");
     expect(commitment).toHaveTextContent("a1a1a1a1a1…a1a1a1");
@@ -35,13 +37,11 @@ describe("CompetitionDetail", () => {
     expect(screen.getByRole("button", { name: "Enter with my avatar" })).toBeInTheDocument();
   });
 
-  it("shows no staging label on a permitted competition", () => {
+  it("shows no demo label on a permitted competition", () => {
     renderOffers(
       <CompetitionDetail competition={WON_COMPETITION} entryForm={null} nowMs={OFFERS_NOW_MS} />,
     );
-    expect(
-      screen.queryByText("Staging simulation: no real draw or permit"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(DEMO_DRAW)).not.toBeInTheDocument();
   });
 
   it("shows the win and the revealed seed once drawn", () => {

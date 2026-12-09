@@ -18,6 +18,8 @@ export interface HoldingsSources {
   readonly holdings: readonly StoredHolding[];
   /** Null when the cash simulation is off: the response then carries `cash: null`. */
   readonly cashEntries: readonly StoredCashEntry[] | null;
+  /** OD-3: top-up is offered only when switched on. */
+  readonly topUpEnabled?: boolean;
   readonly businessNames: ReadonlyMap<string, string>;
   readonly nowMs: number;
 }
@@ -51,6 +53,7 @@ export function toWalletHoldings(sources: HoldingsSources): WalletHoldings {
       : {
           simulated: true,
           currency,
+          topUpEnabled: sources.topUpEnabled === true,
           ...cashBalanceOf(
             sources.cashEntries
               .filter((entry) => entry.currency === currency)

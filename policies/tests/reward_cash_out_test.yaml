@@ -1,0 +1,31 @@
+---
+name: RewardCashOutSuite
+description: |-
+  WP1-T8: only finance reads the staff cash-out queue. Every other staff role,
+  the break-glass admin, a business owner, a member and an anonymous caller
+  are refused.
+tests:
+  - name: finance reads the queue
+    input:
+      principals: [finance_yani, finance_zaki]
+      resources: [cash_out_queue_self]
+      actions: [view]
+    expected:
+      - { principal: finance_yani, resource: cash_out_queue_self, actions: { view: EFFECT_ALLOW } }
+      - { principal: finance_zaki, resource: cash_out_queue_self, actions: { view: EFFECT_ALLOW } }
+
+  - name: no other role reads it
+    input:
+      principals:
+        [support_sari, moderator_tono, risk_umi, ops_zul, admin_root, budi_owner, wina, anon]
+      resources: [cash_out_queue_self]
+      actions: [view]
+    expected:
+      - { principal: support_sari, resource: cash_out_queue_self, actions: { view: EFFECT_DENY } }
+      - { principal: moderator_tono, resource: cash_out_queue_self, actions: { view: EFFECT_DENY } }
+      - { principal: risk_umi, resource: cash_out_queue_self, actions: { view: EFFECT_DENY } }
+      - { principal: ops_zul, resource: cash_out_queue_self, actions: { view: EFFECT_DENY } }
+      - { principal: admin_root, resource: cash_out_queue_self, actions: { view: EFFECT_DENY } }
+      - { principal: budi_owner, resource: cash_out_queue_self, actions: { view: EFFECT_DENY } }
+      - { principal: wina, resource: cash_out_queue_self, actions: { view: EFFECT_DENY } }
+      - { principal: anon, resource: cash_out_queue_self, actions: { view: EFFECT_DENY } }

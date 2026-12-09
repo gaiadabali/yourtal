@@ -12,3 +12,25 @@ export const rewardCashSimProvider: FactoryProvider<boolean> = {
     config.appEnv !== "production" && config.rewardCashSim?.enabled === true,
   inject: [APP_CONFIG],
 };
+
+/** WP1 switches on top of the cash simulation (top-up OD-3, cash-out rail OD-4). */
+export interface RewardCashSettings {
+  readonly topUpEnabled: boolean;
+  /** Absent means `book`: only an explicit `payout` sends money through the payout driver. */
+  readonly cashOutRail?: "book" | "payout";
+}
+
+export const REWARD_CASH_SETTINGS = Symbol("REWARD_CASH_SETTINGS");
+
+export const rewardCashSettingsProvider: FactoryProvider<RewardCashSettings> = {
+  provide: REWARD_CASH_SETTINGS,
+  useFactory: (config: AppConfig): RewardCashSettings => ({
+    topUpEnabled: config.rewardCash?.topUpEnabled === true,
+    // Belt and braces: boot already refuses `payout` in production.
+    cashOutRail:
+      config.appEnv !== "production" && config.rewardCash?.cashOutRail === "payout"
+        ? "payout"
+        : "book",
+  }),
+  inject: [APP_CONFIG],
+};

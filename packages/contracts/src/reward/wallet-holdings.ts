@@ -36,6 +36,8 @@ export const walletCashSchema = z.object({
   availableMinor: minorUnitsSchema,
   /** Still in the trust tier's holdback, as points are. */
   pendingMinor: minorUnitsSchema,
+  /** OD-3: whether the wallet may offer a top-up; absent reads as no. */
+  topUpEnabled: z.boolean().optional(),
 });
 export type WalletCash = z.infer<typeof walletCashSchema>;
 

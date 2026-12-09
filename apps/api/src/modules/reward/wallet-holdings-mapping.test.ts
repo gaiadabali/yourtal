@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoredHolding } from "./persistence/holdings.repository";
 import { toWalletHoldings, type HoldingsSources } from "./wallet-holdings-mapping";
-import { CashPayoutNotWiredError, NotWiredCashPayout } from "./cash-payout";
 
 const NOW = Date.parse("2026-12-05T00:00:00.000Z");
 
@@ -55,6 +54,7 @@ describe("toWalletHoldings", () => {
     });
     expect(wallet.cash).toEqual({
       simulated: true,
+      topUpEnabled: false,
       currency: "AUD",
       availableMinor: 500,
       pendingMinor: 200,
@@ -100,13 +100,5 @@ describe("toWalletHoldings", () => {
     expect(wallet.businessPoints).toEqual([
       { businessId: "biz-1", businessName: "Bean Co", programme: "Bean Club", points: 40 },
     ]);
-  });
-});
-
-describe("cash-out", () => {
-  it("is not wired: every request refuses", async () => {
-    await expect(new NotWiredCashPayout().requestPayout()).rejects.toBeInstanceOf(
-      CashPayoutNotWiredError,
-    );
   });
 });

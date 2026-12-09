@@ -93,6 +93,16 @@ describe("TradesPanel offer form", () => {
     );
   });
 
+  it("says sales are paid in demo cash once a price is typed, and not before", async () => {
+    const user = userEvent.setup();
+    mount();
+    await user.click(screen.getByRole("radio", { name: "Sell it for cash" }));
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Price (AUD)"), "7.50");
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(screen.getByText("Sales are paid in demo cash.")).toBeInTheDocument();
+  });
+
   it("offers no price at all while cash is off", () => {
     mount({ cashCurrency: null });
     expect(screen.queryByRole("radio", { name: "Sell it for cash" })).not.toBeInTheDocument();
@@ -165,6 +175,24 @@ describe("TradesPanel offers", () => {
     await waitFor(() =>
       expect(respondToTradeAction).toHaveBeenCalledWith(expect.any(String), "cancel"),
     );
+  });
+
+  it("marks an offer paid in demo cash, and only that one", () => {
+    mount({
+      offers: [
+        offer({
+          price: { currency: "AUD", amountMinor: 750 },
+          simulated: true,
+        } as Partial<TradeOfferWithAudit>),
+        offer({
+          offerId: "00000000-0000-4000-8000-000000000e02",
+          itemTitle: "Free hamper",
+          simulated: false,
+        }),
+      ],
+    });
+    expect(screen.getAllByText("Demo")).toHaveLength(1);
+    expect(screen.getAllByText("Sales are paid in demo cash.")).toHaveLength(1);
   });
 
   it("offers no replies once an offer is closed", () => {

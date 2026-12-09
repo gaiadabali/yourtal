@@ -21,6 +21,7 @@ type PrizeRow = {
   state: VaultPrize["state"];
   earned_at: Date;
   expires_at: Date | null;
+  demo_draw: boolean;
 };
 
 /**
@@ -85,8 +86,9 @@ export class PrizeVaultService {
   private async rows(userId: string, holdingId: string | null): Promise<PrizeRow[]> {
     const result = await this.db.execute<PrizeRow>(sql`
       SELECT h.id, h.user_id, h.region, h.title, b.display_name AS business_name, h.claim_step, h.state,
-             h.earned_at, h.expires_at
+             h.earned_at, h.expires_at, coalesce(c.mode = 'staging_simulation', false) AS demo_draw
         FROM reward.holding h LEFT JOIN business.business_accounts b ON b.id::text = h.business_id
+        LEFT JOIN competition.competition c ON h.external_ref = 'competition-prize:' || c.id::text
        WHERE h.user_id = ${userId} AND h.kind = 'prize'
          ${holdingId === null ? sql`` : sql`AND h.id = ${holdingId}`}
        ORDER BY h.earned_at DESC LIMIT 200`);
@@ -105,5 +107,6 @@ function toPrize(row: PrizeRow, now: Date): VaultPrize {
     earnedAt: new Date(row.earned_at).toISOString(),
     claimBy: claimBy === null ? null : claimBy.toISOString(),
     daysLeft: daysLeft(claimBy, now.getTime()),
+    simulated: row.demo_draw,
   };
 }

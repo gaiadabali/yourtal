@@ -10,8 +10,6 @@
   "openMailCta": "Go to Mail",
   "contactNotAllowed": "Not available while your account is on hold",
   "notIssued": "Not issued yet",
-  "demoBadge": "Demo",
-  "demoNote": "Demo details for testing. They don't reach anyone.",
   "newNameCta": "Get a new name",
   "remaining": "{count, plural, =0 {No new names left today.} one {# new name left today.} other {# new names left today.}}",
   "resetsAt": "More from {time}.",

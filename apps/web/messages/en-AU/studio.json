@@ -1432,5 +1432,6 @@
     "endQuizNote": "{format, select, image {The questions come in a quiz after viewers have looked at the image.} audio {The questions come in a quiz after the clip finishes.} other {The questions come in a quiz after the video finishes. This applies to Shorts too.}}",
     "retryNote": "Viewers who miss some can try again to earn the rest. A retry shows only the score.",
     "previewEach": "Each right answer"
-  }
+  },
+  "competitions": { "simulationBadge": "Staging simulation: no real draw or permit" }
 }

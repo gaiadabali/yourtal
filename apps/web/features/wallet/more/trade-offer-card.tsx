@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { TradeAuditEvent, TradeOfferView } from "@yourtal/contracts/reward/trade";
 import { Button } from "@yourtal/ui/button";
 import { Notice } from "@yourtal/ui/notice";
+import { DemoBadge } from "@/features/shell/demo-badge";
 import { respondToTradeAction, type TradeResponse } from "../wallet-plus-actions";
 import { formatShortDate, type SupportedLocale } from "../wallet-format";
 import { formatMinor } from "../wallet-money";
@@ -67,6 +68,7 @@ export function TradeOfferCard({
           </span>
         ) : null}
       </p>
+      {offer.simulated ? <DemoBadge caption="tradeSale" /> : null}
       {open ? (
         <div className="flex flex-wrap gap-2">
           {offer.direction === "received" ? (

@@ -119,13 +119,13 @@ describe("CampaignBasketBuilder", () => {
       "aria-checked",
       "true",
     );
-    expect(screen.getByText("A$100.00")).toBeInTheDocument();
-    expect(screen.getByText("A$25.00")).toBeInTheDocument();
-    expect(screen.getByText("A$75.00")).toBeInTheDocument();
+    expect(screen.getByText("AUD $100.00")).toBeInTheDocument();
+    expect(screen.getByText("AUD $25.00")).toBeInTheDocument();
+    expect(screen.getByText("AUD $75.00")).toBeInTheDocument();
     expect(screen.getByText("30")).toBeInTheDocument();
   });
 
-  it("says what each viewer earns in A$ and tells the preview", async () => {
+  it("says what each viewer earns in AUD $ and tells the preview", async () => {
     vi.mocked(getRewardBasketLive).mockResolvedValue({
       ok: true,
       value: basket({
@@ -154,7 +154,7 @@ describe("CampaignBasketBuilder", () => {
         </RegionProvider>
       </StudioIntlProvider>,
     );
-    expect(await screen.findByText("Viewers earn up to A$2.50")).toBeInTheDocument();
+    expect(await screen.findByText("Viewers earn up to AUD $2.50")).toBeInTheDocument();
     expect(onCashChange).toHaveBeenLastCalledWith({ amountMinor: 250, currency: "AUD" });
   });
 

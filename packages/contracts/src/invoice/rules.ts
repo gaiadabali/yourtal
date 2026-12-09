@@ -3,10 +3,10 @@ import { isValidAbn } from "./abn";
 /**
  * What the ATO asks of a tax invoice, as pure rules (group 5.3). Seller's
  * identity and ABN, date, what was sold, the GST amount, and the buyer's
- * identity or ABN when the total is A$1,000 or more including GST.
+ * identity or ABN when the total is AUD $1,000 or more including GST.
  */
 
-/** A$1,000 including GST, in cents: from here the buyer must be named. */
+/** AUD $1,000 including GST, in cents: from here the buyer must be named. */
 export const BUYER_DETAILS_THRESHOLD_MINOR = 100_000;
 
 /** A document is a "Tax invoice" only while the issuer's ABN is set and valid. */
@@ -18,7 +18,7 @@ export function invoiceTitle(isTaxInvoice: boolean): "Tax invoice" | "Invoice" {
   return isTaxInvoice ? "Tax invoice" : "Invoice";
 }
 
-/** The buyer's identity or ABN is required when the total reaches A$1,000. */
+/** The buyer's identity or ABN is required when the total reaches AUD $1,000. */
 export function buyerDetailsRequired(totalMinor: number): boolean {
   return totalMinor >= BUYER_DETAILS_THRESHOLD_MINOR;
 }

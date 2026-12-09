@@ -29,7 +29,7 @@ describe("Tax invoice or Invoice", () => {
 });
 
 describe("the buyer rule", () => {
-  it("applies from A$1,000 including GST", () => {
+  it("applies from AUD $1,000 including GST", () => {
     expect(BUYER_DETAILS_THRESHOLD_MINOR).toBe(100_000);
     expect(buyerDetailsRequired(99_999)).toBe(false);
     expect(buyerDetailsRequired(100_000)).toBe(true);

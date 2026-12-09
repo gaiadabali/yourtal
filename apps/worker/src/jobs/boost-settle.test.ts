@@ -79,7 +79,7 @@ function providers(au: PaymentsDriver): Readonly<Record<"AU" | "ID", PaymentProv
 type Answer = "ok" | "timeout" | "declined";
 
 /**
- * Stripe's shape: a saved card is required and A$0.50 is the least it charges. Records each
+ * Stripe's shape: a saved card is required and AUD $0.50 is the least it charges. Records each
  * charge; `script` lists the answers for one campaign's charges, then "ok" (other tests' rows
  * share this database, so answers are per campaign).
  */

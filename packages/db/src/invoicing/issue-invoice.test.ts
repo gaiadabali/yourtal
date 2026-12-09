@@ -416,7 +416,7 @@ describe("the buyer", () => {
     });
   });
 
-  it("is named on a tax invoice of A$1,000 or more, ABN or not", async () => {
+  it("is named on a tax invoice of AUD $1,000 or more, ABN or not", async () => {
     await setIssuer(app, VALID_ABN);
     const buyer = await seedBusiness(app);
     const big = await seedCardPurchase(app, buyer.id, {

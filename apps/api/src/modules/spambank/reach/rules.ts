@@ -123,12 +123,12 @@ export function reachPayPage(origin: string, key: string, domain: string): strin
   return `${origin}${SPAMBANK_REACH_PAGE_PREFIX}/${encodeURIComponent(domain)}/${reachSig(key, domain)}`;
 }
 
-/** "A$1.00" / "Rp10.000": the notice's price line, written out (never a float). */
+/** "AUD $1.00" / "Rp10.000": the notice's price line, written out (never a float). */
 export function formatPrice(currency: "AUD" | "IDR", amountMinor: number): string {
   if (currency === "AUD") {
     const dollars = Math.floor(amountMinor / 100);
     const cents = String(amountMinor % 100).padStart(2, "0");
-    return `A$${dollars.toLocaleString("en-AU")}.${cents}`;
+    return `AUD $${dollars.toLocaleString("en-AU")}.${cents}`;
   }
   return `Rp${amountMinor.toLocaleString("id-ID")}`;
 }

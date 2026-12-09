@@ -16,7 +16,7 @@ export function formatFeedPoints(locale: FeedLocale, points: number): string {
   return formatPointsIn(locale, asDisplayPoints(points));
 }
 
-/** "A$5.00" or "Rp25.000" for a feed card's cash. */
+/** "AUD $5.00" or "Rp25.000" for a feed card's cash. */
 export function formatFeedCash(locale: FeedLocale, cash: CashAmount): string {
   return formatRewardCash(cash, locale);
 }
@@ -43,7 +43,7 @@ export interface FeedTermsInput {
  * The honest terms line shown before any action (11.4.a), e.g.
  * "18 min · 3 questions · up to 112 pts · ~120 MB · finish to earn".
  * Terms with no questions (older Shorts) carry no bonus either. A campaign that pays
- * cash leads with it: "up to A$5.00 + 112 pts".
+ * cash leads with it: "up to AUD $5.00 + 112 pts".
  */
 export function feedTermsLine(
   t: FeedTermsTranslator,

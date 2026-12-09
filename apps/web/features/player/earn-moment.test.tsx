@@ -40,7 +40,7 @@ describe("the not-earning moment and the identity check (5.9.f)", () => {
 });
 
 describe("the earn moment with cash", () => {
-  it("leads with the cash in A$ and keeps the points chip after it", () => {
+  it("leads with the cash in AUD $ and keeps the points chip after it", () => {
     render(
       <EarnMoment
         points={120}
@@ -50,9 +50,9 @@ describe("the earn moment with cash", () => {
       />,
     );
     const status = screen.getByRole("status");
-    expect(status).toHaveTextContent("A$5.00 earned");
+    expect(status).toHaveTextContent("AUD $5.00 earned");
     const text = status.textContent ?? "";
-    expect(text.indexOf("A$5.00")).toBeLessThan(text.indexOf("120"));
+    expect(text.indexOf("AUD $5.00")).toBeLessThan(text.indexOf("120"));
   });
 
   it("names rupiah for an Indonesian viewer", () => {

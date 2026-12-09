@@ -44,8 +44,8 @@ describe("outlet uplift", () => {
 
   it("words 'worth up to' for each region's base amount", () => {
     expect(outletLabelBase("AUD")).toBe(100);
-    expect(outletWorth(10_000, "AUD", "en-AU")).toEqual({ base: "A$1", worth: "A$2" });
-    expect(outletWorth(5_000, "AUD", "en-AU")).toEqual({ base: "A$1", worth: "A$1.50" });
+    expect(outletWorth(10_000, "AUD", "en-AU")).toEqual({ base: "AUD $1", worth: "AUD $2" });
+    expect(outletWorth(5_000, "AUD", "en-AU")).toEqual({ base: "AUD $1", worth: "AUD $1.50" });
     const idr = outletWorth(10_000, "IDR", "id-ID");
     expect(idr.base.replace(/\s/g, " ")).toMatch(/^Rp\s?10\.000$/);
     expect(idr.worth.replace(/\s/g, " ")).toMatch(/^Rp\s?20\.000$/);
@@ -53,8 +53,8 @@ describe("outlet uplift", () => {
 });
 
 describe("formatMinor", () => {
-  it("frames cash in A$ for AUD and Rp for IDR", () => {
-    expect(formatMinor(1250, "AUD", "en-AU")).toBe("A$12.50");
+  it("frames cash in AUD $ for AUD and Rp for IDR", () => {
+    expect(formatMinor(1250, "AUD", "en-AU")).toBe("AUD $12.50");
     expect(formatMinor(50_000, "IDR", "id-ID").replace(/\s/g, " ")).toMatch(/^Rp\s?50\.000$/);
   });
 });

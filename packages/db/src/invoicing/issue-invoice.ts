@@ -102,7 +102,7 @@ async function issueWithin(client: pg.PoolClient, source: InvoiceSourceRef): Pro
     return { status: "skipped", reason: "issuer_not_configured", region: facts.region };
   }
   const buyer = await buyerOf(client, facts.businessId);
-  // From A$1,000 a tax invoice must name the buyer; a record without a name waits.
+  // From AUD $1,000 a tax invoice must name the buyer; a record without a name waits.
   const buyerNeeded = isTaxInvoiceFor(issuer.abn) && buyerDetailsRequired(facts.totalMinor);
   if (buyer === null || (buyerNeeded && buyer.legalName.trim() === "")) {
     return { status: "skipped", reason: "buyer_not_found", region: facts.region };

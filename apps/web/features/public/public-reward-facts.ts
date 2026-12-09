@@ -43,7 +43,7 @@ export function computeCampaignRewardFacts(
   const maxAccuracyBonusPoints = Math.max(0, Math.round(accuracyBonusPoints));
   const durationLabel = formatDuration(campaign.durationSeconds, locale.intlLocale);
   const dataCostLabel = formatDataCost(campaign.estimatedDataMb, locale.intlLocale);
-  // A campaign that pays cash leads with it; the points follow ("A$5.00 + 120 points").
+  // A campaign that pays cash leads with it; the points follow ("AUD $5.00 + 120 points").
   const baseRewardLabel = rewardWithCash(
     campaign.rewardCash,
     formatPointsIn(locale.intlLocale, baseRewardPoints),

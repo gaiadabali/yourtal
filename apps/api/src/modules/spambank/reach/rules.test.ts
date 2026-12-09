@@ -91,8 +91,8 @@ describe("pay-to-reach rules", () => {
   });
 
   it("writes prices without floats", () => {
-    expect(formatPrice("AUD", 100)).toBe("A$1.00");
-    expect(formatPrice("AUD", 1_234_505)).toBe("A$12,345.05");
+    expect(formatPrice("AUD", 100)).toBe("AUD $1.00");
+    expect(formatPrice("AUD", 1_234_505)).toBe("AUD $12,345.05");
     expect(formatPrice("IDR", 10_000)).toBe("Rp10.000");
   });
 

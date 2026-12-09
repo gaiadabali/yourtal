@@ -8,7 +8,7 @@ import type pg from "pg";
  * nothing at all.
  *
  * The ABN makes these real-shaped tax invoices, so the "Tax invoice" path
- * (the title, the ABN line, a named buyer from A$1,000) runs end to end on
+ * (the title, the ABN line, a named buyer from AUD $1,000) runs end to end on
  * staging before the company exists. 99 000 000 032 passes the ABN checksum
  * and is registered to nobody (ABN Lookup: "No record found", 2026-10-21),
  * so no real business is named. Outside production every PDF also says it is

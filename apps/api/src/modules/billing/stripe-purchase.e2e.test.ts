@@ -210,7 +210,7 @@ describe("Stripe card purchases through the simulation (5.1.a)", () => {
     const grow = listed
       .json<{ packages: { tierKey: string; totalMinor: number; points: number }[] }>()
       .packages.find((p) => p.tierKey === "grow");
-    // F122: 10,000 points 5% off A$450 is A$427.50, plus A$42.75 GST (F118).
+    // F122: 10,000 points 5% off AUD $450 is AUD $427.50, plus AUD $42.75 GST (F118).
     expect(grow).toMatchObject({ points: 10_000, totalMinor: 47_025 });
 
     const purchase = await buy(who, "grow");

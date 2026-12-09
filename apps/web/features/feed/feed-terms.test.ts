@@ -33,14 +33,14 @@ describe("feedTermsLine", () => {
   it("leads with the cash and puts the points second when the campaign pays cash", () => {
     const rewardCash = { amountMinor: 500, currency: "AUD" } as const;
     expect(feedTermsLine(translator("en-AU"), "en-AU", { ...LONG, rewardCash })).toBe(
-      `18 min · 3 questions · up to A$5.00 + ${formatFeedPoints("en-AU", 112)} · ~120 MB · finish to earn`,
+      `18 min · 3 questions · up to AUD $5.00 + ${formatFeedPoints("en-AU", 112)} · ~120 MB · finish to earn`,
     );
     const quick = feedTermsLine(translator("en-AU"), "en-AU", {
       ...LONG,
       questionCount: 0,
       rewardCash,
     });
-    expect(quick).toContain(`A$5.00 + ${formatFeedPoints("en-AU", 90)}`);
+    expect(quick).toContain(`AUD $5.00 + ${formatFeedPoints("en-AU", 90)}`);
   });
 
   it("writes rupiah for an Indonesian campaign", () => {

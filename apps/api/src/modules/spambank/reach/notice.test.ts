@@ -37,7 +37,7 @@ describe("pay-to-reach notice", () => {
     const message = buildNoticeMessage(input);
     const text = decode(message.raw);
     expect(message.subject).toBe("Price to open your message (SB-ABCDEFGHJK)");
-    expect(text).toContain("Price to open: A$1.50");
+    expect(text).toContain("Price to open: AUD $1.50");
     expect(text).toContain(input.payPage);
     expect(text).toContain(NOTHING_OWED_LINE);
     expect(text).toContain("simulated");

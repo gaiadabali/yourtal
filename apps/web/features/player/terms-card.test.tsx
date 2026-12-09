@@ -16,12 +16,12 @@ const base = {
 } as CampaignTerms;
 
 describe("TermsCard with cash", () => {
-  it("leads with the cash in A$ and puts the points line after it", () => {
+  it("leads with the cash in AUD $ and puts the points line after it", () => {
     render(
       <TermsCard terms={base} locale="en-AU" rewardCash={{ amountMinor: 500, currency: "AUD" }} />,
     );
     const lines = screen.getByLabelText("Reward terms").querySelectorAll("p");
-    expect(lines[0]).toHaveTextContent("Earn up to A$5.00");
+    expect(lines[0]).toHaveTextContent("Earn up to AUD $5.00");
     expect(lines[1]).toHaveTextContent(/^Up to 100/);
   });
 
@@ -33,7 +33,9 @@ describe("TermsCard with cash", () => {
         rewardCash={{ amountMinor: 500, currency: "AUD" }}
       />,
     );
-    expect(screen.getByText("Earn up to A$5.00: A$1.00 for each right answer")).toBeInTheDocument();
+    expect(
+      screen.getByText("Earn up to AUD $5.00: AUD $1.00 for each right answer"),
+    ).toBeInTheDocument();
   });
 
   it("writes rupiah for an Indonesian viewer", () => {

@@ -37449,7 +37449,7 @@
         "additionalProperties": false
       },
       "BasketLineInput": {
-        "description": "One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A voucher line names a listing (listingId), and only a voucher line does.",
+        "description": "One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A voucher line names a listing (listingId), and only a voucher line does.\n  - A competition-entry line names an open competition of the same business and region (competitionId), and only a competition-entry line does.\n  - A competition-entry line gives one entry per member (unitsPerViewer is 1).",
         "type": "object",
         "properties": {
           "lineNo": {
@@ -37514,6 +37514,19 @@
               }
             ]
           },
+          "competitionId": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "validDays": {
             "anyOf": [
               {
@@ -37535,6 +37548,7 @@
           "thresholdCorrect",
           "maxUnits",
           "listingId",
+          "competitionId",
           "validDays"
         ],
         "additionalProperties": false
@@ -45771,6 +45785,18 @@
                     }
                   ]
                 },
+                "competitionId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "validDays": {
                   "anyOf": [
                     {
@@ -45799,6 +45825,7 @@
                 "thresholdCorrect",
                 "maxUnits",
                 "listingId",
+                "competitionId",
                 "validDays",
                 "issuedUnits"
               ],

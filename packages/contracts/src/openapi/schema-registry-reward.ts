@@ -47,7 +47,11 @@ export const REWARD_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: basketLineInputSchema,
     description:
       "One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.",
-    crossFieldRules: ["A voucher line names a listing (listingId), and only a voucher line does."],
+    crossFieldRules: [
+      "A voucher line names a listing (listingId), and only a voucher line does.",
+      "A competition-entry line names an open competition of the same business and region (competitionId), and only a competition-entry line does.",
+      "A competition-entry line gives one entry per member (unitsPerViewer is 1).",
+    ],
   },
   {
     id: "BasketCashInput",

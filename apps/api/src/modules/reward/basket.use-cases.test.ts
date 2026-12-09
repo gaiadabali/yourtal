@@ -7,6 +7,7 @@ import type {
 import type {
   BasketReplacement,
   BasketRepository,
+  LinkedCompetition,
   StoredBasket,
 } from "./persistence/basket.repository";
 import { getBasket, setBasket, toBasketView } from "./basket.use-cases";
@@ -69,11 +70,14 @@ function drafts(draft: CampaignDraft | null = DRAFT): CampaignDraftRepository {
 /** Stores what it is given, as the Drizzle repository does (counters at zero). */
 function baskets(
   initial: StoredBasket | null = null,
+  competitions: readonly LinkedCompetition[] = [],
 ): BasketRepository & { saved: BasketReplacement[] } {
   let current = initial;
   const saved: BasketReplacement[] = [];
   return {
     saved,
+    competitionsByIds: (ids) =>
+      Promise.resolve(competitions.filter((competition) => ids.includes(competition.id))),
     find: () => Promise.resolve(current),
     replace: (input) => {
       saved.push(input);
@@ -124,6 +128,7 @@ describe("setBasket", () => {
 
   it("refuses when the campaign was submitted between the draft check and the locked write", async () => {
     const store: BasketRepository = {
+      competitionsByIds: () => Promise.resolve([]),
       find: () => Promise.resolve(null),
       replace: () => Promise.resolve("campaign_not_draft"),
     };
@@ -225,5 +230,93 @@ describe("toHttp", () => {
     expect(toHttp({ code: "cash_currency_mismatch", expected: "AUD" }).getResponse()).toMatchObject(
       { code: "cash_currency_mismatch" },
     );
+  });
+});
+
+describe("setBasket competition-entry lines (WP5)", () => {
+  const OWN = "00000000-0000-4000-8000-0000000000d1";
+  const OTHER_BUSINESS = "00000000-0000-4000-8000-0000000000d2";
+  const CLOSED = "00000000-0000-4000-8000-0000000000d3";
+  const OTHER_REGION = "00000000-0000-4000-8000-0000000000d4";
+  const MISSING = "00000000-0000-4000-8000-0000000000d5";
+  const future = new Date(Date.now() + 86_400_000);
+  const known: LinkedCompetition[] = [
+    { id: OWN, businessId: TARGET.businessId, region: "AU", state: "open", closesAt: future },
+    {
+      id: OTHER_BUSINESS,
+      businessId: "someone-else",
+      region: "AU",
+      state: "open",
+      closesAt: future,
+    },
+    { id: CLOSED, businessId: TARGET.businessId, region: "AU", state: "drawn", closesAt: future },
+    {
+      id: OTHER_REGION,
+      businessId: TARGET.businessId,
+      region: "ID",
+      state: "open",
+      closesAt: future,
+    },
+  ];
+  const body = (competitionId: string) =>
+    setRewardBasketSchema.parse({
+      cash: null,
+      lines: [
+        {
+          lineNo: 1,
+          kind: "competition_entry",
+          title: "Summer draw",
+          unitsPerViewer: 1,
+          thresholdCorrect: null,
+          maxUnits: null,
+          listingId: null,
+          competitionId,
+          validDays: null,
+        },
+      ],
+    });
+  const save = (competitionId: string, store = baskets(null, known)) =>
+    setBasket(
+      { drafts: drafts(), baskets: store, cashSimEnabled: false },
+      TARGET,
+      body(competitionId),
+    );
+
+  it("saves a line that names an open competition of the same business and region", async () => {
+    const store = baskets(null, known);
+    const view = (await save(OWN, store))._unsafeUnwrap();
+    expect(view.lines[0]?.competitionId).toBe(OWN);
+    expect(store.saved).toHaveLength(1);
+  });
+
+  it("refuses another business's competition, a missing one and another region's as not found", async () => {
+    for (const id of [OTHER_BUSINESS, MISSING, OTHER_REGION]) {
+      const store = baskets(null, known);
+      expect((await save(id, store))._unsafeUnwrapErr()).toEqual({
+        code: "competition_not_found",
+        lineNo: 1,
+      });
+      expect(store.saved).toHaveLength(0);
+    }
+  });
+
+  it("refuses a competition that is drawn or already closed", async () => {
+    expect((await save(CLOSED))._unsafeUnwrapErr()).toEqual({
+      code: "competition_not_open",
+      lineNo: 1,
+    });
+    const lapsed: LinkedCompetition[] = [
+      {
+        id: OWN,
+        businessId: TARGET.businessId,
+        region: "AU",
+        state: "open",
+        closesAt: new Date(0),
+      },
+    ];
+    expect((await save(OWN, baskets(null, lapsed)))._unsafeUnwrapErr()).toEqual({
+      code: "competition_not_open",
+      lineNo: 1,
+    });
   });
 });

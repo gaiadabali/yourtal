@@ -317,6 +317,11 @@
       "thresholdLabel": "Correct answers needed (blank: finishing is enough)",
       "maxUnitsLabel": "Cap (blank: no cap)",
       "validDaysLabel": "Valid for, in days (blank: no expiry)",
+      "competitionLabel": "Competition to enter",
+      "competitionPlaceholder": "Choose a competition",
+      "competitionSaved": "Saved competition (no longer open)",
+      "competitionNone": "You have no open competition yet. Create one on the Competitions page, then come back.",
+      "competitionHint": "Each viewer who earns this gets one entry in that draw.",
       "issued": "{count} given so far",
       "removeLine": "Remove",
       "addLine": "Add a reward",
@@ -332,11 +337,13 @@
       "viewersLeftLabel": "Viewers it still covers",
       "viewersEarn": "Viewers earn up to {amount}",
       "invalidCash": "The per-viewer amount must be above zero and no more than the deposit.",
-      "invalidLine": "Give this reward a name and whole numbers. A voucher also needs its store listing ID.",
+      "invalidLine": "Give this reward a name and whole numbers. A voucher also needs its store listing ID, and a competition entry needs a competition.",
       "refused": {
         "campaign_not_draft": "The basket can only change while the campaign is a draft.",
         "cash_sim_disabled": "Cash rewards are switched off here.",
-        "cash_currency_mismatch": "Cash rewards for this campaign must be in {currency}."
+        "cash_currency_mismatch": "Cash rewards for this campaign must be in {currency}.",
+        "competition_not_found": "This competition entry names a competition that isn't yours. Pick one from the list.",
+        "competition_not_open": "This competition entry names a competition that has closed. Pick one that is still open."
       },
       "save": "Save basket",
       "saved": "Basket saved.",

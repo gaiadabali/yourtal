@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { AvatarModule } from "../../avatar/avatar.module";
 import { CampaignModule } from "../../campaign/campaign.module";
 import { WalletModule } from "../../wallet/wallet.module";
 import { rewardCashSimProvider } from "../reward.tokens";
@@ -11,7 +12,7 @@ import { LOYALTY_PARTNER_CREDIT, RecordOnlyLoyaltyCredit } from "./loyalty-partn
  * controllers with it).
  */
 @Module({
-  imports: [CampaignModule, WalletModule],
+  imports: [AvatarModule, CampaignModule, WalletModule],
   providers: [
     rewardCashSimProvider,
     { provide: LOYALTY_PARTNER_CREDIT, useClass: RecordOnlyLoyaltyCredit },

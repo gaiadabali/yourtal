@@ -30,6 +30,7 @@ export const basketLines = rewardPgSchema.table("basket_line", {
   maxUnits: bigint("max_units", { mode: "number" }),
   issuedUnits: bigint("issued_units", { mode: "number" }).notNull(),
   listingId: uuid("listing_id"),
+  competitionId: uuid("competition_id"),
   validDays: integer("valid_days"),
 });
 

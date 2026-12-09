@@ -317,6 +317,11 @@
       "thresholdLabel": "Jumlah jawaban benar (kosongkan: cukup menonton sampai selesai)",
       "maxUnitsLabel": "Kuota (kosongkan: tanpa batas)",
       "validDaysLabel": "Berlaku selama (hari; kosongkan: tanpa batas waktu)",
+      "competitionLabel": "Kompetisi yang diikuti",
+      "competitionPlaceholder": "Pilih kompetisi",
+      "competitionSaved": "Kompetisi tersimpan (sudah tidak dibuka)",
+      "competitionNone": "Belum ada kompetisi yang terbuka. Buat satu di halaman Kompetisi, lalu kembali ke sini.",
+      "competitionHint": "Setiap penonton yang meraih reward ini mendapat satu entri di undian tersebut.",
       "issued": "{count} sudah diberikan",
       "removeLine": "Hapus",
       "addLine": "Tambah reward",
@@ -332,11 +337,13 @@
       "viewersLeftLabel": "Sisa penonton yang tercakup",
       "viewersEarn": "Penonton dapat hingga {amount}",
       "invalidCash": "Jumlah per penonton harus lebih dari nol dan tidak melebihi deposit.",
-      "invalidLine": "Beri nama reward ini dan isi angka bulat. Voucher juga perlu ID listing Toko.",
+      "invalidLine": "Beri nama reward ini dan isi angka bulat. Voucher juga perlu ID listing Toko, dan entri kompetisi perlu memilih kompetisi.",
       "refused": {
         "campaign_not_draft": "Paket hanya bisa diubah selama kampanye masih draf.",
         "cash_sim_disabled": "Reward tunai tidak aktif di sini.",
-        "cash_currency_mismatch": "Reward tunai kampanye ini harus dalam {currency}."
+        "cash_currency_mismatch": "Reward tunai kampanye ini harus dalam {currency}.",
+        "competition_not_found": "Entri kompetisi ini memakai kompetisi yang bukan milik bisnis ini. Pilih dari daftar.",
+        "competition_not_open": "Entri kompetisi ini memakai kompetisi yang sudah ditutup. Pilih yang masih terbuka."
       },
       "save": "Simpan paket",
       "saved": "Paket tersimpan.",

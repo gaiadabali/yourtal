@@ -1,6 +1,7 @@
 "use server";
 
 import { apiFetch, type ApiError } from "@/lib/api/api-fetch";
+import { studioCompetitionListSchema } from "@yourtal/contracts/competition/competition";
 import { cashPoolLedgerSchema, type CashPoolLedger } from "@yourtal/contracts/reward/cash-pool";
 import {
   rewardBasketSchema,
@@ -67,4 +68,29 @@ export async function payBasketDepositLive(
     { method: "POST", headers: { "idempotency-key": crypto.randomUUID() } },
   );
   return result.ok ? { ok: true, value: result.data } : refusal(result.error);
+}
+
+/** A competition a basket line may enter: open now, so the API will accept it. */
+export interface OpenCompetitionOption {
+  readonly competitionId: string;
+  readonly title: string;
+  readonly closesAt: string;
+}
+
+/** `GET /api/:tenantId/studio/competitions`, narrowed to the ones still open (WP5-T2's picker). */
+export async function listOpenCompetitionsLive(
+  businessId: string,
+): Promise<CampaignBuilderActionResult<readonly OpenCompetitionOption[]>> {
+  const result = await apiFetch(
+    `/api/${businessId}/studio/competitions`,
+    studioCompetitionListSchema,
+  );
+  if (!result.ok) return refusal(result.error);
+  const now = Date.now();
+  return {
+    ok: true,
+    value: result.data.competitions
+      .filter((c) => c.state === "open" && Date.parse(c.closesAt) > now)
+      .map((c) => ({ competitionId: c.competitionId, title: c.title, closesAt: c.closesAt })),
+  };
 }

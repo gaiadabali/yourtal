@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type {
   CashRequestDirection,
@@ -17,10 +17,13 @@ import { TermsAcceptSheet } from "../terms-accept-sheet";
 import { createCashRequestAction } from "../wallet-plus-actions";
 import { formatShortDate, type SupportedLocale } from "../wallet-format";
 import { formatMinor, parseMajorToMinor } from "../wallet-money";
+import { maskedAccount, PAYOUT_ACCOUNT_ANCHOR } from "./payout-account-card";
 
 export interface CashPanelProps {
   detail: WalletCashDetail;
   initialDirection: CashRequestDirection;
+  /** The payout account card (WP1-T7), when the API offers one; shown above the form. */
+  accountCard?: ReactNode;
 }
 
 type Problem = { kind: "amount" } | { kind: "refusal"; code: string } | { kind: "failed" };
@@ -40,7 +43,7 @@ function localRefusal(
 }
 
 /** Top up and cash out: an amount in major units, a refusal said in plain words, then the request history. */
-export function CashPanel({ detail, initialDirection }: CashPanelProps) {
+export function CashPanel({ detail, initialDirection, accountCard }: CashPanelProps) {
   const t = useTranslations("walletExtras.cash");
   const common = useTranslations("walletExtras.common");
   const locale = useLocale() as SupportedLocale;
@@ -71,6 +74,7 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
       case "insufficient_cash":
         return t("refusal.insufficient_cash", { available: money(detail.availableMinor) });
       case "identity_check_required":
+      case "payout_account_needed":
       case "terms_not_accepted":
       case "cash_sim_disabled":
         return t(`refusal.${code}`);
@@ -111,7 +115,9 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
         : problem.kind === "failed"
           ? common("failed")
           : refusalText(problem.code);
-  const identity = problem?.kind === "refusal" && problem.code === "identity_check_required";
+  const refusedFor = problem?.kind === "refusal" ? problem.code : null;
+  const identity = refusedFor === "identity_check_required";
+  const needsBank = refusedFor === "payout_account_needed";
 
   return (
     <div className="flex flex-col gap-8">
@@ -129,6 +135,8 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
           </p>
         ) : null}
       </section>
+
+      {accountCard}
 
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         {detail.topUpEnabled ? (
@@ -166,6 +174,14 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
             className="w-fit text-label font-sans font-semibold text-accent-text hover:underline"
           >
             {t("goToAccount")}
+          </a>
+        ) : null}
+        {needsBank ? (
+          <a
+            href={`#${PAYOUT_ACCOUNT_ANCHOR}`}
+            className="w-fit text-label font-sans font-semibold text-accent-text hover:underline"
+          >
+            {t("goToBankDetails")}
           </a>
         ) : null}
         <Button type="submit" className="w-fit" loading={pending}>
@@ -212,11 +228,21 @@ function RequestRow({
   demo: boolean;
 }) {
   const t = useTranslations("walletExtras.cash");
-  // A settled demo cash-out was not paid to anyone, so it never says "Paid".
+  // A cash-out through the payout driver reads from its own status (WP1-T6).
+  // Otherwise a settled demo cash-out was not paid to anyone, so it never says "Paid".
+  const { payout } = request;
   const state =
     demo && request.direction === "cash_out" && request.state === "paid"
       ? "demoPaid"
       : request.state;
+  const status =
+    payout === null
+      ? t(`state.${state}`)
+      : payout.status === "paid"
+        ? payout.bankLast4
+          ? t("payout.paid", { account: maskedAccount(payout.bankLast4) })
+          : t("payout.paidNoAccount")
+        : t(`payout.${payout.status}`);
   return (
     <li className="flex items-baseline justify-between gap-3 rounded-card border border-border-subtle bg-surface p-3 text-body-sm font-sans">
       <span className="flex flex-col">
@@ -226,7 +252,7 @@ function RequestRow({
         </span>
         <span className="text-fg-muted">{formatShortDate(request.createdAt, locale)}</span>
       </span>
-      <span className="font-semibold text-fg">{t(`state.${state}`)}</span>
+      <span className="max-w-[55%] text-right font-semibold text-fg">{status}</span>
     </li>
   );
 }

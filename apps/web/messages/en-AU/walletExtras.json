@@ -31,6 +31,13 @@
       "refused": "Declined",
       "demoPaid": "Done (demo payout)"
     },
+    "payout": {
+      "transfer_pending": "Requested",
+      "payout_pending": "On its way",
+      "paid": "Paid into {account}",
+      "paidNoAccount": "Paid into your bank account",
+      "failed": "Couldn't be paid. The money is back in your wallet."
+    },
     "refusal": {
       "below_minimum_top_up": "The least you can top up is {min}.",
       "below_minimum_cash_out": "The least you can cash out is {min}.",
@@ -38,9 +45,25 @@
       "insufficient_cash": "You only have {available} to cash out.",
       "identity_check_required": "We need to check it's you before you cash out. Verify your email or add a passkey in your account, then try again.",
       "cash_sim_disabled": "Cash isn't available right now.",
+      "payout_account_needed": "Add your bank details first, so we know where to pay you.",
       "terms_not_accepted": "Read and accept the wallet terms first."
     },
-    "goToAccount": "Open your account"
+    "goToAccount": "Open your account",
+    "goToBankDetails": "Go to bank details",
+    "bank": {
+      "title": "Bank details",
+      "none": "Add the bank account you want cash-outs paid into.",
+      "needsDetails": "You started adding your bank details but didn't finish.",
+      "add": "Add bank details",
+      "finish": "Finish your bank details",
+      "ready": "Cash-outs are paid into your bank account {account}.",
+      "readyNoAccount": "Cash-outs are paid into your bank account.",
+      "update": "Update bank details",
+      "saved": "Bank details saved.",
+      "notConfirmed": "Your bank details aren't confirmed yet. If you've just finished, refresh in a moment.",
+      "unavailable": "We couldn't load your bank details. Refresh to try again.",
+      "failed": "We couldn't open the bank details page. Try again in a moment."
+    }
   },
   "outlets": {
     "title": "Partner outlets",

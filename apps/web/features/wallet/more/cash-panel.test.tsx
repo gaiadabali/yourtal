@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CashRequestView, WalletCashDetail } from "@yourtal/contracts/reward/wallet-cash";
 import { createCashRequestAction } from "../wallet-plus-actions";
@@ -41,6 +42,7 @@ const detail: WalletCashDetail = {
       identityCheck: "not_needed",
       createdAt: "2026-12-01T00:00:00.000Z",
       settledAt: null,
+      payout: null,
     },
     {
       requestId: "00000000-0000-4000-8000-000000000a02",
@@ -51,19 +53,46 @@ const detail: WalletCashDetail = {
       identityCheck: "passed",
       createdAt: "2026-12-03T00:00:00.000Z",
       settledAt: "2026-12-03T00:05:00.000Z",
+      payout: null,
     },
   ],
   history: [],
 } as unknown as WalletCashDetail;
 
+type Payout = NonNullable<CashRequestView["payout"]>;
+
+/** The demo detail with its cash-out moved onto the payout rail, at the given status. */
+function onPayoutRail(payout: Payout): WalletCashDetail {
+  return {
+    ...detail,
+    requests: detail.requests.map((r) =>
+      r.direction === "cash_out"
+        ? { ...r, state: payout.status === "failed" ? "refused" : "pending", payout }
+        : r,
+    ),
+  };
+}
+
+function cashOutRow() {
+  const row = screen
+    .getAllByRole("listitem")
+    .find((li) => li.textContent?.includes("Cash-out") || li.textContent?.includes("Tarik tunai"));
+  return row!;
+}
+
 function mount(
   initialDirection: "top_up" | "cash_out" = "top_up",
   locale: "en-AU" | "id-ID" = "en-AU",
   shown: WalletCashDetail = detail,
+  accountCard?: ReactNode,
 ) {
   return render(
     <WalletExtrasIntl locale={locale}>
-      <CashPanel detail={shown} initialDirection={initialDirection} />
+      <CashPanel
+        detail={shown}
+        initialDirection={initialDirection}
+        {...(accountCard === undefined ? {} : { accountCard })}
+      />
     </WalletExtrasIntl>,
   );
 }
@@ -219,5 +248,94 @@ describe("CashPanel", () => {
     expect(
       screen.queryByRole("radiogroup", { name: "What would you like to do?" }),
     ).not.toBeInTheDocument();
+  });
+  describe("cash-outs on the payout rail", () => {
+    it.each([
+      ["transfer_pending", null, "Requested"],
+      ["payout_pending", "3456", "On its way"],
+      ["paid", "3456", "Paid into •••3456"],
+      ["failed", "3456", "Couldn't be paid. The money is back in your wallet."],
+    ] as const)("reads %s as %s", (status, bankLast4, text) => {
+      mount("cash_out", "en-AU", onPayoutRail({ status, bankLast4 }));
+      const row = cashOutRow();
+      expect(row).toHaveTextContent("Cash-out AUD $10.00");
+      expect(within(row).getByText(text)).toBeInTheDocument();
+      expect(row).not.toHaveTextContent("Done (demo payout)");
+    });
+
+    it("falls back gracefully when a paid payout has no last four", () => {
+      mount("cash_out", "en-AU", onPayoutRail({ status: "paid", bankLast4: null }));
+      expect(within(cashOutRow()).getByText("Paid into your bank account")).toBeInTheDocument();
+    });
+
+    it("reads each status in Bahasa Indonesia", () => {
+      const { unmount } = mount(
+        "cash_out",
+        "id-ID",
+        onPayoutRail({ status: "paid", bankLast4: "3456" }),
+      );
+      expect(within(cashOutRow()).getByText("Sudah masuk ke rekening •••3456")).toBeInTheDocument();
+      unmount();
+      const failed = mount(
+        "cash_out",
+        "id-ID",
+        onPayoutRail({ status: "failed", bankLast4: "3456" }),
+      );
+      expect(
+        within(cashOutRow()).getByText("Gagal dibayarkan. Dananya sudah kembali ke dompetmu."),
+      ).toBeInTheDocument();
+      failed.unmount();
+      mount("cash_out", "id-ID", onPayoutRail({ status: "payout_pending", bankLast4: null }));
+      expect(within(cashOutRow()).getByText("Sedang dikirim")).toBeInTheDocument();
+    });
+
+    it("keeps the book rail's wording when there is no payout", () => {
+      mount("cash_out");
+      expect(within(cashOutRow()).getByText("Done (demo payout)")).toBeInTheDocument();
+    });
+
+    it("points at the bank details card when the API wants an account first", async () => {
+      vi.mocked(createCashRequestAction).mockResolvedValue({
+        ok: false,
+        code: "payout_account_needed",
+      });
+      const user = userEvent.setup();
+      mount("cash_out", "en-AU", detail, <section id="payout-account">card</section>);
+      await user.type(screen.getByLabelText("Amount (AUD)"), "10");
+      await user.click(screen.getByRole("button", { name: "Cash out" }));
+      expect(
+        await screen.findByText("Add your bank details first, so we know where to pay you."),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Go to bank details" })).toHaveAttribute(
+        "href",
+        "#payout-account",
+      );
+      expect(screen.queryByRole("link", { name: "Open your account" })).not.toBeInTheDocument();
+    });
+
+    it("says the same in Bahasa Indonesia", async () => {
+      vi.mocked(createCashRequestAction).mockResolvedValue({
+        ok: false,
+        code: "payout_account_needed",
+      });
+      const user = userEvent.setup();
+      mount("cash_out", "id-ID");
+      await user.type(screen.getByLabelText("Jumlah (AUD)"), "10");
+      await user.click(screen.getByRole("button", { name: "Tarik tunai" }));
+      expect(
+        await screen.findByText(
+          "Tambahkan dulu data rekening bankmu, supaya kami tahu ke mana dana dikirim.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Ke data rekening bank" })).toBeInTheDocument();
+    });
+  });
+
+  it("shows the account card above the form when given one, and nothing when not", () => {
+    const { unmount } = mount("cash_out", "en-AU", detail, <p>account card</p>);
+    expect(screen.getByText("account card")).toBeInTheDocument();
+    unmount();
+    mount("cash_out");
+    expect(screen.queryByText("account card")).not.toBeInTheDocument();
   });
 });

@@ -31,6 +31,13 @@
       "refused": "Ditolak",
       "demoPaid": "Selesai (penarikan demo)"
     },
+    "payout": {
+      "transfer_pending": "Diajukan",
+      "payout_pending": "Sedang dikirim",
+      "paid": "Sudah masuk ke rekening {account}",
+      "paidNoAccount": "Sudah masuk ke rekeningmu",
+      "failed": "Gagal dibayarkan. Dananya sudah kembali ke dompetmu."
+    },
     "refusal": {
       "below_minimum_top_up": "Isi saldo minimal {min}.",
       "below_minimum_cash_out": "Tarik tunai minimal {min}.",
@@ -38,9 +45,25 @@
       "insufficient_cash": "Saldo yang tersedia hanya {available}.",
       "identity_check_required": "Sebelum menarik tunai, kami perlu memastikan ini benar-benar kamu. Verifikasi emailmu atau tambahkan passkey di akunmu, lalu coba lagi.",
       "cash_sim_disabled": "Uang tunai belum tersedia sekarang.",
+      "payout_account_needed": "Tambahkan dulu data rekening bankmu, supaya kami tahu ke mana dana dikirim.",
       "terms_not_accepted": "Baca dan setujui dulu ketentuan dompet."
     },
-    "goToAccount": "Buka akunmu"
+    "goToAccount": "Buka akunmu",
+    "goToBankDetails": "Ke data rekening bank",
+    "bank": {
+      "title": "Rekening bank",
+      "none": "Tambahkan rekening bank tujuan penarikan tunaimu.",
+      "needsDetails": "Data rekening bankmu belum selesai diisi.",
+      "add": "Tambah rekening bank",
+      "finish": "Selesaikan data rekening",
+      "ready": "Penarikan tunai dikirim ke rekening bank {account}.",
+      "readyNoAccount": "Penarikan tunai dikirim ke rekening bankmu.",
+      "update": "Ubah data rekening",
+      "saved": "Data rekening tersimpan.",
+      "notConfirmed": "Data rekeningmu belum terkonfirmasi. Kalau baru saja selesai, tunggu sebentar lalu muat ulang halaman ini.",
+      "unavailable": "Data rekening belum bisa dimuat. Muat ulang halaman ini untuk mencoba lagi.",
+      "failed": "Halaman data rekening belum bisa dibuka. Coba lagi sebentar lagi."
+    }
   },
   "outlets": {
     "title": "Outlet mitra",

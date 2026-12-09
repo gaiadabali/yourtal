@@ -501,6 +501,8 @@ Owner decisions 2026-12-07: the business runs its own draw and GOD audits it; ea
 
 Migrations: `20261207190000_competitions.sql`, `20261207191000_tender.sql`, `20261207192000_library_search_trgm.sql` (all additive). DSAR erase covers the new tables (`platform.erase_competition_tender_subject`).
 
+Basket entries (2026-12-09, WP5-T2): a basket `competition_entry` line names an open competition of the same business and region (`reward.basket_line.competition_id`, one entry per member). Delivery makes a `competition.entry` from the avatar snapshot and a holding `competition-entry:<competition>:<entry>`, so the business's draw reads it and retires it. This repairs a live defect, where members held entries that no draw read, so it has no flag. A line saved before this names no competition and delivers nothing. Migration `20261209170000_wp5_competition_links.sql` (additive; it also adds `competition.promoter` and `participation_code_batch.medium` for later WP5 tickets).
+
 Not built:
 
 - real mail to the winner's Spambank inbox;

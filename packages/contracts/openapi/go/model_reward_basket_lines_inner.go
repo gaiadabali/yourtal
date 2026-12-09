@@ -28,6 +28,7 @@ type RewardBasketLinesInner struct {
 	ThresholdCorrect NullableInt32 `json:"thresholdCorrect"`
 	MaxUnits NullableInt64 `json:"maxUnits"`
 	ListingId NullableString `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CompetitionId NullableString `json:"competitionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	ValidDays NullableInt64 `json:"validDays"`
 	IssuedUnits int64 `json:"issuedUnits"`
 }
@@ -38,7 +39,7 @@ type _RewardBasketLinesInner RewardBasketLinesInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewRewardBasketLinesInner(lineNo int32, kind string, title NullableString, unitsPerViewer int64, thresholdCorrect NullableInt32, maxUnits NullableInt64, listingId NullableString, validDays NullableInt64, issuedUnits int64) *RewardBasketLinesInner {
+func NewRewardBasketLinesInner(lineNo int32, kind string, title NullableString, unitsPerViewer int64, thresholdCorrect NullableInt32, maxUnits NullableInt64, listingId NullableString, competitionId NullableString, validDays NullableInt64, issuedUnits int64) *RewardBasketLinesInner {
 	this := RewardBasketLinesInner{}
 	this.LineNo = lineNo
 	this.Kind = kind
@@ -47,6 +48,7 @@ func NewRewardBasketLinesInner(lineNo int32, kind string, title NullableString, 
 	this.ThresholdCorrect = thresholdCorrect
 	this.MaxUnits = maxUnits
 	this.ListingId = listingId
+	this.CompetitionId = competitionId
 	this.ValidDays = validDays
 	this.IssuedUnits = issuedUnits
 	return &this
@@ -236,6 +238,32 @@ func (o *RewardBasketLinesInner) SetListingId(v string) {
 	o.ListingId.Set(&v)
 }
 
+// GetCompetitionId returns the CompetitionId field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *RewardBasketLinesInner) GetCompetitionId() string {
+	if o == nil || o.CompetitionId.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.CompetitionId.Get()
+}
+
+// GetCompetitionIdOk returns a tuple with the CompetitionId field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *RewardBasketLinesInner) GetCompetitionIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CompetitionId.Get(), o.CompetitionId.IsSet()
+}
+
+// SetCompetitionId sets field value
+func (o *RewardBasketLinesInner) SetCompetitionId(v string) {
+	o.CompetitionId.Set(&v)
+}
+
 // GetValidDays returns the ValidDays field value
 // If the value is explicit nil, the zero value for int64 will be returned
 func (o *RewardBasketLinesInner) GetValidDays() int64 {
@@ -303,6 +331,7 @@ func (o RewardBasketLinesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["thresholdCorrect"] = o.ThresholdCorrect.Get()
 	toSerialize["maxUnits"] = o.MaxUnits.Get()
 	toSerialize["listingId"] = o.ListingId.Get()
+	toSerialize["competitionId"] = o.CompetitionId.Get()
 	toSerialize["validDays"] = o.ValidDays.Get()
 	toSerialize["issuedUnits"] = o.IssuedUnits
 	return toSerialize, nil
@@ -320,6 +349,7 @@ func (o *RewardBasketLinesInner) UnmarshalJSON(data []byte) (err error) {
 		"thresholdCorrect",
 		"maxUnits",
 		"listingId",
+		"competitionId",
 		"validDays",
 		"issuedUnits",
 	}

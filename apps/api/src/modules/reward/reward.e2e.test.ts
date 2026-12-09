@@ -61,8 +61,8 @@ async function draft() {
 const LINES = [
   {
     lineNo: 1,
-    kind: "competition_entry",
-    title: "Summer draw",
+    kind: "prize",
+    title: "Summer hamper",
     unitsPerViewer: 1,
     thresholdCorrect: null,
     maxUnits: null,
@@ -97,7 +97,7 @@ describe("the reward basket", () => {
     });
     expect(put.statusCode).toBe(200);
     expect(rewardBasketSchema.parse(put.json()).lines.map((l) => l.kind)).toEqual([
-      "competition_entry",
+      "prize",
       "freebie",
     ]);
     const rows = await db.execute<{ n: string }>(

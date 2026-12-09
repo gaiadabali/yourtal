@@ -81,6 +81,16 @@ export function toHttp(error: BasketError): HttpException {
         code: error.code,
         message: "The deposit is paid, so the cash terms are fixed.",
       });
+    case "competition_not_found":
+      return new NotFoundException({
+        code: error.code,
+        message: `Line ${String(error.lineNo)} names a competition that is not yours.`,
+      });
+    case "competition_not_open":
+      return new ConflictException({
+        code: error.code,
+        message: `Line ${String(error.lineNo)} names a competition that is no longer open.`,
+      });
     case "cash_currency_mismatch":
       return new ConflictException({
         code: error.code,

@@ -16,6 +16,8 @@ export type BasketError =
   | { readonly code: "campaign_not_draft" }
   | { readonly code: "cash_sim_disabled" }
   | { readonly code: "deposit_paid" }
+  | { readonly code: "competition_not_found"; readonly lineNo: number }
+  | { readonly code: "competition_not_open"; readonly lineNo: number }
   | { readonly code: "cash_currency_mismatch"; readonly expected: Currency };
 
 export interface BasketDeps {
@@ -78,6 +80,8 @@ export async function setBasket(
     const expected = basketCurrencyFor(draft.region);
     if (body.cash.currency !== expected) return err({ code: "cash_currency_mismatch", expected });
   }
+  const competitionError = await checkCompetitionLines(deps, target.businessId, draft.region, body);
+  if (competitionError !== null) return err(competitionError);
   const stored = await deps.baskets.replace({
     campaignId: target.campaignId,
     region: draft.region,
@@ -88,4 +92,33 @@ export async function setBasket(
   if (stored === "campaign_not_draft") return err({ code: "campaign_not_draft" });
   if (stored === "deposit_paid") return err({ code: "deposit_paid" });
   return ok(toBasketView(target.campaignId, draft.region, stored, deps.cashSimEnabled));
+}
+
+/**
+ * WP5: a competition-entry line must name an open competition of this business in this
+ * campaign's region. Another business's competition is "not found", the same answer as a
+ * missing one, so ids cannot be probed. The line's own shape is checked by the contract.
+ */
+async function checkCompetitionLines(
+  deps: BasketDeps,
+  businessId: string,
+  region: Region,
+  body: SetRewardBasket,
+): Promise<BasketError | null> {
+  const wanted = body.lines.filter((line) => line.competitionId !== null);
+  if (wanted.length === 0) return null;
+  const found = await deps.baskets.competitionsByIds(
+    wanted.flatMap((line) => (line.competitionId === null ? [] : [line.competitionId])),
+  );
+  const now = Date.now();
+  for (const line of wanted) {
+    const competition = found.find((c) => c.id === line.competitionId);
+    if (competition?.businessId !== businessId || competition.region !== region) {
+      return { code: "competition_not_found", lineNo: line.lineNo };
+    }
+    if (competition.state !== "open" || competition.closesAt.getTime() <= now) {
+      return { code: "competition_not_open", lineNo: line.lineNo };
+    }
+  }
+  return null;
 }

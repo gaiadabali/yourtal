@@ -20,6 +20,7 @@ export interface StoredBasketLine {
   readonly maxUnits: number | null;
   readonly issuedUnits: number;
   readonly listingId: string | null;
+  readonly competitionId: string | null;
   readonly validDays: number | null;
 }
 
@@ -38,7 +39,18 @@ export interface BasketReplacement {
   readonly lines: readonly Omit<StoredBasketLine, "issuedUnits">[];
 }
 
+/** The competition a basket line wants to enter, as the save-time check needs it. */
+export interface LinkedCompetition {
+  readonly id: string;
+  readonly businessId: string;
+  readonly region: Region;
+  readonly state: "open" | "drawn" | "cancelled";
+  readonly closesAt: Date;
+}
+
 export interface BasketRepository {
+  /** The named competitions that exist, whoever owns them (the caller checks the owner). */
+  competitionsByIds(ids: readonly string[]): Promise<readonly LinkedCompetition[]>;
   find(campaignId: string): Promise<StoredBasket | null>;
   /**
    * Replaces the cash terms and every line in one transaction, only while the campaign is

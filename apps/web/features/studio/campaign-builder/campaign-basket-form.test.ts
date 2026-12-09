@@ -44,11 +44,43 @@ describe("draftsToRequest", () => {
             thresholdCorrect: null,
             maxUnits: 100,
             listingId: null,
+            competitionId: null,
             validDays: 30,
           },
         ],
       },
     });
+  });
+
+  it("sends a competition-entry line with its competition and one entry per member", () => {
+    const COMPETITION = "00000000-0000-4000-8000-0000000000c1";
+    const line = {
+      ...emptyLine(1),
+      kind: "competition_entry" as const,
+      title: "Weekend draw",
+      unitsPerViewer: "5",
+      competitionId: COMPETITION,
+    };
+    const result = draftsToRequest(OFF, [line], "AUD");
+    expect(result.ok && result.body.lines[0]).toMatchObject({
+      kind: "competition_entry",
+      competitionId: COMPETITION,
+      unitsPerViewer: 1,
+    });
+  });
+
+  it("points at a competition-entry line that has no competition yet", () => {
+    const line = { ...emptyLine(3), kind: "competition_entry" as const, title: "Weekend draw" };
+    expect(draftsToRequest(OFF, [line], "AUD")).toEqual({
+      ok: false,
+      problem: { at: "line", lineNo: 3 },
+    });
+  });
+
+  it("drops a competition picked on a line that is not a competition entry", () => {
+    const line = { ...emptyLine(1), title: "Prize", kind: "prize" as const, competitionId: "x" };
+    const result = draftsToRequest(OFF, [line], "AUD");
+    expect(result.ok && result.body.lines[0]?.competitionId).toBeNull();
   });
 
   it("points at the cash pool when per viewer exceeds the deposit", () => {
@@ -115,6 +147,7 @@ describe("lines", () => {
           thresholdCorrect: 5,
           maxUnits: 1,
           listingId: null,
+          competitionId: null,
           validDays: null,
           issuedUnits: 0,
         },

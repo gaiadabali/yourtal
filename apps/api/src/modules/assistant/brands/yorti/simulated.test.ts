@@ -83,8 +83,9 @@ describe("a SIMULATED fact's approved line", () => {
 describe("the real facts", () => {
   const statusOf = (id: string) => FACTS.find((f) => f.id === id)?.status;
 
-  it("has cash and deposit SIMULATED, and leaves the terms rows and the LEGAL_HOLD rows alone", () => {
+  it("has cash, cash-out and deposit SIMULATED, and leaves the terms rows and the LEGAL_HOLD rows alone", () => {
     expect(statusOf("cash")).toBe("SIMULATED");
+    expect(statusOf("cash-out")).toBe("SIMULATED");
     expect(statusOf("deposit")).toBe("SIMULATED");
     expect(statusOf("cash-out-help")).toBe("NOT_BUILT");
     expect(statusOf("wallet-terms")).toBe("NOT_BUILT");
@@ -98,9 +99,13 @@ describe("the real facts", () => {
     ]);
   });
 
-  it("answers the cash and deposit topics with the approved line", () => {
+  it("answers the cash, cash-out and deposit topics with the approved line", () => {
     const h = createHarness(yortiProfile);
-    for (const q of ["Is the cash in my wallet real money?", "Do businesses deposit cash?"]) {
+    for (const q of [
+      "Is the cash in my wallet real money?",
+      "Can I cash out?",
+      "Do businesses deposit cash?",
+    ]) {
       const plan = h.plan(ask(q));
       expect(plan.kind, q).toBe("canned");
       if (plan.kind === "canned") expect(plan.text, q).toBe(FIXED_LINES["simulated"]?.text);

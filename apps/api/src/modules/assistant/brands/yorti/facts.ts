@@ -112,7 +112,7 @@ no-passwords | LIVE | L767 | contact | - | password card send | Please don't sen
 notice | LIVE | L732 | home | - | privacy notice policy | The GOD brands share one GOD Group Privacy Notice.
 trust | LIVE | site:TRUST_URL | home | - | trust privacy data stored | The GOD Group Privacy Notice and how YourTal handles information are on the trust and privacy page, https://god.gaiada.com/trust-and-privacy/.
 cash | SIMULATED | L169 | home | - | - | Cash: Australian dollars for taking part, paid into your wallet.
-cash-out | NOT_BUILT | L155 | home | - | - | Cash out: take the cash part of your rewards out whenever you like.
+cash-out | SIMULATED | L155 | home | - | - | Cash out: take the cash part of your rewards out whenever you like.
 cash-out-help | NOT_BUILT | L649 | help | - | - | Cash rewards come out of your wallet, and the rules for cash-out and trading are in the terms.
 wallet-2 | NOT_BUILT | L158 | home | - | - | Spend at partner outlets and each dollar in your wallet can be worth up to $2.
 trade | NOT_BUILT | L162 | home | - | - | Trade or sell what is in your wallet.

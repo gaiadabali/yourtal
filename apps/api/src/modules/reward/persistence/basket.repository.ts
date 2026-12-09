@@ -1,5 +1,6 @@
 import type { Currency } from "@yourtal/contracts/money/currency";
 import type { Region } from "@yourtal/contracts/region";
+import type { HandoverMethod } from "@yourtal/contracts/reward/handover-method";
 import type { BasketLineKind } from "@yourtal/contracts/reward/reward-instrument";
 
 export interface StoredCashPool {
@@ -22,6 +23,8 @@ export interface StoredBasketLine {
   readonly listingId: string | null;
   readonly competitionId: string | null;
   readonly validDays: number | null;
+  readonly handoverMethods: readonly HandoverMethod[];
+  readonly pointsLabel: string | null;
 }
 
 export interface StoredBasket {

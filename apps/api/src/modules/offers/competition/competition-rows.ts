@@ -5,6 +5,10 @@ import type {
   CompetitionState,
 } from "@yourtal/contracts/competition/competition";
 import type { BusinessFacingMember } from "@yourtal/contracts/avatar/avatar";
+import {
+  handoverMethodsSchema,
+  type HandoverMethod,
+} from "@yourtal/contracts/reward/handover-method";
 
 export type Region = "AU" | "ID";
 export type Db = Pool | PoolClient;
@@ -19,6 +23,7 @@ export interface CompetitionRow {
   readonly prizeTitle: string;
   readonly prizeDescription: string;
   readonly prizeValidDays: number;
+  readonly prizeHandoverMethods: readonly HandoverMethod[];
   readonly terms: string;
   readonly opensAt: Date;
   readonly closesAt: Date;
@@ -62,6 +67,7 @@ export interface NewCompetition {
   readonly prizeTitle: string;
   readonly prizeDescription: string;
   readonly prizeValidDays: number;
+  readonly prizeHandoverMethods: readonly HandoverMethod[];
   readonly terms: string;
   readonly opensAt: Date;
   readonly closesAt: Date;
@@ -71,7 +77,7 @@ export interface NewCompetition {
 }
 
 export const COMPETITION_COLUMNS = `id, business_id, region, jurisdiction, mode, title, prize_title, prize_description,
-  prize_valid_days, terms, opens_at, closes_at, state, seed_commitment, created_at`;
+  prize_valid_days, prize_handover_methods, terms, opens_at, closes_at, state, seed_commitment, created_at`;
 
 export interface RawCompetition {
   id: string;
@@ -83,6 +89,7 @@ export interface RawCompetition {
   prize_title: string;
   prize_description: string;
   prize_valid_days: number;
+  prize_handover_methods: string[];
   terms: string;
   opens_at: Date;
   closes_at: Date;
@@ -101,6 +108,7 @@ export const toCompetition = (r: RawCompetition): CompetitionRow => ({
   prizeTitle: r.prize_title,
   prizeDescription: r.prize_description,
   prizeValidDays: r.prize_valid_days,
+  prizeHandoverMethods: handoverMethodsSchema.catch(["counter"]).parse(r.prize_handover_methods),
   terms: r.terms,
   opensAt: r.opens_at,
   closesAt: r.closes_at,

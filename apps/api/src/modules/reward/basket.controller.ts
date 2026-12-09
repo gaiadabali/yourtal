@@ -18,7 +18,7 @@ import { CAMPAIGN_DRAFT_REPOSITORY } from "../studio/persistence/campaign-draft.
 import type { CampaignDraftRepository } from "../studio/persistence/campaign-draft.repository";
 import { BASKET_REPOSITORY, type BasketRepository } from "./persistence/basket.repository";
 import { getBasket, setBasket, type BasketDeps, type BasketError } from "./basket.use-cases";
-import { REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
+import { REWARD_CASH_SIM_ENABLED, REWARD_HANDOVERS } from "./reward.tokens";
 
 class SetRewardBasketDto extends createZodDto(setRewardBasketSchema) {}
 
@@ -31,8 +31,9 @@ export class BasketController {
     @Inject(CAMPAIGN_DRAFT_REPOSITORY) drafts: CampaignDraftRepository,
     @Inject(BASKET_REPOSITORY) baskets: BasketRepository,
     @Inject(REWARD_CASH_SIM_ENABLED) cashSimEnabled: boolean,
+    @Inject(REWARD_HANDOVERS) handoversAvailable: boolean,
   ) {
-    this.deps = { drafts, baskets, cashSimEnabled };
+    this.deps = { drafts, baskets, cashSimEnabled, handoversAvailable };
   }
 
   @Authorize({ kind: "campaign", action: "view", idFrom: (request) => campaignIdOf(request) })

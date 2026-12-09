@@ -9,6 +9,8 @@ import { NativeSelect } from "@yourtal/ui/native-select";
 import { Section } from "@yourtal/ui/section";
 import { Text } from "@yourtal/ui/text";
 import { Textarea } from "@yourtal/ui/textarea";
+import { HandoverMethodsField } from "../handover-methods-field";
+import type { HandoverMethod } from "@yourtal/contracts/reward/handover-method";
 import { formText } from "@/features/offers/offers-form";
 import { createCompetitionAction } from "./competitions-actions";
 import { readCompetitionForm, type CompetitionField } from "./competition-form-values";
@@ -17,15 +19,22 @@ export interface CompetitionCreateFormProps {
   businessId: string;
   /** The jurisdictions this business may use: its region's, and permitted ones when permits apply. */
   jurisdictions: readonly string[];
+  /** From the competition list: show the prize handover picker. */
+  handoversAvailable?: boolean;
 }
 
 /** New competition: prize, terms, opening and closing, and the permit jurisdiction it runs under. */
-export function CompetitionCreateForm({ businessId, jurisdictions }: CompetitionCreateFormProps) {
+export function CompetitionCreateForm({
+  businessId,
+  jurisdictions,
+  handoversAvailable = false,
+}: CompetitionCreateFormProps) {
   const t = useTranslations("competitions.studio");
   const router = useRouter();
   const [invalid, setInvalid] = useState<readonly CompetitionField[]>([]);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [created, setCreated] = useState(false);
+  const [methods, setMethods] = useState<HandoverMethod[]>(["counter"]);
   const [pending, startTransition] = useTransition();
   const flag = (field: CompetitionField) =>
     invalid.includes(field) ? ({ "aria-invalid": true } as const) : {};
@@ -35,7 +44,7 @@ export function CompetitionCreateForm({ businessId, jurisdictions }: Competition
     const form = event.currentTarget;
     const data = new FormData(form);
     const raw = Object.fromEntries([...data.keys()].map((key) => [key, formText(data, key)]));
-    const parsed = readCompetitionForm(raw, raw["jurisdiction"] ?? "");
+    const parsed = readCompetitionForm(raw, raw["jurisdiction"] ?? "", methods);
     setCreated(false);
     setErrorKey(null);
     if (!parsed.ok) {
@@ -47,6 +56,7 @@ export function CompetitionCreateForm({ businessId, jurisdictions }: Competition
       void createCompetitionAction(businessId, parsed.body).then((result) => {
         if (result.ok) {
           form.reset();
+          setMethods(["counter"]);
           setCreated(true);
           router.refresh();
           return;
@@ -120,6 +130,23 @@ export function CompetitionCreateForm({ businessId, jurisdictions }: Competition
             </option>
           ))}
         </NativeSelect>
+        {handoversAvailable ? (
+          <HandoverMethodsField
+            legend={t("create.handover.legend")}
+            hint={t("create.handover.hint")}
+            labels={{
+              counter: t("create.handover.counter"),
+              post: t("create.handover.post"),
+              email: t("create.handover.email"),
+            }}
+            selected={methods}
+            disabled={pending}
+            onChange={setMethods}
+            errorMessage={
+              invalid.includes("prizeHandoverMethods") ? t("create.handover.none") : undefined
+            }
+          />
+        ) : null}
         <Button type="submit" className="self-start" loading={pending}>
           {pending ? t("create.creating") : t("create.submit")}
         </Button>

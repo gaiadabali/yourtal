@@ -30,6 +30,7 @@ type StudioCompetition struct {
 	PrizeTitle string `json:"prizeTitle"`
 	PrizeDescription string `json:"prizeDescription"`
 	PrizeValidDays int64 `json:"prizeValidDays"`
+	PrizeHandoverMethods []string `json:"prizeHandoverMethods"`
 	Terms string `json:"terms"`
 	OpensAt time.Time `json:"opensAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	ClosesAt time.Time `json:"closesAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
@@ -46,7 +47,7 @@ type _StudioCompetition StudioCompetition
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewStudioCompetition(competitionId string, region Region, jurisdiction string, mode string, title string, prizeTitle string, prizeDescription string, prizeValidDays int64, terms string, opensAt time.Time, closesAt time.Time, state string, seedCommitment string, entryCount int64, draw NullableCompetitionDraw, winner NullableBusinessCompetitionEntry) *StudioCompetition {
+func NewStudioCompetition(competitionId string, region Region, jurisdiction string, mode string, title string, prizeTitle string, prizeDescription string, prizeValidDays int64, prizeHandoverMethods []string, terms string, opensAt time.Time, closesAt time.Time, state string, seedCommitment string, entryCount int64, draw NullableCompetitionDraw, winner NullableBusinessCompetitionEntry) *StudioCompetition {
 	this := StudioCompetition{}
 	this.CompetitionId = competitionId
 	this.Region = region
@@ -56,6 +57,7 @@ func NewStudioCompetition(competitionId string, region Region, jurisdiction stri
 	this.PrizeTitle = prizeTitle
 	this.PrizeDescription = prizeDescription
 	this.PrizeValidDays = prizeValidDays
+	this.PrizeHandoverMethods = prizeHandoverMethods
 	this.Terms = terms
 	this.OpensAt = opensAt
 	this.ClosesAt = closesAt
@@ -265,6 +267,30 @@ func (o *StudioCompetition) GetPrizeValidDaysOk() (*int64, bool) {
 // SetPrizeValidDays sets field value
 func (o *StudioCompetition) SetPrizeValidDays(v int64) {
 	o.PrizeValidDays = v
+}
+
+// GetPrizeHandoverMethods returns the PrizeHandoverMethods field value
+func (o *StudioCompetition) GetPrizeHandoverMethods() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+
+	return o.PrizeHandoverMethods
+}
+
+// GetPrizeHandoverMethodsOk returns a tuple with the PrizeHandoverMethods field value
+// and a boolean to check if the value has been set.
+func (o *StudioCompetition) GetPrizeHandoverMethodsOk() ([]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PrizeHandoverMethods, true
+}
+
+// SetPrizeHandoverMethods sets field value
+func (o *StudioCompetition) SetPrizeHandoverMethods(v []string) {
+	o.PrizeHandoverMethods = v
 }
 
 // GetTerms returns the Terms field value
@@ -481,6 +507,7 @@ func (o StudioCompetition) ToMap() (map[string]interface{}, error) {
 	toSerialize["prizeTitle"] = o.PrizeTitle
 	toSerialize["prizeDescription"] = o.PrizeDescription
 	toSerialize["prizeValidDays"] = o.PrizeValidDays
+	toSerialize["prizeHandoverMethods"] = o.PrizeHandoverMethods
 	toSerialize["terms"] = o.Terms
 	toSerialize["opensAt"] = o.OpensAt
 	toSerialize["closesAt"] = o.ClosesAt
@@ -505,6 +532,7 @@ func (o *StudioCompetition) UnmarshalJSON(data []byte) (err error) {
 		"prizeTitle",
 		"prizeDescription",
 		"prizeValidDays",
+		"prizeHandoverMethods",
 		"terms",
 		"opensAt",
 		"closesAt",

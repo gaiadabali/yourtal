@@ -1,8 +1,19 @@
 import type { CreateCompetition } from "@yourtal/contracts/competition/competition";
+import {
+  handoverMethodsSchema,
+  type HandoverMethod,
+} from "@yourtal/contracts/reward/handover-method";
 
 /** The fields a create form can get wrong; each maps to one input. */
 export type CompetitionField =
-  "title" | "prizeTitle" | "prizeDescription" | "prizeValidDays" | "terms" | "opensAt" | "closesAt";
+  | "title"
+  | "prizeTitle"
+  | "prizeDescription"
+  | "prizeValidDays"
+  | "prizeHandoverMethods"
+  | "terms"
+  | "opensAt"
+  | "closesAt";
 
 const MAX_RUN_MS = 366 * 24 * 60 * 60 * 1000;
 
@@ -17,6 +28,7 @@ export type CompetitionFormResult =
 export function readCompetitionForm(
   raw: Readonly<Record<string, string>>,
   jurisdiction: string,
+  prizeHandoverMethods: readonly HandoverMethod[] = ["counter"],
 ): CompetitionFormResult {
   const text = (name: string) => (raw[name] ?? "").trim();
   const invalid: CompetitionField[] = [];
@@ -32,6 +44,9 @@ export function readCompetitionForm(
   if (prizeTitle.length < 1 || prizeTitle.length > 80) invalid.push("prizeTitle");
   if (prizeDescription.length > 500) invalid.push("prizeDescription");
   if (!Number.isInteger(days) || days < 1 || days > 365) invalid.push("prizeValidDays");
+  if (!handoverMethodsSchema.safeParse(prizeHandoverMethods).success) {
+    invalid.push("prizeHandoverMethods");
+  }
   if (terms.length < 20 || terms.length > 5000) invalid.push("terms");
   if (Number.isNaN(opens)) invalid.push("opensAt");
   if (Number.isNaN(closes) || closes <= opens || closes - opens > MAX_RUN_MS) {
@@ -46,6 +61,7 @@ export function readCompetitionForm(
       prizeTitle,
       prizeDescription,
       prizeValidDays: days,
+      prizeHandoverMethods: [...prizeHandoverMethods],
       terms,
       opensAt: new Date(opens).toISOString(),
       closesAt: new Date(closes).toISOString(),

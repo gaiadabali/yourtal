@@ -2,6 +2,7 @@ import * as z from "zod";
 import { avatarNameSchema } from "../avatar/avatar";
 import { AU_STATES } from "../business/business";
 import { regionSchema } from "../region/region";
+import { handoverMethodsSchema } from "../reward/handover-method";
 
 /**
  * docs/16 AB: competitions. A business runs one (prize, dates, terms), members enter once with
@@ -32,6 +33,8 @@ export const createCompetitionSchema = z
     prizeTitle: z.string().trim().min(1).max(80),
     prizeDescription: z.string().trim().max(500).default(""),
     prizeValidDays: z.number().int().min(1).max(365).default(30),
+    /** How the winner receives the prize; omitted means the counter. */
+    prizeHandoverMethods: handoverMethodsSchema.default(["counter"]),
     terms: z.string().trim().min(20).max(5000),
     opensAt: z.iso.datetime(),
     closesAt: z.iso.datetime(),
@@ -111,6 +114,7 @@ export const studioCompetitionSchema = z.object({
   prizeTitle: z.string(),
   prizeDescription: z.string(),
   prizeValidDays: z.number().int(),
+  prizeHandoverMethods: handoverMethodsSchema,
   terms: z.string(),
   opensAt: z.iso.datetime(),
   closesAt: z.iso.datetime(),
@@ -128,6 +132,8 @@ export const studioCompetitionListSchema = z.object({
   availability: z.object({
     mode: competitionModeSchema.nullable(),
     permittedJurisdictions: z.array(competitionJurisdictionSchema),
+    /** Whether the prize handover picker is shown (REWARD_HANDOVERS). */
+    handoversAvailable: z.boolean(),
   }),
 });
 export type StudioCompetitionList = z.infer<typeof studioCompetitionListSchema>;

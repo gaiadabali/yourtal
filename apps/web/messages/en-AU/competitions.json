@@ -109,6 +109,14 @@
       "timeHelp": "In your device's time zone.",
       "jurisdiction": "Permit jurisdiction",
       "jurisdictionHelp": "The state, territory or country whose permit this runs under.",
+      "handover": {
+        "legend": "How the prize reaches the winner",
+        "hint": "Tick every way you can get it to them.",
+        "counter": "At the counter",
+        "post": "By post",
+        "email": "By email",
+        "none": "Tick at least one way."
+      },
       "submit": "Create competition",
       "creating": "Creating...",
       "created": "Competition created.",

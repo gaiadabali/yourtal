@@ -2657,6 +2657,47 @@
                       ],
                       "additionalProperties": false
                     },
+                    "delivered": {
+                      "type": "array",
+                      "description": "What the member holds from this campaign's basket (instant gifts, freebies, vouchers, prizes, competition entries, business points), the same list on every replay. Present only while REWARD_HANDOVERS is on. `simulated` is true for an entry in a demo draw.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "business_points",
+                              "voucher",
+                              "freebie",
+                              "prize",
+                              "competition_entry",
+                              "instant_gift"
+                            ]
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991,
+                            "format": "int64"
+                          },
+                          "simulated": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "title",
+                          "quantity",
+                          "simulated"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "unlockAt": {
                       "type": "string",
                       "format": "date-time"
@@ -37449,7 +37490,7 @@
         "additionalProperties": false
       },
       "BasketLineInput": {
-        "description": "One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A voucher line names a listing (listingId), and only a voucher line does.\n  - A competition-entry line names an open competition of the same business and region (competitionId), and only a competition-entry line does.\n  - A competition-entry line gives one entry per member (unitsPerViewer is 1).",
+        "description": "One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A voucher line names a listing (listingId), and only a voucher line does.\n  - A competition-entry line names an open competition of the same business and region (competitionId), and only a competition-entry line does.\n  - A competition-entry line gives one entry per member (unitsPerViewer is 1).\n  - Only a freebie, instant-gift or prize line may list a handover method other than counter; every other kind is exactly [\"counter\"].\n  - Only a business_points line has a pointsLabel (1 to 24 characters); every other kind has null.",
         "type": "object",
         "properties": {
           "lineNo": {
@@ -37538,6 +37579,35 @@
                 "type": "null"
               }
             ]
+          },
+          "handoverMethods": {
+            "default": [
+              "counter"
+            ],
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "counter",
+                "post",
+                "email"
+              ]
+            }
+          },
+          "pointsLabel": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -37549,7 +37619,9 @@
           "maxUnits",
           "listingId",
           "competitionId",
-          "validDays"
+          "validDays",
+          "handoverMethods",
+          "pointsLabel"
         ],
         "additionalProperties": false
       },
@@ -41229,6 +41301,22 @@
             "minimum": 1,
             "maximum": 365
           },
+          "prizeHandoverMethods": {
+            "default": [
+              "counter"
+            ],
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "counter",
+                "post",
+                "email"
+              ]
+            }
+          },
           "terms": {
             "type": "string",
             "minLength": 20,
@@ -41264,6 +41352,7 @@
           "prizeTitle",
           "prizeDescription",
           "prizeValidDays",
+          "prizeHandoverMethods",
           "terms",
           "opensAt",
           "closesAt",
@@ -45661,6 +45750,9 @@
           "cashAvailable": {
             "type": "boolean"
           },
+          "handoversAvailable": {
+            "type": "boolean"
+          },
           "cash": {
             "anyOf": [
               {
@@ -45815,6 +45907,31 @@
                   "minimum": 0,
                   "maximum": 9007199254740991,
                   "format": "int64"
+                },
+                "handoverMethods": {
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "counter",
+                      "post",
+                      "email"
+                    ]
+                  }
+                },
+                "pointsLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -45827,7 +45944,9 @@
                 "listingId",
                 "competitionId",
                 "validDays",
-                "issuedUnits"
+                "issuedUnits",
+                "handoverMethods",
+                "pointsLabel"
               ],
               "additionalProperties": false
             }
@@ -45837,6 +45956,7 @@
           "campaignId",
           "region",
           "cashAvailable",
+          "handoversAvailable",
           "cash",
           "lines"
         ],
@@ -46802,6 +46922,19 @@
             "maximum": 9007199254740991,
             "format": "int64"
           },
+          "prizeHandoverMethods": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "counter",
+                "post",
+                "email"
+              ]
+            }
+          },
           "terms": {
             "type": "string"
           },
@@ -46862,6 +46995,7 @@
           "prizeTitle",
           "prizeDescription",
           "prizeValidDays",
+          "prizeHandoverMethods",
           "terms",
           "opensAt",
           "closesAt",
@@ -46916,11 +47050,15 @@
                     "ID"
                   ]
                 }
+              },
+              "handoversAvailable": {
+                "type": "boolean"
               }
             },
             "required": [
               "mode",
-              "permittedJurisdictions"
+              "permittedJurisdictions",
+              "handoversAvailable"
             ],
             "additionalProperties": false
           }

@@ -1,6 +1,8 @@
 import type { Currency } from "@yourtal/contracts/money/currency";
 import { minorUnitExponent } from "@yourtal/contracts/money/minor-unit";
+import type { HandoverMethod } from "@yourtal/contracts/reward/handover-method";
 import {
+  HANDOVER_LINE_KINDS,
   MAX_BASKET_LINES,
   setRewardBasketSchema,
   type RewardBasket,
@@ -20,6 +22,10 @@ export interface BasketLineDraft {
   /** The competition a competition-entry line enters; blank until one is picked. */
   competitionId: string;
   validDays: string;
+  /** How members receive it; the counter unless the business ticks more. */
+  handoverMethods: HandoverMethod[];
+  /** A points line only: the label shown next to the balance. Blank is none. */
+  pointsLabel: string;
   /** Read-only, from the server. */
   issuedUnits: number;
 }
@@ -60,6 +66,8 @@ export function emptyLine(lineNo: number): BasketLineDraft {
     listingId: "",
     competitionId: "",
     validDays: "",
+    handoverMethods: ["counter"],
+    pointsLabel: "",
     issuedUnits: 0,
   };
 }
@@ -94,6 +102,8 @@ export function basketToDrafts(basket: RewardBasket): {
       listingId: line.listingId ?? "",
       competitionId: line.competitionId ?? "",
       validDays: optional(line.validDays),
+      handoverMethods: [...line.handoverMethods],
+      pointsLabel: line.pointsLabel ?? "",
       issuedUnits: line.issuedUnits,
     })),
   };
@@ -134,6 +144,9 @@ export function draftsToRequest(
       listingId: line.kind === "voucher" ? line.listingId.trim() || null : null,
       competitionId: line.kind === "competition_entry" ? line.competitionId.trim() || null : null,
       validDays: nullableInt(line.validDays),
+      // Only these kinds can be posted or emailed; a kind change drops the rest back to the counter.
+      handoverMethods: HANDOVER_LINE_KINDS.includes(line.kind) ? line.handoverMethods : ["counter"],
+      pointsLabel: line.kind === "business_points" ? line.pointsLabel.trim() || null : null,
     })),
   };
   const parsed = setRewardBasketSchema.safeParse(candidate);

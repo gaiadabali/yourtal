@@ -217,6 +217,67 @@ describe("create form", () => {
   });
 });
 
+describe("prize handover picker", () => {
+  const withHandovers = {
+    ...STUDIO_COMPETITIONS,
+    availability: { ...STUDIO_COMPETITIONS.availability, handoversAvailable: true },
+  };
+  async function fillRequired() {
+    await userEvent.type(screen.getByLabelText("Competition title"), "Spring giveaway");
+    await userEvent.type(screen.getByLabelText("Prize"), "Brunch for two");
+    await userEvent.type(
+      screen.getByLabelText("Terms and conditions"),
+      "Open to adults. One entry each. The draw is made after the close.",
+    );
+    await userEvent.type(screen.getByLabelText("Opens"), "2026-12-20T09:00");
+    await userEvent.type(screen.getByLabelText("Closes"), "2026-12-27T09:00");
+  }
+
+  it("is hidden while handovers are not available", () => {
+    renderScreen();
+    expect(screen.queryByText("How the prize reaches the winner")).not.toBeInTheDocument();
+  });
+
+  it("defaults to the counter and sends the ticked ways", async () => {
+    create.mockResolvedValue({ ok: true, value: STUDIO_COMPETITIONS.competitions[0]! });
+    renderScreen(withHandovers);
+    expect(screen.getByRole("checkbox", { name: "At the counter" })).toBeChecked();
+    await fillRequired();
+    await userEvent.click(screen.getByRole("checkbox", { name: "By post" }));
+    await userEvent.click(screen.getByRole("button", { name: "Create competition" }));
+    expect(create.mock.calls[0]![1]).toMatchObject({ prizeHandoverMethods: ["counter", "post"] });
+  });
+
+  it("refuses a form with nothing ticked", async () => {
+    renderScreen(withHandovers);
+    await fillRequired();
+    await userEvent.click(screen.getByRole("checkbox", { name: "At the counter" }));
+    await userEvent.click(screen.getByRole("button", { name: "Create competition" }));
+    expect(screen.getByText("Tick at least one way.")).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("reads the methods in the form values", () => {
+    const base = {
+      title: "Spring giveaway",
+      prizeTitle: "Brunch",
+      prizeDescription: "",
+      prizeValidDays: "30",
+      terms: "x".repeat(20),
+      opensAt: "2026-12-20T09:00",
+      closesAt: "2026-12-27T09:00",
+    };
+    expect(readCompetitionForm(base, "NSW")).toMatchObject({
+      ok: true,
+      body: { prizeHandoverMethods: ["counter"] },
+    });
+    expect(readCompetitionForm(base, "NSW", [])).toEqual({
+      ok: false,
+      invalid: ["prizeHandoverMethods"],
+    });
+  });
+});
+
 describe("offeredJurisdictions", () => {
   it("gives an AU business the states and territories, and an ID business Indonesia", () => {
     expect(offeredJurisdictions("AU", "staging_simulation", [])).toEqual([...AU_JURISDICTIONS]);

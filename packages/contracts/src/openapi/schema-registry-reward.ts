@@ -51,6 +51,8 @@ export const REWARD_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
       "A voucher line names a listing (listingId), and only a voucher line does.",
       "A competition-entry line names an open competition of the same business and region (competitionId), and only a competition-entry line does.",
       "A competition-entry line gives one entry per member (unitsPerViewer is 1).",
+      'Only a freebie, instant-gift or prize line may list a handover method other than counter; every other kind is exactly ["counter"].',
+      "Only a business_points line has a pointsLabel (1 to 24 characters); every other kind has null.",
     ],
   },
   {

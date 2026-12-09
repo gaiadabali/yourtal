@@ -23,6 +23,7 @@ type RewardBasket struct {
 	CampaignId string `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Region Region `json:"region"`
 	CashAvailable bool `json:"cashAvailable"`
+	HandoversAvailable bool `json:"handoversAvailable"`
 	Cash NullableRewardBasketCash `json:"cash"`
 	Lines []RewardBasketLinesInner `json:"lines"`
 	AdditionalProperties map[string]interface{}
@@ -34,11 +35,12 @@ type _RewardBasket RewardBasket
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewRewardBasket(campaignId string, region Region, cashAvailable bool, cash NullableRewardBasketCash, lines []RewardBasketLinesInner) *RewardBasket {
+func NewRewardBasket(campaignId string, region Region, cashAvailable bool, handoversAvailable bool, cash NullableRewardBasketCash, lines []RewardBasketLinesInner) *RewardBasket {
 	this := RewardBasket{}
 	this.CampaignId = campaignId
 	this.Region = region
 	this.CashAvailable = cashAvailable
+	this.HandoversAvailable = handoversAvailable
 	this.Cash = cash
 	this.Lines = lines
 	return &this
@@ -124,6 +126,30 @@ func (o *RewardBasket) SetCashAvailable(v bool) {
 	o.CashAvailable = v
 }
 
+// GetHandoversAvailable returns the HandoversAvailable field value
+func (o *RewardBasket) GetHandoversAvailable() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.HandoversAvailable
+}
+
+// GetHandoversAvailableOk returns a tuple with the HandoversAvailable field value
+// and a boolean to check if the value has been set.
+func (o *RewardBasket) GetHandoversAvailableOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.HandoversAvailable, true
+}
+
+// SetHandoversAvailable sets field value
+func (o *RewardBasket) SetHandoversAvailable(v bool) {
+	o.HandoversAvailable = v
+}
+
 // GetCash returns the Cash field value
 // If the value is explicit nil, the zero value for RewardBasketCash will be returned
 func (o *RewardBasket) GetCash() RewardBasketCash {
@@ -187,6 +213,7 @@ func (o RewardBasket) ToMap() (map[string]interface{}, error) {
 	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["region"] = o.Region
 	toSerialize["cashAvailable"] = o.CashAvailable
+	toSerialize["handoversAvailable"] = o.HandoversAvailable
 	toSerialize["cash"] = o.Cash.Get()
 	toSerialize["lines"] = o.Lines
 
@@ -205,6 +232,7 @@ func (o *RewardBasket) UnmarshalJSON(data []byte) (err error) {
 		"campaignId",
 		"region",
 		"cashAvailable",
+		"handoversAvailable",
 		"cash",
 		"lines",
 	}
@@ -239,6 +267,7 @@ func (o *RewardBasket) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "campaignId")
 		delete(additionalProperties, "region")
 		delete(additionalProperties, "cashAvailable")
+		delete(additionalProperties, "handoversAvailable")
 		delete(additionalProperties, "cash")
 		delete(additionalProperties, "lines")
 		o.AdditionalProperties = additionalProperties

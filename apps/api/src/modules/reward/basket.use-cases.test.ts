@@ -126,6 +126,51 @@ describe("setBasket", () => {
     expect(store.saved[0]?.region).toBe("AU");
   });
 
+  it("stores handover methods and a points label whatever the handovers flag says", async () => {
+    const body = setRewardBasketSchema.parse({
+      cash: null,
+      lines: [
+        { ...BODY.lines[0], handoverMethods: ["counter", "post", "email"] },
+        {
+          ...BODY.lines[0],
+          lineNo: 2,
+          kind: "business_points",
+          title: "Bean Club",
+          pointsLabel: "beans",
+        },
+      ],
+    });
+    for (const handoversAvailable of [false, true]) {
+      const store = baskets();
+      const view = (
+        await setBasket(
+          { drafts: drafts(), baskets: store, cashSimEnabled: false, handoversAvailable },
+          TARGET,
+          body,
+        )
+      )._unsafeUnwrap();
+      expect(view.handoversAvailable).toBe(handoversAvailable);
+      expect(view.lines.map((l) => l.handoverMethods)).toEqual([
+        ["counter", "post", "email"],
+        ["counter"],
+      ]);
+      expect(view.lines.map((l) => l.pointsLabel)).toEqual([null, "beans"]);
+      expect(store.saved[0]?.lines[0]?.handoverMethods).toEqual(["counter", "post", "email"]);
+    }
+  });
+
+  it("reads a line saved without methods as the counter", async () => {
+    const store = baskets();
+    const view = (
+      await setBasket({ drafts: drafts(), baskets: store, cashSimEnabled: false }, TARGET, {
+        ...BODY,
+        cash: null,
+      })
+    )._unsafeUnwrap();
+    expect(view.lines[0]?.handoverMethods).toEqual(["counter"]);
+    expect(view.handoversAvailable).toBe(false);
+  });
+
   it("refuses when the campaign was submitted between the draft check and the locked write", async () => {
     const store: BasketRepository = {
       competitionsByIds: () => Promise.resolve([]),
@@ -195,6 +240,7 @@ describe("getBasket", () => {
       campaignId: CAMPAIGN,
       region: "AU",
       cashAvailable: true,
+      handoversAvailable: false,
       cash: null,
       lines: [],
     });

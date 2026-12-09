@@ -68,6 +68,13 @@ const LEDGER_AND_VOUCHER_INTERNAL_REASON =
   "ledger-internal/voucher-internal (1.2.a-c): an internal service-to-service operation type, not a public/business-facing HTTP contract -- see this file's comment above NOT_PUBLISHED.";
 
 const NOT_PUBLISHED: Readonly<Record<string, string>> = {
+  deliveredItemSchema:
+    "WP3-T2: one item of the quiz-complete response's `delivered` list, documented inline there.",
+  handoverMethodSchema:
+    "WP3: a leaf enum (counter, post, email) inlined into the basket line and competition prize fields.",
+  handoverMethodsSchema:
+    "WP3: one to three unique handover methods, inlined into the basket line and competition prize fields.",
+  pointsLabelSchema: "WP3: a 1 to 24 character string inlined into the basket line's pointsLabel.",
   rewardCashSchema:
     "docs/16 AC: inlined into the feed item, campaign and quiz-complete responses where it is used.",
   reportFormatSchema:

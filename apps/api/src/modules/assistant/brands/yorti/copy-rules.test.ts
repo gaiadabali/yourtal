@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createHarness } from "../../core/harness";
 import { FOREIGN_NAMES, SCALE_WORDS } from "../../core/output-rules";
 import { ERROR_TEXT, FIXED_FIGURES, FIXED_LINES, SAFE_REPLIES } from "./canned";
-import { FACTS, parseFacts } from "./facts";
+import { APPROVED_ON, FACTS, parseFacts } from "./facts";
 import { PRE_ROUTE_KEYS, preRoute } from "./intents";
 import { systemPrompt } from "./prompt";
 import { HELD, yortiProfile } from "./profile";
@@ -57,11 +57,19 @@ describe("YORTI copy rules", () => {
     expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
-  it("writes a dollar amount only as the approved $2, and only in the $2 line", () => {
-    for (const [name, text] of everything) {
-      const amounts = text.match(AMOUNT) ?? [];
-      for (const a of amounts) expect(ALLOWED_AMOUNTS.has(a), `${name}: ${a}`).toBe(true);
-      if (amounts.length > 0) expect(name).toBe("fixed wallet2");
+  it("states no dollar amount in anything YORTI can say", () => {
+    for (const [name, text] of everything) expect(text.match(AMOUNT), name).toBeNull();
+    // The guard above must be able to see an amount at all: the fixed line's old wording would have failed it.
+    expect("each dollar can be worth up to $2, has".match(AMOUNT)).toEqual(["$2"]);
+  });
+
+  it("keeps the website's $2 rule on the unbuilt rows, which YORTI never says", () => {
+    const withAmounts = FACTS.filter((f) => f.text.match(AMOUNT) !== null);
+    expect(withAmounts.map((f) => f.id)).toEqual(["wallet-2"]);
+    for (const f of withAmounts) {
+      expect(f.status, f.id).toBe("NOT_BUILT");
+      for (const a of f.text.match(AMOUNT) ?? [])
+        expect(ALLOWED_AMOUNTS.has(a), `${f.id}: ${a}`).toBe(true);
     }
   });
 
@@ -73,11 +81,11 @@ describe("YORTI copy rules", () => {
     }
   });
 
-  it("starts canned.ts and facts.ts with the draft notice", () => {
+  it("keeps canned.ts a draft, and facts.ts records the owner's approval of the LIVE rows", () => {
     const canned = readFileSync(path.join(here, "canned.ts"), "utf8");
     expect(canned.split("\n")[0]).toBe("// DRAFT: owner approval required before enabling");
     expect(readFileSync(path.join(here, "facts.ts"), "utf8")).toContain(
-      "DRAFT: owner approval required before enabling",
+      "APPROVED: the owner approved the 83 LIVE rows on 2026-12-09",
     );
   });
 });
@@ -103,7 +111,7 @@ describe("YORTI banned phrases and the output guard", () => {
 });
 
 describe("YORTI facts", () => {
-  it("has about a hundred, every one with a status, a source, a known page and no approval yet", () => {
+  it("has about a hundred, every one with a status, a source and a known page", () => {
     expect(FACTS.length).toBeGreaterThanOrEqual(90);
     expect(live.length).toBeGreaterThanOrEqual(70);
     for (const f of FACTS) {
@@ -112,8 +120,33 @@ describe("YORTI facts", () => {
         /^(?:yourtal-website@db406a1 src\/i18n\/en-AU\.ts:\d+|reg:.+|site:.+)$/,
       );
       expect(PAGES[f.page], f.id).toBeDefined();
-      expect(f.approvedOn).toBeNull();
     }
+  });
+
+  it("carries the owner's 2026-12-09 approval on exactly the LIVE rows", () => {
+    expect(live).toHaveLength(83);
+    for (const f of live) expect(f.approvedOn, f.id).toBe("2026-12-09");
+    for (const f of held) expect(f.approvedOn, `${f.id} is ${f.status}`).toBeNull();
+    expect(APPROVED_ON["2026-12-09"]).toEqual(live.map((f) => f.id));
+  });
+
+  it("claims no commission or payout: the tender's winning voucher is simulated, commission recorded at 0", () => {
+    for (const f of live) expect(f.text, f.id).not.toMatch(/commission|pay ?outs?|paid out|cash/i);
+  });
+
+  it("refuses an approval on a NOT_BUILT or LEGAL_HOLD row, or on a row that is not there", () => {
+    const table =
+      "a | LIVE | L1 | home | - | - | A.\nb | NOT_BUILT | L2 | home | - | - | B.\nc | LEGAL_HOLD | L3 | home | - | - | C.";
+    expect(parseFacts(table, { "2026-12-09": ["a"] }).map((f) => f.approvedOn)).toEqual([
+      "2026-12-09",
+      null,
+      null,
+    ]);
+    expect(() => parseFacts(table, { "2026-12-09": ["b"] })).toThrow(/NOT_BUILT, so it cannot/);
+    expect(() => parseFacts(table, { "2026-12-09": ["c"] })).toThrow(/LEGAL_HOLD, so it cannot/);
+    expect(() => parseFacts(table, { "2026-12-09": ["z"] })).toThrow(/not in the table/);
+    expect(() => parseFacts(table, { "2026-12-09": ["a"], "2026-12-10": ["a"] })).toThrow(/twice/);
+    expect(() => parseFacts(table, { "9 December": ["a"] })).toThrow(/date/);
   });
 
   it("refuses a table row with no status, no source or a repeated id", () => {

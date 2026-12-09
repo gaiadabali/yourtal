@@ -7,8 +7,8 @@ import type { FixedLine, SafeWhy } from "../../core/types";
  * LEGAL_HOLD topic in facts.ts, the safe replies the output guard swaps in, and the error texts.
  *
  * Rules (copy-rules.test.ts holds them): plain Australian English, 18 or over, AUD $, no country but Australia,
- * no em dashes, no dates, no "coming soon", no figure but the ones listed in FIXED_FIGURES, and `$2` only in
- * `wallet2`. A held topic gets a neutral line that neither confirms nor denies the feature.
+ * no em dashes, no dates, no "coming soon", no figure but the ones listed in FIXED_FIGURES, and no `$` amount at
+ * all. A held topic gets a neutral line that neither confirms nor denies the feature.
  */
 
 const ASK = ["How does it work?", "How do I join?"];
@@ -69,29 +69,29 @@ export const FIXED_LINES: Readonly<Record<string, FixedLine>> = Object.freeze({
   },
   region: { text: "YourTal is for people in Australia.", chips: ["How do I join?"] },
   privacy: {
-    text: "I'm an AI, and this chat isn't saved. Please don't type personal details here. How YourTal handles your information is on the trust and privacy page.",
+    text: "I'm an AI, and I don't keep this chat. Please don't type personal details here. How YourTal handles your information is on the trust and privacy page.",
     chips: [],
     cta: "trust",
   },
 
   // NOT_BUILT and LEGAL_HOLD topics (facts.ts): one line each, neither yes nor no.
   cash: {
-    text: "Cash and cash-out each have their own terms, and the terms say exactly how they work. I can't go further than that in this chat, but the team can help.",
+    text: "I can't go into cash or cash-out in this chat. The team can help with that one.",
     chips: ["How do I earn points?"],
     cta: "contact",
   },
   wallet2: {
-    text: "Spending at partner outlets, where each dollar in your wallet can be worth up to $2, has its own terms, and they say exactly how it works. I can't add to that here, but the team can help.",
+    text: "I can't go into spending at partner outlets in this chat. The team can help with that one.",
     chips: [],
     cta: "contact",
   },
   trade: {
-    text: "Trading or selling what's in your wallet has its own terms, and they say exactly how it works. I can't go further than that in this chat, but the team can help.",
+    text: "I can't go into trading or selling wallet items in this chat. The team can help with that one.",
     chips: [],
     cta: "contact",
   },
   avatarContact: {
-    text: "Your avatar has a name that isn't yours and its own email address. I can't speak to phone numbers or P.O. Boxes for it here, so ask the team if you need that detail.",
+    text: "Your avatar has a name that isn't yours, and its email address is your free Spambank address once you switch Spambank on. I can't speak to phone numbers or P.O. Boxes here, so ask the team if you need that detail.",
     chips: ["What is an avatar?"],
     cta: "contact",
   },
@@ -137,7 +137,6 @@ export const FIXED_FIGURES: ReadonlySet<string> = new Set([
   "13 11 14",
   "000",
   "18",
-  "$2",
   "50",
   "80",
   "100%",

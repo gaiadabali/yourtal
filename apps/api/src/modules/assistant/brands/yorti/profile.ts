@@ -79,6 +79,8 @@ export const TOPIC_FACTS: Readonly<Record<string, readonly string[]>> = Object.f
   cash: ["cash"],
   cashOut: ["cash-out"],
   deposit: ["deposit"],
+  // WP5-T6: draws run as a demo until permits are recorded, GOD's draw included.
+  competitions: ["entries"],
 });
 
 /** The fixed line for a pre-route key, given the facts' current statuses. */

@@ -15,6 +15,7 @@ import { basketLines, campaignBaskets } from "./reward.table";
 export class DrizzleBasketRepository implements BasketRepository {
   constructor(private readonly db: AppDb) {}
 
+  /** Business draws only: GOD's draw enters members by state, never through a basket (WP5-T3). */
   async competitionsByIds(ids: readonly string[]): Promise<readonly LinkedCompetition[]> {
     if (ids.length === 0) return [];
     const found = await this.db.execute<{
@@ -24,7 +25,7 @@ export class DrizzleBasketRepository implements BasketRepository {
       state: string;
       closes_at: Date;
     }>(sql`SELECT id, business_id::text AS business_id, region, state, closes_at
-             FROM competition.competition WHERE id IN (${sql.join(
+             FROM competition.competition WHERE promoter = 'business' AND id IN (${sql.join(
                ids.map((id) => sql`${id}::uuid`),
                sql`, `,
              )})`);

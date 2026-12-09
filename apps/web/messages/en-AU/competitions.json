@@ -169,5 +169,9 @@
         "failed": "Couldn't draw the winner. Try again in a minute."
       }
     }
+  },
+  "godDraw": {
+    "label": "GOD's draw",
+    "note": "GOD's draw is a demo for now, so no prize is sent to the winner. You're entered automatically, in your own state's draw."
   }
 }

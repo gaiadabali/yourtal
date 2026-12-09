@@ -8,6 +8,10 @@
     "sampling": "Sampling",
     "broadcast_response": "TV atau radio"
   },
+  "media": {
+    "tv": "TV",
+    "radio": "Radio"
+  },
   "kinds": {
     "one_use": "Sekali pakai per kode",
     "per_member": "Satu kode bersama, sekali per anggota"
@@ -21,6 +25,7 @@
     "heading": "Kode partisipasi",
     "intro": "Buat kode untuk kampanye ini. Anggota memasukkan kode di aplikasi, lalu mengerjakan kuis dan mendapat hadiahnya.",
     "channelLabel": "Saluran",
+    "mediumLabel": "Disiarkan lewat",
     "kindLabel": "Jenis kode",
     "countLabel": "Jumlah kode",
     "countHelp": "Maksimal {max, number} dalam satu kelompok.",

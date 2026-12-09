@@ -38,6 +38,18 @@ const COMPETITION_409: RouteErrorResponse = {
     "`competition_closed`, `competition_not_open_yet`, `competition_already_entered`, `competition_not_closed`, `competition_already_drawn` or `competition_jurisdiction_region`.",
   documented: true,
 };
+const GOD_DRAW_404: RouteErrorResponse = {
+  status: 404,
+  description:
+    "`god_draw_off`: GOD's draw is switched off here, or `competition_not_found` (the house business, or a draw that is not GOD's).",
+  documented: true,
+};
+const GOD_DRAW_409: RouteErrorResponse = {
+  status: 409,
+  description:
+    "`god_draw_already_open` (one open GOD draw per state), `competition_jurisdiction_region`, `competition_not_closed` or `competition_already_drawn`.",
+  documented: true,
+};
 const TOO_MANY: RouteErrorResponse = {
   status: 429,
   description:
@@ -148,6 +160,18 @@ export const OFFERS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
   },
   {
     method: "get",
+    path: "/api/competitions/god-draw",
+    summary: "Where the caller stands with GOD's draw",
+    tags: ["competition"],
+    pathParams: [],
+    successStatus: 200,
+    successDescription:
+      "`off` while GOD's draw is switched off; otherwise entered, not yet entered, no draw, or why not (no area set, or an area across a state line).",
+    successSchema: ref("MemberGodDraw"),
+    errors: [FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "get",
     path: "/api/competitions/{competitionId}",
     summary: "One competition",
     tags: ["competition"],
@@ -187,13 +211,44 @@ export const OFFERS_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     tags: ["staff", "competition"],
     pathParams: [],
     successStatus: 200,
-    successDescription: "The newest 200.",
-    successSchema: {
-      type: "object",
-      properties: { competitions: { type: "array", items: ref("StudioCompetition") } },
-      required: ["competitions"],
-    },
+    successDescription: "The newest 200, and whether GOD's draw is switched on.",
+    successSchema: ref("StaffCompetitionList"),
     errors: [FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
+    path: "/api/staff/competitions/god-draws",
+    summary: "Create GOD's draw for one state",
+    tags: ["staff", "competition"],
+    pathParams: [],
+    requestBody: {
+      description: "The draw: title, example prize, period, terms and the state.",
+      schema: ref("CreateCompetition"),
+    },
+    successStatus: 201,
+    successDescription:
+      "Created on the house business, seed committed. A demo (`staging_simulation`) until GOD's permit for the state is recorded; no prize is funded.",
+    successSchema: ref("StudioCompetition"),
+    errors: [
+      VALIDATION_400,
+      COMPETITION_403,
+      GOD_DRAW_404,
+      GOD_DRAW_409,
+      FORBIDDEN,
+      PDP_UNAVAILABLE,
+    ],
+  },
+  {
+    method: "post",
+    path: "/api/staff/competitions/{competitionId}/draw",
+    summary: "Draw one of GOD's draws",
+    tags: ["staff", "competition"],
+    pathParams: [COMPETITION_ID],
+    successStatus: 200,
+    successDescription:
+      "Drawn with the committed seed, revealed so anyone can recompute the winner. No prize is issued while prize funding is open.",
+    successSchema: ref("StudioCompetition"),
+    errors: [COMPETITION_403, GOD_DRAW_404, GOD_DRAW_409, PDP_UNAVAILABLE],
   },
   {
     method: "get",

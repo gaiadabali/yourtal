@@ -97,10 +97,14 @@ export interface AppConfig {
   };
   /** WP1-T9 (OD-5): the wallet terms. Absent is unpublished and nothing is gated. */
   readonly walletTerms?: { readonly published: boolean; readonly version: string | null };
+  /** WP5-T5: the report's channels-in-this-plan split. Absent means off. */
+  readonly channelBreakdown?: { readonly enabled: boolean };
   /** docs/16 AC2: the under-age sweep erases only when this is on. Absent means off. */
   readonly underAgeSweep?: { readonly enabled: boolean };
   /** docs/16 AB: competitions without a permit, as a named staging simulation. Absent is off. */
   readonly competitionsStaging?: { readonly enabled: boolean };
+  /** WP5-T3: GOD's own draw and its house business. Absent is off. */
+  readonly godDraw?: { readonly enabled: boolean; readonly businessId: string | null };
   /** Spambank (spambank/BUILD.md §5.8). Optional so hand-built test configs need not name it. */
   readonly spambank?: SpambankConfig;
 }
@@ -144,6 +148,9 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
     throw new Error(
       "REWARD_CASH_OUT_RAIL=payout is refused on APP_ENV=production: cash-out payouts are a demo through the payment simulator.",
     );
+  }
+  if (env.GOD_DRAW === "true" && env.GOD_DRAW_BUSINESS_ID === undefined) {
+    throw new Error("GOD_DRAW=true needs GOD_DRAW_BUSINESS_ID: name the house business account.");
   }
   if (env.WALLET_TERMS_PUBLISHED === "true" && env.WALLET_TERMS_VERSION === undefined) {
     throw new Error(
@@ -224,8 +231,10 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
       published: env.WALLET_TERMS_PUBLISHED === "true",
       version: env.WALLET_TERMS_VERSION ?? null,
     },
+    channelBreakdown: { enabled: env.CHANNEL_BREAKDOWN === "true" },
     underAgeSweep: { enabled: env.UNDER_AGE_SWEEP === "on" },
     competitionsStaging: { enabled: env.COMPETITIONS_STAGING_MODE === "true" },
+    godDraw: { enabled: env.GOD_DRAW === "true", businessId: env.GOD_DRAW_BUSINESS_ID ?? null },
   };
 }
 

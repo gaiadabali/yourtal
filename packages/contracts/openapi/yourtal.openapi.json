@@ -6302,6 +6302,47 @@
         }
       }
     },
+    "/api/competitions/god-draw": {
+      "get": {
+        "summary": "Where the caller stands with GOD's draw",
+        "tags": [
+          "competition"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "`off` while GOD's draw is switched off; otherwise entered, not yet entered, no draw, or why not (no area set, or an area across a state line).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberGodDraw"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/competitions/{competitionId}": {
       "get": {
         "summary": "One competition",
@@ -6511,28 +6552,166 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "The newest 200.",
+            "description": "The newest 200, and whether GOD's draw is switched on.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "competitions": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/StudioCompetition"
-                      }
-                    }
-                  },
-                  "required": [
-                    "competitions"
-                  ]
+                  "$ref": "#/components/schemas/StaffCompetitionList"
                 }
               }
             }
           },
           "403": {
             "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/competitions/god-draws": {
+      "post": {
+        "summary": "Create GOD's draw for one state",
+        "tags": [
+          "staff",
+          "competition"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The draw: title, example prize, period, terms and the state.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompetition"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created on the house business, seed committed. A demo (`staging_simulation`) until GOD's permit for the state is recorded; no prize is funded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioCompetition"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "Not allowed (PDP), or `competitions_not_permitted`: this business has no permit for the jurisdiction and this deployment runs no staging simulation. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`god_draw_off`: GOD's draw is switched off here, or `competition_not_found` (the house business, or a draw that is not GOD's).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`god_draw_already_open` (one open GOD draw per state), `competition_jurisdiction_region`, `competition_not_closed` or `competition_already_drawn`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/competitions/{competitionId}/draw": {
+      "post": {
+        "summary": "Draw one of GOD's draws",
+        "tags": [
+          "staff",
+          "competition"
+        ],
+        "parameters": [
+          {
+            "name": "competitionId",
+            "in": "path",
+            "required": true,
+            "description": "The competition.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Drawn with the committed seed, revealed so anyone can recompute the winner. No prize is issued while prize funding is open.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioCompetition"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (PDP), or `competitions_not_permitted`: this business has no permit for the jurisdiction and this deployment runs no staging simulation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`god_draw_off`: GOD's draw is switched off here, or `competition_not_found` (the house business, or a draw that is not GOD's).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`god_draw_already_open` (one open GOD draw per state), `competition_jurisdiction_region`, `competition_not_closed` or `competition_already_drawn`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39224,6 +39403,59 @@
                 "type": "null"
               }
             ]
+          },
+          "channelBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "online",
+                    "text_reply",
+                    "print_code",
+                    "direct_mail",
+                    "event_scan",
+                    "sampling",
+                    "broadcast_response"
+                  ]
+                },
+                "medium": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "tv",
+                        "radio"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "redemptions": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "format": "int64"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "channel",
+                "medium",
+                "redemptions"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -39308,6 +39540,59 @@
                 "type": "null"
               }
             ]
+          },
+          "channelBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "online",
+                    "text_reply",
+                    "print_code",
+                    "direct_mail",
+                    "event_scan",
+                    "sampling",
+                    "broadcast_response"
+                  ]
+                },
+                "medium": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "tv",
+                        "radio"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "redemptions": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "format": "int64"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "channel",
+                "medium",
+                "redemptions"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -40281,6 +40566,20 @@
           "label": {
             "type": "string"
           },
+          "medium": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "tv",
+                  "radio"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string"
           },
@@ -41164,7 +41463,7 @@
         "additionalProperties": false
       },
       "CreateCodeBatch": {
-        "description": "A new batch of participation codes for an off-line channel.",
+        "description": "A new batch of participation codes for an off-line channel.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - medium (tv or radio) is only valid when channel is broadcast_response.",
         "type": "object",
         "properties": {
           "channel": {
@@ -41194,6 +41493,13 @@
             "default": "",
             "type": "string",
             "maxLength": 80
+          },
+          "medium": {
+            "type": "string",
+            "enum": [
+              "tv",
+              "radio"
+            ]
           }
         },
         "required": [
@@ -42958,6 +43264,13 @@
           "region": {
             "$ref": "#/components/schemas/Region"
           },
+          "promoter": {
+            "type": "string",
+            "enum": [
+              "business",
+              "god"
+            ]
+          },
           "mode": {
             "type": "string",
             "enum": [
@@ -43035,6 +43348,7 @@
           "competitionId",
           "businessName",
           "region",
+          "promoter",
           "mode",
           "title",
           "prizeTitle",
@@ -43064,6 +43378,64 @@
         },
         "required": [
           "competitions"
+        ],
+        "additionalProperties": false
+      },
+      "MemberGodDraw": {
+        "description": "Where a member stands with GOD's draw: entered, not yet, no draw, or why not. `simulated` while it runs without a permit.",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "off",
+              "no_draw",
+              "needs_area",
+              "area_unclear",
+              "not_entered",
+              "entered"
+            ]
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "NSW",
+                  "VIC",
+                  "QLD",
+                  "WA",
+                  "SA",
+                  "TAS",
+                  "ACT",
+                  "NT",
+                  "ID"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "competition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MemberCompetition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "simulated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "jurisdiction",
+          "competition",
+          "simulated"
         ],
         "additionalProperties": false
       },
@@ -46299,6 +46671,172 @@
         ],
         "additionalProperties": false
       },
+      "StaffCompetition": {
+        "description": "A competition as GOD's staff console lists it: the business's view plus whose it is.",
+        "type": "object",
+        "properties": {
+          "competitionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "NSW",
+              "VIC",
+              "QLD",
+              "WA",
+              "SA",
+              "TAS",
+              "ACT",
+              "NT",
+              "ID"
+            ]
+          },
+          "promoter": {
+            "type": "string",
+            "enum": [
+              "business",
+              "god"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "staging_simulation",
+              "permitted"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "prizeTitle": {
+            "type": "string"
+          },
+          "prizeDescription": {
+            "type": "string"
+          },
+          "prizeValidDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "terms": {
+            "type": "string"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "drawn",
+              "cancelled"
+            ]
+          },
+          "seedCommitment": {
+            "type": "string"
+          },
+          "entryCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "draw": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompetitionDraw"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BusinessCompetitionEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "businessId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "businessName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "competitionId",
+          "region",
+          "jurisdiction",
+          "promoter",
+          "mode",
+          "title",
+          "prizeTitle",
+          "prizeDescription",
+          "prizeValidDays",
+          "terms",
+          "opensAt",
+          "closesAt",
+          "state",
+          "seedCommitment",
+          "entryCount",
+          "draw",
+          "winner",
+          "businessId",
+          "businessName"
+        ],
+        "additionalProperties": false
+      },
+      "StaffCompetitionList": {
+        "description": "Every competition for GOD's audit, and whether GOD's draw is switched on.",
+        "type": "object",
+        "properties": {
+          "competitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffCompetition"
+            }
+          },
+          "godDraw": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "competitions",
+          "godDraw"
+        ],
+        "additionalProperties": false
+      },
       "StaffDisbursement": {
         "description": "The staff settlement screen's view of one approved payout's transfer and payout.",
         "type": "object",
@@ -46578,7 +47116,8 @@
                     "payment_simulation",
                     "avatar_contacts",
                     "avatar_email",
-                    "competition_draws"
+                    "competition_draws",
+                    "god_draw"
                   ]
                 },
                 "switchName": {
@@ -46613,7 +47152,9 @@
                       "phone_vendor",
                       "po_box_vendor",
                       "payer",
-                      "spambank_mail_live"
+                      "spambank_mail_live",
+                      "god_permits",
+                      "prize_funding"
                     ]
                   }
                 }
@@ -46780,6 +47321,13 @@
               "ID"
             ]
           },
+          "promoter": {
+            "type": "string",
+            "enum": [
+              "business",
+              "god"
+            ]
+          },
           "mode": {
             "type": "string",
             "enum": [
@@ -46857,6 +47405,7 @@
           "competitionId",
           "region",
           "jurisdiction",
+          "promoter",
           "mode",
           "title",
           "prizeTitle",

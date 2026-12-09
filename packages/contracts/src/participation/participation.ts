@@ -19,6 +19,10 @@ export const PARTICIPATION_CHANNELS = [
 ] as const;
 export type ParticipationChannel = (typeof PARTICIPATION_CHANNELS)[number];
 
+/** Where a `broadcast_response` batch was said (WP5-T5); only that channel carries one. */
+export const BROADCAST_MEDIA = ["tv", "radio"] as const;
+export type BroadcastMedium = (typeof BROADCAST_MEDIA)[number];
+
 export const CODE_CHANNELS = PARTICIPATION_CHANNELS.filter(
   (channel): channel is Exclude<ParticipationChannel, "online"> => channel !== "online",
 );

@@ -15,6 +15,8 @@ const MESSAGES: Record<CompetitionErrorCode, [number, string]> = {
   competition_not_closed: [409, "The draw runs after the competition closes."],
   competition_already_drawn: [409, "This competition has already been drawn."],
   competition_jurisdiction_region: [409, "Pick a jurisdiction in your business's own region."],
+  god_draw_off: [404, "GOD's draw is switched off here."],
+  god_draw_already_open: [409, "GOD already has an open draw in this state; draw it first."],
 };
 
 function toHttp(code: CompetitionErrorCode): HttpException {

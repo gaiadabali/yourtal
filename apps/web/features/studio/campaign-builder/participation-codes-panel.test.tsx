@@ -77,6 +77,42 @@ describe("ParticipationCodesPanel", () => {
     expect(await screen.findByText("New")).toBeVisible();
   });
 
+  it("asks TV or radio only for a broadcast batch, and sends the choice", async () => {
+    const user = userEvent.setup();
+    const a = actions();
+    renderPanel(a);
+    await screen.findByText("Weekend insert");
+    expect(screen.queryByLabelText("Said on")).toBeNull();
+    await user.selectOptions(screen.getByLabelText("Channel"), "broadcast_response");
+    await user.selectOptions(screen.getByLabelText("Said on"), "radio");
+    await user.click(screen.getByRole("button", { name: "Make codes" }));
+    expect(a.create).toHaveBeenCalledWith(
+      expect.objectContaining({ channel: "broadcast_response", medium: "radio" }),
+      expect.any(String),
+    );
+    // Switching away drops it again.
+    await user.selectOptions(screen.getByLabelText("Channel"), "print_code");
+    await user.click(screen.getByRole("button", { name: "Make codes" }));
+    expect(a.create).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ medium: expect.anything() }),
+      expect.any(String),
+    );
+  });
+
+  it("shows a batch's medium beside its channel", async () => {
+    renderPanel(
+      actions({
+        list: vi.fn().mockResolvedValue({
+          ok: true,
+          data: { batches: [{ ...BATCH, channel: "broadcast_response", medium: "tv" }] },
+        }),
+      }),
+    );
+    const list = await screen.findByRole("list", { name: "Code batches for this campaign" });
+    expect(list).toHaveTextContent("TV or radio");
+    expect(list).toHaveTextContent("TV");
+  });
+
   it("makes a shared code as a single code and locks the count", async () => {
     const user = userEvent.setup();
     const a = actions();

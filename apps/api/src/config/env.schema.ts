@@ -263,6 +263,11 @@ export const envSchema = z.object({
    */
   REWARD_CASH_TOPUP_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * WP5-T5: the "channels in this plan" split on a campaign's report (code redemptions per batch
+   * channel, TV and radio apart). Off by default: the report then carries no breakdown.
+   */
+  CHANNEL_BREAKDOWN: z.enum(["true", "false"]).default("false"),
+  /**
    * WP1-T5/T6 (OD-4): how a demo cash-out settles. `book` (default) marks it paid after the
    * holdback, a book entry only. `payout` sends it through the payout-accounts driver (paysim on
    * staging) to the member's own payout account, AU only. Boot refuses `payout` in production.
@@ -285,6 +290,15 @@ export const envSchema = z.object({
    * default; boot refuses it on APP_ENV=production, where only admin-permitted ones run.
    */
   COMPETITIONS_STAGING_MODE: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP5-T3 (OD-9): GOD's own draw, one per state, staff-run, members entered on their first
+   * rewarded completion in a draw's period. Off by default. Allowed in production, where the
+   * permit gate still applies: without GOD's permits no draw can be made there.
+   * GOD_DRAW_BUSINESS_ID names the house business account (made through normal onboarding);
+   * boot refuses GOD_DRAW=true without it.
+   */
+  GOD_DRAW: z.enum(["true", "false"]).default("false"),
+  GOD_DRAW_BUSINESS_ID: z.uuid().optional(),
   /**
    * Browser-facing base of the simulation's pages (a Checkout session `url` is
    * `<this>/checkout/<id>`). Unset: this API's own loopback address, see

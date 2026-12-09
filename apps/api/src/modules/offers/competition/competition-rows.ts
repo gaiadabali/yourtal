@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 import type {
   CompetitionJurisdiction,
   CompetitionMode,
+  CompetitionPromoter,
   CompetitionState,
 } from "@yourtal/contracts/competition/competition";
 import type { BusinessFacingMember } from "@yourtal/contracts/avatar/avatar";
@@ -14,6 +15,7 @@ export interface CompetitionRow {
   readonly businessId: string;
   readonly region: Region;
   readonly jurisdiction: CompetitionJurisdiction;
+  readonly promoter: CompetitionPromoter;
   readonly mode: CompetitionMode;
   readonly title: string;
   readonly prizeTitle: string;
@@ -57,6 +59,8 @@ export interface NewCompetition {
   readonly businessId: string;
   readonly region: Region;
   readonly jurisdiction: CompetitionJurisdiction;
+  /** Absent: the business's own (the column's default). */
+  readonly promoter?: CompetitionPromoter;
   readonly mode: CompetitionMode;
   readonly title: string;
   readonly prizeTitle: string;
@@ -70,7 +74,7 @@ export interface NewCompetition {
   readonly createdBy: string;
 }
 
-export const COMPETITION_COLUMNS = `id, business_id, region, jurisdiction, mode, title, prize_title, prize_description,
+export const COMPETITION_COLUMNS = `id, business_id, region, jurisdiction, promoter, mode, title, prize_title, prize_description,
   prize_valid_days, terms, opens_at, closes_at, state, seed_commitment, created_at`;
 
 export interface RawCompetition {
@@ -78,6 +82,7 @@ export interface RawCompetition {
   business_id: string;
   region: Region;
   jurisdiction: CompetitionJurisdiction;
+  promoter: CompetitionPromoter;
   mode: CompetitionMode;
   title: string;
   prize_title: string;
@@ -96,6 +101,7 @@ export const toCompetition = (r: RawCompetition): CompetitionRow => ({
   businessId: r.business_id,
   region: r.region,
   jurisdiction: r.jurisdiction,
+  promoter: r.promoter,
   mode: r.mode,
   title: r.title,
   prizeTitle: r.prize_title,

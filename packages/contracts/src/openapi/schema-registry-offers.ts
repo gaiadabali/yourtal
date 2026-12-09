@@ -14,6 +14,11 @@ import {
 } from "../competition/competition";
 import { competitionEntryFormSchema } from "../competition/competition-entry";
 import {
+  memberGodDrawSchema,
+  staffCompetitionListSchema,
+  staffCompetitionSchema,
+} from "../competition/god-draw";
+import {
   acceptOfferSchema,
   memberTenderListSchema,
   memberTenderSchema,
@@ -115,6 +120,26 @@ export const OFFERS_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: competitionEntryFormSchema,
     description:
       "The entry form, filled from the member's avatar; phone and P.O. Box show only as issued.",
+    crossFieldRules: [],
+  },
+  {
+    id: "StaffCompetition",
+    schema: staffCompetitionSchema,
+    description:
+      "A competition as GOD's staff console lists it: the business's view plus whose it is.",
+    crossFieldRules: [],
+  },
+  {
+    id: "StaffCompetitionList",
+    schema: staffCompetitionListSchema,
+    description: "Every competition for GOD's audit, and whether GOD's draw is switched on.",
+    crossFieldRules: [],
+  },
+  {
+    id: "MemberGodDraw",
+    schema: memberGodDrawSchema,
+    description:
+      "Where a member stands with GOD's draw: entered, not yet, no draw, or why not. `simulated` while it runs without a permit.",
     crossFieldRules: [],
   },
   {

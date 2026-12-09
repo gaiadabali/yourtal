@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { COMPETITION_JURISDICTIONS } from "@yourtal/contracts/competition/competition";
+import type { CompetitionJurisdiction } from "@yourtal/contracts/competition/competition";
 import { Button } from "@yourtal/ui/button";
 import { Input } from "@yourtal/ui/input";
 import { NativeSelect } from "@yourtal/ui/native-select";
@@ -14,8 +14,16 @@ import { setCompetitionPermitAction } from "./staff-competitions-actions";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export interface StaffPermitFormProps {
+  /**
+   * Passed in by the server screen: importing the list here would pull the contracts' zod
+   * schemas into this route's first-load JS.
+   */
+  readonly jurisdictions: readonly CompetitionJurisdiction[];
+}
+
 /** Record or revoke one business's permit for one jurisdiction. Shown to admins; the API enforces. */
-export function StaffPermitForm() {
+export function StaffPermitForm({ jurisdictions }: StaffPermitFormProps) {
   const t = useTranslations("staff.competitions");
   const router = useRouter();
   const [status, setStatus] = useState<"granted" | "revoked">("granted");
@@ -41,7 +49,7 @@ export function StaffPermitForm() {
     startTransition(() => {
       void setCompetitionPermitAction({
         businessId,
-        jurisdiction: jurisdiction as (typeof COMPETITION_JURISDICTIONS)[number],
+        jurisdiction: jurisdiction as CompetitionJurisdiction,
         status,
         ...(status === "granted" ? { permitRef } : {}),
       }).then((result) => {
@@ -69,7 +77,7 @@ export function StaffPermitForm() {
         {...(invalid ? { "aria-invalid": true } : {})}
       />
       <NativeSelect name="jurisdiction" label={t("permits.jurisdiction")}>
-        {COMPETITION_JURISDICTIONS.map((code) => (
+        {jurisdictions.map((code) => (
           <option key={code} value={code}>
             {t(`jurisdiction.${code}`)}
           </option>

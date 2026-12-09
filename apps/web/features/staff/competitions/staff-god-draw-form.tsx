@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { COMPETITION_JURISDICTIONS } from "@yourtal/contracts/competition/competition";
+import type { CompetitionJurisdiction } from "@yourtal/contracts/competition/competition";
 import { Button } from "@yourtal/ui/button";
 import { Input } from "@yourtal/ui/input";
 import { NativeSelect } from "@yourtal/ui/native-select";
@@ -17,8 +17,13 @@ import {
 import type { StaffCompetitionErrorKey } from "./competition-errors";
 import { createGodDrawAction } from "./staff-competitions-actions";
 
+export interface StaffGodDrawFormProps {
+  /** Passed in by the server screen so the contracts' zod schemas stay out of the client bundle. */
+  readonly jurisdictions: readonly CompetitionJurisdiction[];
+}
+
 /** Create GOD's draw for one state. Shown to admins while GOD's draw is on; the API enforces both. */
-export function StaffGodDrawForm() {
+export function StaffGodDrawForm({ jurisdictions }: StaffGodDrawFormProps) {
   const t = useTranslations("staff.competitions");
   const router = useRouter();
   const [invalid, setInvalid] = useState<readonly CompetitionField[]>([]);
@@ -116,7 +121,7 @@ export function StaffGodDrawForm() {
         label={t("godDraw.jurisdiction")}
         helpText={t("godDraw.jurisdictionHelp")}
       >
-        {COMPETITION_JURISDICTIONS.map((code) => (
+        {jurisdictions.map((code) => (
           <option key={code} value={code}>
             {t(`jurisdiction.${code}`)}
           </option>

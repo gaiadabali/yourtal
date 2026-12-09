@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { useFormatter, useTranslations } from "next-intl";
-import type { CompetitionAudit } from "@yourtal/contracts/competition/competition";
+import {
+  COMPETITION_JURISDICTIONS,
+  type CompetitionAudit,
+} from "@yourtal/contracts/competition/competition";
 import type {
   StaffCompetition,
   StaffCompetitionList,
@@ -142,7 +145,7 @@ export function StaffCompetitionsScreen({
             {t("permits.heading")}
           </Heading>
           <Text tone="muted">{t("permits.intro")}</Text>
-          <StaffPermitForm />
+          <StaffPermitForm jurisdictions={COMPETITION_JURISDICTIONS} />
         </section>
       ) : null}
       {godActions ? (
@@ -151,7 +154,7 @@ export function StaffCompetitionsScreen({
             {t("godDraw.heading")}
           </Heading>
           <Notice tone="info">{t("godDraw.demoNote")}</Notice>
-          <StaffGodDrawForm />
+          <StaffGodDrawForm jurisdictions={COMPETITION_JURISDICTIONS} />
         </section>
       ) : null}
     </div>

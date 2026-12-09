@@ -5,7 +5,7 @@ import { IDENTITY_CHECK_REQUIRED } from "@yourtal/contracts/identity/identity-ch
 import type { IdentityCheckStep } from "@yourtal/contracts/identity/earning-check";
 import { DemoBadgeView } from "@/features/shell/demo-badge";
 import { getDemoTranslator } from "@/features/shell/demo-i18n";
-import { GodDrawNote } from "./god-draw-note";
+import { GodDrawNote } from "./god-draw-note-lazy";
 import { IdentityCheckPrompt } from "./identity-check-prompt";
 import { REGION_TIME_ZONE } from "@/features/region/region-time-zone";
 import type { PlayerT } from "./player-format-i18n";

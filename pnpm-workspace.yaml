@@ -37,8 +37,16 @@ overrides:
   "@vitest/mocker@<5.0.3": "5.0.5"
   "fast-uri@>=3.0.0 <3.1.9": "3.1.9"
   "fast-uri@>=4.0.0 <4.2.3": "4.2.3"
-  "minimatch@<11.0.1": "11.0.3"
-  "glob@>=9.0.0 <14.0.2": "14.0.3"
+  "minimatch@<11.0.8": "11.0.11"
+  "glob@>=9.0.0 <14.0.6": "14.0.8"
+  # 2026-12-09: advisories published since the last audit-clean push. All reach us
+  # only through dev/build tooling (eslint, serwist's build, webpack-bundle-analyzer),
+  # but each has a patched release inside the same major, so lift rather than ignore:
+  # cross-spawn <7.1.1 (GHSA critical + 2 high, Windows command/argument injection),
+  # minimatch <11.0.8 and glob <14.0.6 (high/moderate pattern DoS and bypass),
+  # ws 7.x <7.5.14 (high, memory exhaustion). Drop each once its parent resolves a patched one.
+  "cross-spawn@<7.1.1": "7.1.2"
+  "ws@>=7.0.0 <7.5.14": "7.5.14"
 auditConfig:
   ignoreGhsas:
     # GHSA-vfj7-8cjw-p6xm (high): braces <=3.0.3 stack exhaustion on deeply

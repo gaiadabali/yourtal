@@ -863,6 +863,16 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "WP1-T6: the payout saga behind a cash-out; CashRequestView and StaffCashOutRow carry its status, failure code and last4, never the row (transfer/payout refs and attempt server-internal).",
   "reward.terms_acceptance":
     "WP1-T9: WalletTermsAcceptance reports accepted-or-not per feature for the current version; the rows themselves are never returned.",
+  "reward.holding_pickup":
+    "WP3-T4: the member sees the one-time code once, at issue (HoldingPickupCode); the counter sees the item title and avatar name only. code_hash, device_id and business_id are never returned.",
+  "reward.holding_claim":
+    "WP3-T5: HoldingClaimView (member) and StudioHandover (business) are projections; the business gets the avatar snapshot (businessFacingMemberSchema) and never user_id or region.",
+  "reward.loyalty_programme":
+    "WP3-T7: a business's scheme (name, points label); read as part of WalletLoyaltyAccount, no contract of its own.",
+  "reward.loyalty_account":
+    "WP3-T7: WalletLoyaltyAccount is a projection (balance and the avatar-held member number; user_id and region server-internal).",
+  "reward.loyalty_credit":
+    "WP3-T7: server-internal bookkeeping, one row per credited holding (retry-safe); never returned.",
   "campaign.question_response":
     'Per-user checkpoint answers with their server-measured latency (YT-0122). Deliberately has no public contract and never will: `yourtal_app` holds INSERT and NO SELECT on it, so the application cannot read a row back — that missing grant IS the criterion "never exposed per-user to the business". A contract schema would describe a shape no application code can legitimately construct from a read.',
   "campaign.question_option": "Same question-bank note as campaign.question above.",

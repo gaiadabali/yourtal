@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import demoEn from "@/messages/en-AU/demo.json";
 import type { WalletSummary } from "@yourtal/contracts/wallet/wallet";
 import type { WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
 import { asDisplayPoints } from "@yourtal/contracts/money/money-format";
@@ -12,6 +15,15 @@ let locale: "en-AU" | "id-ID" = "id-ID";
 vi.mock("next-intl/server", () => ({
   getTranslations: () => walletTestTranslator(locale),
 }));
+
+/** The cash card's Demo badge reads the `demo` catalogue through next-intl. */
+function withDemo(ui: ReactNode) {
+  return (
+    <NextIntlClientProvider locale="en-AU" messages={{ demo: demoEn }}>
+      {ui}
+    </NextIntlClientProvider>
+  );
+}
 
 const nowMs = Date.parse("2026-09-19T09:00:00.000Z");
 
@@ -121,14 +133,16 @@ describe("WalletScreen cash (en-AU)", () => {
   it("leads the balance with cash in AUD $ and puts the points after it", async () => {
     locale = "en-AU";
     render(
-      await WalletScreen({
-        ...baseProps,
-        region: "AU",
-        balance: mixedBalance,
-        vouchers: [],
-        holdings,
-        locale: "en-AU",
-      }),
+      withDemo(
+        await WalletScreen({
+          ...baseProps,
+          region: "AU",
+          balance: mixedBalance,
+          vouchers: [],
+          holdings,
+          locale: "en-AU",
+        }),
+      ),
     );
     const cash = screen.getByTestId("wallet-cash-balance");
     expect(cash).toHaveTextContent("AUD $12.50");
@@ -139,14 +153,16 @@ describe("WalletScreen cash (en-AU)", () => {
   it("is not an empty wallet when there is only cash", async () => {
     locale = "en-AU";
     render(
-      await WalletScreen({
-        ...baseProps,
-        region: "AU",
-        balance: zeroBalance,
-        vouchers: [],
-        holdings,
-        locale: "en-AU",
-      }),
+      withDemo(
+        await WalletScreen({
+          ...baseProps,
+          region: "AU",
+          balance: zeroBalance,
+          vouchers: [],
+          holdings,
+          locale: "en-AU",
+        }),
+      ),
     );
     expect(screen.getByTestId("wallet-cash-balance")).toBeInTheDocument();
   });

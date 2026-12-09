@@ -71,7 +71,7 @@
     "placed": "Tawaran diajukan. Kamu penawar tertinggi.",
     "invalidAud": "Masukkan jumlah dalam dolar, misalnya 21.50.",
     "invalidIdr": "Masukkan jumlah rupiah bulat, misalnya 25000.",
-    "fineprint": "Tawaran dalam uang tunai dan mengikat. Pembayaran di situs ini disimulasikan.",
+    "fineprint": "Tawaran dalam uang tunai dan mengikat. Pembayaran di situs ini hanya demo.",
     "card": {
       "title": "Tambahkan kartu untuk menawar",
       "why": "Tawaranmu menahan dana sebesar jumlahnya di kartu ini. Hanya ditagih jika kamu menang; jika tidak, dana dilepas saat lelang selesai.",

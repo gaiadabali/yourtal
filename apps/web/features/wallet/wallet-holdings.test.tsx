@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import demoEn from "@/messages/en-AU/demo.json";
+import demoId from "@/messages/id-ID/demo.json";
 import type { WalletHolding, WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
 import type { WalletActivity } from "@yourtal/contracts/reward/wallet-activity";
 import { WalletHoldingsSection } from "./wallet-holdings";
@@ -43,7 +46,16 @@ function holding(overrides: Partial<WalletHolding>): WalletHolding {
 }
 
 async function show(holdings: WalletHoldings, activity: WalletActivity | null = null) {
-  return render(<>{await WalletHoldingsSection({ holdings, locale, nowMs: NOW, activity })}</>);
+  const section = await WalletHoldingsSection({ holdings, locale, nowMs: NOW, activity });
+  // The Demo badge reads the `demo` catalogue through next-intl; the rest uses the mocked server translator.
+  return render(
+    <NextIntlClientProvider
+      locale={locale}
+      messages={{ demo: locale === "en-AU" ? demoEn : demoId }}
+    >
+      {section}
+    </NextIntlClientProvider>,
+  );
 }
 
 describe("WalletHoldingsSection (en-AU)", () => {
@@ -101,6 +113,20 @@ describe("WalletHoldingsSection (en-AU)", () => {
     expect(screen.getByText("Bean Club · Bean Co")).toBeInTheDocument();
   });
 
+  it("puts the Demo badge on the cash card only, and only while there is cash", async () => {
+    locale = "en-AU";
+    const { unmount } = await show(empty());
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+    unmount();
+    await show(
+      empty({
+        cash: { simulated: true, currency: "AUD", availableMinor: 100, pendingMinor: 0 },
+      } as Partial<WalletHoldings>),
+    );
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(screen.getByText("Demo").closest("li")).toHaveTextContent("Cash");
+  });
+
   it("shows cash in the region's currency with top up and cash-out, and no test wording", async () => {
     locale = "en-AU";
     const { container } = await show(
@@ -123,7 +149,7 @@ describe("WalletHoldingsSection (en-AU)", () => {
       "href",
       "/wallet/outlets",
     );
-    expect(container.textContent).not.toMatch(/simulat|demo|test balance/i);
+    expect(container.textContent).not.toMatch(/simulat|test balance/i);
   });
 
   it("shows each holding's history newest first, cash lines signed, trades by avatar name", async () => {
@@ -200,7 +226,8 @@ describe("WalletHoldingsSection (id-ID)", () => {
     expect(screen.getByText("Isi dompetmu")).toBeInTheDocument();
     expect(screen.getByText("Uang tunai")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Isi saldo" })).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/simulasi|uji coba|demo/i);
+    expect(container.textContent).not.toMatch(/simulasi|uji coba/i);
+    expect(screen.getByText("Demo")).toBeInTheDocument();
     expect(screen.getByText("Belum ada hadiah langsung.")).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\bNo \w+ yet\b|Everything you hold/);
   });

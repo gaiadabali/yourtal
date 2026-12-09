@@ -25,7 +25,12 @@
     "requests": "Your requests",
     "noRequests": "No requests yet.",
     "kind": { "top_up": "Top up", "cash_out": "Cash-out" },
-    "state": { "pending": "Pending", "paid": "Paid", "refused": "Declined" },
+    "state": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "refused": "Declined",
+      "demoPaid": "Done (demo payout)"
+    },
     "refusal": {
       "below_minimum_top_up": "The least you can top up is {min}.",
       "below_minimum_cash_out": "The least you can cash out is {min}.",

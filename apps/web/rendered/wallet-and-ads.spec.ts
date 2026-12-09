@@ -61,7 +61,7 @@ test("the wallet's cash card offers top up and cash out and says nothing about t
   const holdings = page.getByTestId("wallet-holdings");
   await expect(holdings.getByRole("link", { name: "Top up" })).toBeVisible();
   await expect(holdings.getByRole("link", { name: "Cash out" })).toBeVisible();
-  await expect(holdings).not.toContainText(/simulat|demo|test balance/i);
+  await expect(holdings).not.toContainText(/simulat|test balance/i);
 });
 
 test("the image and audio players never call it a video", async ({ page }) => {

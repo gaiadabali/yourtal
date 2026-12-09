@@ -62,6 +62,19 @@ describe("PrizeVaultList", () => {
     expect(screen.getByText("From Bean Co")).toBeInTheDocument();
   });
 
+  it("marks a prize from a demo draw, and only that one", () => {
+    mount([
+      prize({ simulated: true }),
+      prize({ holdingId: "00000000-0000-4000-8000-000000000f02", title: "Hamper" }),
+    ]);
+    expect(screen.getAllByText("Demo")).toHaveLength(1);
+    expect(
+      screen.getAllByText(
+        "Demo draw. The winner is picked the same way, but it runs without a permit.",
+      ),
+    ).toHaveLength(1);
+  });
+
   it("moves a prize on: confirm details first", async () => {
     vi.mocked(claimPrizeAction).mockResolvedValue({
       ok: true,

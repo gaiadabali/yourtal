@@ -8,6 +8,7 @@ import { Input } from "@yourtal/ui/input";
 import { NativeSelect } from "@yourtal/ui/native-select";
 import { Notice } from "@yourtal/ui/notice";
 import { SegmentedControl } from "@yourtal/ui/segmented-control";
+import { DemoBadge } from "@/features/shell/demo-badge";
 import { createTradeOfferAction } from "../wallet-plus-actions";
 import { formatMinor, parseMajorToMinor } from "../wallet-money";
 import type { TradeItemOption } from "./trade-items";
@@ -127,6 +128,7 @@ export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormPr
               {...(error?.field === "price" ? { errorMessage: error.text } : {})}
             />
           ) : null}
+          {mode === "sell" && price.trim() !== "" ? <DemoBadge caption="tradeSale" /> : null}
         </>
       ) : null}
       {error?.field === "form" ? <Notice tone="danger">{error.text}</Notice> : null}

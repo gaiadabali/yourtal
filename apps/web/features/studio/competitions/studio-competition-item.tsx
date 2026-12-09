@@ -37,6 +37,7 @@ export function StudioCompetitionItem({
   canEdit,
 }: StudioCompetitionItemProps) {
   const t = useTranslations("competitions");
+  const studio = useTranslations("studio.competitions");
   const locale = useLocale();
   const [competition, setCompetition] = useState<StudioCompetition>(initial);
   const [entries, setEntries] = useState<readonly BusinessCompetitionEntry[] | null>(null);
@@ -86,7 +87,7 @@ export function StudioCompetitionItem({
               {t(`status.${competition.state}`)}
             </Badge>
             {competition.mode === "staging_simulation" ? (
-              <Badge variant="warning">{t("simulationBadge")}</Badge>
+              <Badge variant="warning">{studio("simulationBadge")}</Badge>
             ) : null}
           </div>
         </div>

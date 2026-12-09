@@ -25,7 +25,12 @@
     "requests": "Permintaanmu",
     "noRequests": "Belum ada permintaan.",
     "kind": { "top_up": "Isi saldo", "cash_out": "Tarik tunai" },
-    "state": { "pending": "Menunggu", "paid": "Berhasil", "refused": "Ditolak" },
+    "state": {
+      "pending": "Menunggu",
+      "paid": "Berhasil",
+      "refused": "Ditolak",
+      "demoPaid": "Selesai (penarikan demo)"
+    },
     "refusal": {
       "below_minimum_top_up": "Isi saldo minimal {min}.",
       "below_minimum_cash_out": "Tarik tunai minimal {min}.",

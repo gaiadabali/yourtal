@@ -27,6 +27,7 @@ export function CompetitionsScreen({
   canEdit,
 }: CompetitionsScreenProps) {
   const t = useTranslations("competitions");
+  const studio = useTranslations("studio.competitions");
   const { availability, competitions } = data;
   const canCreate = canEdit && availability.mode !== null && jurisdictions.length > 0;
 
@@ -35,7 +36,7 @@ export function CompetitionsScreen({
       {availability.mode === null ? (
         <Notice tone="warning">{t("studio.notPermitted")}</Notice>
       ) : availability.mode === "staging_simulation" ? (
-        <Notice tone="info">{t("simulationBadge")}</Notice>
+        <Notice tone="info">{studio("simulationBadge")}</Notice>
       ) : (
         <Notice tone="success">
           {availability.permittedJurisdictions.length > 0

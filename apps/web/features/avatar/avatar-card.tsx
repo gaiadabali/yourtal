@@ -4,11 +4,11 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Avatar, AvatarContact } from "@yourtal/contracts/avatar/avatar";
-import { Badge } from "@yourtal/ui/badge";
 import { Button } from "@yourtal/ui/button";
 import { KeyValue } from "@yourtal/ui/key-value";
 import { Section } from "@yourtal/ui/section";
 import { Text } from "@yourtal/ui/text";
+import { DemoBadge } from "@/features/shell/demo-badge";
 import { regenerateAvatarNameAction } from "./avatar-actions";
 
 export interface AvatarCardProps {
@@ -23,6 +23,7 @@ type Problem = { readonly kind: "limit"; readonly resetsAt: string } | { readonl
  */
 export function AvatarCard({ initialAvatar }: AvatarCardProps) {
   const t = useTranslations("avatar");
+  const demo = useTranslations("demo");
   const format = useFormatter();
   const [avatar, setAvatar] = useState<Avatar>(initialAvatar);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -62,7 +63,7 @@ export function AvatarCard({ initialAvatar }: AvatarCardProps) {
     return (
       <span className="inline-flex flex-wrap items-center gap-2">
         <span className="break-all">{contact.value}</span>
-        {contact.simulated ? <Badge variant="secondary">{t("demoBadge")}</Badge> : null}
+        {contact.simulated ? <DemoBadge /> : null}
       </span>
     );
   }
@@ -113,7 +114,7 @@ export function AvatarCard({ initialAvatar }: AvatarCardProps) {
         />
         {anySimulated ? (
           <Text size="caption" tone="muted">
-            {t("demoNote")}
+            {demo("contacts")}
           </Text>
         ) : null}
         <Text size="body-sm" tone="muted">

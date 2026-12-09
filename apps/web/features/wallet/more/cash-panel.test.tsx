@@ -47,10 +47,11 @@ const detail: WalletCashDetail = {
 function mount(
   initialDirection: "top_up" | "cash_out" = "top_up",
   locale: "en-AU" | "id-ID" = "en-AU",
+  shown: WalletCashDetail = detail,
 ) {
   return render(
     <WalletExtrasIntl locale={locale}>
-      <CashPanel detail={detail} initialDirection={initialDirection} />
+      <CashPanel detail={shown} initialDirection={initialDirection} />
     </WalletExtrasIntl>,
   );
 }
@@ -67,7 +68,8 @@ describe("CashPanel", () => {
     expect(screen.getByText("AUD $3.00 on hold")).toBeInTheDocument();
     const rows = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
     expect(rows[0]).toContain("Cash-out AUD $10.00");
-    expect(rows[0]).toContain("Paid");
+    expect(rows[0]).toContain("Done (demo payout)");
+    expect(rows[0]).not.toContain("Paid");
     expect(rows[1]).toContain("Top up AUD $20.00");
     expect(rows[1]).toContain("Pending");
   });
@@ -133,12 +135,53 @@ describe("CashPanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("never says simulated, demo or test, in either language", () => {
+  it("never says simulated or test mode, in either language", () => {
     const { container, unmount } = mount();
-    expect(container.textContent).not.toMatch(/simulat|demo|test mode/i);
+    expect(container.textContent).not.toMatch(/simulat|test mode/i);
     unmount();
     const id = mount("top_up", "id-ID");
-    expect(id.container.textContent).not.toMatch(/simulasi|uji coba|demo/i);
+    expect(id.container.textContent).not.toMatch(/simulasi|uji coba/i);
     expect(screen.getByRole("button", { name: "Isi saldo" })).toBeInTheDocument();
+  });
+
+  it("marks demo cash with the Demo badge and its plain line", () => {
+    mount();
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(
+      screen.getByText("Demo cash. It works everywhere in YourTal, but no real money moves."),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no badge when the cash is not a demo", () => {
+    mount("top_up", "en-AU", { ...detail, simulated: false });
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Demo cash/)).not.toBeInTheDocument();
+  });
+
+  it("says the payout is a demo once cash out is chosen, and not for a top up", () => {
+    const payout = "Demo payout. Nothing is paid into a real bank account.";
+    const { unmount } = mount("top_up");
+    expect(screen.queryByText(payout)).not.toBeInTheDocument();
+    unmount();
+    mount("cash_out");
+    expect(screen.getByText(payout)).toBeInTheDocument();
+  });
+
+  it("calls a settled demo cash-out done, never paid, and keeps Paid for real cash", () => {
+    const { unmount } = mount("top_up", "en-AU");
+    expect(screen.getByText("Done (demo payout)")).toBeInTheDocument();
+    expect(screen.queryByText("Paid")).not.toBeInTheDocument();
+    unmount();
+    mount("top_up", "en-AU", { ...detail, simulated: false });
+    expect(screen.getByText("Paid")).toBeInTheDocument();
+    expect(screen.queryByText("Done (demo payout)")).not.toBeInTheDocument();
+  });
+
+  it("reads the demo lines in Bahasa Indonesia", () => {
+    mount("cash_out", "id-ID");
+    expect(screen.getByText("Selesai (penarikan demo)")).toBeInTheDocument();
+    expect(
+      screen.getByText("Penarikan demo. Tidak ada dana yang masuk ke rekening bank sungguhan."),
+    ).toBeInTheDocument();
   });
 });

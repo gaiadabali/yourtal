@@ -6,6 +6,8 @@ import { NextIntlClientProvider } from "next-intl";
 import type { Avatar } from "@yourtal/contracts/avatar/avatar";
 import enAU from "@/messages/en-AU/avatar.json";
 import idID from "@/messages/id-ID/avatar.json";
+import demoEn from "@/messages/en-AU/demo.json";
+import demoId from "@/messages/id-ID/demo.json";
 import { AvatarCard } from "./avatar-card";
 import { regenerateAvatarNameAction } from "./avatar-actions";
 
@@ -24,7 +26,9 @@ function renderCard(avatar: Avatar, locale: "en-AU" | "id-ID" = "en-AU") {
     <NextIntlClientProvider
       locale={locale}
       timeZone="Australia/Sydney"
-      messages={{ avatar: locale === "en-AU" ? enAU : idID }}
+      messages={
+        locale === "en-AU" ? { avatar: enAU, demo: demoEn } : { avatar: idID, demo: demoId }
+      }
     >
       <AvatarCard initialAvatar={avatar} />
     </NextIntlClientProvider>,
@@ -41,6 +45,24 @@ describe("AvatarCard", () => {
     expect(screen.getByText("Demo")).toBeInTheDocument();
     expect(screen.getByText("Not issued yet")).toBeInTheDocument();
     expect(screen.getByText("3 new names left today.")).toBeInTheDocument();
+  });
+
+  it("says in one plain line that the demo number and P.O. Box reach no one", () => {
+    renderCard(ADULT);
+    expect(
+      screen.getByText(
+        "Demo number and P.O. Box. Anything sent to them shows up in your avatar's inbox. Nothing reaches a real phone or box.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no Demo badge or line when every contact is real", () => {
+    renderCard({
+      ...ADULT,
+      phone: { state: "issued", value: "+61491570110", simulated: false },
+    });
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Demo number/)).not.toBeInTheDocument();
   });
 
   it("offers no text field for the name: only a new generated one", () => {

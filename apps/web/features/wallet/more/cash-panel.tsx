@@ -12,6 +12,7 @@ import { Input } from "@yourtal/ui/input";
 import { Notice } from "@yourtal/ui/notice";
 import { SegmentedControl } from "@yourtal/ui/segmented-control";
 import { useRouter } from "next/navigation";
+import { DemoBadge } from "@/features/shell/demo-badge";
 import { createCashRequestAction } from "../wallet-plus-actions";
 import { formatShortDate, type SupportedLocale } from "../wallet-format";
 import { formatMinor, parseMajorToMinor } from "../wallet-money";
@@ -113,6 +114,7 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
         <p className="font-display text-headline font-bold text-fg">
           {money(detail.availableMinor)}
         </p>
+        {detail.simulated ? <DemoBadge caption="cash" /> : null}
         {detail.pendingMinor > 0 ? (
           <p className="text-body-sm font-sans text-fg-muted">
             {t("onHold", { amount: money(detail.pendingMinor) })}
@@ -134,6 +136,7 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
             { value: "cash_out", label: t("cashOut") },
           ]}
         />
+        {detail.simulated && !topUp ? <DemoBadge caption="cashOut" /> : null}
         <Input
           label={t("amountLabel", { currency })}
           inputMode="decimal"
@@ -170,7 +173,7 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
         ) : (
           <ul className="flex flex-col gap-2">
             {requests.map((r) => (
-              <RequestRow key={r.requestId} request={r} locale={locale} />
+              <RequestRow key={r.requestId} request={r} locale={locale} demo={detail.simulated} />
             ))}
           </ul>
         )}
@@ -179,8 +182,21 @@ export function CashPanel({ detail, initialDirection }: CashPanelProps) {
   );
 }
 
-function RequestRow({ request, locale }: { request: CashRequestView; locale: SupportedLocale }) {
+function RequestRow({
+  request,
+  locale,
+  demo,
+}: {
+  request: CashRequestView;
+  locale: SupportedLocale;
+  demo: boolean;
+}) {
   const t = useTranslations("walletExtras.cash");
+  // A settled demo cash-out was not paid to anyone, so it never says "Paid".
+  const state =
+    demo && request.direction === "cash_out" && request.state === "paid"
+      ? "demoPaid"
+      : request.state;
   return (
     <li className="flex items-baseline justify-between gap-3 rounded-card border border-border-subtle bg-surface p-3 text-body-sm font-sans">
       <span className="flex flex-col">
@@ -190,7 +206,7 @@ function RequestRow({ request, locale }: { request: CashRequestView; locale: Sup
         </span>
         <span className="text-fg-muted">{formatShortDate(request.createdAt, locale)}</span>
       </span>
-      <span className="font-semibold text-fg">{t(`state.${request.state}`)}</span>
+      <span className="font-semibold text-fg">{t(`state.${state}`)}</span>
     </li>
   );
 }

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { WalletHolding, WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
 import type { WalletActivity } from "@yourtal/contracts/reward/wallet-activity";
 import { asDisplayPoints, formatPointsIn } from "@yourtal/contracts/money/format";
+import { DemoBadge } from "@/features/shell/demo-badge";
 import { formatShortDate, type SupportedLocale } from "./wallet-format";
 import { HoldingHistory, type HistoryKind } from "./wallet-holding-history";
 import { formatMinor } from "./wallet-money";
@@ -97,6 +98,7 @@ export async function WalletHoldingsSection({
         {cash ? (
           <Card title={t("holdings.cash")}>
             <p className="text-body font-sans text-fg">{money(cash.availableMinor)}</p>
+            <DemoBadge />
             {cash.pendingMinor > 0 ? (
               <Empty text={t("holdings.onHold", { amount: money(cash.pendingMinor) })} />
             ) : null}

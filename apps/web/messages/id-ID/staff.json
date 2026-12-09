@@ -17,7 +17,8 @@
     "auctions": "Lelang",
     "spambankLeads": "Lead Spambank",
     "spambankAutoreply": "Balasan otomatis",
-    "spambankBlocks": "Blokir kelompok"
+    "spambankBlocks": "Blokir kelompok",
+    "simulations": "Simulasi"
   },
   "overview": {
     "title": "Ringkasan",
@@ -775,6 +776,53 @@
       "upholdAria": "Pertahankan blokir untuk {domain}",
       "upholdTitle": "Pertahankan blokir untuk {domain}?",
       "upholdBody": "Blokir tetap berlaku. Alasan Anda dicatat."
+    }
+  },
+  "simulations": {
+    "title": "Simulasi",
+    "intro": "Semua jalur uang atau vendor yang masih berjalan lewat simulasi, saklar yang mengaturnya, mode saat ini, dan apa saja yang dibutuhkan sebelum bisa menjadi nyata. Hanya untuk dibaca: saklar diatur di environment, bukan di halaman ini.",
+    "caption": "Jalur simulasi beserta saklar, mode, dan syarat untuk menjadi nyata",
+    "environment": {
+      "dev": "Environment: dev",
+      "staging": "Environment: staging",
+      "production": "Environment: production"
+    },
+    "columnLeg": "Jalur",
+    "columnSwitch": "Saklar",
+    "columnMode": "Mode saat ini",
+    "columnMembers": "Anggota",
+    "columnNeeds": "Syarat menjadi nyata",
+    "membersDemo": "Melihat uang atau kontak demo (lencana Demo)",
+    "membersReal": "Tidak ada yang demo dari jalur ini",
+    "needsNothing": "Tidak ada lagi",
+    "legs": {
+      "wallet_cash": "Uang tunai dompet (dapat, saldo, belanja, jual)",
+      "cash_out_payout": "Pencairan tarik tunai",
+      "business_deposit": "Deposit dan pengembalian bisnis",
+      "payment_simulation": "Simulasi pembayaran (paysim)",
+      "avatar_contacts": "Telepon dan Kotak Pos avatar",
+      "avatar_email": "Email avatar",
+      "competition_draws": "Undian kompetisi"
+    },
+    "modes": {
+      "on": "Aktif",
+      "off": "Nonaktif",
+      "simulated": "Simulasi",
+      "live": "Nyata",
+      "book": "Hanya catatan buku",
+      "payout": "Pencairan lewat paysim",
+      "invalid": "Nilai tidak valid"
+    },
+    "needs": {
+      "legal_position": "Posisi hukum dulu: AFSL atau pengecualian, AML/CTF, dan ketentuan layanan.",
+      "cash_ledger_project": "Proyek terpisah untuk memindahkan kewajiban uang tunai ke buku besar Go, dengan cadangan sebagai jaminan.",
+      "stripe_live_key": "Kunci live Stripe.",
+      "stripe_reward_payouts": "Persetujuan Stripe untuk pencairan hadiah ke konsumen (belum dipastikan).",
+      "permits": "Izin yang tercatat untuk tiap negara bagian, lalu mode kompetisi diubah ke berizin.",
+      "phone_vendor": "Vendor nomor virtual.",
+      "po_box_vendor": "Vendor Kotak Pos atau layanan penerimaan surat.",
+      "payer": "Pihak yang menanggung biaya vendor.",
+      "spambank_mail_live": "Email Spambank sudah aktif di host. Di staging, domain Spambank juga harus ada di daftar izin email."
     }
   }
 }

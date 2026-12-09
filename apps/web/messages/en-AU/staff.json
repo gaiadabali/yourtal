@@ -17,7 +17,8 @@
     "auctions": "Auctions",
     "spambankLeads": "Spambank leads",
     "spambankAutoreply": "Auto-reply",
-    "spambankBlocks": "Group blocks"
+    "spambankBlocks": "Group blocks",
+    "simulations": "Simulations"
   },
   "overview": {
     "title": "Overview",
@@ -775,6 +776,53 @@
       "upholdAria": "Uphold block on {domain}",
       "upholdTitle": "Uphold the block on {domain}?",
       "upholdBody": "The block stays in place. Your reason is recorded."
+    }
+  },
+  "simulations": {
+    "title": "Simulations",
+    "intro": "Every money or vendor leg that runs on a simulation, the switch that controls it, its mode right now, and what it needs before it can go real. Read only: switches are set in the environment, not here.",
+    "caption": "Simulated legs with their switches, modes and what going real needs",
+    "environment": {
+      "dev": "Environment: dev",
+      "staging": "Environment: staging",
+      "production": "Environment: production"
+    },
+    "columnLeg": "Leg",
+    "columnSwitch": "Switch",
+    "columnMode": "Mode now",
+    "columnMembers": "Members",
+    "columnNeeds": "What going real needs",
+    "membersDemo": "See demo money or contacts (Demo badge)",
+    "membersReal": "Nothing demo from this leg",
+    "needsNothing": "Nothing more",
+    "legs": {
+      "wallet_cash": "Wallet cash (earn, balance, spend, sell)",
+      "cash_out_payout": "Cash-out payout",
+      "business_deposit": "Business deposit and refund",
+      "payment_simulation": "Payment simulation (paysim)",
+      "avatar_contacts": "Avatar phone and P.O. Box",
+      "avatar_email": "Avatar email",
+      "competition_draws": "Competition draws"
+    },
+    "modes": {
+      "on": "On",
+      "off": "Off",
+      "simulated": "Simulated",
+      "live": "Live",
+      "book": "Book entries only",
+      "payout": "Payout through paysim",
+      "invalid": "Invalid value"
+    },
+    "needs": {
+      "legal_position": "A legal position first: an AFSL or an exemption, AML/CTF, and terms.",
+      "cash_ledger_project": "A separate project to move the cash liability into the Go ledger, with reserve backing.",
+      "stripe_live_key": "A Stripe live key.",
+      "stripe_reward_payouts": "Stripe agreeing to consumer reward payouts (not yet confirmed).",
+      "permits": "Permits recorded for each state, then the competition mode set to permitted.",
+      "phone_vendor": "A virtual-number vendor.",
+      "po_box_vendor": "A P.O. Box or mail-handling vendor.",
+      "payer": "Someone to pay for the vendors.",
+      "spambank_mail_live": "Spambank mail live on the host. On staging, the Spambank domain must also be on the email allowlist."
     }
   }
 }

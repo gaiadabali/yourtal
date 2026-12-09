@@ -123,6 +123,47 @@ from `REVISION` at the artifact root (pm2's `cwd`; `health.service.ts`).
 latest release-relevant commit, and fails loudly (with a 30-minute grace
 window) if the poller has stopped picking up releases.
 
+## YORTI, the website assistant (A11, docs/32)
+
+nginx on `yourtal.gaiada.com` has two exact locations in front of the api (26301):
+`GET /api/assistant/yorti/status` and `POST /api/assistant/yorti/chat`, any other
+method 403. Applied 2026-12-09 with `nginx/patch-yorti.sh` (idempotent; backs up
+to `/root/nginx-backups/`, `nginx -t`, restores on failure). Never copy the repo
+vhost over the live one: they differ (Certbot TLS paths and more), so the patch
+script is the durable route. There is no CloudPanel on this box; the vhost is a
+plain root-owned file. `nginx/yourtal.gaiada.com.website.conf` carries the same
+block so a rebuild from the repo keeps it.
+
+- SSE: no buffering, no cache, no gzip or brotli, 30 s read/send timeout; 16 KB
+  body (413 from nginx). No `add_header` in these locations, so the server's CSP
+  and security headers apply unchanged; the api's own `nosniff` is hidden to avoid
+  a third copy.
+- Rate limit: `yt_yorti_chat`, 20 a minute per client (`$yt_ip_key`: IPv4, or
+  IPv6 /64), burst 5, then 429 from nginx. Nothing sits in front of Helios and the
+  vhost trusts `X-Real-IP` from 127.0.0.1 only, so `$remote_addr` is the TCP peer.
+  `X-Real-IP` and `X-Forwarded-For` are set from it, never passed through.
+- Proxy gate: the locations strip any browser-sent `X-Yorti-Proxy`, then include
+  `/etc/nginx/yorti-proxy-secret.conf` (root, 0600). Empty = off: no header reaches
+  the api, which then answers status `{"ok":false}` and chat 404.
+
+Switching on (owner approval only, never part of a deploy), as root from a copy of
+`main`'s `infra/helios/`: `sudo bash yorti-switch-on.sh`. It checks the key and the
+release first, backs up `app.env` and the include, generates the proxy secret and
+log salt with `openssl rand` (never printed), sets `YT_ASSISTANT_DRIVER=live`,
+`YT_ASSISTANT_PROXY_SECRET`, `YT_ASSISTANT_LOG_SALT` and
+`YT_ASSISTANT_ORIGINS=https://yourtal.gaiada.com`, reloads nginx, restarts
+`yourtal-api` from `/home/uyourtal/ecosystem.config.cjs` (the live pm2 definition)
+with `--update-env`, and requires `{"ok":true}` from the public status URL; if
+anything fails it runs the kill switch. Kill switch: `sudo bash yorti-switch-off.sh`
+(empties the include and reloads nginx first, then drops `YT_ASSISTANT_DRIVER` and
+`YT_ASSISTANT_PROXY_SECRET` and restarts the api).
+
+Log retention (D3): `/etc/logrotate.d/yourtal-api` (repo copy
+`helios/logrotate-yourtal-api`) rotates the api's pm2 logs daily, keeps 30, deletes
+older ones. Before 2026-12-09 nothing rotated them (no pm2-logrotate, no logrotate
+rule; files grew from 2026-10-30). Web, worker, ledger and voucher logs are still
+unrotated.
+
 ## Secrets
 
 - `/opt/yourtal/secrets/app.env` (0600, `uyourtal`): every runtime variable,

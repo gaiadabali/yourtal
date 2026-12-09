@@ -47,6 +47,7 @@ export function simulationRegister(env: Environment): StaffSimulations {
     appEnv === "production" ? "off" : "simulated",
   );
   const draws = flag(env, "COMPETITIONS_STAGING_MODE");
+  const godDraw = flag(env, "GOD_DRAW");
   const paysim = flag(env, "PAYSIM_ENABLED");
   const email = emailMode(env);
   const legs: SimulationLeg[] = [
@@ -103,6 +104,14 @@ export function simulationRegister(env: Environment): StaffSimulations {
       mode: draws,
       simulated: draws === "on",
       realNeeds: ["permits"],
+    },
+    {
+      // WP5-T3: without GOD's own permits its draw runs only as the staging demo.
+      id: "god_draw",
+      switchName: "GOD_DRAW",
+      mode: godDraw,
+      simulated: godDraw === "on" && draws === "on" && appEnv !== "production",
+      realNeeds: ["god_permits", "prize_funding"],
     },
   ];
   return { appEnv, legs };

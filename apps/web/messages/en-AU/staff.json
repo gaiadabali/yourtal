@@ -803,7 +803,8 @@
       "payment_simulation": "Payment simulation (paysim)",
       "avatar_contacts": "Avatar phone and P.O. Box",
       "avatar_email": "Avatar email",
-      "competition_draws": "Competition draws"
+      "competition_draws": "Competition draws",
+      "god_draw": "GOD's draw (one per state)"
     },
     "modes": {
       "on": "On",
@@ -823,7 +824,9 @@
       "phone_vendor": "A virtual-number vendor.",
       "po_box_vendor": "A P.O. Box or mail-handling vendor.",
       "payer": "Someone to pay for the vendors.",
-      "spambank_mail_live": "Spambank mail live on the host. On staging, the Spambank domain must also be on the email allowlist."
+      "spambank_mail_live": "Spambank mail live on the host. On staging, the Spambank domain must also be on the email allowlist.",
+      "god_permits": "GOD's own permit recorded for each state, on the house business account.",
+      "prize_funding": "Someone to fund and send the prizes. Until then the winner gets no prize."
     }
   },
   "cashOuts": {

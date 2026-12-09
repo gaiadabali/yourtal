@@ -160,3 +160,22 @@ tests:
       - principal: finance_yani
         resource: kill_switch
         actions: { view: EFFECT_DENY }
+
+  - name: only admin creates and draws GOD's draw; ops reads it, finance and support do not
+    input:
+      principals: [admin_root, ops_zul, finance_yani, support_sari]
+      resources: [god_draws_setting]
+      actions: [view, set_feature_flag]
+    expected:
+      - principal: admin_root
+        resource: god_draws_setting
+        actions: { view: EFFECT_ALLOW, set_feature_flag: EFFECT_ALLOW }
+      - principal: ops_zul
+        resource: god_draws_setting
+        actions: { view: EFFECT_ALLOW, set_feature_flag: EFFECT_DENY }
+      - principal: finance_yani
+        resource: god_draws_setting
+        actions: { view: EFFECT_DENY, set_feature_flag: EFFECT_DENY }
+      - principal: support_sari
+        resource: god_draws_setting
+        actions: { view: EFFECT_DENY, set_feature_flag: EFFECT_DENY }

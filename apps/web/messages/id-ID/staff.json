@@ -803,7 +803,8 @@
       "payment_simulation": "Simulasi pembayaran (paysim)",
       "avatar_contacts": "Telepon dan Kotak Pos avatar",
       "avatar_email": "Email avatar",
-      "competition_draws": "Undian kompetisi"
+      "competition_draws": "Undian kompetisi",
+      "god_draw": "Undian GOD (satu per negara bagian)"
     },
     "modes": {
       "on": "Aktif",
@@ -823,7 +824,9 @@
       "phone_vendor": "Vendor nomor virtual.",
       "po_box_vendor": "Vendor Kotak Pos atau layanan penerimaan surat.",
       "payer": "Pihak yang menanggung biaya vendor.",
-      "spambank_mail_live": "Email Spambank sudah aktif di host. Di staging, domain Spambank juga harus ada di daftar izin email."
+      "spambank_mail_live": "Email Spambank sudah aktif di host. Di staging, domain Spambank juga harus ada di daftar izin email.",
+      "god_permits": "Izin milik GOD sendiri tercatat untuk tiap negara bagian, pada akun bisnis GOD.",
+      "prize_funding": "Pihak yang mendanai dan mengirim hadiahnya. Sebelum itu ada, pemenang tidak menerima hadiah."
     }
   },
   "cashOuts": {

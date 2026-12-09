@@ -169,5 +169,9 @@
         "failed": "Pemenang belum bisa diundi. Coba lagi sebentar lagi."
       }
     }
+  },
+  "godDraw": {
+    "label": "Undian GOD",
+    "note": "Untuk sekarang undian GOD masih demo, jadi pemenangnya tidak dikirimi hadiah. Kamu ikut otomatis, di undian wilayahmu sendiri."
   }
 }

@@ -105,3 +105,40 @@ describe("tender voucher codes", () => {
       expect(awardCode()).toMatch(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
   });
 });
+
+describe("GOD's draw switch (WP5-T3)", () => {
+  const house = "6f1c2d3e-4b5a-4c6d-8e7f-9a0b1c2d3e4f";
+
+  it("is off by default and needs the house business to switch on", () => {
+    expect(loadAppConfig({ ...base, APP_ENV: "staging" }).godDraw).toEqual({
+      enabled: false,
+      businessId: null,
+    });
+    expect(() => loadAppConfig({ ...base, APP_ENV: "staging", GOD_DRAW: "true" })).toThrow(
+      /GOD_DRAW_BUSINESS_ID/,
+    );
+    expect(
+      loadAppConfig({ ...base, APP_ENV: "staging", GOD_DRAW: "true", GOD_DRAW_BUSINESS_ID: house })
+        .godDraw,
+    ).toEqual({ enabled: true, businessId: house });
+  });
+
+  it("is allowed in production, where the permit gate still refuses a draw without a permit", () => {
+    const config = loadAppConfig({
+      ...base,
+      APP_ENV: "production",
+      GOD_DRAW: "true",
+      GOD_DRAW_BUSINESS_ID: house,
+    });
+    expect(config.godDraw?.enabled).toBe(true);
+    expect(config.competitionsStaging).toEqual({ enabled: false });
+    expect(
+      competitionModeFor({
+        region: "AU",
+        jurisdiction: "NSW",
+        permitted: [],
+        stagingEnabled: false,
+      }),
+    ).toBeNull();
+  });
+});

@@ -286,6 +286,15 @@ export const envSchema = z.object({
    */
   COMPETITIONS_STAGING_MODE: z.enum(["true", "false"]).default("false"),
   /**
+   * WP5-T3 (OD-9): GOD's own draw, one per state, staff-run, members entered on their first
+   * rewarded completion in a draw's period. Off by default. Allowed in production, where the
+   * permit gate still applies: without GOD's permits no draw can be made there.
+   * GOD_DRAW_BUSINESS_ID names the house business account (made through normal onboarding);
+   * boot refuses GOD_DRAW=true without it.
+   */
+  GOD_DRAW: z.enum(["true", "false"]).default("false"),
+  GOD_DRAW_BUSINESS_ID: z.uuid().optional(),
+  /**
    * Browser-facing base of the simulation's pages (a Checkout session `url` is
    * `<this>/checkout/<id>`). Unset: this API's own loopback address, see
    * `loadAppConfig`; staging sets its public https origin.

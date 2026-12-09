@@ -1,7 +1,8 @@
 /**
  * In-memory limits for the assistant (docs/32 §2.5). Per client 6 a minute, 40 an hour, 150 a day, an IPv6
- * client counted by its /64; per session 60; a global budget of answers per UTC day, then "busy"; and a cap on
- * streams open at once. A refused hit is never recorded, so a blocked visitor recovers as the window slides.
+ * client counted by its /64; per session 60; a global budget of model answers per UTC day, then "busy" (fixed
+ * lines never spend it); and a cap on streams open at once. A refused per-client hit is never recorded, so a
+ * blocked visitor recovers as the window slides; a session over its cap stays blocked until it is idle a day.
  *
  * In memory on purpose: this protects a model budget, not an account, and the API is one process. Counters
  * reset on restart, which is why the OpenRouter credit cap is the real ceiling. At most `maxKeys` clients and
@@ -24,7 +25,14 @@ export type ChatHit =
   | { readonly ok: false; readonly code: "rate_limited" | "busy"; readonly retryAfterMs: number };
 
 export interface Limiter {
+  /**
+   * Every message, canned or not: the per-client windows and the per-session cap. A session over its cap is
+   * refused with `retryAfterMs` = one day, and stays refused until a full day passes with no attempt from it
+   * (each refused attempt restarts that day), so the hint is exact for a client that waits it out.
+   */
   hitChat(ip: string, sessionId: string): ChatHit;
+  /** Only before a model call: one answer from the day's global budget, or `busy` until the next UTC day. */
+  spendDaily(): ChatHit;
   /** Takes a stream slot; false when `maxConcurrent` are open. Every true must be paired with `release`. */
   acquire(): boolean;
   release(): void;
@@ -122,29 +130,39 @@ export function createLimiter(options: LimiterOptions): Limiter {
   return {
     hitChat(ip, sessionId) {
       const t = now();
-      const day = utcDay(t);
-      if (day !== globalDay) {
-        globalDay = day;
-        globalCount = 0;
-      }
       const key = limiterKey(ip);
       const arr = ips.get(key) ?? [];
       prune(arr, t, DAY);
       let wait = 0;
       for (const [limit, span] of IP_WINDOWS) wait = Math.max(wait, waitFor(arr, t, limit, span));
       if (wait > 0) return { ok: false, code: "rate_limited", retryAfterMs: wait };
+      const known = sessions.get(sessionId);
+      // Expired on read, not only by the sweep, so a session idle for a full day is fresh again on time.
+      if (known !== undefined && t - known.last >= DAY) sessions.delete(sessionId);
       const session = sessions.get(sessionId);
-      if (session && session.count >= sessionLimit) {
+      if (session !== undefined && session.count >= sessionLimit) {
+        // A refused attempt counts as activity: the session stays blocked until it has been idle for a day,
+        // and moves to the newest end so the oldest-first cleanup does not forget a live blocked session.
+        touch(sessions, sessionId, () => session).last = t;
         return { ok: false, code: "rate_limited", retryAfterMs: DAY };
-      }
-      if (globalCount >= options.dailyLimit) {
-        return { ok: false, code: "busy", retryAfterMs: nextUtcMidnight(t) - t };
       }
       arr.push(t);
       touch(ips, key, () => arr);
       const s = touch(sessions, sessionId, () => ({ count: 0, last: t }));
       s.count++;
       s.last = t;
+      return { ok: true };
+    },
+    spendDaily() {
+      const t = now();
+      const day = utcDay(t);
+      if (day !== globalDay) {
+        globalDay = day;
+        globalCount = 0;
+      }
+      if (globalCount >= options.dailyLimit) {
+        return { ok: false, code: "busy", retryAfterMs: nextUtcMidnight(t) - t };
+      }
       globalCount++;
       return { ok: true };
     },

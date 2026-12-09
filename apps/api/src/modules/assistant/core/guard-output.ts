@@ -77,7 +77,9 @@ export function phrasePrefixes(phrases: readonly string[]): RegExp[] {
     const words = phrase.trim().toLowerCase().split(/\s+/).filter(Boolean);
     for (let k = words.length - 1; k >= 1; k--) {
       const body = words.slice(0, k).map(escapeRe).join("\\s+");
-      out.push(new RegExp(`(?:^|[^\\p{L}\\p{N}])(${body})\\s*$`, "iu"));
+      // The trailing whitespace is a lookahead, so the match ends where the phrase's words end: the cut
+      // is then the start of the first held word, never the middle of it ("co|ming").
+      out.push(new RegExp(`(?:^|[^\\p{L}\\p{N}])(${body})(?=\\s*$)`, "iu"));
     }
   }
   return out;

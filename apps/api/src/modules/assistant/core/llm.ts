@@ -146,12 +146,15 @@ export function createLlm(options: LlmOptions): Llm {
   const timeouts = options.timeouts ?? { firstTokenMs: 7_000, totalMs: 25_000 };
   const retryDelayMs = options.retryDelayMs ?? 400;
   const url = options.url ?? OPENROUTER_URL;
+  /** Overloaded or failing upstream: worth one more try. A refusal (402 credit, 400, 401) is not. */
+  const retryStatus = (status: number | undefined): boolean =>
+    status === undefined || status === 429 || status >= 500;
   const retryable = (e: LlmError): boolean =>
     e.code === "upstream_status"
-      ? e.status === 429 || (e.status ?? 0) >= 500
+      ? e.status !== undefined && retryStatus(e.status)
       : e.code === "timeout"
         ? e.phase === "first"
-        : e.code === "upstream_error";
+        : e.code === "upstream_error" && retryStatus(e.status);
 
   return {
     async *stream({ messages, params, signal }) {

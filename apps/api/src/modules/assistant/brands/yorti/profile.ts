@@ -3,7 +3,7 @@ import { ERROR_TEXT, FIXED_LINES, SAFE_REPLIES } from "./canned";
 import { FACTS } from "./facts";
 import { classify, defaultCta, preRoute } from "./intents";
 import { systemPrompt } from "./prompt";
-import { BANNED_COPY, CONTACT_EMAIL, PAGES, SITE_URL, allowedHref } from "./site";
+import { BANNED_COPY, BANNED_PHRASES, CONTACT_EMAIL, PAGES, SITE_URL, allowedHref } from "./site";
 
 /**
  * YORTI, YourTal's website assistant (plan §2): everything the brand-neutral engine in `core/` needs to answer for
@@ -28,18 +28,12 @@ const UNBUILT: readonly RegExp[] = Object.freeze([
   /\bonly (?:ever )?see (?:combined )?results for groups\b|\bnever see (?:you|your)\b/i,
 ]);
 
-/** Phrases held back until complete, so none shows in part (core/guard-output.ts). */
-const HELD: readonly string[] = Object.freeze([
-  "coming soon",
-  "not yet",
-  "on the way",
-  "under 18",
-  "13 to 17",
-  "aged 13",
-  "demo data",
-  "demo business",
-  "demo campaign",
-  "not launched",
+/**
+ * Phrases held back until complete, so none shows in part (core/guard-output.ts). Every banned phrase is held
+ * (copy-rules.test.ts checks it), then the unbuilt topics and promise words.
+ */
+export const HELD: readonly string[] = Object.freeze([
+  ...BANNED_PHRASES,
   "cash out",
   "pay out",
   "paid out",

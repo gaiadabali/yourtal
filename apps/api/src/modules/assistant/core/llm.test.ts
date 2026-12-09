@@ -261,6 +261,26 @@ describe("createLlm retry", () => {
     expect(calls).toHaveLength(2);
   });
 
+  it("does not retry an in-stream refusal such as 402 (out of credit): one fetch", async () => {
+    const refused = sse(['data: {"error":{"message":"insufficient credits","code":402}}\n\n']);
+    const { fetchFn, calls } = fakeFetch([refused, GOOD]);
+    const { error } = await go(fetchFn);
+    expect(calls).toHaveLength(1);
+    expect(error).toMatchObject({ code: "upstream_error", status: 402 });
+  });
+
+  it("retries an in-stream 429 and an error object with no code", async () => {
+    for (const body of [
+      'data: {"error":{"message":"slow down","code":429}}\n\n',
+      'data: {"error":{"message":"overloaded"}}\n\n',
+    ]) {
+      const { fetchFn, calls } = fakeFetch([sse([body]), GOOD]);
+      const { error } = await go(fetchFn);
+      expect(error, body).toBeUndefined();
+      expect(calls).toHaveLength(2);
+    }
+  });
+
   it("never retries after the first token", async () => {
     const failing = sse([delta("Partial"), 'data: {"error":{"message":"boom"}}\n\n']);
     const { fetchFn, calls } = fakeFetch([failing, GOOD]);

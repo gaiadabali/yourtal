@@ -341,6 +341,25 @@ describe("answers", () => {
   });
 });
 
+describe("banned phrases split across deltas", () => {
+  it.each(["coming later", "coming next", "coming soon", "not yet"])(
+    "shows no part of %s before the answer is replaced",
+    async (phrase) => {
+      const [first = "", rest = ""] = phrase.split(" ");
+      const llm = fakeLlm(() =>
+        say("YourTal is ", ` ${first.slice(0, 1)}`, `${first.slice(1)} `, `${rest}.`),
+      );
+      const { app: a } = await build(ENABLED, { llm });
+      const evs = events((await chat(a, "Tell me about YourTal")).body);
+      const shown = deltas(evs);
+      expect(shown).not.toMatch(new RegExp(`is\\s+${first.slice(0, 1)}`, "i"));
+      expect(shown.toLowerCase()).not.toContain(first);
+      const replace = evs.find((e) => e.event === "replace");
+      expect((replace?.data as { text: string } | undefined)?.text).toBe(SAFE_REPLIES.banned.text);
+    },
+  );
+});
+
 describe("limits", () => {
   it("answers the 7th question in a minute from one address with rate_limited", async () => {
     const { app: a, lines } = await build(ENABLED, { llm: fakeLlm(() => say("Ok.")) });
@@ -353,12 +372,23 @@ describe("limits", () => {
     expect(names(events((await chat(a, "hi", {}, "198.51.100.9")).body))).not.toContain("error");
   });
 
-  it("answers busy once the day's answers are used up", async () => {
-    const { app: a } = await build({ ...ENABLED, dailyLimit: 1 });
-    // dailyLimit counts every visitor: the second address is refused too.
-    expect(names(events((await chat(a, "hi")).body))).not.toContain("error");
-    const evs = events((await chat(a, "hi", {}, "198.51.100.9")).body);
+  it("answers busy once the day's model answers are used up, and fixed lines stay free", async () => {
+    const llm = fakeLlm(() => say("Ok."));
+    const { app: a, lines } = await build({ ...ENABLED, dailyLimit: 1 }, { llm });
+    // Greetings and other fixed lines never spend the budget.
+    for (let i = 0; i < 3; i++) {
+      expect(names(events((await chat(a, "hi")).body))).not.toContain("error");
+    }
+    expect(names(events((await chat(a, "What is YourTal?")).body))).not.toContain("error");
+    // The budget is everyone's: a second address gets busy for a model question...
+    const evs = events((await chat(a, "What is YourTal?", {}, "198.51.100.9")).body);
+    expect(names(evs)).toEqual(["meta", "error"]);
     expect(evs[1]?.data).toEqual({ code: "busy", text: ERROR_TEXT.busy });
+    expect(llm.calls).toHaveLength(1);
+    expect(answers(lines).at(-1)).toMatchObject({ route: "limited", code: "busy" });
+    // ...and still gets a fixed line.
+    const greet = events((await chat(a, "hi", {}, "198.51.100.9")).body);
+    expect(deltas(greet)).toBe(FIXED_LINES["greeting"]?.text);
   });
 
   it("is a 503 when every stream slot is taken", async () => {

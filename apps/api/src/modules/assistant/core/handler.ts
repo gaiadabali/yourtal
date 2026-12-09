@@ -171,6 +171,14 @@ export function createHandler(deps: HandlerDeps): AssistantHandler {
         fail();
         return;
       }
+      // Only a model answer spends the day's global budget; fixed lines are free.
+      const daily = limiter.spendDaily();
+      if (!daily.ok) {
+        record.route = "limited";
+        record.code = daily.code;
+        sse.send("error", { code: daily.code, text: profile.errorText(daily.code) });
+        return;
+      }
       await modelAnswer(plan, llm, sse, upstream, life, record, started);
     } catch (e) {
       log.error("answer failed", { id, err: e instanceof Error ? e.name : "error" });

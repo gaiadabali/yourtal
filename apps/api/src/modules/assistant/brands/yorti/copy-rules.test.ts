@@ -8,8 +8,16 @@ import { ERROR_TEXT, FIXED_FIGURES, FIXED_LINES, SAFE_REPLIES } from "./canned";
 import { FACTS, parseFacts } from "./facts";
 import { PRE_ROUTE_KEYS, preRoute } from "./intents";
 import { systemPrompt } from "./prompt";
-import { yortiProfile } from "./profile";
-import { ALLOWED_AMOUNTS, AMOUNT, BANNED_COPY, PAGES, allowedHref } from "./site";
+import { HELD, yortiProfile } from "./profile";
+import {
+  ALLOWED_AMOUNTS,
+  AMOUNT,
+  BANNED_COPY,
+  BANNED_PHRASES,
+  BANNED_PHRASE_RE,
+  PAGES,
+  allowedHref,
+} from "./site";
 
 /**
  * The website's copy rules (yourtal-website `site.test.ts` L61-101) held against everything YORTI can say without
@@ -71,6 +79,26 @@ describe("YORTI copy rules", () => {
     expect(readFileSync(path.join(here, "facts.ts"), "utf8")).toContain(
       "DRAFT: owner approval required before enabling",
     );
+  });
+});
+
+describe("YORTI banned phrases and the output guard", () => {
+  it("holds back every banned phrase, so none can show its first word before the answer is withdrawn", () => {
+    const held = new Set(HELD.map((h) => h.toLowerCase()));
+    for (const phrase of BANNED_PHRASES) expect(held.has(phrase.toLowerCase()), phrase).toBe(true);
+    expect(yortiProfile.heldPhrases).toBe(HELD);
+  });
+
+  it("bans multi-word phrases only through BANNED_PHRASES, so the two lists cannot drift", () => {
+    for (const re of BANNED_COPY) {
+      if (re === BANNED_PHRASE_RE) continue;
+      // A space, \s or a space inside a class would be a phrase that HELD does not know about.
+      expect(re.source, re.source).not.toMatch(/ |\\s/);
+    }
+    for (const phrase of BANNED_PHRASES) {
+      expect(BANNED_PHRASE_RE.test(phrase), phrase).toBe(true);
+      expect(BANNED_PHRASE_RE.test(phrase.replace(" ", "-")), phrase).toBe(true);
+    }
   });
 });
 

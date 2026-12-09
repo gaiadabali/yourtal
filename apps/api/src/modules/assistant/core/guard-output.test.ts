@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_CHARS, createOutputFilter } from "./guard-output";
+import { MAX_CHARS, createOutputFilter, phrasePrefixes, safeCut } from "./guard-output";
 import type { FilterEnd } from "./guard-output";
 import { TEST_CONTACT, testProfile } from "./test-profile";
 
@@ -35,6 +35,17 @@ function threeWaySplits(text: string): string[][] {
   }
   return out;
 }
+
+describe("safeCut with held phrases", () => {
+  const prefixes = phrasePrefixes(["coming soon", "on the way"]);
+  it("holds the whole first word of a held phrase, with or without the space after it", () => {
+    for (const s of ["YourTal is coming", "YourTal is coming ", "YourTal is  coming  "]) {
+      expect(s.slice(0, safeCut(s, prefixes)).trimEnd(), JSON.stringify(s)).toBe("YourTal is");
+    }
+    const two = "It is on the ";
+    expect(two.slice(0, safeCut(two, prefixes)).trimEnd()).toBe("It is");
+  });
+});
 
 describe("a banned phrase split across deltas (A4)", () => {
   it("catches a single banned word split over 3 deltas, and never shows any of it", () => {

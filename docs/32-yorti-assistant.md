@@ -90,7 +90,7 @@ both parse it.
 | `YT_ASSISTANT_LOG_SALT`           | secret, 16+ characters, salts the daily hashes                                                                                      | none                         |
 | `YT_ASSISTANT_MODEL`              | OpenRouter model id                                                                                                                 | `z-ai/glm-5.3-flash`         |
 | `YT_ASSISTANT_FALLBACK_MODEL`     | tried once before the first token when the model fails                                                                              | the model                    |
-| `YT_ASSISTANT_DAILY_LIMIT`        | answers per UTC day across everyone, then `busy`                                                                                    | 1000                         |
+| `YT_ASSISTANT_DAILY_LIMIT`        | model answers per UTC day across everyone, then `busy`; fixed lines are free                                                        | 1000                         |
 | `YT_ASSISTANT_MAX_CONCURRENT`     | streams at once, then 503                                                                                                           | 6                            |
 | `YT_ASSISTANT_ORIGINS`            | comma-separated `https://` origins allowed in `Origin`                                                                              | `https://yourtal.gaiada.com` |
 
@@ -99,14 +99,17 @@ an unprefixed `ASSISTANT_*` name or another app's OpenRouter key (`isolation.tes
 
 ## 5. Limits
 
-Per client (an IPv4 address, or an IPv6 /64): 6 a minute, 40 an hour, 150 a day. Per session: 60. Everyone:
-`YT_ASSISTANT_DAILY_LIMIT` a UTC day. Over a limit the stream sends `error` `rate_limited` or `busy`. In memory, one
+Per client (an IPv4 address, or an IPv6 /64): 6 a minute, 40 an hour, 150 a day, counting every message. Per
+session: 60; a session over that stays refused until it has been idle for a full day (each refused attempt restarts
+the day), and the hint is one day. Everyone: `YT_ASSISTANT_DAILY_LIMIT` model answers a UTC day; fixed lines never
+spend it. Over a limit the stream sends `error` `rate_limited` or `busy`. In memory, one
 API process; counters reset on restart, so the OpenRouter credit cap is the real ceiling. nginx adds its own limit
 in front (A11, not in this change).
 
 Model call: OpenRouter with `HTTP-Referer: https://yourtal.gaiada.com`, `X-Title: YourTal`, provider routing by
 latency with `data_collection: deny`; 650 tokens at temperature 0.3; 7 s to the first token, 25 s in all; one retry
-before the first token. A visitor leaving aborts the model call.
+before the first token, for a network error, a 429 or a 5xx only (a refusal such as 402, out of credit, is not
+retried). A visitor leaving aborts the model call.
 
 ## 6. Log and retention
 

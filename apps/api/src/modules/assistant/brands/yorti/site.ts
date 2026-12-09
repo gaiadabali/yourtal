@@ -52,12 +52,38 @@ export function allowedHref(href: string): string | null {
  * is withdrawn, and `copy-rules.test.ts` holds the facts, the prompt and the fixed lines to them.
  * Scale words, the other app's old name and em dashes are the engine's own rules (`core/output-rules.ts`).
  */
+/**
+ * Every banned phrase of more than one word, kept in one list so the output guard's held phrases (profile.ts)
+ * can be checked against it: a phrase banned here but not held could show its first word before the answer is
+ * withdrawn. The patterns in BANNED_COPY other than BANNED_PHRASE_RE are single words only (copy-rules.test.ts).
+ */
+export const BANNED_PHRASES: readonly string[] = Object.freeze([
+  "under 18",
+  "13 to 17",
+  "aged 13",
+  "demo data",
+  "demo business",
+  "demo campaign",
+  "not launched",
+  "coming soon",
+  "coming later",
+  "coming next",
+  "on the way",
+  "not yet",
+]);
+
+/** The phrases above, as whole words, with a space or a hyphen between them ("under-18"). */
+export const BANNED_PHRASE_RE = new RegExp(
+  String.raw`\b(?:${BANNED_PHRASES.map((p) => p.split(" ").join(String.raw`[\s-]+`)).join("|")})\b`,
+  "i",
+);
+
 export const BANNED_COPY: readonly RegExp[] = Object.freeze([
   /indonesia|rupiah|\bIDR\b/i,
   /A\$/,
-  /\b(?:teens?|teenagers?|minors?|guardians?|parents?|parental)\b|under[- ]?18|13 to 17|aged 13/i,
-  /\bstaging\b|demo data|demo (?:business|campaign)|\bbeta\b|not launched/i,
-  /\bcoming soon\b|\bcoming (?:later|next)\b|\bon the way\b|\bnot yet\b/i,
+  /\b(?:teens?|teenagers?|minors?|guardians?|parents?|parental|under-?18)\b/i,
+  /\bstaging\b|\bbeta\b/i,
+  BANNED_PHRASE_RE,
 ]);
 
 /** `$` amounts the site may show: the approved `$2` line only (`site.test.ts` L82-85). */

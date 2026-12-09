@@ -154,17 +154,57 @@ describe("session cap", () => {
 });
 
 describe("global daily cap", () => {
-  it("answers busy past dailyLimit and resets on the next UTC day", () => {
+  it("spends the budget only through spendDaily, answers busy past it, and resets on the next UTC day", () => {
     const l = make({ dailyLimit: 3 });
-    for (let i = 0; i < 3; i++) {
+    // Per-client hits (every message, fixed lines included) never touch the global budget.
+    for (let i = 0; i < 5; i++) {
       expect(l.hitChat(`10.0.0.${String(i)}`, `s${String(i)}`)).toEqual({ ok: true });
     }
-    const b = blocked(l.hitChat("10.0.0.9", "s9"));
+    for (let i = 0; i < 3; i++) expect(l.spendDaily()).toEqual({ ok: true });
+    const b = blocked(l.spendDaily());
     expect(b.code).toBe("busy");
     expect(b.retryAfterMs).toBe(12 * HOUR);
+    expect(l.hitChat("10.0.0.9", "s9")).toEqual({ ok: true });
     clock += b.retryAfterMs;
     expect(new Date(clock).toISOString().slice(0, 10)).toBe("2026-01-02");
-    expect(l.hitChat("10.0.0.9", "s9")).toEqual({ ok: true });
+    expect(l.spendDaily()).toEqual({ ok: true });
+  });
+});
+
+describe("a blocked session", () => {
+  const fill = (l: Limiter): void => {
+    for (let i = 0; i < 3; i++) {
+      expect(l.hitChat(`10.0.0.${String(i)}`, "s")).toEqual({ ok: true });
+    }
+  };
+
+  it("is free again after a full idle day, exactly as retryAfterMs says", () => {
+    const l = make({ sessionLimit: 3 });
+    fill(l);
+    const b = blocked(l.hitChat("10.0.1.1", "s"));
+    expect(b.retryAfterMs).toBe(DAY);
+    clock += b.retryAfterMs;
+    expect(l.hitChat("10.0.1.3", "s")).toEqual({ ok: true });
+  });
+
+  it("stays blocked while it keeps trying: each refused attempt restarts the idle day", () => {
+    const l = make({ sessionLimit: 3 });
+    fill(l);
+    for (let i = 0; i < 4; i++) {
+      clock += 20 * HOUR;
+      expect(blocked(l.hitChat(`10.0.2.${String(i)}`, "s")).code).toBe("rate_limited");
+    }
+  });
+
+  it("is not the first thing the oldest-first cleanup forgets", () => {
+    const l = make({ sessionLimit: 3, maxKeys: 3 });
+    fill(l);
+    l.hitChat("10.0.3.1", "a");
+    l.hitChat("10.0.3.2", "b");
+    // A refused attempt makes the blocked session the newest again.
+    expect(blocked(l.hitChat("10.0.3.3", "s")).code).toBe("rate_limited");
+    l.hitChat("10.0.3.4", "c");
+    expect(blocked(l.hitChat("10.0.3.5", "s")).code).toBe("rate_limited");
   });
 });
 

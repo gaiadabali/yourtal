@@ -39,8 +39,8 @@ describe("reward taxonomy", () => {
     expect(HOLDING_KINDS).not.toContain("voucher");
   });
 
-  it("never offers a way to take cash out", () => {
-    expect(REWARD_INSTRUMENTS.cash.redeemPath).toBe("not_redeemable");
+  it("redeems cash at a partner outlet's counter, from the simulated book", () => {
+    expect(REWARD_INSTRUMENTS.cash.redeemPath).toBe("counter_code");
     expect(REWARD_INSTRUMENTS.cash.store).toBe("cash_sim");
   });
 });

@@ -14,7 +14,6 @@ import { CAMPAIGN_DRAFT_REPOSITORY } from "../studio/persistence/campaign-draft.
 import { DrizzleCampaignDraftRepository } from "../studio/persistence/drizzle-campaign-draft.repository";
 import { WalletModule } from "../wallet/wallet.module";
 import { BasketController } from "./basket.controller";
-import { CASH_PAYOUT, NotWiredCashPayout } from "./cash-payout";
 import { BASKET_REPOSITORY } from "./persistence/basket.repository";
 import { DrizzleBasketRepository } from "./persistence/drizzle-basket.repository";
 import { DrizzleHoldingsRepository } from "./persistence/drizzle-holdings.repository";
@@ -90,7 +89,6 @@ import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complet
       useFactory: (db: AppDb) => new DrizzleHoldingsRepository(db),
       inject: [CAMPAIGN_DB],
     },
-    { provide: CASH_PAYOUT, useClass: NotWiredCashPayout },
     // docs/16 AA: the only cash rail is the simulated one; every service below needs the flag on.
     { provide: CASH_RAIL, useClass: SimulatedCashRail },
     {

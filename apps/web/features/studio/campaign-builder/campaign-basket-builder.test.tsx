@@ -8,6 +8,7 @@ import { StudioIntlProvider } from "../studio-test-i18n";
 import {
   getCashPoolLedgerLive,
   getRewardBasketLive,
+  listOpenCompetitionsLive,
   setRewardBasketLive,
 } from "./campaign-basket-actions";
 import { CampaignBasketBuilder } from "./campaign-basket-builder";
@@ -17,6 +18,7 @@ vi.mock("./campaign-basket-actions", () => ({
   setRewardBasketLive: vi.fn(),
   getCashPoolLedgerLive: vi.fn(),
   payBasketDepositLive: vi.fn(),
+  listOpenCompetitionsLive: vi.fn(),
 }));
 
 const BUSINESS = "00000000-0000-4000-8000-000000000601";
@@ -47,6 +49,8 @@ beforeEach(() => {
   vi.mocked(getRewardBasketLive).mockReset();
   vi.mocked(setRewardBasketLive).mockReset();
   vi.mocked(getCashPoolLedgerLive).mockReset();
+  vi.mocked(listOpenCompetitionsLive).mockReset();
+  vi.mocked(listOpenCompetitionsLive).mockResolvedValue({ ok: true, value: [] });
   // The deposit panel has its own test; here it just fails quietly so its totals do not repeat the pool's.
   vi.mocked(getCashPoolLedgerLive).mockResolvedValue({ ok: false, message: "unavailable" });
 });
@@ -85,6 +89,48 @@ describe("CampaignBasketBuilder", () => {
       kind: "freebie",
       title: "Free coffee",
     });
+  });
+
+  it("makes a competition-entry line pick one of the open competitions, one entry each", async () => {
+    const COMPETITION = "00000000-0000-4000-8000-0000000000c1";
+    vi.mocked(getRewardBasketLive).mockResolvedValue({ ok: true, value: basket() });
+    vi.mocked(listOpenCompetitionsLive).mockResolvedValue({
+      ok: true,
+      value: [
+        { competitionId: COMPETITION, title: "Weekend away", closesAt: "2027-01-01T00:00:00Z" },
+      ],
+    });
+    vi.mocked(setRewardBasketLive).mockImplementation((_b, _c, body) =>
+      Promise.resolve({
+        ok: true,
+        value: basket({ lines: body.lines.map((l) => ({ ...l, issuedUnits: 0 })) }),
+      }),
+    );
+    mount();
+    await userEvent.click(await screen.findByRole("button", { name: "Add a reward" }));
+    await userEvent.selectOptions(screen.getByLabelText("Type"), "competition_entry");
+    await userEvent.type(screen.getByLabelText("Name viewers see"), "Weekend draw");
+    expect(screen.getByLabelText("Per viewer")).toBeDisabled();
+    // No competition picked yet: refused here, before the API.
+    await userEvent.click(screen.getByRole("button", { name: "Save basket" }));
+    expect(await screen.findByText(/a competition entry needs a competition/)).toBeInTheDocument();
+    expect(setRewardBasketLive).not.toHaveBeenCalled();
+    await userEvent.selectOptions(screen.getByLabelText("Competition to enter"), COMPETITION);
+    await userEvent.click(screen.getByRole("button", { name: "Save basket" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Basket saved.");
+    expect(vi.mocked(setRewardBasketLive).mock.calls[0]?.[2].lines[0]).toMatchObject({
+      kind: "competition_entry",
+      competitionId: COMPETITION,
+      unitsPerViewer: 1,
+    });
+  });
+
+  it("says so when the business has no open competition to enter", async () => {
+    vi.mocked(getRewardBasketLive).mockResolvedValue({ ok: true, value: basket() });
+    mount();
+    await userEvent.click(await screen.findByRole("button", { name: "Add a reward" }));
+    await userEvent.selectOptions(screen.getByLabelText("Type"), "competition_entry");
+    expect(screen.getByText(/no open competition yet/)).toBeInTheDocument();
   });
 
   it("refuses an unnamed line before calling the API", async () => {

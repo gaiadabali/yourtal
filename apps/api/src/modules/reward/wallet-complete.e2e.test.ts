@@ -21,6 +21,8 @@ import { BasketDelivery } from "./delivery/basket-delivery.service";
 import { OutletSpends } from "./outlets/outlet-spends";
 import { REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
 
+process.env["COMPETITIONS_STAGING_MODE"] = "true";
+
 /**
  * docs/16 AA end to end over HTTP and Postgres, with the cash simulation on
  * (as on staging): a funded basket is delivered after a first score and a
@@ -48,24 +50,48 @@ afterAll(async () => {
   await app.close();
 });
 
-const LINES = [
-  { lineNo: 1, kind: "competition_entry", title: "Summer draw", thresholdCorrect: null },
-  { lineNo: 2, kind: "freebie", title: "Free coffee", thresholdCorrect: 5 },
-  { lineNo: 3, kind: "prize", title: "Picnic hamper", thresholdCorrect: null, validDays: 30 },
-  { lineNo: 4, kind: "business_points", title: "Bean Club points", thresholdCorrect: null },
-  { lineNo: 5, kind: "instant_gift", title: "Tote bag", thresholdCorrect: null, validDays: 14 },
-].map((line) => ({
-  unitsPerViewer: 1,
-  maxUnits: null,
-  listingId: null,
-  validDays: null,
-  ...line,
-}));
+const linesFor = (competitionId: string) =>
+  [
+    {
+      lineNo: 1,
+      kind: "competition_entry",
+      title: "Summer draw",
+      thresholdCorrect: null,
+      competitionId,
+    },
+    { lineNo: 2, kind: "freebie", title: "Free coffee", thresholdCorrect: 5 },
+    { lineNo: 3, kind: "prize", title: "Picnic hamper", thresholdCorrect: null, validDays: 30 },
+    { lineNo: 4, kind: "business_points", title: "Bean Club points", thresholdCorrect: null },
+    { lineNo: 5, kind: "instant_gift", title: "Tote bag", thresholdCorrect: null, validDays: 14 },
+  ].map((line) => ({
+    unitsPerViewer: 1,
+    maxUnits: null,
+    listingId: null,
+    competitionId: null,
+    validDays: null,
+    ...line,
+  }));
 
 async function fundedCampaign(deposit: number, perViewer: number) {
   const owner = await sessionFor(app, { jurisdiction: "AU" });
   const businessId = await seedBusinessMembership(db, { userId: owner.userId, role: "owner" });
   const now = Date.now();
+  // The basket's competition-entry line enters a real, open draw (WP5-T2).
+  const competition = await app.inject({
+    method: "POST",
+    url: `/api/${businessId}/studio/competitions`,
+    headers: { cookie: owner.cookie, ...key() },
+    payload: {
+      title: "Summer draw",
+      prizeTitle: "Picnic hamper",
+      terms: "One entry per member. Adults only. Drawn at random after it closes.",
+      opensAt: new Date(now - 3_600_000).toISOString(),
+      closesAt: new Date(now + 30 * 86_400_000).toISOString(),
+      jurisdiction: "NSW",
+    },
+  });
+  expect(competition.statusCode).toBe(201);
+  const LINES = linesFor(competition.json<{ competitionId: string }>().competitionId);
   const created = await app.inject({
     method: "POST",
     url: `/api/${businessId}/studio/campaigns`,

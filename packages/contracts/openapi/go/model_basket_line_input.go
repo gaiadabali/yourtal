@@ -12,14 +12,13 @@ package contracts
 
 import (
 	"encoding/json"
-	"bytes"
 	"fmt"
 )
 
 // checks if the BasketLineInput type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &BasketLineInput{}
 
-// BasketLineInput One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.  Rules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are enforced only by the Zod schema in @yourtal/contracts):   - A voucher line names a listing (listingId), and only a voucher line does.
+// BasketLineInput One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.  Rules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are enforced only by the Zod schema in @yourtal/contracts):   - A voucher line names a listing (listingId), and only a voucher line does.   - A competition-entry line names an open competition of the same business and region (competitionId), and only a competition-entry line does.   - A competition-entry line gives one entry per member (unitsPerViewer is 1).
 type BasketLineInput struct {
 	LineNo int32 `json:"lineNo"`
 	Kind string `json:"kind"`
@@ -28,7 +27,9 @@ type BasketLineInput struct {
 	ThresholdCorrect NullableInt32 `json:"thresholdCorrect"`
 	MaxUnits NullableInt32 `json:"maxUnits"`
 	ListingId NullableString `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CompetitionId NullableString `json:"competitionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	ValidDays NullableInt32 `json:"validDays"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BasketLineInput BasketLineInput
@@ -37,7 +38,7 @@ type _BasketLineInput BasketLineInput
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewBasketLineInput(lineNo int32, kind string, title string, unitsPerViewer int32, thresholdCorrect NullableInt32, maxUnits NullableInt32, listingId NullableString, validDays NullableInt32) *BasketLineInput {
+func NewBasketLineInput(lineNo int32, kind string, title string, unitsPerViewer int32, thresholdCorrect NullableInt32, maxUnits NullableInt32, listingId NullableString, competitionId NullableString, validDays NullableInt32) *BasketLineInput {
 	this := BasketLineInput{}
 	this.LineNo = lineNo
 	this.Kind = kind
@@ -46,6 +47,7 @@ func NewBasketLineInput(lineNo int32, kind string, title string, unitsPerViewer 
 	this.ThresholdCorrect = thresholdCorrect
 	this.MaxUnits = maxUnits
 	this.ListingId = listingId
+	this.CompetitionId = competitionId
 	this.ValidDays = validDays
 	return &this
 }
@@ -232,6 +234,32 @@ func (o *BasketLineInput) SetListingId(v string) {
 	o.ListingId.Set(&v)
 }
 
+// GetCompetitionId returns the CompetitionId field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *BasketLineInput) GetCompetitionId() string {
+	if o == nil || o.CompetitionId.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.CompetitionId.Get()
+}
+
+// GetCompetitionIdOk returns a tuple with the CompetitionId field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BasketLineInput) GetCompetitionIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CompetitionId.Get(), o.CompetitionId.IsSet()
+}
+
+// SetCompetitionId sets field value
+func (o *BasketLineInput) SetCompetitionId(v string) {
+	o.CompetitionId.Set(&v)
+}
+
 // GetValidDays returns the ValidDays field value
 // If the value is explicit nil, the zero value for int32 will be returned
 func (o *BasketLineInput) GetValidDays() int32 {
@@ -275,7 +303,13 @@ func (o BasketLineInput) ToMap() (map[string]interface{}, error) {
 	toSerialize["thresholdCorrect"] = o.ThresholdCorrect.Get()
 	toSerialize["maxUnits"] = o.MaxUnits.Get()
 	toSerialize["listingId"] = o.ListingId.Get()
+	toSerialize["competitionId"] = o.CompetitionId.Get()
 	toSerialize["validDays"] = o.ValidDays.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -291,6 +325,7 @@ func (o *BasketLineInput) UnmarshalJSON(data []byte) (err error) {
 		"thresholdCorrect",
 		"maxUnits",
 		"listingId",
+		"competitionId",
 		"validDays",
 	}
 
@@ -310,15 +345,28 @@ func (o *BasketLineInput) UnmarshalJSON(data []byte) (err error) {
 
 	varBasketLineInput := _BasketLineInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBasketLineInput)
+	err = json.Unmarshal(data, &varBasketLineInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BasketLineInput(varBasketLineInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lineNo")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "unitsPerViewer")
+		delete(additionalProperties, "thresholdCorrect")
+		delete(additionalProperties, "maxUnits")
+		delete(additionalProperties, "listingId")
+		delete(additionalProperties, "competitionId")
+		delete(additionalProperties, "validDays")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -14,6 +14,8 @@ import {
   rewardInstrumentSchema,
 } from "./reward-instrument";
 
+const COMPETITION = "00000000-0000-4000-8000-0000000000c1";
+
 const freebie = {
   lineNo: 1,
   kind: "freebie",
@@ -51,10 +53,46 @@ describe("setRewardBasketSchema", () => {
       cash: { currency: "AUD", depositMinor: 50_000, perViewerMinor: 200, thresholdCorrect: null },
       lines: [
         freebie,
-        { ...freebie, lineNo: 2, kind: "competition_entry", title: "Entry", maxUnits: null },
+        {
+          ...freebie,
+          lineNo: 2,
+          kind: "competition_entry",
+          title: "Entry",
+          maxUnits: null,
+          competitionId: COMPETITION,
+        },
       ],
     });
     expect(parsed.lines).toHaveLength(2);
+    expect(parsed.lines[0]?.competitionId).toBeNull();
+  });
+
+  it("makes a competition-entry line name its competition, and only that kind does", () => {
+    const entry = { ...freebie, kind: "competition_entry", title: "Entry" };
+    const parse = (line: object) =>
+      setRewardBasketSchema.safeParse({ cash: null, lines: [line] }).success;
+    expect(parse(entry)).toBe(false);
+    expect(parse({ ...entry, competitionId: null })).toBe(false);
+    expect(parse({ ...entry, competitionId: "not-a-uuid" })).toBe(false);
+    expect(parse({ ...entry, competitionId: COMPETITION })).toBe(true);
+    expect(parse({ ...freebie, competitionId: COMPETITION })).toBe(false);
+  });
+
+  it("gives one entry per member on a competition-entry line", () => {
+    const entry = {
+      ...freebie,
+      kind: "competition_entry",
+      title: "Entry",
+      competitionId: COMPETITION,
+    };
+    expect(
+      setRewardBasketSchema.safeParse({ cash: null, lines: [{ ...entry, unitsPerViewer: 2 }] })
+        .success,
+    ).toBe(false);
+    expect(
+      setRewardBasketSchema.safeParse({ cash: null, lines: [{ ...entry, unitsPerViewer: 1 }] })
+        .success,
+    ).toBe(true);
   });
 
   it("accepts a basket with no cash at all", () => {

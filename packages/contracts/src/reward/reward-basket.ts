@@ -27,12 +27,27 @@ export const basketLineInputSchema = z
     maxUnits: z.number().int().min(1).max(MAX_LINE_UNITS).nullable(),
     /** A voucher line names the listing whose minted stock funds it; no other kind does. */
     listingId: z.uuid().nullable(),
+    /**
+     * A competition-entry line names the open competition of the same business and region it
+     * enters (WP5); no other kind does. Omitted means none.
+     */
+    competitionId: z.uuid().nullable().default(null),
     /** Days a member has to use or claim it; null: no end date. */
     validDays: z.number().int().min(1).max(365).nullable(),
   })
   .refine((line) => (line.kind === "voucher") === (line.listingId !== null), {
     message: "A voucher line names a listing, and only a voucher line does.",
     path: ["listingId"],
+  })
+  .refine((line) => (line.kind === "competition_entry") === (line.competitionId !== null), {
+    message:
+      "A competition-entry line names a competition, and only a competition-entry line does.",
+    path: ["competitionId"],
+  })
+  // One entry per member per competition: a larger count would promise what the draw cannot give.
+  .refine((line) => line.kind !== "competition_entry" || line.unitsPerViewer === 1, {
+    message: "A competition-entry line gives one entry per member.",
+    path: ["unitsPerViewer"],
   });
 export type BasketLineInput = z.infer<typeof basketLineInputSchema>;
 
@@ -84,6 +99,7 @@ export const basketLineViewSchema = z.object({
   thresholdCorrect: thresholdSchema,
   maxUnits: z.number().int().min(1).nullable(),
   listingId: z.uuid().nullable(),
+  competitionId: z.uuid().nullable(),
   validDays: z.number().int().min(1).nullable(),
   issuedUnits: z.number().int().min(0),
 });

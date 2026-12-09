@@ -17,6 +17,8 @@ export interface BasketLineDraft {
   thresholdCorrect: string;
   maxUnits: string;
   listingId: string;
+  /** The competition a competition-entry line enters; blank until one is picked. */
+  competitionId: string;
   validDays: string;
   /** Read-only, from the server. */
   issuedUnits: number;
@@ -56,6 +58,7 @@ export function emptyLine(lineNo: number): BasketLineDraft {
     thresholdCorrect: "",
     maxUnits: "",
     listingId: "",
+    competitionId: "",
     validDays: "",
     issuedUnits: 0,
   };
@@ -89,6 +92,7 @@ export function basketToDrafts(basket: RewardBasket): {
       thresholdCorrect: optional(line.thresholdCorrect),
       maxUnits: optional(line.maxUnits),
       listingId: line.listingId ?? "",
+      competitionId: line.competitionId ?? "",
       validDays: optional(line.validDays),
       issuedUnits: line.issuedUnits,
     })),
@@ -122,10 +126,13 @@ export function draftsToRequest(
       lineNo: line.lineNo,
       kind: line.kind,
       title: line.title,
-      unitsPerViewer: nullableInt(line.unitsPerViewer) ?? NaN,
+      // One entry per member, whatever was typed before the kind changed.
+      unitsPerViewer:
+        line.kind === "competition_entry" ? 1 : (nullableInt(line.unitsPerViewer) ?? NaN),
       thresholdCorrect: nullableInt(line.thresholdCorrect),
       maxUnits: nullableInt(line.maxUnits),
       listingId: line.kind === "voucher" ? line.listingId.trim() || null : null,
+      competitionId: line.kind === "competition_entry" ? line.competitionId.trim() || null : null,
       validDays: nullableInt(line.validDays),
     })),
   };

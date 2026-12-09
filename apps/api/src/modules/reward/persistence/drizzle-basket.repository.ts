@@ -4,6 +4,7 @@ import { basketLineKindSchema } from "@yourtal/contracts/reward/reward-instrumen
 import { regionSchema } from "@yourtal/contracts/region";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
 import type {
+  LinkedCompetition,
   BasketReplacement,
   BasketRepository,
   StoredBasket,
@@ -13,6 +14,28 @@ import { basketLines, campaignBaskets } from "./reward.table";
 
 export class DrizzleBasketRepository implements BasketRepository {
   constructor(private readonly db: AppDb) {}
+
+  async competitionsByIds(ids: readonly string[]): Promise<readonly LinkedCompetition[]> {
+    if (ids.length === 0) return [];
+    const found = await this.db.execute<{
+      id: string;
+      business_id: string;
+      region: string;
+      state: string;
+      closes_at: Date;
+    }>(sql`SELECT id, business_id::text AS business_id, region, state, closes_at
+             FROM competition.competition WHERE id IN (${sql.join(
+               ids.map((id) => sql`${id}::uuid`),
+               sql`, `,
+             )})`);
+    return found.rows.map((row) => ({
+      id: row.id,
+      businessId: row.business_id,
+      region: regionSchema.parse(row.region),
+      state: row.state === "drawn" || row.state === "cancelled" ? row.state : "open",
+      closesAt: new Date(row.closes_at),
+    }));
+  }
 
   async find(campaignId: string): Promise<StoredBasket | null> {
     const [pool] = await this.db
@@ -126,6 +149,7 @@ function toDomain(
       maxUnits: line.maxUnits,
       issuedUnits: line.issuedUnits,
       listingId: line.listingId,
+      competitionId: line.competitionId,
       validDays: line.validDays,
     })),
   };

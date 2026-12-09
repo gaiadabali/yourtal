@@ -80,6 +80,7 @@ export class ParticipationCodesController {
       channel: input.channel,
       kind: input.kind,
       label: input.label,
+      medium: input.medium,
       createdBy: tenantId,
       codes,
     });

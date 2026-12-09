@@ -8,6 +8,10 @@
     "sampling": "Sampling",
     "broadcast_response": "TV or radio"
   },
+  "media": {
+    "tv": "TV",
+    "radio": "Radio"
+  },
   "kinds": {
     "one_use": "One use per code",
     "per_member": "One shared code, once per member"
@@ -21,6 +25,7 @@
     "heading": "Participation codes",
     "intro": "Make codes for this campaign. A member enters a code in the app, then takes the quiz and earns the reward.",
     "channelLabel": "Channel",
+    "mediumLabel": "Said on",
     "kindLabel": "Code type",
     "countLabel": "How many codes",
     "countHelp": "Up to {max, number} in one batch.",

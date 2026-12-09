@@ -2,8 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CODE_CHANNELS, CODE_KINDS, MAX_BATCH_SIZE } from "@yourtal/contracts/participation";
-import type { CodeKind } from "@yourtal/contracts/participation";
+import {
+  BROADCAST_MEDIA,
+  CODE_CHANNELS,
+  CODE_KINDS,
+  MAX_BATCH_SIZE,
+} from "@yourtal/contracts/participation";
+import type { BroadcastMedium, CodeKind } from "@yourtal/contracts/participation";
 import type { CodeBatch } from "@yourtal/contracts/profile/api";
 import { Badge } from "@yourtal/ui/badge";
 import { Button } from "@yourtal/ui/button";
@@ -51,6 +56,7 @@ export function ParticipationCodesPanel({
   const [channel, setChannel] = useState<string>(
     (CODE_CHANNELS as readonly string[]).includes(defaultChannel) ? defaultChannel : "text_reply",
   );
+  const [medium, setMedium] = useState<BroadcastMedium>("tv");
   const [kind, setKind] = useState<CodeKind>("one_use");
   const [count, setCount] = useState("100");
   const [label, setLabel] = useState("");
@@ -74,6 +80,8 @@ export function ParticipationCodesPanel({
   }, []);
 
   const shared = kind === "per_member";
+  // Reports tell TV from radio, so a broadcast batch says which one it was.
+  const broadcast = channel === "broadcast_response";
   const parsed = Number(count);
   const countValid =
     shared || (Number.isInteger(parsed) && parsed >= 1 && parsed <= MAX_BATCH_SIZE);
@@ -84,7 +92,13 @@ export function ParticipationCodesPanel({
     setCreating(true);
     setMessage(null);
     const result = await actions.create(
-      { channel, kind, count: shared ? 1 : parsed, label: label.trim() },
+      {
+        channel,
+        kind,
+        count: shared ? 1 : parsed,
+        label: label.trim(),
+        ...(broadcast ? { medium } : {}),
+      },
       crypto.randomUUID(),
     );
     setCreating(false);
@@ -148,6 +162,19 @@ export function ParticipationCodesPanel({
                 </option>
               ))}
             </NativeSelect>
+            {broadcast ? (
+              <NativeSelect
+                label={t("codes.mediumLabel")}
+                value={medium}
+                onChange={(event) => setMedium(event.target.value as BroadcastMedium)}
+              >
+                {BROADCAST_MEDIA.map((code) => (
+                  <option key={code} value={code}>
+                    {t(`media.${code}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            ) : null}
             <NativeSelect
               label={t("codes.kindLabel")}
               value={kind}
@@ -222,6 +249,9 @@ export function ParticipationCodesPanel({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-label font-sans text-fg">{name}</span>
                     <Badge variant="outline">{t(`channels.${batch.channel}`)}</Badge>
+                    {batch.medium ? (
+                      <Badge variant="outline">{t(`media.${batch.medium}`)}</Badge>
+                    ) : null}
                     <Badge variant="outline">{t(`kinds.${batch.kind}`)}</Badge>
                     {batch.exported ? (
                       <Badge variant="secondary">{t("codes.exported")}</Badge>

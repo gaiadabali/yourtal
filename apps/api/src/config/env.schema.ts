@@ -263,6 +263,11 @@ export const envSchema = z.object({
    */
   REWARD_CASH_TOPUP_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * WP5-T5: the "channels in this plan" split on a campaign's report (code redemptions per batch
+   * channel, TV and radio apart). Off by default: the report then carries no breakdown.
+   */
+  CHANNEL_BREAKDOWN: z.enum(["true", "false"]).default("false"),
+  /**
    * WP1-T5/T6 (OD-4): how a demo cash-out settles. `book` (default) marks it paid after the
    * holdback, a book entry only. `payout` sends it through the payout-accounts driver (paysim on
    * staging) to the member's own payout account, AU only. Boot refuses `payout` in production.

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
+import { seedChannelBatch } from "../../../shared/testing/seed-channel-batches";
 import { testDb } from "../../../shared/testing/test-db";
 import { DrizzleCampaignReportRepository } from "./drizzle-campaign-report.repository";
 
@@ -129,5 +130,38 @@ describe("DrizzleCampaignReportRepository", () => {
     expect(await repo.openViewCount(CAMPAIGN_ID)).toBe(3);
     // A different campaign's open views never leak in.
     expect(await repo.openViewCount(randomUUID())).toBe(0);
+  });
+
+  it("channelRedemptionCounts groups by channel and medium, leaving voided out", async () => {
+    // Its own campaign so these batches do not touch the sessions above.
+    const campaignId = randomUUID();
+    await db.execute(sql`
+      INSERT INTO campaign.campaigns
+        (id, kind, title, merchant_id, merchant_name, synopsis, duration_seconds,
+         estimated_data_mb, reward_points, question_count, scoring_rule, lifecycle_state,
+         published_at, business_id, region, audience, content_category, poster_url,
+         teaser_url, hls_url, aspect, estimated_bytes, starts_at, ends_at, open_viewing,
+         teaser_start_seconds)
+      VALUES
+        (${campaignId}, 'long_form', 'Channel counts', ${BUSINESS_ID}, 'Reports Test Merchant',
+         'Counts per channel.', 30, 10, 100, 2, 'base_only', 'live',
+         now(), ${BUSINESS_ID}, 'AU', 'all_ages', 'food-and-drink',
+         'https://cdn.example.com/poster.jpg', 'https://cdn.example.com/teaser.mp4',
+         'https://cdn.example.com/manifest.m3u8', '9:16', 1000000, now(), now() + interval '30 days',
+         false, 0)
+    `);
+    await seedChannelBatch(db, { campaignId, channel: "print_code", redeemed: 12, voided: 3 });
+    const broadcast = { campaignId, channel: "broadcast_response" } as const;
+    await seedChannelBatch(db, { ...broadcast, medium: "tv", redeemed: 4 });
+    await seedChannelBatch(db, { ...broadcast, medium: "radio", redeemed: 2 });
+    await seedChannelBatch(db, { campaignId, channel: "direct_mail", redeemed: 0 });
+
+    expect(await repo.channelRedemptionCounts(campaignId)).toStrictEqual([
+      { channel: "broadcast_response", medium: "radio", redemptions: 2 },
+      { channel: "broadcast_response", medium: "tv", redemptions: 4 },
+      { channel: "direct_mail", medium: null, redemptions: 0 },
+      { channel: "print_code", medium: null, redemptions: 12 },
+    ]);
+    expect(await repo.channelRedemptionCounts(randomUUID())).toStrictEqual([]);
   });
 });

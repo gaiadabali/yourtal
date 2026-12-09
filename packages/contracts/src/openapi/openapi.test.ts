@@ -161,6 +161,8 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "13.10: GET .../studio/reports/vouchers, not yet in a route registry, same as the campaign report beside it.",
   voucherStatusReportSchema: "Same as voucherStatusReportRowSchema above.",
   questionFunnelRowSchema: "A row of CampaignReport.questionFunnel, inlined there.",
+  channelBreakdownRowSchema:
+    "A row of CampaignReport.channelBreakdown (and the suppressed form), inlined there.",
   topUpAttestationSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   grantTopUpRequestSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   topUpSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,

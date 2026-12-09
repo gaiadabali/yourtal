@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@yourtal/ui/card";
 import { KeyValue } from "@yourtal/ui/key-value";
 import { PointsChip } from "@yourtal/ui/points-chip";
 import { getStudioTranslator, type SupportedLocale } from "../studio-i18n";
+import { ReportsChannelBreakdown } from "./reports-channel-breakdown";
 import { reportChannel } from "./reports-channel";
 
 export interface ReportsCampaignMetricsPanelProps {
@@ -141,6 +142,9 @@ export function ReportsCampaignMetricsPanel({ report, locale }: ReportsCampaignM
               },
             ]}
           />
+        )}
+        {report === null ? null : (
+          <ReportsChannelBreakdown rows={report.channelBreakdown} locale={locale} />
         )}
       </CardContent>
     </Card>

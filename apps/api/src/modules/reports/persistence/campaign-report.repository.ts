@@ -2,6 +2,7 @@ import type { ParticipationChannel } from "@yourtal/contracts/participation";
 import type { Audience } from "@yourtal/contracts/audience/audience";
 import type { ReportFormat } from "@yourtal/contracts/campaign/ad-format";
 import type { BrandCampaignAggregates } from "../brand-roll-up";
+import type { ChannelRedemptionCount } from "../channel-breakdown";
 import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
 
 /** 7.6: read-only aggregates against campaign/watch tables. No write method -- Reports never writes anything. */
@@ -41,6 +42,11 @@ export interface CampaignReportRepository {
    * this is the one number it has to offer.
    */
   openViewCount(campaignId: string): Promise<number>;
+  /**
+   * WP5-T5: this campaign's code batches grouped by channel (and medium), with their redemptions
+   * that were not voided. Batches nobody entered a code from still list, with 0.
+   */
+  channelRedemptionCounts(campaignId: string): Promise<ChannelRedemptionCount[]>;
   /** Sums over people with a first attempt (`watch.quiz_attempt`), never a per-user row. */
   attemptAggregates(campaignId: string): Promise<AttemptAggregates>;
   /** First-attempt funnel counters, one row per position that has any. */

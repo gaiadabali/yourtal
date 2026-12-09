@@ -7,7 +7,7 @@ import { apiInternalUrl } from "@/lib/api/env";
 import { readSessionToken } from "@/lib/api/session-cookies";
 import { audienceEstimateSchema, codeBatchSchema } from "@yourtal/contracts/profile/api";
 import type { AudienceEstimate, CodeBatch } from "@yourtal/contracts/profile/api";
-import type { CodeKind } from "@yourtal/contracts/participation";
+import type { BroadcastMedium, CodeKind } from "@yourtal/contracts/participation";
 
 /**
  * Studio's reach into the profile-level and participation-code endpoints. The audience estimate
@@ -53,6 +53,8 @@ export interface NewCodeBatch {
   kind: CodeKind;
   count: number;
   label: string;
+  /** Only with the `broadcast_response` channel. */
+  medium?: BroadcastMedium;
 }
 
 export async function createCodeBatchAction(

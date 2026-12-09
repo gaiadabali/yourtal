@@ -718,6 +718,14 @@
       "event_scan": "Pindai di acara",
       "sampling": "Sampling",
       "broadcast_response": "TV atau radio"
+    },
+    "channelBreakdown": {
+      "title": "Saluran dalam rencana ini",
+      "intro": "Jumlah orang yang memasukkan kode lewat tiap saluran, tidak termasuk yang dibatalkan. Saluran dengan kode masuk yang sangat sedikit disembunyikan untuk menjaga privasi.",
+      "caption": "Kode masuk per saluran",
+      "hidden": "Terlalu sedikit untuk ditampilkan",
+      "tv": "TV",
+      "radio": "Radio"
     }
   },
   "team": {

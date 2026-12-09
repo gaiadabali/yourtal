@@ -39,7 +39,7 @@ const CURRENCY_LOCALE: Record<Currency, SupportedLocale> = {
 /**
  * Formats a stored minor-unit amount for display, e.g.
  * `formatMoney(toIdrMinorUnits(45_000), "IDR")` renders "Rp45.000" and
- * `formatMoney(toIdrMinorUnits(1_250), "AUD")` renders "$12.50".
+ * `formatMoney(toIdrMinorUnits(1_250), "AUD")` renders "AUD $12.50".
  *
  * The scaling comes from `MINOR_UNIT`: AUD is exponent 2, so its integer is
  * cents; IDR is exponent 0 today, so its integer renders as written. When
@@ -59,11 +59,15 @@ const CURRENCY_LOCALE: Record<Currency, SupportedLocale> = {
  */
 export function formatMoney(amountMinor: MinorUnits, currency: Currency): string {
   const exponent = minorUnitExponent(currency);
+  // Australian dollars are always written "AUD $" (owner decision 2026-12-09), never a bare "$".
   return new Intl.NumberFormat(CURRENCY_LOCALE[currency], {
     style: "currency",
     currency,
     maximumFractionDigits: exponent,
-  }).format(amountMinor / 10 ** exponent);
+  })
+    .formatToParts(amountMinor / 10 ** exponent)
+    .map((part) => (part.type === "currency" && currency === "AUD" ? "AUD $" : part.value))
+    .join("");
 }
 
 /**

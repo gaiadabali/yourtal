@@ -108,8 +108,8 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
     ],
     [
       ["coffee", "all_ages", "A free coffee", 600],
-      ["brunch", "adult", "$15 off brunch for two", 1_500],
-      ["credit", "all_ages", "$10 café credit", 1_000, "balance_carrying"],
+      ["brunch", "adult", "AUD $15 off brunch for two", 1_500],
+      ["credit", "all_ages", "AUD $10 café credit", 1_000, "balance_carrying"],
     ],
   ),
   brand(
@@ -124,9 +124,9 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
       ["studio", 180, "all_ages", "Made in our studio"],
     ],
     [
-      ["tee", "all_ages", "$10 off a graphic tee", 1_000],
-      ["hoodie", "all_ages", "$20 off any hoodie", 2_000],
-      ["gift", "all_ages", "$25 gift card", 2_500],
+      ["tee", "all_ages", "AUD $10 off a graphic tee", 1_000],
+      ["hoodie", "all_ages", "AUD $20 off any hoodie", 2_000],
+      ["gift", "all_ages", "AUD $25 gift card", 2_500],
     ],
   ),
   brand(
@@ -142,9 +142,9 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
       ["speedrun", 300, "all_ages", "How a speedrun works"],
     ],
     [
-      ["book", "all_ages", "$10 off any paperback", 1_000],
-      ["game-credit", "all_ages", "$15 game store credit", 1_500],
-      ["family-game", "all_ages", "$20 off a family board game", 2_000],
+      ["book", "all_ages", "AUD $10 off any paperback", 1_000],
+      ["game-credit", "all_ages", "AUD $15 game store credit", 1_500],
+      ["family-game", "all_ages", "AUD $20 off a family board game", 2_000],
     ],
   ),
   brand(
@@ -159,8 +159,8 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
       ["safe-play", 180, "parents", "Safe play at home"],
     ],
     [
-      ["toy", "parents", "$15 off wooden toys", 1_500],
-      ["school", "parents", "$20 off school bags", 2_000],
+      ["toy", "parents", "AUD $15 off wooden toys", 1_500],
+      ["school", "parents", "AUD $20 off school bags", 2_000],
     ],
   ),
   brand(
@@ -176,7 +176,7 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
     ],
     [
       ["pass", "all_ages", "A free class pass", 1_200],
-      ["month", "adult", "$30 off a month's membership", 3_000],
+      ["month", "adult", "AUD $30 off a month's membership", 3_000],
     ],
   ),
   brand(
@@ -191,8 +191,8 @@ const AU_BRANDS: readonly DemoBrandSpec[] = [
       ["deep-dive", 900, "all_ages", "How a phone is made"],
     ],
     [
-      ["cable", "all_ages", "$10 off chargers and cables", 1_000],
-      ["speaker", "all_ages", "$25 off a smart speaker", 2_500],
+      ["cable", "all_ages", "AUD $10 off chargers and cables", 1_000],
+      ["speaker", "all_ages", "AUD $25 off a smart speaker", 2_500],
     ],
   ),
 ];

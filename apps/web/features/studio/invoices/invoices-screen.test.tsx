@@ -54,7 +54,7 @@ describe("InvoicesScreen", () => {
     expect(within(row).getByText("YT-AU-000042")).toBeInTheDocument();
     expect(within(row).getByText("10,000 YourTal points")).toBeInTheDocument();
     expect(within(row).getByText("Invoice")).toBeInTheDocument();
-    expect(within(row).getByText("$495.00")).toBeInTheDocument();
+    expect(within(row).getByText("AUD $495.00")).toBeInTheDocument();
     expect(within(row).getByText(/20 Oct 2026/)).toBeInTheDocument();
 
     const link = within(row).getByRole("link", {

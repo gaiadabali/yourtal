@@ -48,7 +48,7 @@ function renderForm(
 describe("MerchantReviewForm", () => {
   it("starts empty with the currency in the label, never a prefilled count of cents", () => {
     renderForm(audPreview);
-    // The old screen showed "1000" for a $10.00 voucher: 1000 cents with no unit.
+    // The old screen showed "1000" for a AUD $10.00 voucher: 1000 cents with no unit.
     expect(screen.getByLabelText("Amount to redeem (AUD)")).toHaveValue("");
     expect(screen.queryByDisplayValue("1000")).not.toBeInTheDocument();
   });
@@ -72,7 +72,7 @@ describe("MerchantReviewForm", () => {
     await user.type(screen.getByLabelText("Amount to redeem (AUD)"), "10.01");
     await user.click(screen.getByRole("button", { name: copy.continueButton }));
     expect(onContinue).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("only has $10.00 left");
+    expect(screen.getByRole("alert")).toHaveTextContent("only has AUD $10.00 left");
   });
 
   it.each([
@@ -109,7 +109,7 @@ describe("MerchantReviewForm", () => {
   it("fills the whole balance on request, without continuing by itself", async () => {
     const { onContinue } = renderForm(audPreview);
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Use the full balance ($10.00)" }));
+    await user.click(screen.getByRole("button", { name: "Use the full balance (AUD $10.00)" }));
     expect(screen.getByLabelText("Amount to redeem (AUD)")).toHaveValue("10.00");
     expect(onContinue).not.toHaveBeenCalled();
   });

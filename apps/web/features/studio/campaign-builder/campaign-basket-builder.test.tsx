@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RewardBasket } from "@yourtal/contracts/reward/reward-basket";
 import { RegionProvider } from "@/features/region/region-context";
@@ -155,7 +155,11 @@ describe("CampaignBasketBuilder", () => {
       </StudioIntlProvider>,
     );
     expect(await screen.findByText("Viewers earn up to AUD $2.50")).toBeInTheDocument();
-    expect(onCashChange).toHaveBeenLastCalledWith({ amountMinor: 250, currency: "AUD" });
+    // The text is on screen one commit before the passive effect that reports the amount
+    // has run, so a slow runner sees the previous call (null). Wait for the effect.
+    await waitFor(() =>
+      expect(onCashChange).toHaveBeenLastCalledWith({ amountMinor: 250, currency: "AUD" }),
+    );
   });
 
   it("words a refusal from the API in the author's language", async () => {

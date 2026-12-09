@@ -4,7 +4,7 @@ import { formatMinor, formatWhen, shortHash } from "./offers-format";
 
 describe("offers-format", () => {
   it("formats an amount in the data's own currency", () => {
-    expect(formatMinor(9900, "AUD", "en-AU")).toBe("$99.00");
+    expect(formatMinor(9900, "AUD", "en-AU")).toBe("AUD $99.00");
     expect(formatMinor(150000, "IDR", "id-ID")).toMatch(/^Rp\s?150\.000$/);
   });
 

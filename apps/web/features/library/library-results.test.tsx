@@ -14,8 +14,8 @@ describe("LibraryResults", () => {
     ).toBeInTheDocument();
     const [first] = screen.getAllByTestId("library-card");
     const text = first!.textContent ?? "";
-    expect(text.indexOf("Worth $50.00")).toBeGreaterThanOrEqual(0);
-    expect(text.indexOf("Worth $50.00")).toBeLessThan(text.indexOf("2,500"));
+    expect(text.indexOf("Worth AUD $50.00")).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf("Worth AUD $50.00")).toBeLessThan(text.indexOf("2,500"));
     expect(within(first!).getByTestId("library-points")).toHaveTextContent(/2,500/);
     expect(
       within(first!).getByRole("link", { name: "View coupon: $50 off running shoes" }),
@@ -32,7 +32,7 @@ describe("LibraryResults", () => {
   it("keeps the ranking the API sent", () => {
     renderOffers(<LibraryResults result={LIBRARY_RESULT} query="running shoes" />);
     const worth = screen.getAllByTestId("library-worth").map((el) => el.textContent);
-    expect(worth).toEqual(["Worth $50.00", "Worth $100.00"]);
+    expect(worth).toEqual(["Worth AUD $50.00", "Worth AUD $100.00"]);
   });
 
   it("has an empty state for no query", () => {

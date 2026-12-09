@@ -9,11 +9,11 @@ describe("SpendAtBrand", () => {
 
   it("writes the face value in the viewer's language, in the listing's own currency", () => {
     render(<SpendAtBrand merchantName="Harbour" listings={[listing]} locale="id-ID" />);
-    expect(screen.getByText("AU$50,00")).toBeInTheDocument();
+    expect(screen.getByText("AUD $50,00")).toBeInTheDocument();
   });
 
   it("writes dollars with a dollar sign for an English viewer", () => {
     render(<SpendAtBrand merchantName="Harbour" listings={[listing]} locale="en-AU" />);
-    expect(screen.getByText("$50.00")).toBeInTheDocument();
+    expect(screen.getByText("AUD $50.00")).toBeInTheDocument();
   });
 });

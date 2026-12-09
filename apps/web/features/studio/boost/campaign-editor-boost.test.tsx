@@ -69,7 +69,9 @@ describe("boost bid below the reserve (B12)", () => {
     await user.click(screen.getByRole("button", { name: "Save boost" }));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("The maximum bid must be at least $1.00 per 1,000 impressions");
+    expect(alert).toHaveTextContent(
+      "The maximum bid must be at least AUD $1.00 per 1,000 impressions",
+    );
     expect(alert).not.toHaveTextContent(/reserve of 100/);
     expect(saveBoost).not.toHaveBeenCalled();
   });

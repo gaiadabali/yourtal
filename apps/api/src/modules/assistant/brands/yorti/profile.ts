@@ -79,10 +79,16 @@ export const TOPIC_FACTS: Readonly<Record<string, readonly string[]>> = Object.f
   cash: ["cash"],
   cashOut: ["cash-out"],
   deposit: ["deposit"],
-  // WP5-T6: draws run as a demo until permits are recorded, GOD's draw included.
+  // Trading: giving an item away and selling it for demo cash work with the cash simulation on (swaps are off).
+  trade: ["trade"],
+  // The rows below are NOT_BUILT while their switches are off (facts.ts FLAG_GATES), so these topics keep the
+  // neutral line until the owner flips the row. Draws run as a demo until permits are recorded, GOD's draw included
+  // (WP5-T6); the avatar's phone number and P.O. Box are demo ones until a vendor is contracted (OD-10).
+  wallet2: ["wallet-2"],
   competitions: ["entries"],
-  // WP4-T8: the avatar's phone number and P.O. Box are demo ones until a vendor is contracted (OD-10).
   avatarContact: ["avatar-contact"],
+  // One line for every other reward kind, so every one of them has to be a demo before it is used.
+  baskets: ["loyalty", "freebies", "prizes", "gifts", "effortless"],
 });
 
 /** The fixed line for a pre-route key, given the facts' current statuses. */

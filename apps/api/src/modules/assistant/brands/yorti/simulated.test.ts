@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createHarness } from "../../core/harness";
 import type { Fact } from "../../core/types";
+import { FOREIGN_NAMES, SCALE_WORDS } from "../../core/output-rules";
 import { FIXED_LINES } from "./canned";
-import { FACTS, parseFacts } from "./facts";
+import { FACTS, FLAG_GATES, SWITCHED_ON, parseFacts } from "./facts";
 import { fixedLineFor, yortiProfile } from "./profile";
+import { BANNED_COPY } from "./site";
 
 /** WP1-T11: the SIMULATED status, and the one approved line a SIMULATED fact is answered with. */
 
@@ -80,28 +82,52 @@ describe("a SIMULATED fact's approved line", () => {
   });
 });
 
-describe("the real facts", () => {
+describe("the real facts, with every new switch at its default (off)", () => {
   const statusOf = (id: string) => FACTS.find((f) => f.id === id)?.status;
+  const SIXTEEN = [
+    "cash",
+    "cash-out",
+    "cash-out-help",
+    "wallet-2",
+    "trade",
+    "wallet-terms",
+    "loyalty",
+    "freebies",
+    "prizes",
+    "entries",
+    "gifts",
+    "effortless",
+    "avatar-contact",
+    "avatar-mail",
+    "channels",
+    "deposit",
+  ];
 
-  it("has cash, cash-out and deposit SIMULATED, and leaves the terms rows and the LEGAL_HOLD rows alone", () => {
-    expect(statusOf("cash")).toBe("SIMULATED");
-    expect(statusOf("cash-out")).toBe("SIMULATED");
-    expect(statusOf("deposit")).toBe("SIMULATED");
-    expect(statusOf("entries")).toBe("SIMULATED");
-    // WP4-T8: the avatar's phone, P.O. Box and mail work on demo contacts (OD-10, OD-11).
-    expect(statusOf("avatar-contact")).toBe("SIMULATED");
-    expect(statusOf("avatar-mail")).toBe("SIMULATED");
-    // WP2-T7: partner outlets (uplift from the campaign budget, settled to the outlet in demo money)
-    // and trading (sales in demo cash, swaps) both work as a demo.
-    expect(statusOf("wallet-2")).toBe("SIMULATED");
-    expect(statusOf("trade")).toBe("SIMULATED");
-    expect(statusOf("cash-out-help")).toBe("NOT_BUILT");
-    // WP3-T8: a business's loyalty points are added on a demo partner ledger.
-    expect(statusOf("loyalty")).toBe("SIMULATED");
-    // Freebies, gifts, prizes and effortless wait for the owner's signature (APPROVED_ON) and the switch-on.
-    for (const id of ["freebies", "gifts", "prizes", "effortless"]) {
+  it("has cash, cash-out, trading and deposit SIMULATED: they work as demo money on the switch the host has on", () => {
+    for (const id of ["cash", "cash-out", "trade", "deposit"]) {
+      expect(statusOf(id), id).toBe("SIMULATED");
+    }
+  });
+
+  it("keeps every feature behind a switch that is off at NOT_BUILT, answered by the neutral line", () => {
+    for (const id of [
+      "wallet-2",
+      "loyalty",
+      "freebies",
+      "prizes",
+      "entries",
+      "gifts",
+      "effortless",
+      "avatar-contact",
+      "avatar-mail",
+      "channels",
+    ]) {
       expect(statusOf(id), id).toBe("NOT_BUILT");
     }
+  });
+
+  it("leaves the wallet terms rows and the LEGAL_HOLD rows held", () => {
+    expect(statusOf("cash-out-help")).toBe("NOT_BUILT");
     expect(statusOf("wallet-terms")).toBe("NOT_BUILT");
     expect(FACTS.filter((f) => f.status === "LEGAL_HOLD").map((f) => f.id)).toEqual([
       "levels",
@@ -113,18 +139,93 @@ describe("the real facts", () => {
     ]);
   });
 
-  it("answers the cash, cash-out and deposit topics with the approved line", () => {
+  it("names the switches of all sixteen, and calls a row SIMULATED only when every switch is on", () => {
+    expect(Object.keys(FLAG_GATES).sort()).toEqual([...SIXTEEN].sort());
+    for (const f of FACTS.filter((x) => x.status === "SIMULATED")) {
+      for (const gate of FLAG_GATES[f.id] ?? ["no entry in FLAG_GATES"]) {
+        expect(SWITCHED_ON, `${f.id} is SIMULATED but ${gate} is not switched on`).toContain(gate);
+      }
+    }
+  });
+
+  it("gives no approval to any of the sixteen", () => {
+    for (const id of SIXTEEN) expect(FACTS.find((f) => f.id === id)?.approvedOn, id).toBeNull();
+  });
+
+  it("says demo plainly in every SIMULATED row, and keeps the website's rules", () => {
+    const simulated = FACTS.filter((f) => f.status === "SIMULATED");
+    expect(simulated.map((f) => f.id).sort()).toEqual(["cash", "cash-out", "deposit", "trade"]);
+    for (const f of simulated) {
+      expect(f.text, f.id).toMatch(/\bdemo\b/i);
+      expect(f.text, f.id).not.toMatch(/\$/);
+      expect(f.text, f.id).not.toMatch(/[—―]/);
+      expect(f.text, f.id).not.toMatch(SCALE_WORDS);
+      for (const re of [...BANNED_COPY, ...FOREIGN_NAMES]) expect(f.text, f.id).not.toMatch(re);
+    }
+  });
+
+  it("calls demo money demo, never real, in the SIMULATED rows that talk of money", () => {
+    for (const id of ["cash", "cash-out", "trade", "deposit"]) {
+      const text = FACTS.find((f) => f.id === id)?.text ?? "";
+      expect(text, id).not.toMatch(/\bguarantee|\binstant|\bwhenever\b|\bsoon\b/i);
+    }
+    expect(FACTS.find((f) => f.id === "cash")?.text).toMatch(/no real money moves/);
+    expect(FACTS.find((f) => f.id === "cash-out")?.text).toMatch(
+      /nothing is paid into a real bank/,
+    );
+    expect(FACTS.find((f) => f.id === "trade")?.text).toMatch(/No real money moves/);
+    expect(FACTS.find((f) => f.id === "deposit")?.text).toMatch(/nothing is charged/);
+  });
+
+  const neutral = (key: string) => FIXED_LINES[key]?.text;
+
+  it("answers the SIMULATED topics with the approved demo line", () => {
     const h = createHarness(yortiProfile);
     for (const q of [
       "Is the cash in my wallet real money?",
       "Can I cash out?",
       "Do businesses deposit cash?",
-      "Is there a competition I can enter?",
-      "Can my avatar get a phone number or P.O. Box?",
+      "Can I trade or sell my rewards?",
     ]) {
       const plan = h.plan(ask(q));
       expect(plan.kind, q).toBe("canned");
       if (plan.kind === "canned") expect(plan.text, q).toBe(FIXED_LINES["simulated"]?.text);
     }
+  });
+
+  it("answers the topics behind a switch that is off with the neutral line, never the demo line", () => {
+    const h = createHarness(yortiProfile);
+    const cases: [string, string][] = [
+      ["Is each dollar worth $2?", "wallet2"],
+      ["Can I spend at partner outlets?", "wallet2"],
+      ["Is there a competition I can enter?", "competitions"],
+      ["Can my avatar get a phone number or P.O. Box?", "avatarContact"],
+      ["Do I get freebies or loyalty points?", "baskets"],
+      ["Are there instant gifts or a prize vault?", "baskets"],
+    ];
+    for (const [q, key] of cases) {
+      const plan = h.plan(ask(q));
+      expect(plan.kind, q).toBe("canned");
+      if (plan.kind === "canned") {
+        expect(plan.text, q).toBe(neutral(key));
+        expect(plan.text, q).not.toBe(FIXED_LINES["simulated"]?.text);
+      }
+    }
+  });
+
+  it("flips a topic to the demo line only when every row behind it is SIMULATED", () => {
+    const row = (id: string, status: string) => `${id} | ${status} | L1 | home | - | - | Demo.`;
+    const flipped = (ids: string[], status: string) => {
+      const facts = parseFacts(ids.map((id) => row(id, status)).join("\n"));
+      return createHarness({ ...yortiProfile, facts, fixedLine: fixedLineFor(facts) });
+    };
+    const baskets = ["loyalty", "freebies", "prizes", "gifts", "effortless"];
+    const q = "Do I get freebies or loyalty points?";
+    const all = flipped(baskets, "SIMULATED").plan(ask(q));
+    expect(all.kind === "canned" && all.text).toBe(FIXED_LINES["simulated"]?.text);
+    const some = flipped(baskets.slice(0, 4), "SIMULATED").plan(ask(q));
+    expect(some.kind === "canned" && some.text).toBe(FIXED_LINES["baskets"]?.text);
+    const outlets = flipped(["wallet-2"], "SIMULATED").plan(ask("Is each dollar worth $2?"));
+    expect(outlets.kind === "canned" && outlets.text).toBe(FIXED_LINES["simulated"]?.text);
   });
 });

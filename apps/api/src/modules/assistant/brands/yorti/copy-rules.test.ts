@@ -67,7 +67,8 @@ describe("YORTI copy rules", () => {
     const withAmounts = FACTS.filter((f) => f.text.match(AMOUNT) !== null);
     expect(withAmounts.map((f) => f.id)).toEqual(["wallet-2"]);
     for (const f of withAmounts) {
-      // WP2: wallet-2 is SIMULATED now; a SIMULATED row is answered by the one approved demo line, never by its text.
+      // wallet-2 stays NOT_BUILT while PARTNER_OUTLETS is off; a SIMULATED row is answered by the approved demo
+      // line, never by its text. Either way Yorti never says the $2 (it is the legal team's "up to" claim).
       expect(["NOT_BUILT", "SIMULATED"], f.id).toContain(f.status);
       for (const a of f.text.match(AMOUNT) ?? [])
         expect(ALLOWED_AMOUNTS.has(a), `${f.id}: ${a}`).toBe(true);

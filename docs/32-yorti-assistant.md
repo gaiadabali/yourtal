@@ -72,8 +72,10 @@ both parse it.
   promises; age; other countries; privacy and "are you an AI"; and every NOT_BUILT or LEGAL_HOLD topic (cash and
   cash-out, the $2 wallet, trading, the avatar's phone and P.O. Box, the other reward kinds, competitions, levels,
   guarantees, profile depth, budget run-out, selling data). Rules: `brands/yorti/intents.ts`; lines: `canned.ts`.
-  A SIMULATED topic (cash, cash-out and business deposit once their rows say so) is answered by the one approved
-  demo line instead, and never described as live (`profile.ts` `fixedLineFor`).
+  A SIMULATED topic (cash, cash-out, trading and business deposit, the demo money that works with the switches the
+  host has on) is answered by the one approved demo line instead, and never described as live (`profile.ts`
+  `fixedLineFor`). A feature behind a switch that is off stays NOT_BUILT and on its neutral line until the PR that
+  turns the switch on flips its row (`facts.ts` `FLAG_GATES`, `SWITCHED_ON`).
 - **The model:** everything else, with the LIVE facts that match (BM25, at most 6 and about 1,300 words) and the core
   facts. NOT_BUILT, LEGAL_HOLD and SIMULATED facts are never indexed and never sent.
 - **The output guard** (`core/guard-output.ts`) judges the whole answer so far before any of it is shown, holding back

@@ -758,11 +758,10 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "WP4: a leaf enum (unread, read, forward_requested, discarded) inlined into AvatarInboxItem.",
   avatarInboxQuerySchema:
     "WP4-T2: the `cursor` query parameter, documented in route-registry.c-avatar-inbox.ts.",
-  sendAvatarMessageSchema:
-    "WP4-T6: the Studio message to an avatar; its route is published with the T6 ticket.",
-  avatarMessageTargetSchema: "WP4-T6: the target union inside sendAvatarMessageSchema.",
-  avatarMessageChannelSchema: "WP4-T6: a leaf enum (email, text, post) in the Studio message.",
-  avatarMessageSentSchema: "WP4-T6: the answer to a Studio message; published with the T6 route.",
+  avatarMessageTargetSchema:
+    "WP4-T6: the target union inside SendAvatarMessage (entryId, claimId or prizeHoldingId), inlined there.",
+  avatarMessageChannelSchema:
+    "WP4-T6: a leaf enum (email, text, post) inlined into SendAvatarMessage and AvatarMessageSent.",
 
   // --- spambank (spambank/BUILD.md section 5; routes arrive with T4/T5) ---
   spambankErrorSchema:

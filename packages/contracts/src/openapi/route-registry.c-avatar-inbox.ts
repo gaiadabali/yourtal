@@ -1,6 +1,7 @@
 import {
   FORBIDDEN,
   PDP_UNAVAILABLE,
+  TENANT_ID_PARAM,
   VALIDATION_400,
   ref,
   type RouteDefinition,
@@ -41,7 +42,7 @@ const AVATAR_NOT_FOUND: RouteErrorResponse = {
   documented: true,
 };
 
-/** WP4-T2 and T4: the member's avatar inbox, and the staff tool that writes a demo item. */
+/** WP4-T2, T4 and T6: the member's avatar inbox, the staff demo tool, and Studio's message to an avatar. */
 export const AVATAR_INBOX_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
   {
     method: "get",
@@ -122,5 +123,48 @@ export const AVATAR_INBOX_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
       "The new item's id and time. Always demo; the member's number, box and email are never returned. Audited.",
     successSchema: ref("StaffAvatarInboxSimulated"),
     errors: [VALIDATION_400, AVATAR_NOT_FOUND, STAFF_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
+    path: "/api/{tenantId}/studio/avatar-messages",
+    summary: "Message the avatar behind one of the business's entries, claims or prizes",
+    tags: ["studio"],
+    pathParams: [TENANT_ID_PARAM],
+    requestBody: {
+      description:
+        "The target (exactly one of `entryId`, `claimId`, `prizeHoldingId`), the channel (`email`, `text` or `post`), a subject and a body of 1,000 characters or fewer.",
+      schema: ref("SendAvatarMessage"),
+    },
+    successStatus: 201,
+    successDescription:
+      "Recorded and delivered: `email` to the avatar's own Spambank address, `text` and `post` as an item in the avatar's inbox (`demo: true` while the contacts are demo). " +
+      "No user id, address, number or box is ever returned. Needs the campaign edit capability, like marking a handover sent. " +
+      "Limits: one message per target per day, 200 per business per day.",
+    successSchema: ref("AvatarMessageSent"),
+    errors: [
+      VALIDATION_400,
+      {
+        status: 404,
+        description:
+          "`target_not_found`: no such entry, claim or prize for this business. Another business's target answers exactly the same.",
+        documented: true,
+      },
+      {
+        status: 409,
+        description:
+          "`feature_off`: AVATAR_MESSAGES (or AVATAR_INBOX) is off. " +
+          "`avatar_unreachable`: the avatar has no active mailbox, phone number or P.O. Box for that channel; nothing is recorded. " +
+          "`message_already_sent_today`: this target was already messaged today (UTC).",
+        documented: true,
+      },
+      {
+        status: 429,
+        description:
+          "`business_daily_limit`: the business has sent 200 messages to avatars today (UTC).",
+        documented: true,
+      },
+      FORBIDDEN,
+      PDP_UNAVAILABLE,
+    ],
   },
 ];

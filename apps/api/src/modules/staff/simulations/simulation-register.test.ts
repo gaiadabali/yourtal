@@ -30,6 +30,7 @@ describe("the simulation register", () => {
       avatar_contacts: "simulated",
       avatar_email: "simulated",
       competition_draws: "off",
+      loyalty_credit: "record_only",
       god_draw: "off",
     });
     expect(register.legs.find((leg) => leg.id === "wallet_cash")?.simulated).toBe(true);
@@ -55,6 +56,7 @@ describe("the simulation register", () => {
       // A switch set to something odd is reported as invalid, never echoed.
       REWARD_CASH_OUT_RAIL: "do-not-leak-8",
       AVATAR_CONTACTS_DRIVER: "do-not-leak-9",
+      LOYALTY_PARTNER_DRIVER: "do-not-leak-10",
       EMAIL_DRIVER: "live",
     };
     const body = JSON.stringify(simulationRegister(env));
@@ -64,6 +66,26 @@ describe("the simulation register", () => {
       }
     }
     expect(body).not.toContain("do-not-leak");
+  });
+
+  it("lists business loyalty points: record only by default, simulated when the driver is", () => {
+    const find = (env: Record<string, string>) =>
+      simulationRegister(env).legs.find((leg) => leg.id === "loyalty_credit");
+    expect(find({ APP_ENV: "staging" })).toMatchObject({
+      switchName: "LOYALTY_PARTNER_DRIVER",
+      mode: "record_only",
+      simulated: false,
+      realNeeds: ["loyalty_signed_event", "loyalty_ack_endpoint", "loyalty_business_agreement"],
+    });
+    expect(find({ APP_ENV: "staging", LOYALTY_PARTNER_DRIVER: "simulated" })).toMatchObject({
+      mode: "simulated",
+      simulated: true,
+    });
+    expect(find({ APP_ENV: "staging", LOYALTY_PARTNER_DRIVER: "nonsense" })?.mode).toBe("invalid");
+    // Production refuses the switch at boot, so even a stray value reads as not simulated.
+    expect(find({ APP_ENV: "production", LOYALTY_PARTNER_DRIVER: "simulated" })?.simulated).toBe(
+      false,
+    );
   });
 
   it("reads all off in production", () => {

@@ -805,6 +805,7 @@
       "avatar_contacts": "Avatar phone and P.O. Box",
       "avatar_email": "Avatar email",
       "competition_draws": "Competition draws",
+      "loyalty_credit": "Business loyalty points",
       "god_draw": "GOD's draw (one per state)"
     },
     "modes": {
@@ -814,6 +815,7 @@
       "live": "Live",
       "book": "Book entries only",
       "payout": "Payout through paysim",
+      "record_only": "Reference only (no balance kept)",
       "invalid": "Invalid value"
     },
     "needs": {
@@ -826,6 +828,9 @@
       "po_box_vendor": "A P.O. Box or mail-handling vendor.",
       "payer": "Someone to pay for the vendors.",
       "spambank_mail_live": "Spambank mail live on the host. On staging, the Spambank domain must also be on the email allowlist.",
+      "loyalty_signed_event": "A signed loyalty.credit_requested event sent to the business over the webhook.",
+      "loyalty_ack_endpoint": "An endpoint where the business acknowledges each credit.",
+      "loyalty_business_agreement": "An agreement with each business to run its points scheme through us.",
       "god_permits": "GOD's own permit recorded for each state, on the house business account.",
       "prize_funding": "Someone to fund and send the prizes. Until then the winner gets no prize."
     }

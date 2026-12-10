@@ -50,6 +50,7 @@ export function simulationRegister(env: Environment): StaffSimulations {
   const godDraw = flag(env, "GOD_DRAW");
   const paysim = flag(env, "PAYSIM_ENABLED");
   const email = emailMode(env);
+  const loyalty = word(env, "LOYALTY_PARTNER_DRIVER", ["record_only", "simulated"], "record_only");
   const legs: SimulationLeg[] = [
     {
       id: "wallet_cash",
@@ -104,6 +105,13 @@ export function simulationRegister(env: Environment): StaffSimulations {
       mode: draws,
       simulated: draws === "on",
       realNeeds: ["permits"],
+    },
+    {
+      id: "loyalty_credit",
+      switchName: "LOYALTY_PARTNER_DRIVER",
+      mode: loyalty,
+      simulated: loyalty === "simulated" && appEnv !== "production",
+      realNeeds: ["loyalty_signed_event", "loyalty_ack_endpoint", "loyalty_business_agreement"],
     },
     {
       // WP5-T3: without GOD's own permits its draw runs only as the staging demo.

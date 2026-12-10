@@ -77,6 +77,46 @@
       "body": "Terjadi kendala jaringan saat memproses redeem. Voucher belum terpotong — coba lagi."
     }
   },
+  "modes": {
+    "label": "Mau melakukan apa?",
+    "vouchers": "Voucher",
+    "pickup": "Ambil reward"
+  },
+  "pickup": {
+    "manualCodeLabel": "Kode pengambilan",
+    "manualCodeHelp": "Minta pelanggan membuka item gratis, hadiah langsung, atau hadiah utamanya di Wallet, lalu tunjukkan kodenya.",
+    "manualCodePlaceholder": "Contoh: K7M2Q9XT4P",
+    "lookUpButton": "Cari pengambilan",
+    "scanHint": "Arahkan kamera ke kode QR di layar pengambilan pelanggan.",
+    "lookingUp": "Sedang mencari…",
+    "foundHeading": "Serahkan sekarang?",
+    "foundBody": "Berikan item di bawah ini ke pelanggan, lalu konfirmasi. Belum ada yang tercatat sampai Anda konfirmasi.",
+    "itemLabel": "Item",
+    "quantityLabel": "Jumlah",
+    "avatarLabel": "Pelanggan",
+    "confirmButton": "Konfirmasi penyerahan",
+    "processing": "Mencatat penyerahan…",
+    "successHeading": "Sudah diserahkan",
+    "newPickupButton": "Serahkan yang lain",
+    "error": {
+      "notFound": {
+        "heading": "Kode tidak ditemukan",
+        "body": "Tidak ada pengambilan dengan kode ini. Periksa lagi dengan pelanggan, atau minta mereka membuka kode baru di Wallet."
+      },
+      "expired": {
+        "heading": "Kode sudah kedaluwarsa",
+        "body": "Kode ini sudah lebih dari 15 menit. Minta pelanggan membuka kode baru di Wallet."
+      },
+      "alreadyUsed": {
+        "heading": "Sudah diserahkan",
+        "body": "Pengambilan ini sudah dipakai. Jangan serahkan itemnya lagi."
+      },
+      "featureOff": {
+        "heading": "Ambil reward belum diaktifkan",
+        "body": "Minta Admin bisnis Anda untuk mengaktifkannya, lalu coba lagi."
+      }
+    }
+  },
   "provisioning": {
     "unlockHeading": "Buka kunci perangkat",
     "unlockPinHelp": "PIN ini hanya mengunci layar perangkat ini selama tidak dipakai — bukan akun pribadi. Siapa pun di toko yang tahu PIN ini boleh memakainya.",

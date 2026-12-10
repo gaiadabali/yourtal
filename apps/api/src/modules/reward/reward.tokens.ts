@@ -13,6 +13,15 @@ export const rewardCashSimProvider: FactoryProvider<boolean> = {
   inject: [APP_CONFIG],
 };
 
+/** `AppConfig.rewardHandovers.enabled` (WP3), as a plain boolean. */
+export const REWARD_HANDOVERS = Symbol("REWARD_HANDOVERS");
+
+export const rewardHandoversProvider: FactoryProvider<boolean> = {
+  provide: REWARD_HANDOVERS,
+  useFactory: (config: AppConfig): boolean => config.rewardHandovers?.enabled === true,
+  inject: [APP_CONFIG],
+};
+
 /** WP1 switches on top of the cash simulation (top-up OD-3, cash-out rail OD-4). */
 export interface RewardCashSettings {
   readonly topUpEnabled: boolean;

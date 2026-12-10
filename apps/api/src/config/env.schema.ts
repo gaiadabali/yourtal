@@ -263,6 +263,17 @@ export const envSchema = z.object({
    */
   REWARD_CASH_TOPUP_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * WP3: how members receive freebies, gifts and prizes (counter, post, email). Off by default;
+   * handover methods are stored either way, and Studio shows the pickers only when this is on.
+   */
+  REWARD_HANDOVERS: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP3-T7 (OD-8): who credits a business's loyalty points. `record_only` (default) records a
+   * reference and nothing else. `simulated` also keeps a demo balance per avatar-held account in
+   * `reward.*`, under a member number we issue. Boot refuses `simulated` on APP_ENV=production.
+   */
+  LOYALTY_PARTNER_DRIVER: z.enum(["record_only", "simulated"]).default("record_only"),
+  /**
    * WP5-T5: the "channels in this plan" split on a campaign's report (code redemptions per batch
    * channel, TV and radio apart). Off by default: the report then carries no breakdown.
    */

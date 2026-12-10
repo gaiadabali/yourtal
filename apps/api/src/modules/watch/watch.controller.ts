@@ -8,6 +8,7 @@ import {
   Inject,
   Logger,
   NotFoundException,
+  Optional,
   Param,
   Post,
   Req,
@@ -44,6 +45,7 @@ import { CAMPAIGN_REPOSITORY } from "../campaign/persistence/campaign.repository
 import type { CampaignRepository } from "../campaign/persistence/campaign.repository";
 import { WATCH_SESSION_REPOSITORY } from "./persistence/drizzle-watch-session.repository";
 import type { WatchSessionRepository } from "./persistence/drizzle-watch-session.repository";
+import { REWARD_HANDOVERS } from "../reward/reward.tokens";
 import { REWARD_ATTESTATION_SECRET } from "./reward-attestation-secret";
 import { CHECKPOINT_SECRET } from "./checkpoint/checkpoint.service";
 import { playbackUrl } from "./media/mint-manifest-url";
@@ -122,6 +124,8 @@ export class WatchController {
     private readonly levels: ProfileLevelService,
     @Inject(PARTICIPATION_REPOSITORY) private readonly participation: ParticipationRepository,
     @Inject(SESSION_EXTRAS_REPOSITORY) private readonly extras: SessionExtrasRepository,
+    // Optional so hand-built test controllers stay valid; absent means off.
+    @Optional() @Inject(REWARD_HANDOVERS) private readonly handoversOn: boolean = false,
   ) {}
 
   @Authorize({ kind: "campaign_view", action: "earn" })
@@ -552,6 +556,10 @@ export class WatchController {
       completedAt: now,
       paidPoints: granted.value.points,
     });
+    // Null while REWARD_HANDOVERS is off: the response then has no `delivered` key at all.
+    const delivered = this.handoversOn
+      ? await this.retrySubmission.heldItems(session.userId, session.campaignId)
+      : null;
     await this.sessions.markGranted(session.id);
     await this.participation.completeForSession(session.id);
     // docs/16 Y: only a video is delivered as HLS segments, so only a video has a delivery log to cross-check.
@@ -595,6 +603,7 @@ export class WatchController {
       pendingPoints: granted.value.points,
       // Cash the basket paid for this score (docs/16 AA1); absent when the campaign pays none.
       ...(cashEarned ? { cashEarned } : {}),
+      ...(delivered === null ? {} : { delivered }),
       unlockAt: granted.value.unlockAt,
       deliveryCoverage: deliveryCoverageVerdict,
       ...(retryFields === null
@@ -610,10 +619,15 @@ export class WatchController {
       throw new ForbiddenException("No account profile found for this session.");
     }
     const fields = await this.retryFields(session, terms, profile.region, now);
+    // A replay reads the held basket, so it lists what a better retry added too (WP3-T2).
+    const delivered = this.handoversOn
+      ? await this.retrySubmission.heldItems(session.userId, session.campaignId)
+      : null;
     return {
       completed: true,
       granted: true,
       pendingPoints: fields.firstPaidPoints,
+      ...(delivered === null ? {} : { delivered }),
       firstAttempt: fields.firstAttempt,
       retry: fields.retry,
     };

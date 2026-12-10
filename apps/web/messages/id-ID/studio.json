@@ -312,6 +312,17 @@
         "instant_gift": "Hadiah langsung"
       },
       "titleLabel": "Nama yang dilihat penonton",
+      "schemeNameLabel": "Nama program (dilihat penonton)",
+      "pointsLabelLabel": "Sebutan poin",
+      "pointsLabelHelp": "Sebutan untuk poinnya, maksimal 24 karakter, misalnya \"stempel\". Kosongkan jika cukup \"poin\".",
+      "handover": {
+        "legend": "Cara anggota menerimanya",
+        "hint": "Centang semua cara yang bisa Anda lakukan.",
+        "counter": "Ambil di kasir",
+        "post": "Dikirim lewat pos",
+        "email": "Dikirim lewat email",
+        "none": "Pilih minimal satu cara."
+      },
       "listingLabel": "ID listing Toko",
       "unitsLabel": "Per penonton",
       "thresholdLabel": "Jumlah jawaban benar (kosongkan: cukup menonton sampai selesai)",
@@ -1396,6 +1407,7 @@
     "developers": "Pengembang",
     "channel": "Pengaturan kanal",
     "competitions": "Kompetisi",
+    "handovers": "Penyerahan",
     "tenders": "Tender"
   },
   "zoneBlurbs": {
@@ -1409,6 +1421,7 @@
     "developers": "Kredensial API, webhook, dan dokumentasi integrasi.",
     "channel": "Logo, gambar sampul, dan nama pengguna publik Anda.",
     "competitions": "Adakan kompetisi dengan hadiah dan undian yang adil.",
+    "handovers": "Hadiah utama, item gratis, dan hadiah langsung yang diklaim anggota lewat pos atau email, siap Anda kirim.",
     "tenders": "Penawaran untuk apa yang mau dibeli member."
   },
   "roles": {

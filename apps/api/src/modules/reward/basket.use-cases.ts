@@ -25,6 +25,8 @@ export interface BasketDeps {
   readonly baskets: BasketRepository;
   /** docs/16 X5: off, the basket shows and accepts no cash at all. */
   readonly cashSimEnabled: boolean;
+  /** WP3: whether Studio shows the handover pickers. Methods are stored whatever this says. */
+  readonly handoversAvailable?: boolean;
 }
 
 export interface BasketTarget {
@@ -38,12 +40,14 @@ export function toBasketView(
   region: Region,
   stored: StoredBasket | null,
   cashSimEnabled: boolean,
+  handoversAvailable = false,
 ): RewardBasket {
   const pool = cashSimEnabled ? (stored?.cash ?? null) : null;
   return rewardBasketSchema.parse({
     campaignId,
     region,
     cashAvailable: cashSimEnabled,
+    handoversAvailable,
     cash:
       pool === null
         ? null
@@ -59,7 +63,15 @@ export async function getBasket(
   const draft = await deps.drafts.findById(target.businessId, target.campaignId);
   if (draft === null) return err({ code: "campaign_not_found" });
   const stored = await deps.baskets.find(target.campaignId);
-  return ok(toBasketView(target.campaignId, draft.region, stored, deps.cashSimEnabled));
+  return ok(
+    toBasketView(
+      target.campaignId,
+      draft.region,
+      stored,
+      deps.cashSimEnabled,
+      deps.handoversAvailable,
+    ),
+  );
 }
 
 /**
@@ -91,7 +103,15 @@ export async function setBasket(
   // Submitted between the read above and the locked write: refused, nothing written.
   if (stored === "campaign_not_draft") return err({ code: "campaign_not_draft" });
   if (stored === "deposit_paid") return err({ code: "deposit_paid" });
-  return ok(toBasketView(target.campaignId, draft.region, stored, deps.cashSimEnabled));
+  return ok(
+    toBasketView(
+      target.campaignId,
+      draft.region,
+      stored,
+      deps.cashSimEnabled,
+      deps.handoversAvailable,
+    ),
+  );
 }
 
 /**

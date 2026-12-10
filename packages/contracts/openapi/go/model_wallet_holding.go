@@ -13,7 +13,6 @@ package contracts
 import (
 	"encoding/json"
 	"time"
-	"bytes"
 	"fmt"
 )
 
@@ -24,14 +23,16 @@ var _ MappedNullable = &WalletHolding{}
 type WalletHolding struct {
 	HoldingId string `json:"holdingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Kind string `json:"kind"`
-	Title string `json:"title"`
+	Title NullableString `json:"title"`
 	BusinessId string `json:"businessId"`
-	BusinessName *string `json:"businessName,omitempty"`
+	BusinessName NullableString `json:"businessName,omitempty"`
 	Quantity int64 `json:"quantity"`
 	State string `json:"state"`
 	EarnedAt time.Time `json:"earnedAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	ExpiresAt NullableTime `json:"expiresAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	CampaignId NullableString `json:"campaignId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	Handover *WalletHoldingHandover `json:"handover,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WalletHolding WalletHolding
@@ -40,7 +41,7 @@ type _WalletHolding WalletHolding
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewWalletHolding(holdingId string, kind string, title string, businessId string, quantity int64, state string, earnedAt time.Time, expiresAt NullableTime, campaignId NullableString) *WalletHolding {
+func NewWalletHolding(holdingId string, kind string, title NullableString, businessId string, quantity int64, state string, earnedAt time.Time, expiresAt NullableTime, campaignId NullableString) *WalletHolding {
 	this := WalletHolding{}
 	this.HoldingId = holdingId
 	this.Kind = kind
@@ -111,27 +112,29 @@ func (o *WalletHolding) SetKind(v string) {
 }
 
 // GetTitle returns the Title field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *WalletHolding) GetTitle() string {
-	if o == nil {
+	if o == nil || o.Title.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Title
+	return *o.Title.Get()
 }
 
 // GetTitleOk returns a tuple with the Title field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *WalletHolding) GetTitleOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Title, true
+	return o.Title.Get(), o.Title.IsSet()
 }
 
 // SetTitle sets field value
 func (o *WalletHolding) SetTitle(v string) {
-	o.Title = v
+	o.Title.Set(&v)
 }
 
 // GetBusinessId returns the BusinessId field value
@@ -158,36 +161,46 @@ func (o *WalletHolding) SetBusinessId(v string) {
 	o.BusinessId = v
 }
 
-// GetBusinessName returns the BusinessName field value if set, zero value otherwise.
+// GetBusinessName returns the BusinessName field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *WalletHolding) GetBusinessName() string {
-	if o == nil || IsNil(o.BusinessName) {
+	if o == nil || IsNil(o.BusinessName.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.BusinessName
+	return *o.BusinessName.Get()
 }
 
 // GetBusinessNameOk returns a tuple with the BusinessName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *WalletHolding) GetBusinessNameOk() (*string, bool) {
-	if o == nil || IsNil(o.BusinessName) {
+	if o == nil {
 		return nil, false
 	}
-	return o.BusinessName, true
+	return o.BusinessName.Get(), o.BusinessName.IsSet()
 }
 
 // HasBusinessName returns a boolean if a field has been set.
 func (o *WalletHolding) HasBusinessName() bool {
-	if o != nil && !IsNil(o.BusinessName) {
+	if o != nil && o.BusinessName.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetBusinessName gets a reference to the given string and assigns it to the BusinessName field.
+// SetBusinessName gets a reference to the given NullableString and assigns it to the BusinessName field.
 func (o *WalletHolding) SetBusinessName(v string) {
-	o.BusinessName = &v
+	o.BusinessName.Set(&v)
+}
+// SetBusinessNameNil sets the value for BusinessName to be an explicit nil
+func (o *WalletHolding) SetBusinessNameNil() {
+	o.BusinessName.Set(nil)
+}
+
+// UnsetBusinessName ensures that no value is present for BusinessName, not even an explicit nil
+func (o *WalletHolding) UnsetBusinessName() {
+	o.BusinessName.Unset()
 }
 
 // GetQuantity returns the Quantity field value
@@ -314,6 +327,38 @@ func (o *WalletHolding) SetCampaignId(v string) {
 	o.CampaignId.Set(&v)
 }
 
+// GetHandover returns the Handover field value if set, zero value otherwise.
+func (o *WalletHolding) GetHandover() WalletHoldingHandover {
+	if o == nil || IsNil(o.Handover) {
+		var ret WalletHoldingHandover
+		return ret
+	}
+	return *o.Handover
+}
+
+// GetHandoverOk returns a tuple with the Handover field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WalletHolding) GetHandoverOk() (*WalletHoldingHandover, bool) {
+	if o == nil || IsNil(o.Handover) {
+		return nil, false
+	}
+	return o.Handover, true
+}
+
+// HasHandover returns a boolean if a field has been set.
+func (o *WalletHolding) HasHandover() bool {
+	if o != nil && !IsNil(o.Handover) {
+		return true
+	}
+
+	return false
+}
+
+// SetHandover gets a reference to the given WalletHoldingHandover and assigns it to the Handover field.
+func (o *WalletHolding) SetHandover(v WalletHoldingHandover) {
+	o.Handover = &v
+}
+
 func (o WalletHolding) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -326,16 +371,24 @@ func (o WalletHolding) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["holdingId"] = o.HoldingId
 	toSerialize["kind"] = o.Kind
-	toSerialize["title"] = o.Title
+	toSerialize["title"] = o.Title.Get()
 	toSerialize["businessId"] = o.BusinessId
-	if !IsNil(o.BusinessName) {
-		toSerialize["businessName"] = o.BusinessName
+	if o.BusinessName.IsSet() {
+		toSerialize["businessName"] = o.BusinessName.Get()
 	}
 	toSerialize["quantity"] = o.Quantity
 	toSerialize["state"] = o.State
 	toSerialize["earnedAt"] = o.EarnedAt
 	toSerialize["expiresAt"] = o.ExpiresAt.Get()
 	toSerialize["campaignId"] = o.CampaignId.Get()
+	if !IsNil(o.Handover) {
+		toSerialize["handover"] = o.Handover
+	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -371,15 +424,30 @@ func (o *WalletHolding) UnmarshalJSON(data []byte) (err error) {
 
 	varWalletHolding := _WalletHolding{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWalletHolding)
+	err = json.Unmarshal(data, &varWalletHolding)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WalletHolding(varWalletHolding)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "holdingId")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "businessName")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "earnedAt")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "handover")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

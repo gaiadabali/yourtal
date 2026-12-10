@@ -110,7 +110,8 @@ describe("WalletHoldingsSection (en-AU)", () => {
     expect(screen.getByText(/From Bean Co · Use by/)).toBeInTheDocument();
     expect(screen.getByText("Summer draw × 3")).toBeInTheDocument();
     expect(screen.getByText("From Bean Co · Used")).toBeInTheDocument();
-    expect(screen.getByText("Bean Club · Bean Co")).toBeInTheDocument();
+    expect(screen.getByText("Bean Co points: 40")).toBeInTheDocument();
+    expect(screen.getByText("Bean Club")).toBeInTheDocument();
   });
 
   it("puts the Demo badge on the cash card only, and only while there is cash", async () => {
@@ -253,5 +254,69 @@ describe("WalletHoldingsSection (id-ID)", () => {
     expect(screen.getByText("Demo")).toBeInTheDocument();
     expect(screen.getByText("Belum ada hadiah langsung.")).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\bNo \w+ yet\b|Everything you hold/);
+  });
+});
+
+describe("WalletHoldingsSection business points (WP3-T7)", () => {
+  const demoPoints = {
+    businessId: "biz-1",
+    businessName: "Bean Co",
+    programme: "Bean Club",
+    points: 120,
+    pointsLabel: "beans",
+    memberRef: "YT-ABCDEFGH23",
+    simulated: true,
+  };
+
+  it("reads '<Business> <label>: 120' with the Demo badge, the demo line and our member number", async () => {
+    locale = "en-AU";
+    const { container } = await show(
+      empty({ businessPoints: [demoPoints] } as Partial<WalletHoldings>),
+    );
+    expect(screen.getByText("Bean Co beans: 120")).toBeInTheDocument();
+    expect(screen.getByText("Your avatar's member number: YT-ABCDEFGH23")).toBeInTheDocument();
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(
+      screen.getByText("Demo points. They show how a business's points are added for you."),
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/simulat|staging|fake|test mode/i);
+  });
+
+  it("asks for nothing: no input, form or link in the row", async () => {
+    locale = "en-AU";
+    await show(empty({ businessPoints: [demoPoints] } as Partial<WalletHoldings>));
+    const row = screen.getByText("Bean Co beans: 120").closest("li")!;
+    expect(row.querySelector("input, textarea, select, button, form, a")).toBeNull();
+    expect(row.textContent).not.toMatch(/loyalty number|enter your|link your/i);
+  });
+
+  it("calls them 'points' when the scheme has no label, and shows no number or badge without an account", async () => {
+    locale = "en-AU";
+    await show(
+      empty({
+        businessPoints: [
+          { businessId: "biz-1", businessName: "Bean Co", programme: "Bean Club", points: 40 },
+        ],
+      } as Partial<WalletHoldings>),
+    );
+    expect(screen.getByText("Bean Co points: 40")).toBeInTheDocument();
+    expect(screen.queryByText(/member number/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+  });
+
+  it("speaks Indonesian", async () => {
+    locale = "id-ID";
+    await show(
+      empty({
+        region: "ID",
+        businessPoints: [{ ...demoPoints, pointsLabel: undefined }],
+      } as Partial<WalletHoldings>),
+    );
+    expect(screen.getByText("Bean Co poin: 120")).toBeInTheDocument();
+    expect(screen.getByText("Nomor anggota avatarmu: YT-ABCDEFGH23")).toBeInTheDocument();
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(
+      screen.getByText("Poin demo. Ini contoh cara poin bisnis ditambahkan untukmu."),
+    ).toBeInTheDocument();
   });
 });

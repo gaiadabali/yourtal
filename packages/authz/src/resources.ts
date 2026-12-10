@@ -143,6 +143,8 @@ export const RESOURCE_ACTIONS = {
     "receive_voucher",
     "accept_terms",
     "manage_payout_account",
+    "request_pickup",
+    "claim_holding",
   ],
 
   /**

@@ -46,7 +46,11 @@ export function CompetitionsScreen({
       )}
 
       {canCreate ? (
-        <CompetitionCreateForm businessId={businessId} jurisdictions={jurisdictions} />
+        <CompetitionCreateForm
+          businessId={businessId}
+          jurisdictions={jurisdictions}
+          handoversAvailable={availability.handoversAvailable}
+        />
       ) : null}
 
       <section aria-labelledby="studio-competitions-list" className="flex flex-col gap-3">

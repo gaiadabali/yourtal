@@ -16,6 +16,7 @@ import { WalletHistory, type HistoryFilter } from "./wallet-history";
 import { WalletVouchers, type VoucherTab } from "./wallet-vouchers";
 import { WalletGiftInbox, WalletGiftsSection } from "./wallet-gifts";
 import { WalletHoldingsSection } from "./wallet-holdings";
+import type { HandoverAvatar } from "./handovers/handover-avatar";
 
 export interface WalletView {
   readonly tab: VoucherTab;
@@ -36,6 +37,8 @@ export interface WalletScreenProps {
   holdings?: WalletHoldings | null;
   /** The history behind each holding. Omitted or null when the read failed. */
   activity?: WalletActivity | null;
+  /** WP3: the avatar the post and email claim sheets show. Omitted or null when it could not be read. */
+  handoverAvatar?: HandoverAvatar | null;
   /** The tender vouchers, streamed in by the page behind its own Suspense boundary. */
   tenderSection?: ReactNode;
   view: WalletView;
@@ -81,6 +84,7 @@ export async function WalletScreen({
   gifts = [],
   holdings = null,
   activity = null,
+  handoverAvatar = null,
   tenderSection = null,
   view,
   region,
@@ -94,7 +98,9 @@ export async function WalletScreen({
   const [top, holdingsSection, inbox, giftSection, voucherSection, historySection] =
     await Promise.all([
       empty ? WalletEmptyState() : WalletHero({ balance, nextReward, locale, cash }),
-      holdings ? WalletHoldingsSection({ holdings, locale, nowMs, activity }) : null,
+      holdings
+        ? WalletHoldingsSection({ holdings, locale, nowMs, activity, handoverAvatar })
+        : null,
       WalletGiftInbox({ gifts, locale }),
       WalletGiftsSection({ gifts, locale }),
       empty

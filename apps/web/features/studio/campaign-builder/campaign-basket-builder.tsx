@@ -190,6 +190,7 @@ export function CampaignBasketBuilder({
           index={index}
           disabled={busy}
           competitions={competitions}
+          handoversAvailable={basket?.handoversAvailable === true}
           {...(lineError(line.lineNo) ? { errorMessage: lineError(line.lineNo) } : {})}
           onChange={(next) => {
             touched();

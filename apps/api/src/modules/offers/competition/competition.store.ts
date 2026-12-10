@@ -90,9 +90,9 @@ export class CompetitionStore {
   async insert(db: Db, c: NewCompetition): Promise<CompetitionRow> {
     const { rows } = await db.query<RawCompetition>(
       `INSERT INTO competition.competition (business_id, region, jurisdiction, mode, title, prize_title,
-         prize_description, prize_valid_days, terms, opens_at, closes_at, seed_commitment, seed_secret, created_by,
-         promoter)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+         prize_description, prize_valid_days, prize_handover_methods, terms, opens_at, closes_at, seed_commitment,
+         seed_secret, created_by, promoter)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
        RETURNING ${COMPETITION_COLUMNS}`,
       [
         c.businessId,
@@ -103,6 +103,7 @@ export class CompetitionStore {
         c.prizeTitle,
         c.prizeDescription,
         c.prizeValidDays,
+        [...c.prizeHandoverMethods],
         c.terms,
         c.opensAt,
         c.closesAt,

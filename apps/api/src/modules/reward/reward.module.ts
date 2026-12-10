@@ -13,6 +13,7 @@ import { IdentityModule } from "../identity/identity.module";
 import { CAMPAIGN_DRAFT_REPOSITORY } from "../studio/persistence/campaign-draft.repository";
 import { DrizzleCampaignDraftRepository } from "../studio/persistence/drizzle-campaign-draft.repository";
 import { WalletModule } from "../wallet/wallet.module";
+import { AvatarModule } from "../avatar/avatar.module";
 import { BasketController } from "./basket.controller";
 import { BASKET_REPOSITORY } from "./persistence/basket.repository";
 import { DrizzleBasketRepository } from "./persistence/drizzle-basket.repository";
@@ -23,6 +24,7 @@ import {
   type RewardCashSettings,
   rewardCashSettingsProvider,
   rewardCashSimProvider,
+  rewardHandoversProvider,
 } from "./reward.tokens";
 import { WalletHoldingsController } from "./wallet-holdings.controller";
 import { EarningCheckModule } from "../auth/earning-check/earning-check.module";
@@ -43,6 +45,9 @@ import { TradeService } from "./trades/trade.service";
 import { PrizeVaultService } from "./vault/prize-vault.service";
 import { WalletActivityService } from "./vault/wallet-activity.service";
 import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complete.controller";
+import { handoverProviders } from "./handover/handover.providers";
+import { StudioHandoversController } from "./handover/studio-handovers.controller";
+import { WalletHandoversController } from "./handover/wallet-handovers.controller";
 
 /**
  * docs/16 X: the reward basket (Studio) and the all-holdings wallet read.
@@ -58,6 +63,8 @@ import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complet
     IdentityModule,
     forwardRef(() => BusinessModule),
     WalletModule,
+    // WP3-T5: a claim reads the member's avatar (the only thing a business is told).
+    AvatarModule,
     EarningCheckModule,
     // WP1-T5/T6: the member's payout account and the cash-out payout ride the payments boundary.
     PaymentsModule,
@@ -68,9 +75,13 @@ import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complet
     CashPoolController,
     WalletCompleteController,
     WalletTermsController,
+    WalletHandoversController,
+    StudioHandoversController,
   ],
   providers: [
     rewardCashSimProvider,
+    rewardHandoversProvider,
+    ...handoverProviders,
     rewardCashSettingsProvider,
     walletTermsSettingsProvider,
     WalletTermsService,

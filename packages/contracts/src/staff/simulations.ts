@@ -13,12 +13,16 @@ export const SIMULATION_LEG_IDS = [
   "avatar_contacts",
   "avatar_email",
   "competition_draws",
+  "loyalty_credit",
   "god_draw",
 ] as const;
 const simulationLegIdSchema = z.enum(SIMULATION_LEG_IDS);
 export type SimulationLegId = z.infer<typeof simulationLegIdSchema>;
 
-/** `on`/`off` for a flag, the driver words for a boundary, `book`/`payout` for a rail. */
+/**
+ * `on`/`off` for a flag, the driver words for a boundary, `book`/`payout` for a rail,
+ * `record_only` for the loyalty driver that only records a reference.
+ */
 export const SIMULATION_MODES = [
   "on",
   "off",
@@ -26,6 +30,7 @@ export const SIMULATION_MODES = [
   "live",
   "book",
   "payout",
+  "record_only",
   "invalid",
 ] as const;
 const simulationModeSchema = z.enum(SIMULATION_MODES);
@@ -42,6 +47,9 @@ export const SIMULATION_REAL_NEEDS = [
   "po_box_vendor",
   "payer",
   "spambank_mail_live",
+  "loyalty_signed_event",
+  "loyalty_ack_endpoint",
+  "loyalty_business_agreement",
   "god_permits",
   "prize_funding",
 ] as const;

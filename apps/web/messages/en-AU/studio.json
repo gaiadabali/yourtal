@@ -312,6 +312,17 @@
         "instant_gift": "Instant gift"
       },
       "titleLabel": "Name viewers see",
+      "schemeNameLabel": "Scheme name (viewers see this)",
+      "pointsLabelLabel": "Points label",
+      "pointsLabelHelp": "What the points are called, up to 24 characters, for example \"stamps\". Blank: points.",
+      "handover": {
+        "legend": "How members receive it",
+        "hint": "Tick every way you can hand it over.",
+        "counter": "At the counter",
+        "post": "By post",
+        "email": "By email",
+        "none": "Tick at least one way."
+      },
       "listingLabel": "Store listing ID",
       "unitsLabel": "Per viewer",
       "thresholdLabel": "Correct answers needed (blank: finishing is enough)",
@@ -1396,6 +1407,7 @@
     "developers": "Developers",
     "channel": "Channel settings",
     "competitions": "Competitions",
+    "handovers": "Handovers",
     "tenders": "Tenders"
   },
   "zoneBlurbs": {
@@ -1409,6 +1421,7 @@
     "developers": "API credentials, webhooks and the integration docs.",
     "channel": "Logo, cover image and your public handle.",
     "competitions": "Run a competition with a prize and a fair draw.",
+    "handovers": "Prizes, freebies and gifts members claim by post or email, ready for you to send.",
     "tenders": "Offers on what members are about to buy."
   },
   "roles": {

@@ -30,6 +30,8 @@ export interface CompetitionDeps {
   readonly store: CompetitionStore;
   readonly avatars: Pick<AvatarService, "view">;
   readonly stagingEnabled: boolean;
+  /** WP3: whether Studio shows the prize handover picker; the methods are stored either way. */
+  readonly handoversEnabled?: boolean;
   readonly now?: () => Date;
 }
 
@@ -59,6 +61,7 @@ export class CompetitionService {
       mode:
         permitted.length > 0 ? "permitted" : this.deps.stagingEnabled ? "staging_simulation" : null,
       permittedJurisdictions: permitted,
+      handoversAvailable: this.deps.handoversEnabled === true,
     };
   }
 
@@ -88,6 +91,7 @@ export class CompetitionService {
         prizeTitle: input.prizeTitle,
         prizeDescription: input.prizeDescription,
         prizeValidDays: input.prizeValidDays,
+        prizeHandoverMethods: input.prizeHandoverMethods,
         terms: input.terms,
         opensAt: new Date(input.opensAt),
         closesAt: new Date(input.closesAt),
@@ -393,4 +397,5 @@ export class CompetitionService {
 export interface StudioCompetitionAvailability {
   readonly mode: "staging_simulation" | "permitted" | null;
   readonly permittedJurisdictions: StudioCompetition["jurisdiction"][];
+  readonly handoversAvailable: boolean;
 }

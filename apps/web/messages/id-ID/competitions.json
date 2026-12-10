@@ -109,6 +109,14 @@
       "timeHelp": "Mengikuti zona waktu perangkat Anda.",
       "jurisdiction": "Yurisdiksi izin",
       "jurisdictionHelp": "Negara bagian, wilayah, atau negara yang izinnya dipakai kompetisi ini.",
+      "handover": {
+        "legend": "Cara hadiah sampai ke pemenang",
+        "hint": "Centang semua cara yang bisa Anda lakukan.",
+        "counter": "Ambil di kasir",
+        "post": "Dikirim lewat pos",
+        "email": "Dikirim lewat email",
+        "none": "Pilih minimal satu cara."
+      },
       "submit": "Buat kompetisi",
       "creating": "Membuat...",
       "created": "Kompetisi sudah dibuat.",

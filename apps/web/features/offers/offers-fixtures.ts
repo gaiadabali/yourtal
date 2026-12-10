@@ -133,6 +133,7 @@ const STUDIO_OPEN: StudioCompetition = {
   prizeTitle: OPEN_COMPETITION.prizeTitle,
   prizeDescription: OPEN_COMPETITION.prizeDescription,
   prizeValidDays: 30,
+  prizeHandoverMethods: ["counter"],
   terms: OPEN_COMPETITION.terms,
   opensAt: OPEN_COMPETITION.opensAt,
   closesAt: OPEN_COMPETITION.closesAt,
@@ -163,11 +164,15 @@ const STUDIO_DRAWN: StudioCompetition = {
 
 export const STUDIO_COMPETITIONS: StudioCompetitionList = {
   competitions: [STUDIO_OPEN, STUDIO_CLOSED, STUDIO_DRAWN],
-  availability: { mode: "staging_simulation", permittedJurisdictions: [] },
+  availability: {
+    mode: "staging_simulation",
+    permittedJurisdictions: [],
+    handoversAvailable: false,
+  },
 };
 export const STUDIO_COMPETITIONS_NO_PERMIT: StudioCompetitionList = {
   competitions: [],
-  availability: { mode: null, permittedJurisdictions: [] },
+  availability: { mode: null, permittedJurisdictions: [], handoversAvailable: false },
 };
 
 export const AU_JURISDICTIONS = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"] as const;

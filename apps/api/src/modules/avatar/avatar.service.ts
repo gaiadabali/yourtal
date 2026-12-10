@@ -28,6 +28,13 @@ export type RegenerateOutcome =
   | { readonly ok: true; readonly avatar: Avatar }
   | { readonly ok: false; readonly code: "avatar_regeneration_limit"; readonly resetsAt: string };
 
+/**
+ * Provider ids whose contacts are real (a phone that rings, a box mail reaches). Empty today:
+ * every provider is simulated. A future vendor provider must be added here on purpose, in the
+ * same change that contracts it; nothing is real by default.
+ */
+export const REAL_CONTACT_PROVIDER_IDS: ReadonlySet<string> = new Set<string>();
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Plain pairs tried before a two-digit number is added, then numbered tries. */
 const PLAIN_TRIES = 10;
@@ -142,7 +149,11 @@ export class AvatarService {
 
   private async present(person: AvatarPerson, record: AvatarRecord): Promise<Avatar> {
     const window = liveWindow(record, this.now());
-    const simulated = record.contactsProvider === "simulated";
+    // Fails closed: a stored contact is demo unless its provider is on the explicit real list, so
+    // a provider id nobody thought about can never put a made-up contact in front of a business.
+    const simulated = !(
+      record.contactsProvider !== null && REAL_CONTACT_PROVIDER_IDS.has(record.contactsProvider)
+    );
     const slot = (value: string | null): AvatarContact => {
       if (!person.adult) return { state: "not_allowed" };
       return value === null ? { state: "not_issued" } : { state: "issued", value, simulated };

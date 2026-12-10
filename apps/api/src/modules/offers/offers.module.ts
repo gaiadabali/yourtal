@@ -47,6 +47,7 @@ import { TenderStore } from "./tender/tender.store";
           avatars,
           stagingEnabled:
             config.appEnv !== "production" && config.competitionsStaging?.enabled === true,
+          handoversEnabled: config.rewardHandovers?.enabled === true,
         }),
       inject: [OffersDb, AvatarService, APP_CONFIG],
     },

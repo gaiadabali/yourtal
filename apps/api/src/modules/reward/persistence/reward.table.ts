@@ -32,6 +32,8 @@ export const basketLines = rewardPgSchema.table("basket_line", {
   listingId: uuid("listing_id"),
   competitionId: uuid("competition_id"),
   validDays: integer("valid_days"),
+  handoverMethods: text("handover_methods").array().notNull(),
+  pointsLabel: text("points_label"),
 });
 
 export const holdings = rewardPgSchema.table("holding", {

@@ -29,6 +29,7 @@ function basket(overrides: Partial<RewardBasket> = {}): RewardBasket {
     campaignId: CAMPAIGN,
     region: "AU",
     cashAvailable: false,
+    handoversAvailable: false,
     cash: null,
     lines: [],
     ...overrides,
@@ -131,6 +132,74 @@ describe("CampaignBasketBuilder", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Add a reward" }));
     await userEvent.selectOptions(screen.getByLabelText("Type"), "competition_entry");
     expect(screen.getByText(/no open competition yet/)).toBeInTheDocument();
+  });
+
+  it("hides the handover pickers while handovers are not available", async () => {
+    vi.mocked(getRewardBasketLive).mockResolvedValue({ ok: true, value: basket() });
+    mount();
+    await userEvent.click(await screen.findByRole("button", { name: "Add a reward" }));
+    expect(screen.queryByText("How members receive it")).not.toBeInTheDocument();
+  });
+
+  it("saves the ways a freebie reaches members, and refuses none ticked", async () => {
+    vi.mocked(getRewardBasketLive).mockResolvedValue({
+      ok: true,
+      value: basket({ handoversAvailable: true }),
+    });
+    vi.mocked(setRewardBasketLive).mockImplementation((_b, _c, body) =>
+      Promise.resolve({
+        ok: true,
+        value: basket({
+          handoversAvailable: true,
+          lines: body.lines.map((l) => ({ ...l, issuedUnits: 0 })),
+        }),
+      }),
+    );
+    mount();
+    await userEvent.click(await screen.findByRole("button", { name: "Add a reward" }));
+    await userEvent.type(screen.getByLabelText("Name viewers see"), "Free mug");
+    const counter = screen.getByRole("checkbox", { name: "At the counter" });
+    expect(counter).toBeChecked();
+    await userEvent.click(counter);
+    expect(screen.getByText("Tick at least one way.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save basket" }));
+    expect(setRewardBasketLive).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("checkbox", { name: "By post" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save basket" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Basket saved.");
+    expect(vi.mocked(setRewardBasketLive).mock.calls[0]?.[2].lines[0]).toMatchObject({
+      handoverMethods: ["post"],
+    });
+  });
+
+  it("offers a scheme name and a points label on a points line, with no handover picker", async () => {
+    vi.mocked(getRewardBasketLive).mockResolvedValue({
+      ok: true,
+      value: basket({ handoversAvailable: true }),
+    });
+    vi.mocked(setRewardBasketLive).mockImplementation((_b, _c, body) =>
+      Promise.resolve({
+        ok: true,
+        value: basket({
+          handoversAvailable: true,
+          lines: body.lines.map((l) => ({ ...l, issuedUnits: 0 })),
+        }),
+      }),
+    );
+    mount();
+    await userEvent.click(await screen.findByRole("button", { name: "Add a reward" }));
+    await userEvent.selectOptions(screen.getByLabelText("Type"), "business_points");
+    expect(screen.queryByText("How members receive it")).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Scheme name (viewers see this)"), "Bean Club");
+    await userEvent.type(screen.getByLabelText(/Points label/), "beans");
+    await userEvent.click(screen.getByRole("button", { name: "Save basket" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Basket saved.");
+    expect(vi.mocked(setRewardBasketLive).mock.calls[0]?.[2].lines[0]).toMatchObject({
+      kind: "business_points",
+      title: "Bean Club",
+      pointsLabel: "beans",
+      handoverMethods: ["counter"],
+    });
   });
 
   it("refuses an unnamed line before calling the API", async () => {

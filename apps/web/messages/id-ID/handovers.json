@@ -1,0 +1,56 @@
+{
+  "waysLabel": "Cara mendapatkan {title}",
+  "action": {
+    "counter": "Tunjukkan di kasir",
+    "post": "Klaim lewat pos",
+    "email": "Klaim lewat email",
+    "forItem": "{action}: {title}"
+  },
+  "status": {
+    "requested": "Menunggu bisnisnya",
+    "sent": "Sedang dikirim",
+    "received": "Sudah diterima",
+    "byPost": "Diklaim lewat pos",
+    "byEmail": "Diklaim lewat email"
+  },
+  "gotIt": "Sudah kuterima",
+  "pickup": {
+    "title": "Tunjukkan ini di kasir",
+    "intro": "Tunjukkan kode ini ke petugas di kasir. Mereka akan menyerahkan {title}.",
+    "loading": "Mengambil kodemu…",
+    "codeLabel": "Kode pengambilanmu",
+    "qrLabel": "Kode QR untuk kode pengambilanmu",
+    "qrFallback": "Bacakan saja kodenya ke petugas di kasir.",
+    "expires": "Berlaku {minutes} menit. Habis pukul {time}.",
+    "timeLeft": "Sisa {time}",
+    "shownOnce": "Kode ini hanya tampil sekali. Kalau kamu menutupnya, kamu perlu kode baru.",
+    "expired": "Kode ini sudah tidak berlaku.",
+    "newCode": "Minta kode baru",
+    "close": "Tutup"
+  },
+  "claim": {
+    "titlePost": "Klaim {title} lewat pos",
+    "titleEmail": "Klaim {title} lewat email",
+    "intro": "Inilah yang persis akan diterima bisnisnya. Mereka tidak pernah melihat nama, alamat, atau kontak aslimu.",
+    "nameLabel": "Nama",
+    "emailLabel": "Email",
+    "poBoxLabel": "Kotak Pos",
+    "missingEmail": "Avatarmu belum punya alamat email. Siapkan dulu, lalu klaim lagi.",
+    "missingPoBox": "Avatarmu belum punya Kotak Pos. Siapkan dulu, lalu klaim lagi.",
+    "setUpEmail": "Siapkan email avatarmu",
+    "setUpPoBox": "Buka avatarmu",
+    "noAvatar": "Detail avatarmu belum bisa dimuat. Coba lagi sebentar lagi.",
+    "confirm": "Kirim klaimku",
+    "cancel": "Batal",
+    "close": "Tutup"
+  },
+  "error": {
+    "feature_off": "Klaim belum diaktifkan.",
+    "method_not_allowed": "Bisnisnya tidak menyediakan cara ini untuk menerima hadiahnya.",
+    "already_claimed": "Ini sudah diklaim.",
+    "avatar_email_needed": "Avatarmu perlu alamat email dulu sebelum bisa klaim lewat email.",
+    "avatar_po_box_needed": "Avatarmu perlu Kotak Pos dulu sebelum bisa klaim lewat pos.",
+    "not_found": "Item ini tidak ditemukan. Mungkin sudah dipakai atau sudah kedaluwarsa.",
+    "failed": "Ada yang tidak beres. Coba lagi ya."
+  }
+}

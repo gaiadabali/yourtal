@@ -106,6 +106,50 @@ describe("the reward basket", () => {
     expect(Number(rows.rows[0]?.n)).toBe(2);
   });
 
+  it("saves and returns handover methods and a points label, and reads old lines as counter", async () => {
+    const ctx = await draft();
+    const url = `/api/${ctx.businessId}/studio/campaigns/${ctx.campaignId}/basket`;
+    const lines = [
+      { ...LINES[1], lineNo: 1, handoverMethods: ["post", "email"] },
+      { ...LINES[0], lineNo: 2, handoverMethods: ["counter", "email"] },
+      {
+        ...LINES[0],
+        lineNo: 3,
+        kind: "business_points",
+        title: "Bean Club",
+        pointsLabel: "beans",
+      },
+      // No methods at all: an older client.
+      { ...LINES[0], lineNo: 4, kind: "instant_gift", title: "Tote bag" },
+    ];
+    const put = await app.inject({
+      method: "PUT",
+      url,
+      headers: { cookie: ctx.cookie },
+      payload: { cash: null, lines },
+    });
+    expect(put.statusCode, put.body).toBe(200);
+    const get = await app.inject({ method: "GET", url, headers: { cookie: ctx.cookie } });
+    const view = rewardBasketSchema.parse(get.json());
+    expect(view.lines.map((l) => l.handoverMethods)).toEqual([
+      ["post", "email"],
+      ["counter", "email"],
+      ["counter"],
+      ["counter"],
+    ]);
+    expect(view.lines.map((l) => l.pointsLabel)).toEqual([null, null, "beans", null]);
+    // The picker flag is off by default, yet the choice was stored.
+    expect(view.handoversAvailable).toBe(false);
+
+    const refused = await app.inject({
+      method: "PUT",
+      url,
+      headers: { cookie: ctx.cookie },
+      payload: { cash: null, lines: [{ ...lines[2], handoverMethods: ["post"] }] },
+    });
+    expect(refused.statusCode).toBe(400);
+  });
+
   it("refuses a cash pool while the simulation is off (the default)", async () => {
     const ctx = await draft();
     const put = await app.inject({

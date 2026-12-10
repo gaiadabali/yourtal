@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type {
   CounterLogEntry,
   CounterVoucherPreview,
@@ -24,6 +24,8 @@ import { MerchantRedemptionFlowView } from "./merchant-redemption-flow-view";
 
 export interface MerchantRedemptionScreenProps {
   device: MerchantDevice;
+  /** The counter's mode switch, shown while a code is waiting to be scanned or typed. */
+  modeSwitch?: ReactNode;
 }
 
 /** A basic shape check on a scanned payload — `YT1.<voucherId>.<window>.<hash>`. The server does the real signature check (D16/8.2.f); this only tells "camera decoded something recognisable" from "camera decoded garbage" before spending a round trip on it. */
@@ -50,7 +52,7 @@ function newOrderRef(): string {
  *     retries capture, not authorize, so a hold already placed is never
  *     re-authorized under a fresh amount.
  */
-export function MerchantRedemptionScreen({ device }: MerchantRedemptionScreenProps) {
+export function MerchantRedemptionScreen({ device, modeSwitch }: MerchantRedemptionScreenProps) {
   const copy = getMerchantCopy(device.locale);
   const isOnline = useOnlineStatus();
   const [step, setStep] = useState<MerchantRedemptionStep>({ step: "identify" });
@@ -283,6 +285,7 @@ export function MerchantRedemptionScreen({ device }: MerchantRedemptionScreenPro
     <MerchantRedemptionFlowView
       step={step}
       device={device}
+      modeSwitch={modeSwitch}
       copy={copy}
       isOnline={isOnline}
       logEntries={logEntries}

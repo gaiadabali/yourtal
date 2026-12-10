@@ -45,6 +45,7 @@ export function toStudioCompetition(
     prizeTitle: row.prizeTitle,
     prizeDescription: row.prizeDescription,
     prizeValidDays: row.prizeValidDays,
+    prizeHandoverMethods: [...row.prizeHandoverMethods],
     terms: row.terms,
     opensAt: row.opensAt.toISOString(),
     closesAt: row.closesAt.toISOString(),

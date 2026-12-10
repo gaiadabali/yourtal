@@ -1,5 +1,6 @@
 import { asc, eq, sql } from "drizzle-orm";
 import { isCurrency } from "@yourtal/contracts/money/currency";
+import { handoverMethodsSchema } from "@yourtal/contracts/reward/handover-method";
 import { basketLineKindSchema } from "@yourtal/contracts/reward/reward-instrument";
 import { regionSchema } from "@yourtal/contracts/region";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
@@ -109,6 +110,7 @@ export class DrizzleBasketRepository implements BasketRepository {
             region: input.region,
             issuedUnits: 0,
             ...line,
+            handoverMethods: [...line.handoverMethods],
           })),
         );
       }
@@ -152,6 +154,9 @@ function toDomain(
       listingId: line.listingId,
       competitionId: line.competitionId,
       validDays: line.validDays,
+      // Rows written before the column existed read as the counter.
+      handoverMethods: handoverMethodsSchema.catch(["counter"]).parse(line.handoverMethods),
+      pointsLabel: line.pointsLabel,
     })),
   };
 }

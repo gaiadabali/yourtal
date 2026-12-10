@@ -75,6 +75,16 @@
     "claiming": "Memeriksa jawabanmu…",
     "earnedAriaLabel": "Plus {points} poin",
     "cashEarned": "{cash} didapat",
+    "alsoGot": "Kamu juga dapat:",
+    "itemKinds": {
+      "business_points": "Poin loyalti",
+      "voucher": "Voucher",
+      "freebie": "Gratisan",
+      "prize": "Hadiah utama",
+      "competition_entry": "Ikut undian",
+      "instant_gift": "Hadiah langsung"
+    },
+    "itemQuantity": "x {quantity}",
     "unlocks": "Terbuka {date}",
     "notEarningGeneric": "Tontonan ini tidak menghasilkan poin.",
     "alreadyEarnedNotice": "Kamu sudah mendapat poin dari video ini. Kamu boleh menontonnya lagi, tetapi tidak menambah poin."

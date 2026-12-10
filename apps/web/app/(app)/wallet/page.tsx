@@ -15,6 +15,8 @@ import { WalletScreen } from "@/features/wallet/wallet-screen";
 import { getWalletHoldings } from "@/features/wallet/wallet-holdings-data";
 import { getWalletActivity } from "@/features/wallet/wallet-plus-data";
 import { getRegion } from "@/features/region/get-region";
+import { getAvatar } from "@/features/avatar/avatar-data";
+import { toHandoverAvatar } from "@/features/wallet/handovers/handover-avatar";
 import { TenderVouchersSection } from "@/features/tender/tender-vouchers-section";
 import { getDisplayLocale } from "@/i18n/get-locale";
 
@@ -60,6 +62,15 @@ export default async function WalletPage(props: PageProps<"/wallet">) {
     getWalletActivity(),
   ]);
 
+  // The claim sheets show the avatar, so it is read only when a card offers a post or email claim.
+  const holdings = holdingsResult.ok ? holdingsResult.data : null;
+  const offersClaim = [
+    ...(holdings?.freebies ?? []),
+    ...(holdings?.prizes ?? []),
+    ...(holdings?.gifts ?? []),
+  ].some((h) => h.handover?.methods.some((method) => method !== "counter"));
+  const avatarResult = offersClaim ? await getAvatar() : null;
+
   return (
     <WalletScreen
       balance={balanceResult.data}
@@ -69,8 +80,9 @@ export default async function WalletPage(props: PageProps<"/wallet">) {
       nextReward={nextReward}
       affordable={affordable}
       gifts={gifts}
-      holdings={holdingsResult.ok ? holdingsResult.data : null}
+      holdings={holdings}
       activity={activityResult.ok ? activityResult.data : null}
+      handoverAvatar={avatarResult?.ok ? toHandoverAvatar(avatarResult.data) : null}
       tenderSection={
         <Suspense fallback={null}>
           <TenderVouchersSection />

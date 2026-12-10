@@ -1,0 +1,65 @@
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from "@nestjs/common";
+import { createZodDto } from "nestjs-zod";
+import * as z from "zod";
+import {
+  studioHandoverTabSchema,
+  type StudioHandover,
+  type StudioHandoverList,
+} from "@yourtal/contracts/reward/holding-handover";
+import { Authorize } from "../../../shared/authz/authorize.decorator";
+import { NotValueMoving } from "../../../shared/idempotency/idempotent.decorator";
+import { REWARD_HANDOVERS } from "../reward.tokens";
+import { handoverRefusal, unwrapHandover } from "./handover-http";
+import { STUDIO_HANDOVERS } from "./handover.providers";
+import type { StudioHandovers } from "./studio-handovers";
+
+class StudioHandoverQueryDto extends createZodDto(
+  z.object({ tab: studioHandoverTabSchema.default("to_send") }),
+) {}
+
+/**
+ * WP3-T5: the business's queue of post and email claims, and marking one sent. The business is
+ * the `:tenantId` the guard has already matched to the caller's membership, and every query is
+ * keyed on it: another business's holding is a 404, never a leak. Run with the campaign
+ * capabilities (view to read the queue, edit to mark sent): fulfilment belongs to the people who
+ * run the business's rewards, and no new role is made for it.
+ */
+@Controller("api/:tenantId/studio/handovers")
+export class StudioHandoversController {
+  constructor(
+    @Inject(STUDIO_HANDOVERS) private readonly handovers: StudioHandovers,
+    @Inject(REWARD_HANDOVERS) private readonly enabled: boolean,
+  ) {}
+
+  @Authorize({ kind: "campaign", action: "view" })
+  @Get()
+  async list(
+    @Param("tenantId") tenantId: string,
+    @Query() query: StudioHandoverQueryDto,
+  ): Promise<StudioHandoverList> {
+    if (!this.enabled) return { available: false, handovers: [] };
+    return { available: true, handovers: await this.handovers.list(tenantId, query.tab) };
+  }
+
+  @NotValueMoving("Marking a claim sent is one-way; marking it again answers the same row.")
+  @Authorize({ kind: "campaign", action: "edit" })
+  @HttpCode(200)
+  @Post(":holdingId/sent")
+  async sent(
+    @Param("tenantId") tenantId: string,
+    @Param("holdingId", new ParseUUIDPipe({ version: "4", errorHttpStatusCode: 404 }))
+    holdingId: string,
+  ): Promise<StudioHandover> {
+    if (!this.enabled) throw handoverRefusal("feature_off");
+    return unwrapHandover(await this.handovers.markSent(tenantId, holdingId));
+  }
+}

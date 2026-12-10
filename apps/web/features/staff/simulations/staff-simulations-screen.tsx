@@ -16,6 +16,8 @@ const MODE_TONE = {
   simulated: "warning",
   book: "warning",
   off: "success",
+  // Nothing demo: the points are only recorded, as before loyalty accounts.
+  record_only: "success",
   live: "success",
   payout: "info",
   invalid: "danger",

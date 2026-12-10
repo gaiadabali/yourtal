@@ -25,6 +25,8 @@ type ApiWatchSessionsSessionIdCompletePost201Response struct {
 	Granted bool `json:"granted"`
 	PendingPoints NullableInt32 `json:"pendingPoints"`
 	CashEarned *ApiWatchSessionsSessionIdCompletePost201ResponseCashEarned `json:"cashEarned,omitempty"`
+	// What the member holds from this campaign's basket (instant gifts, freebies, vouchers, prizes, competition entries, business points), the same list on every replay. Present only while REWARD_HANDOVERS is on. `simulated` is true for an entry in a demo draw.
+	Delivered []ApiWatchSessionsSessionIdCompletePost201ResponseDeliveredInner `json:"delivered,omitempty"`
 	UnlockAt *time.Time `json:"unlockAt,omitempty"`
 	Reason NullableString `json:"reason,omitempty"`
 	Missing []string `json:"missing,omitempty"`
@@ -163,6 +165,38 @@ func (o *ApiWatchSessionsSessionIdCompletePost201Response) HasCashEarned() bool 
 // SetCashEarned gets a reference to the given ApiWatchSessionsSessionIdCompletePost201ResponseCashEarned and assigns it to the CashEarned field.
 func (o *ApiWatchSessionsSessionIdCompletePost201Response) SetCashEarned(v ApiWatchSessionsSessionIdCompletePost201ResponseCashEarned) {
 	o.CashEarned = &v
+}
+
+// GetDelivered returns the Delivered field value if set, zero value otherwise.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) GetDelivered() []ApiWatchSessionsSessionIdCompletePost201ResponseDeliveredInner {
+	if o == nil || IsNil(o.Delivered) {
+		var ret []ApiWatchSessionsSessionIdCompletePost201ResponseDeliveredInner
+		return ret
+	}
+	return o.Delivered
+}
+
+// GetDeliveredOk returns a tuple with the Delivered field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) GetDeliveredOk() ([]ApiWatchSessionsSessionIdCompletePost201ResponseDeliveredInner, bool) {
+	if o == nil || IsNil(o.Delivered) {
+		return nil, false
+	}
+	return o.Delivered, true
+}
+
+// HasDelivered returns a boolean if a field has been set.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) HasDelivered() bool {
+	if o != nil && !IsNil(o.Delivered) {
+		return true
+	}
+
+	return false
+}
+
+// SetDelivered gets a reference to the given []ApiWatchSessionsSessionIdCompletePost201ResponseDeliveredInner and assigns it to the Delivered field.
+func (o *ApiWatchSessionsSessionIdCompletePost201Response) SetDelivered(v []ApiWatchSessionsSessionIdCompletePost201ResponseDeliveredInner) {
+	o.Delivered = v
 }
 
 // GetUnlockAt returns the UnlockAt field value if set, zero value otherwise.
@@ -385,6 +419,9 @@ func (o ApiWatchSessionsSessionIdCompletePost201Response) ToMap() (map[string]in
 	if !IsNil(o.CashEarned) {
 		toSerialize["cashEarned"] = o.CashEarned
 	}
+	if !IsNil(o.Delivered) {
+		toSerialize["delivered"] = o.Delivered
+	}
 	if !IsNil(o.UnlockAt) {
 		toSerialize["unlockAt"] = o.UnlockAt
 	}
@@ -452,6 +489,7 @@ func (o *ApiWatchSessionsSessionIdCompletePost201Response) UnmarshalJSON(data []
 		delete(additionalProperties, "granted")
 		delete(additionalProperties, "pendingPoints")
 		delete(additionalProperties, "cashEarned")
+		delete(additionalProperties, "delivered")
 		delete(additionalProperties, "unlockAt")
 		delete(additionalProperties, "reason")
 		delete(additionalProperties, "missing")

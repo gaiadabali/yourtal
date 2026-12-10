@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { CounterLogEntry } from "@yourtal/contracts/device/counter-redemption";
 import { Button } from "@yourtal/ui/button";
 import type { MerchantDevice } from "./merchant-device";
@@ -14,6 +15,8 @@ import { MerchantTodayLogPanel } from "./merchant-today-log-panel";
 export interface MerchantRedemptionFlowViewProps {
   step: MerchantRedemptionStep;
   device: MerchantDevice;
+  /** Shown above the code entry, only while a code is waited for. */
+  modeSwitch?: ReactNode;
   copy: MerchantCopy;
   isOnline: boolean;
   logEntries: readonly CounterLogEntry[];
@@ -54,6 +57,7 @@ function outcomeFor(step: MerchantRedemptionStep): MerchantOutcome | null {
 export function MerchantRedemptionFlowView({
   step,
   device,
+  modeSwitch,
   copy,
   isOnline,
   logEntries,
@@ -78,6 +82,7 @@ export function MerchantRedemptionFlowView({
         </p>
       </header>
       <MerchantConnectivityBanner isOnline={isOnline} copy={copy} />
+      {step.step === "identify" ? modeSwitch : null}
       {step.step === "identify" ? (
         <MerchantIdentifyPanel
           copy={copy}

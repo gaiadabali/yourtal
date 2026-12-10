@@ -52,13 +52,13 @@ type SpendRow = {
 };
 
 // No 0/O or 1/I: read aloud or typed at a busy counter.
-const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const CODE_LENGTH = 10;
+export const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const CODE_LENGTH = 10;
 
-const hashCode = (code: string): string =>
+export const hashCode = (code: string): string =>
   createHash("sha256").update(code.trim().toUpperCase()).digest("hex");
 
-function newCode(): string {
+export function newCode(): string {
   let code = "";
   for (let i = 0; i < CODE_LENGTH; i += 1)
     code += CODE_ALPHABET.charAt(randomInt(CODE_ALPHABET.length));

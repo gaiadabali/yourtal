@@ -22,6 +22,7 @@ var _ MappedNullable = &StudioHandoverList{}
 // StudioHandoverList The business's handover queue for one tab. `available` is false while handovers are switched off.
 type StudioHandoverList struct {
 	Available bool `json:"available"`
+	MessagesAvailable bool `json:"messagesAvailable"`
 	Handovers []StudioHandover `json:"handovers"`
 }
 
@@ -31,9 +32,10 @@ type _StudioHandoverList StudioHandoverList
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewStudioHandoverList(available bool, handovers []StudioHandover) *StudioHandoverList {
+func NewStudioHandoverList(available bool, messagesAvailable bool, handovers []StudioHandover) *StudioHandoverList {
 	this := StudioHandoverList{}
 	this.Available = available
+	this.MessagesAvailable = messagesAvailable
 	this.Handovers = handovers
 	return &this
 }
@@ -68,6 +70,30 @@ func (o *StudioHandoverList) GetAvailableOk() (*bool, bool) {
 // SetAvailable sets field value
 func (o *StudioHandoverList) SetAvailable(v bool) {
 	o.Available = v
+}
+
+// GetMessagesAvailable returns the MessagesAvailable field value
+func (o *StudioHandoverList) GetMessagesAvailable() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.MessagesAvailable
+}
+
+// GetMessagesAvailableOk returns a tuple with the MessagesAvailable field value
+// and a boolean to check if the value has been set.
+func (o *StudioHandoverList) GetMessagesAvailableOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.MessagesAvailable, true
+}
+
+// SetMessagesAvailable sets field value
+func (o *StudioHandoverList) SetMessagesAvailable(v bool) {
+	o.MessagesAvailable = v
 }
 
 // GetHandovers returns the Handovers field value
@@ -105,6 +131,7 @@ func (o StudioHandoverList) MarshalJSON() ([]byte, error) {
 func (o StudioHandoverList) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["available"] = o.Available
+	toSerialize["messagesAvailable"] = o.MessagesAvailable
 	toSerialize["handovers"] = o.Handovers
 	return toSerialize, nil
 }
@@ -115,6 +142,7 @@ func (o *StudioHandoverList) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"available",
+		"messagesAvailable",
 		"handovers",
 	}
 

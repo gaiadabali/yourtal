@@ -50,7 +50,7 @@ function setup(over: { inboxEnabled?: boolean; locale?: "en-AU" | "id-ID" } = {}
     mailer: { send: mail },
     inboxEnabled: over.inboxEnabled ?? true,
   });
-  return { notices, store, mail };
+  return { notices, store, mail, pool };
 }
 
 beforeEach(() => notify.mockReset());
@@ -133,10 +133,8 @@ describe("ClaimSentNotices (WP4-T5, T7)", () => {
   });
 
   it("never throws: the claim is already marked sent", async () => {
-    const { notices } = setup();
-    notify.mockImplementation(() => {
-      throw new Error("db down");
-    });
+    const { notices, pool } = setup();
+    pool.query.mockImplementation(() => Promise.reject(new Error("db down")));
     await expect(notices.notify(event())).resolves.toBeUndefined();
   });
 });

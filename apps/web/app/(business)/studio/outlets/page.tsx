@@ -9,6 +9,8 @@ import { StudioChrome } from "@/features/studio/studio-chrome";
 import { canEditZone, canViewZone } from "@/features/studio/studio-zone-access";
 import { listStudioOutlets } from "@/features/studio/outlets/outlets-data";
 import { OutletsScreen } from "@/features/studio/outlets/outlets-screen";
+import { listStudioOutletSettlements } from "@/features/studio/outlets/settlements-data";
+import { OutletSettlementsSection } from "@/features/studio/outlets/outlet-settlements-section";
 
 /**
  * `/studio/outlets` (WP2-T2): the business's partner outlets. Owner and admin only, like Team. The
@@ -28,6 +30,9 @@ export default async function StudioOutletsPage(props: PageProps<"/studio/outlet
   const australian = business.region === "AU";
   const to = await getTranslations("studio.outlets");
   const result = allowed && australian ? await listStudioOutlets(business.id) : null;
+  // Settlements are a side section: if they fail to load, the outlets page still works.
+  const settlements =
+    result?.ok && result.data.available ? await listStudioOutletSettlements(business.id) : null;
 
   return (
     <StudioChrome
@@ -46,7 +51,9 @@ export default async function StudioOutletsPage(props: PageProps<"/studio/outlet
           outlets={result?.data.outlets ?? []}
           businessId={business.id}
           canEdit={canEdit}
-        />
+        >
+          {settlements?.ok ? <OutletSettlementsSection settlements={settlements.data} /> : null}
+        </OutletsScreen>
       ) : (
         <ErrorState title={t("zones.outlets")} description={to("loadFailed")} headingLevel={2} />
       )}

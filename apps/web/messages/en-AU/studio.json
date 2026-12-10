@@ -1514,6 +1514,28 @@
       "outlet_not_found": "That outlet no longer exists. Refresh the page.",
       "failed": "We couldn't save that. Try again in a moment."
     },
-    "moreSuffix": "and {count} more"
+    "moreSuffix": "and {count} more",
+    "settlements": {
+      "title": "Settlements",
+      "intro": "Each week we add up what members spent at each outlet and the extra your campaigns paid, and pay it to you. Settlements are paid in test mode: nothing real moves.",
+      "accountNeeded": "A settlement is waiting for your payout details.",
+      "accountNeededLink": "Add payout details",
+      "empty": {
+        "title": "No settlements yet",
+        "body": "Once members spend at your outlets, each week's total shows up here."
+      },
+      "week": "{from} to {to}",
+      "spend": "Members' cash",
+      "uplift": "Uplift from your campaigns",
+      "total": "Paid to you",
+      "reference": "Reference {ref}",
+      "states": {
+        "open": "Waiting for approval",
+        "approved": "Approved",
+        "paid": "Paid",
+        "failed": "Failed, we will retry",
+        "account_needed": "Add payout details"
+      }
+    }
   }
 }

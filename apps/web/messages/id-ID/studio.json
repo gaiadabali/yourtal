@@ -1514,6 +1514,28 @@
       "outlet_not_found": "Outlet itu sudah tidak ada. Muat ulang halaman.",
       "failed": "Perubahan belum bisa disimpan. Coba lagi sebentar lagi."
     },
-    "moreSuffix": "dan {count} lainnya"
+    "moreSuffix": "dan {count} lainnya",
+    "settlements": {
+      "title": "Penyelesaian",
+      "intro": "Setiap minggu kami menghitung uang tunai member yang dibelanjakan di tiap outlet beserta tambahan dari kampanye Anda, lalu membayarkannya kepada Anda. Penyelesaian dibayar dalam mode uji: tidak ada uang sungguhan yang berpindah.",
+      "accountNeeded": "Ada penyelesaian yang menunggu detail pembayaran Anda.",
+      "accountNeededLink": "Lengkapi detail pembayaran",
+      "empty": {
+        "title": "Belum ada penyelesaian",
+        "body": "Begitu member berbelanja di outlet Anda, total tiap minggu akan muncul di sini."
+      },
+      "week": "{from} sampai {to}",
+      "spend": "Uang tunai member",
+      "uplift": "Tambahan dari kampanye Anda",
+      "total": "Dibayarkan kepada Anda",
+      "reference": "Referensi {ref}",
+      "states": {
+        "open": "Menunggu persetujuan",
+        "approved": "Disetujui",
+        "paid": "Sudah dibayar",
+        "failed": "Gagal, kami akan coba lagi",
+        "account_needed": "Lengkapi detail pembayaran"
+      }
+    }
   }
 }

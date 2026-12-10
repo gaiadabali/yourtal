@@ -170,7 +170,9 @@ describe("the real facts, with every new switch at its default (off)", () => {
       expect(text, id).not.toMatch(/\bguarantee|\binstant|\bwhenever\b|\bsoon\b/i);
     }
     expect(FACTS.find((f) => f.id === "cash")?.text).toMatch(/no real money moves/);
-    expect(FACTS.find((f) => f.id === "cash-out")?.text).toMatch(/nothing is paid into a real bank/);
+    expect(FACTS.find((f) => f.id === "cash-out")?.text).toMatch(
+      /nothing is paid into a real bank/,
+    );
     expect(FACTS.find((f) => f.id === "trade")?.text).toMatch(/No real money moves/);
     expect(FACTS.find((f) => f.id === "deposit")?.text).toMatch(/nothing is charged/);
   });
@@ -214,8 +216,7 @@ describe("the real facts, with every new switch at its default (off)", () => {
   it("flips a topic to the demo line only when every row behind it is SIMULATED", () => {
     const row = (id: string, status: string) => `${id} | ${status} | L1 | home | - | - | Demo.`;
     const flipped = (ids: string[], status: string) => {
-      const facts = parseFacts(ids.map((id) => row(id, status)).join("
-"));
+      const facts = parseFacts(ids.map((id) => row(id, status)).join("\n"));
       return createHarness({ ...yortiProfile, facts, fixedLine: fixedLineFor(facts) });
     };
     const baskets = ["loyalty", "freebies", "prizes", "gifts", "effortless"];

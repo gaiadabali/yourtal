@@ -20,6 +20,7 @@
     "spambankBlocks": "Group blocks",
     "simulations": "Simulations",
     "cashOuts": "Cash-outs",
+    "outletSettlements": "Outlet settlements",
     "competitions": "Competitions"
   },
   "overview": {
@@ -801,6 +802,7 @@
       "wallet_cash": "Wallet cash (earn, balance, spend, sell)",
       "cash_out_payout": "Cash-out payout",
       "business_deposit": "Business deposit and refund",
+      "partner_outlets": "Partner outlets (uplift and settlement)",
       "payment_simulation": "Payment simulation (paysim)",
       "avatar_contacts": "Avatar phone and P.O. Box",
       "avatar_email": "Avatar email",
@@ -864,6 +866,40 @@
     "accountEnding": "ending {last4}",
     "emptyTitle": "No cash-outs",
     "emptyDescription": "Member cash-out requests that match will show up here."
+  },
+  "outletSettlements": {
+    "title": "Outlet settlements",
+    "intro": "What each partner outlet's business is owed for a week of member spends: the members' cash plus the uplift from campaign budgets. Newest first (up to 100). Approve a settlement to send the transfer; these are demo payouts, so no real money moves.",
+    "caption": "Outlet settlements with business, outlet, week, amounts and state",
+    "filterLabel": "Settlement state",
+    "filterAll": "All",
+    "states": {
+      "open": "Open",
+      "approved": "Approved",
+      "paid": "Paid",
+      "failed": "Failed",
+      "account_needed": "Account needed"
+    },
+    "columnBusiness": "Business",
+    "columnOutlet": "Outlet",
+    "columnWeek": "Week",
+    "columnSpend": "Spend",
+    "columnUplift": "Uplift",
+    "columnTotal": "Total",
+    "columnState": "State",
+    "columnActions": "Action",
+    "week": "{from} to {to}",
+    "approve": "Approve",
+    "approveLabel": "Approve the settlement for {outlet}",
+    "approving": "Approving",
+    "reference": "Ref {ref}",
+    "emptyTitle": "No settlements",
+    "emptyDescription": "Settlements that match will show up here.",
+    "errors": {
+      "forbidden": "Only finance can approve settlements.",
+      "feature_off": "Partner outlets are switched off, so nothing can be approved.",
+      "failed": "That could not be approved. Try again in a minute."
+    }
   },
   "competitions": {
     "title": "Competitions",

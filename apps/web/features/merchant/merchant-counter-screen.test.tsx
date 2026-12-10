@@ -14,6 +14,8 @@ vi.mock("./counter-redemption-actions", () => ({
   counterLogAction: vi.fn().mockResolvedValue({ ok: true, data: { entries: [] } }),
   counterPickupLookupAction: vi.fn(),
   counterPickupCaptureAction: vi.fn(),
+  counterOutletSpendLookupAction: vi.fn(),
+  counterOutletSpendCaptureAction: vi.fn(),
 }));
 
 const device = buildMerchantDevice({ id: "3f9a2b10-1111-4000-8000-000000000001", region: "AU" });
@@ -45,6 +47,15 @@ describe("MerchantCounterScreen", () => {
     await user.click(screen.getByRole("radio", { name: "Vouchers" }));
     await user.click(screen.getByRole("tab", { name: "Enter code" }));
     expect(screen.getByLabelText("Voucher code")).toBeInTheDocument();
+  });
+
+  it("switches to cash spend and asks for the spend code", async () => {
+    const user = userEvent.setup();
+    await mount();
+    await user.click(screen.getByRole("radio", { name: "Cash spend" }));
+    expect(screen.getByRole("radio", { name: "Cash spend" })).toBeChecked();
+    await user.click(screen.getByRole("tab", { name: "Enter code" }));
+    expect(screen.getByLabelText("Spend code")).toBeInTheDocument();
   });
 
   it("is keyboard operable: arrow keys move between modes", async () => {

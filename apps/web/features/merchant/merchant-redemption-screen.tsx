@@ -21,11 +21,14 @@ import {
 } from "./counter-redemption-actions";
 import { useOnlineStatus } from "./use-online-status";
 import { MerchantRedemptionFlowView } from "./merchant-redemption-flow-view";
+import type { OutletSpendLogEntry } from "./merchant-outlet-spend-state";
 
 export interface MerchantRedemptionScreenProps {
   device: MerchantDevice;
   /** The counter's mode switch, shown while a code is waiting to be scanned or typed. */
   modeSwitch?: ReactNode;
+  /** Cash spends taken off a bill on this counter, listed in Today's log with the vouchers. */
+  spendLog?: readonly OutletSpendLogEntry[] | undefined;
 }
 
 /** A basic shape check on a scanned payload — `YT1.<voucherId>.<window>.<hash>`. The server does the real signature check (D16/8.2.f); this only tells "camera decoded something recognisable" from "camera decoded garbage" before spending a round trip on it. */
@@ -52,7 +55,11 @@ function newOrderRef(): string {
  *     retries capture, not authorize, so a hold already placed is never
  *     re-authorized under a fresh amount.
  */
-export function MerchantRedemptionScreen({ device, modeSwitch }: MerchantRedemptionScreenProps) {
+export function MerchantRedemptionScreen({
+  device,
+  modeSwitch,
+  spendLog,
+}: MerchantRedemptionScreenProps) {
   const copy = getMerchantCopy(device.locale);
   const isOnline = useOnlineStatus();
   const [step, setStep] = useState<MerchantRedemptionStep>({ step: "identify" });
@@ -289,6 +296,7 @@ export function MerchantRedemptionScreen({ device, modeSwitch }: MerchantRedempt
       copy={copy}
       isOnline={isOnline}
       logEntries={logEntries}
+      spendLog={spendLog}
       onSubmitCode={handleSubmitCode}
       onScanDetect={handleScanDetect}
       onContinue={handleContinue}

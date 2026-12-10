@@ -99,6 +99,10 @@ export interface AppConfig {
   readonly rewardHandovers?: { readonly enabled: boolean };
   /** WP4: the avatar inbox (texts and post) and business messages to avatars. Absent is off. */
   readonly avatarInbox?: { readonly inbox: boolean; readonly messages: boolean };
+  /** WP2: partner outlets funded from the campaign budget, Studio outlets and settlements. Absent is off. */
+  readonly partnerOutlets?: { readonly enabled: boolean };
+  /** WP2-T6: swaps between members. Absent is off. */
+  readonly tradeSwap?: { readonly enabled: boolean };
   /** WP3-T7: who credits a business's loyalty points. Absent is `record_only`. */
   readonly loyaltyPartner?: { readonly driver: "record_only" | "simulated" };
   /** WP1-T9 (OD-5): the wallet terms. Absent is unpublished and nothing is gated. */
@@ -240,6 +244,8 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
     },
     rewardHandovers: { enabled: env.REWARD_HANDOVERS === "true" },
     avatarInbox: { inbox: env.AVATAR_INBOX === "true", messages: env.AVATAR_MESSAGES === "true" },
+    partnerOutlets: { enabled: env.PARTNER_OUTLETS === "true" },
+    tradeSwap: { enabled: env.TRADE_SWAP === "true" },
     loyaltyPartner: { driver: env.LOYALTY_PARTNER_DRIVER },
     walletTerms: {
       published: env.WALLET_TERMS_PUBLISHED === "true",

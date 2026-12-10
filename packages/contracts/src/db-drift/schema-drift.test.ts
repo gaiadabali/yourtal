@@ -857,6 +857,10 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
   "reward.trade_offer":
     "docs/16 AA5: TradeOfferView is a per-viewer projection: user ids become direction plus the counterpart's avatar name, which is never a column here.",
   "reward.trade_audit": "docs/16 AA5: TradeOfferList.offers[].audit items, inlined there.",
+  "reward.outlet_settlement":
+    "WP2-T5: OutletSettlement is a projection (outlet name joined in, business_id only in the staff view; approved_by, region and the outlet foreign key are server-internal).",
+  "reward.trade_counter":
+    "WP2-T6: TradeOfferView.counter (title and kind only) is a projection of the recipient's swap holding; the holding id, region and open flag are server-internal.",
   "reward.member_payout_account":
     "WP1-T5: MemberPayoutAccountView is a projection (state derived from payouts_enabled and details_submitted, bank_last4 as bankLast4; account_ref, provider and region server-internal).",
   "reward.cash_payout":

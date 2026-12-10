@@ -20,6 +20,7 @@ var _ MappedNullable = &TradeOfferList{}
 
 // TradeOfferList The member's sent and received trade offers, each with its audit trail.
 type TradeOfferList struct {
+	SwapEnabled bool `json:"swapEnabled"`
 	Offers []TradeOfferListOffersInner `json:"offers"`
 	AdditionalProperties map[string]interface{}
 }
@@ -30,8 +31,9 @@ type _TradeOfferList TradeOfferList
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTradeOfferList(offers []TradeOfferListOffersInner) *TradeOfferList {
+func NewTradeOfferList(swapEnabled bool, offers []TradeOfferListOffersInner) *TradeOfferList {
 	this := TradeOfferList{}
+	this.SwapEnabled = swapEnabled
 	this.Offers = offers
 	return &this
 }
@@ -42,6 +44,30 @@ func NewTradeOfferList(offers []TradeOfferListOffersInner) *TradeOfferList {
 func NewTradeOfferListWithDefaults() *TradeOfferList {
 	this := TradeOfferList{}
 	return &this
+}
+
+// GetSwapEnabled returns the SwapEnabled field value
+func (o *TradeOfferList) GetSwapEnabled() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.SwapEnabled
+}
+
+// GetSwapEnabledOk returns a tuple with the SwapEnabled field value
+// and a boolean to check if the value has been set.
+func (o *TradeOfferList) GetSwapEnabledOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.SwapEnabled, true
+}
+
+// SetSwapEnabled sets field value
+func (o *TradeOfferList) SetSwapEnabled(v bool) {
+	o.SwapEnabled = v
 }
 
 // GetOffers returns the Offers field value
@@ -78,6 +104,7 @@ func (o TradeOfferList) MarshalJSON() ([]byte, error) {
 
 func (o TradeOfferList) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	toSerialize["swapEnabled"] = o.SwapEnabled
 	toSerialize["offers"] = o.Offers
 
 	for key, value := range o.AdditionalProperties {
@@ -92,6 +119,7 @@ func (o *TradeOfferList) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
+		"swapEnabled",
 		"offers",
 	}
 
@@ -122,6 +150,7 @@ func (o *TradeOfferList) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "swapEnabled")
 		delete(additionalProperties, "offers")
 		o.AdditionalProperties = additionalProperties
 	}

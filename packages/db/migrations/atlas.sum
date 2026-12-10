@@ -1,4 +1,4 @@
-h1:lgyC7mrIDn2P77puIDmzGJkKOALIBRzLxydcA+rFvQY=
+h1:Hco02EnHAaIG6wpAIpGzDYGpiretl+jRhltGnwq3xZk=
 20260919000001_platform_idempotency.sql h1:a6DOQb78gFNpsPfOSotJz00xW9E/KvU68wz+YFExR/4=
 20260919000002_ledger.sql h1:fzkehY+GATt6eTrratr1+A70mvf1Fxo96TQ0BUQOVD4=
 20260919000003_business.sql h1:j3D1BFG1EciQm2kgCpy4bkHOPywRG1Dih4oG7ASBpKQ=
@@ -174,4 +174,5 @@ h1:lgyC7mrIDn2P77puIDmzGJkKOALIBRzLxydcA+rFvQY=
 20261209170000_wp5_competition_links.sql h1:qOJ4gu6QvGuasv4Eysr203TEMhwrE/F+uKWY8oJnuHI=
 20261210090000_reward_cash_out_and_terms.sql h1:UlkiwsaNMQTFaM+vAIro1X7SMxQycKSQ/xv84M56IWw=
 20261210110000_reward_handovers_loyalty.sql h1:DnoijZZ0rog4v6DxLrepYh7XEjjGuS7tPujpjmDKMpE=
-20261210170000_avatar_inbox.sql h1:gU9AEmVX1YG75AhaHd35BuvIxFdLFYhXY5SUkzltL5M=
+20261210200000_reward_outlets_uplift_settlement_swap.sql h1:oPrCqJhlap9rlF54GQA9eUmOOc9t1VbC4rmZOS/Fxw4=
+20261210210000_avatar_inbox.sql h1:iRWSmfiekNZLo+lOGjtx5i5ywd6WZTVR1o5ApODj35I=

@@ -26,6 +26,7 @@ type CreateTradeOffer struct {
 	RecipientAvatarName string `json:"recipientAvatarName"`
 	// A whole number of some currency's minor unit, WITHOUT saying which (YT-0513). The currency is a sibling field on the same record — listingSchema.currency, voucherSchema.currency — one per record, so an amount can never be stored without its currency and two amounts on one record can never disagree. This replaced IdrMinorUnits on the wire: that brand named a currency it did not always hold, and AU fixtures stored AUD cents in a field typed IdrMinorUnits. Not a nested Money object, because the contracts-to-migrations drift gate maps each field to a snake_case column and a nested object needs columns corresponding to nothing; callers compose money(record.fooMinor, record.currency) at the point of use.
 	PriceMinor NullableInt64 `json:"priceMinor"`
+	Swap bool `json:"swap"`
 }
 
 type _CreateTradeOffer CreateTradeOffer
@@ -34,12 +35,13 @@ type _CreateTradeOffer CreateTradeOffer
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateTradeOffer(itemKind string, itemId string, recipientAvatarName string, priceMinor NullableInt64) *CreateTradeOffer {
+func NewCreateTradeOffer(itemKind string, itemId string, recipientAvatarName string, priceMinor NullableInt64, swap bool) *CreateTradeOffer {
 	this := CreateTradeOffer{}
 	this.ItemKind = itemKind
 	this.ItemId = itemId
 	this.RecipientAvatarName = recipientAvatarName
 	this.PriceMinor = priceMinor
+	this.Swap = swap
 	return &this
 }
 
@@ -48,6 +50,8 @@ func NewCreateTradeOffer(itemKind string, itemId string, recipientAvatarName str
 // but it doesn't guarantee that properties required by API are set
 func NewCreateTradeOfferWithDefaults() *CreateTradeOffer {
 	this := CreateTradeOffer{}
+	var swap bool = false
+	this.Swap = swap
 	return &this
 }
 
@@ -149,6 +153,30 @@ func (o *CreateTradeOffer) SetPriceMinor(v int64) {
 	o.PriceMinor.Set(&v)
 }
 
+// GetSwap returns the Swap field value
+func (o *CreateTradeOffer) GetSwap() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.Swap
+}
+
+// GetSwapOk returns a tuple with the Swap field value
+// and a boolean to check if the value has been set.
+func (o *CreateTradeOffer) GetSwapOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Swap, true
+}
+
+// SetSwap sets field value
+func (o *CreateTradeOffer) SetSwap(v bool) {
+	o.Swap = v
+}
+
 func (o CreateTradeOffer) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -163,6 +191,7 @@ func (o CreateTradeOffer) ToMap() (map[string]interface{}, error) {
 	toSerialize["itemId"] = o.ItemId
 	toSerialize["recipientAvatarName"] = o.RecipientAvatarName
 	toSerialize["priceMinor"] = o.PriceMinor.Get()
+	toSerialize["swap"] = o.Swap
 	return toSerialize, nil
 }
 
@@ -175,6 +204,7 @@ func (o *CreateTradeOffer) UnmarshalJSON(data []byte) (err error) {
 		"itemId",
 		"recipientAvatarName",
 		"priceMinor",
+		"swap",
 	}
 
 	allProperties := make(map[string]interface{})

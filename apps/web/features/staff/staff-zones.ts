@@ -48,6 +48,8 @@ export const STAFF_ZONES: readonly StaffZone[] = [
   { key: "simulations", href: "/staff/simulations", roles: ["finance", "ops"] },
   // WP1-T8: the member cash-out queue, finance only, per reward_cash_out.yaml.
   { key: "cashOuts", href: "/staff/cash-outs", roles: ["finance"] },
+  // WP2-T5: partner outlet settlements, finance only, per outlet_settlement.yaml.
+  { key: "outletSettlements", href: "/staff/outlet-settlements", roles: ["finance"] },
   // WP5-T4: competitions, audit trail, permits and GOD's draw. Admin and ops read, per platform_setting.yaml (view); permits and GOD's draw are admin only (set_feature_flag), enforced by the API.
   { key: "competitions", href: "/staff/competitions", roles: ["ops", "admin"] },
   // Spambank (BUILD.md 4.7, 5.4). Leads: ops and support, per spambank_lead.yaml

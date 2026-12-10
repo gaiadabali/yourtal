@@ -9,6 +9,7 @@ describe("studio-zone-access", () => {
       "campaigns",
       "competitions",
       "handovers",
+      "outlets",
       "inventory",
       "tenders",
       "reports",
@@ -22,6 +23,7 @@ describe("studio-zone-access", () => {
       "campaigns",
       "competitions",
       "handovers",
+      "outlets",
       "inventory",
       "tenders",
       "reports",
@@ -40,6 +42,7 @@ describe("studio-zone-access", () => {
       "campaigns",
       "competitions",
       "handovers",
+      "outlets",
       "inventory",
       "tenders",
       "reports",
@@ -58,6 +61,16 @@ describe("studio-zone-access", () => {
       for (const role of ["marketer", "merchandiser", "finance", "analyst"] as const) {
         expect(canViewZone(zone, role, ALL_RELATIONSHIPS)).toBe(false);
       }
+    }
+  });
+
+  it("gates Outlets like Team: owner and admin, whatever relationships the business holds", () => {
+    for (const role of ["owner", "admin"] as const) {
+      expect(canViewZone("outlets", role, [])).toBe(true);
+      expect(canEditZone("outlets", role, [])).toBe(true);
+    }
+    for (const role of ["marketer", "merchandiser", "finance", "analyst"] as const) {
+      expect(canViewZone("outlets", role, ALL_RELATIONSHIPS)).toBe(false);
     }
   });
 

@@ -20,6 +20,7 @@
     "spambankBlocks": "Blokir kelompok",
     "simulations": "Simulasi",
     "cashOuts": "Tarik tunai",
+    "outletSettlements": "Penyelesaian outlet",
     "competitions": "Kompetisi"
   },
   "overview": {
@@ -801,6 +802,7 @@
       "wallet_cash": "Uang tunai dompet (dapat, saldo, belanja, jual)",
       "cash_out_payout": "Pencairan tarik tunai",
       "business_deposit": "Deposit dan pengembalian bisnis",
+      "partner_outlets": "Outlet mitra (tambahan nilai dan penyelesaian)",
       "payment_simulation": "Simulasi pembayaran (paysim)",
       "avatar_contacts": "Telepon dan Kotak Pos avatar",
       "avatar_email": "Email avatar",
@@ -864,6 +866,40 @@
     "accountEnding": "berakhiran {last4}",
     "emptyTitle": "Belum ada tarik tunai",
     "emptyDescription": "Permintaan tarik tunai anggota yang sesuai akan muncul di sini."
+  },
+  "outletSettlements": {
+    "title": "Penyelesaian outlet",
+    "intro": "Jumlah yang menjadi hak bisnis pemilik outlet mitra untuk belanja member selama satu minggu: uang tunai member ditambah tambahan dari anggaran kampanye. Terbaru dulu (maksimal 100). Setujui penyelesaian untuk mengirim transfernya; ini pembayaran demo, jadi tidak ada uang sungguhan yang berpindah.",
+    "caption": "Penyelesaian outlet beserta bisnis, outlet, minggu, jumlah, dan status",
+    "filterLabel": "Status penyelesaian",
+    "filterAll": "Semua",
+    "states": {
+      "open": "Terbuka",
+      "approved": "Disetujui",
+      "paid": "Sudah dibayar",
+      "failed": "Gagal",
+      "account_needed": "Perlu rekening"
+    },
+    "columnBusiness": "Bisnis",
+    "columnOutlet": "Outlet",
+    "columnWeek": "Minggu",
+    "columnSpend": "Belanja",
+    "columnUplift": "Tambahan",
+    "columnTotal": "Total",
+    "columnState": "Status",
+    "columnActions": "Tindakan",
+    "week": "{from} sampai {to}",
+    "approve": "Setujui",
+    "approveLabel": "Setujui penyelesaian untuk {outlet}",
+    "approving": "Menyetujui",
+    "reference": "Ref {ref}",
+    "emptyTitle": "Tidak ada penyelesaian",
+    "emptyDescription": "Penyelesaian yang cocok akan muncul di sini.",
+    "errors": {
+      "forbidden": "Hanya tim finance yang bisa menyetujui penyelesaian.",
+      "feature_off": "Outlet mitra sedang dinonaktifkan, jadi belum ada yang bisa disetujui.",
+      "failed": "Penyelesaian ini belum bisa disetujui. Coba lagi sebentar lagi."
+    }
   },
   "competitions": {
     "title": "Kompetisi",

@@ -91,6 +91,10 @@ describe("the real facts", () => {
     // WP4-T8: the avatar's phone, P.O. Box and mail work on demo contacts (OD-10, OD-11).
     expect(statusOf("avatar-contact")).toBe("SIMULATED");
     expect(statusOf("avatar-mail")).toBe("SIMULATED");
+    // WP2-T7: partner outlets (uplift from the campaign budget, settled to the outlet in demo money)
+    // and trading (sales in demo cash, swaps) both work as a demo.
+    expect(statusOf("wallet-2")).toBe("SIMULATED");
+    expect(statusOf("trade")).toBe("SIMULATED");
     expect(statusOf("cash-out-help")).toBe("NOT_BUILT");
     // WP3-T8: a business's loyalty points are added on a demo partner ledger.
     expect(statusOf("loyalty")).toBe("SIMULATED");

@@ -57,15 +57,23 @@ export async function getCashPoolLedgerLive(
   return result.ok ? { ok: true, value: result.data } : refusal(result.error);
 }
 
-/** `POST .../basket/deposit`: pays the deposit through the simulated rail and returns the new ledger. */
+/**
+ * `POST .../basket/deposit`: pays the deposit through the simulated rail and returns the new
+ * ledger. `upliftMinor` also sets aside the uplift line for partner outlets (WP2, once).
+ */
 export async function payBasketDepositLive(
   businessId: string,
   campaignId: string,
+  upliftMinor?: number,
 ): Promise<CampaignBuilderActionResult<CashPoolLedger>> {
   const result = await apiFetch(
     `${basketUrl(businessId, campaignId)}/deposit`,
     cashPoolLedgerSchema,
-    { method: "POST", headers: { "idempotency-key": crypto.randomUUID() } },
+    {
+      method: "POST",
+      headers: { "idempotency-key": crypto.randomUUID() },
+      ...(upliftMinor !== undefined && upliftMinor > 0 ? { body: { upliftMinor } } : {}),
+    },
   );
   return result.ok ? { ok: true, value: result.data } : refusal(result.error);
 }

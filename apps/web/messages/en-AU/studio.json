@@ -368,12 +368,20 @@
         "simulated": "Simulated payment: nothing is charged.",
         "unpaidNote": "Viewers are paid from the cash pool only once the deposit is paid.",
         "pay": "Pay deposit",
+        "payUplift": "Set aside uplift",
+        "upliftLabel": "Uplift for partner outlets ({currency}, optional)",
+        "upliftNote": "Members spending at your partner outlets get up to this much extra, paid from your campaign budget (the campaign ending soonest pays first). Unspent uplift is refunded when the campaign ends. Test mode: nothing is charged.",
+        "upliftInvalid": "Enter an amount above zero, or leave it empty.",
         "payFailed": "The deposit couldn't be paid. Try again.",
         "rows": {
           "deposit": "Deposit",
           "payouts": "Paid out to viewers",
           "refund": "Refunded to you",
-          "held": "Still held"
+          "held": "Still held",
+          "upliftDeposit": "Uplift set aside for partner outlets",
+          "upliftSpent": "Uplift paid at outlets",
+          "upliftRefund": "Unspent uplift refunded to you",
+          "upliftHeld": "Uplift still held"
         },
         "refundPending": "After the campaign ends",
         "reconciled": "Reconciled",
@@ -385,7 +393,10 @@
         "event": {
           "deposit": "Deposit",
           "payout": "Payout",
-          "refund": "Refund"
+          "refund": "Refund",
+          "uplift_deposit": "Uplift set aside",
+          "uplift": "Uplift paid at an outlet",
+          "uplift_refund": "Uplift refund"
         },
         "reference": "ref {ref}",
         "eventsCapped": "Showing the latest {shown} of {total}. The totals above include all of them."
@@ -1407,6 +1418,7 @@
     "developers": "Developers",
     "channel": "Channel settings",
     "competitions": "Competitions",
+    "outlets": "Outlets",
     "handovers": "Handovers",
     "tenders": "Tenders"
   },
@@ -1422,6 +1434,7 @@
     "channel": "Logo, cover image and your public handle.",
     "competitions": "Run a competition with a prize and a fair draw.",
     "handovers": "Prizes, freebies and gifts members claim by post or email, ready for you to send.",
+    "outlets": "Partner outlets where members spend their cash, and the extra you add.",
     "tenders": "Offers on what members are about to buy."
   },
   "roles": {
@@ -1454,5 +1467,75 @@
     "retryNote": "Viewers who miss some can try again to earn the rest. A retry shows only the score.",
     "previewEach": "Each right answer"
   },
-  "competitions": { "simulationBadge": "Staging simulation: no real draw or permit" }
+  "competitions": { "simulationBadge": "Staging simulation: no real draw or permit" },
+  "outlets": {
+    "intro": "Choose where members can spend their cash, and how much extra you add on top. This runs in test mode: members spend demo cash and no real money changes hands.",
+    "notAvailable": "Partner outlets are not switched on yet.",
+    "australiaOnly": "Partner outlets are only available to Australian businesses.",
+    "loadFailed": "We couldn't load your outlets. Try again in a moment.",
+    "listTitle": "Your outlets",
+    "empty": {
+      "title": "No outlets yet",
+      "body": "Add an outlet and members can spend their cash there."
+    },
+    "add": "Add an outlet",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "save": "Save outlet",
+    "saving": "Saving",
+    "saved": "Saved.",
+    "form": {
+      "addTitle": "New outlet",
+      "editTitle": "Edit outlet",
+      "name": "Outlet name",
+      "nameHelp": "Up to 80 characters. Each of your outlets needs its own name.",
+      "district": "District",
+      "districtHelp": "Pick the suburb where the outlet is.",
+      "districtChosen": "Chosen: {label}",
+      "districtNone": "No district chosen yet.",
+      "uplift": "Extra you add (%)",
+      "upliftHelp": "From 0 to 100. At 100, a member's AUD $1 is worth up to AUD $2.",
+      "active": "Open to members",
+      "invalid": "Check the name, the district and a percentage from 0 to 100."
+    },
+    "worth": "AUD $1 worth up to {amount}",
+    "fundedNote": "The extra comes from your campaign budget, and only while there is budget left.",
+    "status": {
+      "active": "Active",
+      "off": "Off"
+    },
+    "switchOn": "Switch on",
+    "switchOff": "Switch off",
+    "errors": {
+      "name_taken": "You already have an outlet with that name.",
+      "invalid_district": "Pick the district from the list.",
+      "feature_off": "Partner outlets are not switched on yet.",
+      "region_not_supported": "Partner outlets are only available to Australian businesses.",
+      "outlet_not_found": "That outlet no longer exists. Refresh the page.",
+      "failed": "We couldn't save that. Try again in a moment."
+    },
+    "moreSuffix": "and {count} more",
+    "settlements": {
+      "title": "Settlements",
+      "intro": "Each week we add up what members spent at each outlet and the extra your campaigns paid, and pay it to you. Settlements are paid in test mode: nothing real moves.",
+      "accountNeeded": "A settlement is waiting for your payout details.",
+      "accountNeededLink": "Add payout details",
+      "empty": {
+        "title": "No settlements yet",
+        "body": "Once members spend at your outlets, each week's total shows up here."
+      },
+      "week": "{from} to {to}",
+      "spend": "Members' cash",
+      "uplift": "Uplift from your campaigns",
+      "total": "Paid to you",
+      "reference": "Reference {ref}",
+      "states": {
+        "open": "Waiting for approval",
+        "approved": "Approved",
+        "paid": "Paid",
+        "failed": "Failed, we will retry",
+        "account_needed": "Add payout details"
+      }
+    }
+  }
 }

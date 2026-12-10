@@ -114,8 +114,8 @@ trust | LIVE | site:TRUST_URL | home | - | trust privacy data stored | The GOD G
 cash | SIMULATED | L169 | home | - | - | Cash: Australian dollars for taking part, paid into your wallet.
 cash-out | SIMULATED | L155 | home | - | - | Cash out: take the cash part of your rewards out whenever you like.
 cash-out-help | NOT_BUILT | L649 | help | - | - | Cash rewards come out of your wallet, and the rules for cash-out and trading are in the terms.
-wallet-2 | NOT_BUILT | L158 | home | - | - | Spend at partner outlets and each dollar in your wallet can be worth up to $2.
-trade | NOT_BUILT | L162 | home | - | - | Trade or sell what is in your wallet.
+wallet-2 | SIMULATED | L158 | home | - | - | Spend at partner outlets and each dollar in your wallet can be worth up to $2.
+trade | SIMULATED | L162 | home | - | - | Trade or sell what is in your wallet.
 wallet-terms | NOT_BUILT | L441 | members | - | - | Cash, cash-out, partner outlets and trading each have their own terms.
 loyalty | SIMULATED | L179 | home | - | - | A business's loyalty points, added for you.
 freebies | NOT_BUILT | L189 | home | - | - | Freebies: samples and giveaways for the people who take part.

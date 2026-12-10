@@ -14,6 +14,10 @@ import {
   counterPickupResultSchema,
   type CounterPickupResult,
 } from "@yourtal/contracts/reward/holding-handover";
+import {
+  counterOutletSpendResultSchema,
+  type CounterOutletSpendResult,
+} from "@yourtal/contracts/reward/partner-outlet";
 import type { Currency } from "@yourtal/contracts/money/currency";
 import { apiFetch, type ApiResult } from "@/lib/api/api-fetch";
 import { readDeviceBinding } from "./provisioning/device-session-cookie";
@@ -145,6 +149,37 @@ export async function counterPickupCaptureAction(params: {
 }): Promise<ApiResult<CounterPickupResult>> {
   return withDeviceAuth((authorization) =>
     apiFetch("/api/counter/pickups/capture", counterPickupResultSchema, {
+      method: "POST",
+      headers: { authorization, "idempotency-key": params.idempotencyKey },
+      body: { code: params.code },
+    }),
+  );
+}
+
+/**
+ * WP2-T3: a member's cash spend at a partner outlet. The API answers with the outlet, the state
+ * and the funding lines. Errors: `spend_not_found` (404), `spend_expired` (410), `spend_not_open`
+ * and `insufficient_cash` (409).
+ */
+export async function counterOutletSpendLookupAction(
+  code: string,
+): Promise<ApiResult<CounterOutletSpendResult>> {
+  return withDeviceAuth((authorization) =>
+    apiFetch("/api/counter/outlet-spends/lookup", counterOutletSpendResultSchema, {
+      method: "POST",
+      headers: { authorization },
+      body: { code },
+    }),
+  );
+}
+
+export async function counterOutletSpendCaptureAction(params: {
+  code: string;
+  /** Minted once by the caller and reused on a retry of the same capture. */
+  idempotencyKey: string;
+}): Promise<ApiResult<CounterOutletSpendResult>> {
+  return withDeviceAuth((authorization) =>
+    apiFetch("/api/counter/outlet-spends/capture", counterOutletSpendResultSchema, {
       method: "POST",
       headers: { authorization, "idempotency-key": params.idempotencyKey },
       body: { code: params.code },

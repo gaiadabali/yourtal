@@ -368,12 +368,20 @@
         "simulated": "Pembayaran simulasi: tidak ada tagihan.",
         "unpaidNote": "Penonton baru dibayar dari dana reward tunai setelah deposit dibayar.",
         "pay": "Bayar deposit",
+        "payUplift": "Sisihkan tambahan nilai",
+        "upliftLabel": "Tambahan nilai untuk outlet mitra ({currency}, opsional)",
+        "upliftNote": "Anggota yang berbelanja di outlet mitra Anda mendapat tambahan sebesar ini, diambil dari anggaran kampanye Anda (kampanye yang paling dulu berakhir dipakai lebih dulu). Sisa yang tidak terpakai dikembalikan saat kampanye berakhir. Mode uji: tidak ada tagihan.",
+        "upliftInvalid": "Masukkan jumlah di atas nol, atau biarkan kosong.",
         "payFailed": "Deposit belum berhasil dibayar. Coba lagi.",
         "rows": {
           "deposit": "Deposit",
           "payouts": "Dibayarkan ke penonton",
           "refund": "Dikembalikan ke Anda",
-          "held": "Masih ditahan"
+          "held": "Masih ditahan",
+          "upliftDeposit": "Tambahan nilai yang disisihkan untuk outlet mitra",
+          "upliftSpent": "Tambahan nilai yang terpakai di outlet",
+          "upliftRefund": "Sisa tambahan nilai dikembalikan ke Anda",
+          "upliftHeld": "Tambahan nilai masih ditahan"
         },
         "refundPending": "Setelah kampanye berakhir",
         "reconciled": "Cocok",
@@ -385,7 +393,10 @@
         "event": {
           "deposit": "Deposit",
           "payout": "Pembayaran",
-          "refund": "Pengembalian"
+          "refund": "Pengembalian",
+          "uplift_deposit": "Tambahan nilai disisihkan",
+          "uplift": "Tambahan nilai terpakai di outlet",
+          "uplift_refund": "Pengembalian tambahan nilai"
         },
         "reference": "ref {ref}",
         "eventsCapped": "Menampilkan {shown} terbaru dari {total}. Total di atas sudah mencakup semuanya."
@@ -1407,6 +1418,7 @@
     "developers": "Pengembang",
     "channel": "Pengaturan kanal",
     "competitions": "Kompetisi",
+    "outlets": "Outlet",
     "handovers": "Penyerahan",
     "tenders": "Tender"
   },
@@ -1422,6 +1434,7 @@
     "channel": "Logo, gambar sampul, dan nama pengguna publik Anda.",
     "competitions": "Adakan kompetisi dengan hadiah dan undian yang adil.",
     "handovers": "Hadiah utama, item gratis, dan hadiah langsung yang diklaim anggota lewat pos atau email, siap Anda kirim.",
+    "outlets": "Outlet mitra tempat member membelanjakan uangnya, dan tambahan dari Anda.",
     "tenders": "Penawaran untuk apa yang mau dibeli member."
   },
   "roles": {
@@ -1454,5 +1467,75 @@
     "retryNote": "Penonton yang masih salah bisa mencoba lagi untuk mendapatkan sisanya. Hasil percobaan ulang hanya menampilkan skor.",
     "previewEach": "Tiap jawaban benar"
   },
-  "competitions": { "simulationBadge": "Simulasi staging: bukan undian dan izin sungguhan" }
+  "competitions": { "simulationBadge": "Simulasi staging: bukan undian dan izin sungguhan" },
+  "outlets": {
+    "intro": "Tentukan di mana member bisa membelanjakan uangnya, dan berapa tambahan yang Anda berikan. Ini berjalan dalam mode uji: member memakai uang demo, jadi tidak ada uang sungguhan yang berpindah.",
+    "notAvailable": "Outlet mitra belum diaktifkan.",
+    "australiaOnly": "Outlet mitra hanya tersedia untuk bisnis di Australia.",
+    "loadFailed": "Outlet Anda belum bisa dimuat. Coba lagi sebentar lagi.",
+    "listTitle": "Outlet Anda",
+    "empty": {
+      "title": "Belum ada outlet",
+      "body": "Tambahkan outlet, lalu member bisa berbelanja di sana dengan uangnya."
+    },
+    "add": "Tambah outlet",
+    "edit": "Ubah",
+    "cancel": "Batal",
+    "save": "Simpan outlet",
+    "saving": "Menyimpan",
+    "saved": "Tersimpan.",
+    "form": {
+      "addTitle": "Outlet baru",
+      "editTitle": "Ubah outlet",
+      "name": "Nama outlet",
+      "nameHelp": "Maksimal 80 karakter. Setiap outlet Anda perlu nama sendiri.",
+      "district": "Distrik",
+      "districtHelp": "Pilih kawasan tempat outlet berada.",
+      "districtChosen": "Dipilih: {label}",
+      "districtNone": "Belum ada distrik yang dipilih.",
+      "uplift": "Tambahan dari Anda (%)",
+      "upliftHelp": "Isi 0 sampai 100. Di angka 100, AUD $1 milik member bernilai hingga AUD $2.",
+      "active": "Terbuka untuk member",
+      "invalid": "Periksa nama, distrik, dan persentase dari 0 sampai 100."
+    },
+    "worth": "AUD $1 bernilai hingga {amount}",
+    "fundedNote": "Tambahannya diambil dari anggaran kampanye Anda, dan hanya selama anggarannya masih ada.",
+    "status": {
+      "active": "Aktif",
+      "off": "Nonaktif"
+    },
+    "switchOn": "Aktifkan",
+    "switchOff": "Nonaktifkan",
+    "errors": {
+      "name_taken": "Anda sudah punya outlet dengan nama itu.",
+      "invalid_district": "Pilih distrik dari daftar.",
+      "feature_off": "Outlet mitra belum diaktifkan.",
+      "region_not_supported": "Outlet mitra hanya tersedia untuk bisnis di Australia.",
+      "outlet_not_found": "Outlet itu sudah tidak ada. Muat ulang halaman.",
+      "failed": "Perubahan belum bisa disimpan. Coba lagi sebentar lagi."
+    },
+    "moreSuffix": "dan {count} lainnya",
+    "settlements": {
+      "title": "Penyelesaian",
+      "intro": "Setiap minggu kami menghitung uang tunai member yang dibelanjakan di tiap outlet beserta tambahan dari kampanye Anda, lalu membayarkannya kepada Anda. Penyelesaian dibayar dalam mode uji: tidak ada uang sungguhan yang berpindah.",
+      "accountNeeded": "Ada penyelesaian yang menunggu detail pembayaran Anda.",
+      "accountNeededLink": "Lengkapi detail pembayaran",
+      "empty": {
+        "title": "Belum ada penyelesaian",
+        "body": "Begitu member berbelanja di outlet Anda, total tiap minggu akan muncul di sini."
+      },
+      "week": "{from} sampai {to}",
+      "spend": "Uang tunai member",
+      "uplift": "Tambahan dari kampanye Anda",
+      "total": "Dibayarkan kepada Anda",
+      "reference": "Referensi {ref}",
+      "states": {
+        "open": "Menunggu persetujuan",
+        "approved": "Disetujui",
+        "paid": "Sudah dibayar",
+        "failed": "Gagal, kami akan coba lagi",
+        "account_needed": "Lengkapi detail pembayaran"
+      }
+    }
+  }
 }

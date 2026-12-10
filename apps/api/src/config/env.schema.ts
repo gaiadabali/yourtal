@@ -278,6 +278,7 @@ export const envSchema = z.object({
    * member to read text and post.
    */
   AVATAR_MESSAGES: z.enum(["true", "false"]).default("false"),
+  /**
    * WP2 (AA4, OD-6): partner outlets run for real on the book. On: Studio manages outlets, the
    * campaign budget pays the "up to $2" uplift (the campaign ending soonest first), and outlet
    * settlements are closed and paid through the disbursement driver. Off (default): the member and

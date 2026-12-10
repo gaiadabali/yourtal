@@ -100,10 +100,13 @@ async function liveCampaign(
     ...(upliftMinor === null ? {} : { payload: { upliftMinor } }),
   });
   expect(paid.statusCode).toBe(200);
-  // draft -> in_review -> live: the lifecycle trigger allows no shortcut.
-  for (const state of ["in_review", "live"]) {
-    await db.execute(sql`UPDATE campaign.campaigns SET lifecycle_state = ${state} WHERE id = ${campaignId}`);
-  }
+  // draft -> in_review -> live: the lifecycle trigger allows no shortcut, and past draft the media must be there.
+  await db.execute(sql`UPDATE campaign.campaigns
+      SET lifecycle_state = 'in_review', poster_url = 'https://example.test/poster.jpg',
+          teaser_url = 'https://example.test/teaser.m3u8', hls_url = 'https://example.test/hls.m3u8',
+          aspect = '16:9', estimated_bytes = 1000000, estimated_data_mb = 5
+    WHERE id = ${campaignId}`);
+  await db.execute(sql`UPDATE campaign.campaigns SET lifecycle_state = 'live' WHERE id = ${campaignId}`);
   return { campaignId, base };
 }
 

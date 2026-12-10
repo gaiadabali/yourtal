@@ -25,6 +25,8 @@ import {
   rewardCashSettingsProvider,
   rewardCashSimProvider,
   rewardHandoversProvider,
+  partnerOutletsProvider,
+  tradeSwapProvider,
 } from "./reward.tokens";
 import { WalletHoldingsController } from "./wallet-holdings.controller";
 import { EarningCheckModule } from "../auth/earning-check/earning-check.module";
@@ -81,6 +83,8 @@ import { WalletHandoversController } from "./handover/wallet-handovers.controlle
   providers: [
     rewardCashSimProvider,
     rewardHandoversProvider,
+    partnerOutletsProvider,
+    tradeSwapProvider,
     ...handoverProviders,
     rewardCashSettingsProvider,
     walletTermsSettingsProvider,

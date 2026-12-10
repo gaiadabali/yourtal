@@ -26,6 +26,7 @@ describe("the simulation register", () => {
       wallet_cash: "on",
       cash_out_payout: "book",
       business_deposit: "book",
+      partner_outlets: "off",
       payment_simulation: "on",
       avatar_contacts: "simulated",
       avatar_email: "simulated",

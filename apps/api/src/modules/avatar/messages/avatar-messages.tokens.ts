@@ -11,7 +11,6 @@ export const AVATAR_MESSAGES_ENABLED = Symbol("AVATAR_MESSAGES_ENABLED");
 
 export const avatarMessagesEnabledProvider: FactoryProvider<boolean> = {
   provide: AVATAR_MESSAGES_ENABLED,
-  useFactory: (config: AppConfig): boolean =>
-    config.avatarInbox?.messages === true,
+  useFactory: (config: AppConfig): boolean => config.avatarInbox?.messages === true,
   inject: [APP_CONFIG],
 };

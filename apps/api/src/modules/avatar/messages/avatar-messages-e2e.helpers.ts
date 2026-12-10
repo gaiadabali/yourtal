@@ -166,7 +166,9 @@ export async function outboxFor(
 export async function suspendMailbox(userId: string): Promise<void> {
   const owner = new Pool({ connectionString: process.env["DATABASE_OWNER_URL"] });
   try {
-    await owner.query(`UPDATE spambank.mailbox SET status = 'suspended' WHERE user_id = $1`, [userId]);
+    await owner.query(`UPDATE spambank.mailbox SET status = 'suspended' WHERE user_id = $1`, [
+      userId,
+    ]);
   } finally {
     await owner.end();
   }

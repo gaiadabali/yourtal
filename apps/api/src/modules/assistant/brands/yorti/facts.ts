@@ -20,8 +20,19 @@ import type { Fact, FactStatus } from "../../core/types";
  *   page     home, members, business, help, contact (the site page the fact is about)
  *   core     `core` = always in the model's context
  *
- * Status follows the claims register (2026-12-04, updates to 2026-12-08) and yourtal main at 728d268: cash, cash-out,
- * the $2 wallet, trading, the other reward kinds, competitions and the avatar's phone and P.O. Box are not live.
+ * Status follows the claims register (2026-12-04, updates to 2026-12-08) and the app as it runs on the member host
+ * with every new switch at its default, which is off (release/unbuilt-16, 2026-12-10). A row says what a member can
+ * do today, not what the code can do once a switch is on:
+ *
+ *   - Demo money that works with the switches the host already has on (cash, cash-out, trading, deposit) is
+ *     SIMULATED, and its text says "demo" plainly.
+ *   - A feature behind a switch that is off (partner outlets, loyalty, the handover kinds, competitions, the
+ *     avatar's inbox and mail) stays NOT_BUILT, and Yorti answers it with the neutral fixed line.
+ *   - Switching a feature on is one change: add the switch to SWITCHED_ON, flip the row to SIMULATED (or LIVE, with
+ *     the owner's signature in APPROVED_ON) and, for a topic, list its rows in TOPIC_FACTS (profile.ts).
+ *     simulated.test.ts refuses a SIMULATED row whose switch is not in SWITCHED_ON.
+ *   - wallet-terms and cash-out-help wait for the legal team's published terms, and the six LEGAL_HOLD rows wait
+ *     for the owner's legal update: none of them changes here.
  * When a feature ships, the PR that ships it changes its rows here (plan §6).
  *
  * The tender's winning voucher is simulated: the commission is recorded at 0 and nothing is paid out. No fact may
@@ -111,22 +122,22 @@ contact-privacy | LIVE | L762 | contact | - | privacy request see correct delete
 no-passwords | LIVE | L767 | contact | - | password card send | Please don't send passwords or full card numbers by email.
 notice | LIVE | L732 | home | - | privacy notice policy | The GOD brands share one GOD Group Privacy Notice.
 trust | LIVE | site:TRUST_URL | home | - | trust privacy data stored | The GOD Group Privacy Notice and how YourTal handles information are on the trust and privacy page, https://god.gaiada.com/trust-and-privacy/.
-cash | SIMULATED | L169 | home | - | - | Cash: Australian dollars for taking part, paid into your wallet.
-cash-out | SIMULATED | L155 | home | - | - | Cash out: take the cash part of your rewards out whenever you like.
+cash | SIMULATED | L169 | home | - | - | Demo: cash is Australian dollars for taking part, paid into your wallet, but it is demo money and no real money moves.
+cash-out | SIMULATED | L155 | home | - | - | Demo: you can ask to cash out the cash part of your rewards, but nothing is paid into a real bank account.
 cash-out-help | NOT_BUILT | L649 | help | - | - | Cash rewards come out of your wallet, and the rules for cash-out and trading are in the terms.
-wallet-2 | SIMULATED | L158 | home | - | - | Spend at partner outlets and each dollar in your wallet can be worth up to $2.
-trade | SIMULATED | L162 | home | - | - | Trade or sell what is in your wallet.
+wallet-2 | NOT_BUILT | L158 | home | - | - | Spend at partner outlets and each dollar in your wallet can be worth up to $2.
+trade | SIMULATED | L162 | home | - | - | Demo: you can trade or sell what is in your wallet, by giving an item to another member or selling it for demo cash. No real money moves.
 wallet-terms | NOT_BUILT | L441 | members | - | - | Cash, cash-out, partner outlets and trading each have their own terms.
-loyalty | SIMULATED | L179 | home | - | - | A business's loyalty points, added for you.
+loyalty | NOT_BUILT | L179 | home | - | - | A business's loyalty points, added for you.
 freebies | NOT_BUILT | L189 | home | - | - | Freebies: samples and giveaways for the people who take part.
 prizes | NOT_BUILT | L194 | home | - | - | Prizes for the winners of a draw, kept in a prize vault.
-entries | SIMULATED | L199 | home | - | - | Competition entries in the business's draw and GOD's draw.
+entries | NOT_BUILT | L199 | home | - | - | Competition entries in the business's draw and GOD's draw.
 gifts | NOT_BUILT | L204 | home | - | - | Instant gifts the moment you finish.
 effortless | NOT_BUILT | L111 | home | - | - | Effortless Freebies: entry forms filled in with the avatar's details.
-avatar-contact | SIMULATED | L209 | home | - | - | The avatar's own phone number and a real P.O. Box in its name.
-avatar-mail | SIMULATED | L409 | members | - | - | Competitions, freebies and business mail go to the avatar.
+avatar-contact | NOT_BUILT | L209 | home | - | - | The avatar's own phone number and a real P.O. Box in its name.
+avatar-mail | NOT_BUILT | L409 | members | - | - | Competitions, freebies and business mail go to the avatar.
 channels | NOT_BUILT | L495 | business | - | - | One plan rewards participation in TV, radio, print, online, direct mail, text, sampling and events.
-deposit | SIMULATED | L500 | business | - | - | Cash rewards on deposit, unspent cash refunded, other rewards continue after the cash runs out.
+deposit | SIMULATED | L500 | business | - | - | Demo: a business can put cash on deposit for its rewards, and nothing is charged. Unspent cash goes back to the business, and other rewards carry on after the cash runs out.
 levels | LEGAL_HOLD | L291 | home | - | - | Higher profile levels open better-paying offers.
 groups-only | LEGAL_HOLD | L412 | members | - | - | Businesses never see your name, email address or individual activity.
 no-sell | LEGAL_HOLD | L683 | help | - | - | We don't sell your personal information.
@@ -134,6 +145,36 @@ guarantee | LEGAL_HOLD | L485 | business | - | - | Guaranteed participation or y
 deepest | LEGAL_HOLD | L503 | business | - | - | The deepest consumer profiles in Australia.
 budget-stop | LEGAL_HOLD | L534 | business | - | - | Points rewards stop when the budget is spent.
 `;
+
+/**
+ * The switches each of the 16 once-unbuilt features needs before a member can use it (docs/16 AD to AG, plan §2.4).
+ * An empty list means no switch is needed. Names are env names in apps/api/src/config/env.schema.ts; a value is
+ * written where the feature needs one.
+ */
+export const FLAG_GATES: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  cash: ["REWARD_CASH_SIM_ENABLED"],
+  "cash-out": ["REWARD_CASH_SIM_ENABLED"],
+  "cash-out-help": ["WALLET_TERMS_PUBLISHED"],
+  "wallet-2": ["REWARD_CASH_SIM_ENABLED", "PARTNER_OUTLETS"],
+  trade: ["REWARD_CASH_SIM_ENABLED"],
+  "wallet-terms": ["WALLET_TERMS_PUBLISHED"],
+  loyalty: ["LOYALTY_PARTNER_DRIVER=simulated"],
+  freebies: ["REWARD_HANDOVERS"],
+  prizes: ["REWARD_HANDOVERS", "COMPETITIONS_STAGING_MODE"],
+  entries: ["COMPETITIONS_STAGING_MODE"],
+  gifts: ["REWARD_HANDOVERS"],
+  effortless: ["REWARD_HANDOVERS"],
+  "avatar-contact": ["AVATAR_INBOX"],
+  "avatar-mail": ["AVATAR_INBOX", "AVATAR_MESSAGES"],
+  channels: [],
+  deposit: ["REWARD_CASH_SIM_ENABLED"],
+});
+
+/**
+ * The switches that are on at go-live. REWARD_CASH_SIM_ENABLED has been on at the member host since 2026-12-08
+ * (read 2026-12-09). Every switch added by the unbuilt-16 work is off, and COMPETITIONS_STAGING_MODE is unset there.
+ */
+export const SWITCHED_ON: readonly string[] = Object.freeze(["REWARD_CASH_SIM_ENABLED"]);
 
 const PAGE: Readonly<Record<string, string>> = {
   home: "/",

@@ -21,7 +21,11 @@ const ADULT: Avatar = {
   regenerations: { remaining: 3, resetsAt: null },
 };
 
-function renderCard(avatar: Avatar, locale: "en-AU" | "id-ID" = "en-AU") {
+function renderCard(
+  avatar: Avatar,
+  locale: "en-AU" | "id-ID" = "en-AU",
+  inbox?: { unread: number } | null,
+) {
   return render(
     <NextIntlClientProvider
       locale={locale}
@@ -30,7 +34,7 @@ function renderCard(avatar: Avatar, locale: "en-AU" | "id-ID" = "en-AU") {
         locale === "en-AU" ? { avatar: enAU, demo: demoEn } : { avatar: idID, demo: demoId }
       }
     >
-      <AvatarCard initialAvatar={avatar} />
+      <AvatarCard initialAvatar={avatar} inbox={inbox ?? null} />
     </NextIntlClientProvider>,
   );
 }
@@ -111,6 +115,20 @@ describe("AvatarCard", () => {
     renderCard({ ...ADULT, regenerations: { remaining: 0, resetsAt: "2026-12-05T04:30:00Z" } });
     expect(screen.getByRole("button", { name: "Get a new name" })).toBeDisabled();
     expect(screen.getByText(/No new names left today\. More from 3:30 pm\./)).toBeInTheDocument();
+  });
+
+  it("links to the inbox with the unread count only when the API says it is available", () => {
+    renderCard(ADULT, "en-AU", { unread: 2 });
+    expect(screen.getByRole("link", { name: /Open avatar inbox/ })).toHaveAttribute(
+      "href",
+      "/me/avatar-inbox",
+    );
+    expect(screen.getByText("2 unread")).toBeInTheDocument();
+  });
+
+  it("shows no inbox link while the inbox is off", () => {
+    renderCard(ADULT);
+    expect(screen.queryByRole("link", { name: /inbox/i })).not.toBeInTheDocument();
   });
 
   it("reads in Bahasa Indonesia", () => {

@@ -134,6 +134,9 @@ export const RESOURCE_ACTIONS = {
   /** A business's own outlets (YT-0502) -- what a listing's `locationIds` reference. */
   merchant_location: ["view", "create", "edit", "archive"],
 
+  /** WP2-T2: a business's partner outlets in Studio; owner and admin only (`partner_outlet.yaml`). */
+  partner_outlet: ["view", "create", "edit"],
+
   /** A consumer's own balance, history and vouchers. */
   wallet: [
     "view",

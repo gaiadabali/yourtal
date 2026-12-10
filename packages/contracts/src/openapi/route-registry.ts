@@ -21,6 +21,7 @@ import { QUIZ_RETRY_ROUTE_DEFINITIONS } from "./route-registry.b-quiz-retry";
 import { REWARD_ROUTE_DEFINITIONS } from "./route-registry.c-reward";
 import { DEMO_MONEY_ROUTE_DEFINITIONS } from "./route-registry.c-demo-money";
 import { HANDOVER_ROUTE_DEFINITIONS } from "./route-registry.c-handovers";
+import { STUDIO_OUTLET_ROUTE_DEFINITIONS } from "./route-registry.c-studio-outlets";
 import { LEVELS_ROUTE_DEFINITIONS } from "./route-registry.c-levels";
 import { OFFERS_ROUTE_DEFINITIONS } from "./route-registry.c-offers";
 import { BOOST_ROUTE_DEFINITIONS } from "./route-registry.c-boost";
@@ -128,6 +129,7 @@ export const ALL_ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
   ...REWARD_ROUTE_DEFINITIONS,
   ...DEMO_MONEY_ROUTE_DEFINITIONS,
   ...HANDOVER_ROUTE_DEFINITIONS,
+  ...STUDIO_OUTLET_ROUTE_DEFINITIONS,
   ...LEVELS_ROUTE_DEFINITIONS,
   ...OFFERS_ROUTE_DEFINITIONS,
   ...BUSINESS_ROUTE_DEFINITIONS,

@@ -48,6 +48,7 @@ import { PrizeVaultService } from "./vault/prize-vault.service";
 import { WalletActivityService } from "./vault/wallet-activity.service";
 import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complete.controller";
 import { handoverProviders } from "./handover/handover.providers";
+import { StudioOutletsController } from "./outlets/studio-outlets.controller";
 import { StudioHandoversController } from "./handover/studio-handovers.controller";
 import { WalletHandoversController } from "./handover/wallet-handovers.controller";
 
@@ -79,6 +80,7 @@ import { WalletHandoversController } from "./handover/wallet-handovers.controlle
     WalletTermsController,
     WalletHandoversController,
     StudioHandoversController,
+    StudioOutletsController,
   ],
   providers: [
     rewardCashSimProvider,

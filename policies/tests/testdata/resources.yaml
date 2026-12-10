@@ -624,3 +624,9 @@ resources:
     kind: auction
     id: auction-1
     attr: { region: "ID", sellerId: "wina", hasReason: false }
+
+  partner_outlet_kopi:
+    kind: partner_outlet
+    id: outlet-1
+    attr:
+      businessId: "biz-kopi"

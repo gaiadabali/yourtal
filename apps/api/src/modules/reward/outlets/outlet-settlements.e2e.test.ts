@@ -211,16 +211,14 @@ describe("approval and the transfer", () => {
     await service.closeDue();
     const row = (await settlementsOf(outletId))[0]!;
     const driver = providers.AU.payoutAccounts;
-    const spy = vi
-      .spyOn(driver, "transfer")
-      .mockResolvedValueOnce(
-        err({
-          kind: "declined",
-          boundary: "disbursement",
-          detail: "Account closed.",
-          mayHaveSucceeded: false,
-        }),
-      );
+    const spy = vi.spyOn(driver, "transfer").mockResolvedValueOnce(
+      err({
+        kind: "declined",
+        boundary: "disbursement",
+        detail: "Account closed.",
+        mayHaveSucceeded: false,
+      }),
+    );
     try {
       const failed = await app.inject({
         method: "POST",
@@ -245,16 +243,14 @@ describe("approval and the transfer", () => {
     await capturedSpend(outletId, 900, 100, pastWeek(2));
     await service.closeDue();
     const row = (await settlementsOf(outletId))[0]!;
-    const spy = vi
-      .spyOn(providers.AU.payoutAccounts, "transfer")
-      .mockResolvedValueOnce(
-        err({
-          kind: "timeout",
-          boundary: "disbursement",
-          detail: "No answer.",
-          mayHaveSucceeded: true,
-        }),
-      );
+    const spy = vi.spyOn(providers.AU.payoutAccounts, "transfer").mockResolvedValueOnce(
+      err({
+        kind: "timeout",
+        boundary: "disbursement",
+        detail: "No answer.",
+        mayHaveSucceeded: true,
+      }),
+    );
     try {
       await service.approve(row.id as string, "finance-test");
       expect((await settlementsOf(outletId))[0]!.state).toBe("approved");

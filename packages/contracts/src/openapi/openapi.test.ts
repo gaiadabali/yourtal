@@ -216,6 +216,7 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   outletFundingSchema: "OutletSpendView.funding, inlined there.",
   tradeItemKindSchema: "A leaf enum of CreateTradeOffer, inlined there.",
   tradeStateSchema: "A leaf enum of TradeOfferView, inlined there.",
+  swapItemKindSchema: "A leaf enum of TradeOfferView.counter, inlined there.",
   tradeAuditEventSchema: "One item of TradeOfferList.offers[].audit, inlined there.",
   prizeClaimStepSchema: "A leaf enum of VaultPrize, inlined there.",
   depositStateSchema: "A leaf enum of CashPoolLedger, inlined there.",

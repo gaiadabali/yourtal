@@ -9,17 +9,22 @@ import { DemoBadge } from "@/features/shell/demo-badge";
 import { respondToTradeAction, type TradeResponse } from "../wallet-plus-actions";
 import { formatShortDate, type SupportedLocale } from "../wallet-format";
 import { formatMinor } from "../wallet-money";
+import type { TradeItemOption } from "./trade-items";
+import { TradeSwapPicker } from "./trade-swap-picker";
 
 export type TradeOfferWithAudit = TradeOfferView & { audit: TradeAuditEvent[] };
 
-const REFUSALS = ["not_open", "insufficient_cash", "item_not_tradeable"];
+const REFUSALS = ["not_open", "insufficient_cash", "item_not_tradeable", "terms_not_accepted"];
 
 /** One offer: what it is, who it is with (avatar name only), the audit trail, and the replies still open to the member. */
 export function TradeOfferCard({
   offer,
+  swapChoices = [],
   onChanged,
 }: {
   offer: TradeOfferWithAudit;
+  /** The member's own items that could be put up against a swap. */
+  swapChoices?: readonly TradeItemOption[];
   onChanged: () => void;
 }) {
   const t = useTranslations("walletExtras.trades");
@@ -27,7 +32,9 @@ export function TradeOfferCard({
   const locale = useLocale() as SupportedLocale;
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const open = offer.state === "offered";
+  const open = offer.state === "offered" || offer.state === "countered";
+  const swap = offer.swap;
+  const received = offer.direction === "received";
 
   function respond(response: TradeResponse) {
     setError(null);
@@ -56,11 +63,13 @@ export function TradeOfferCard({
         <span className="text-body-sm font-semibold text-fg">{t(`state.${offer.state}`)}</span>
       </div>
       <p className="text-body-sm text-fg">
-        {offer.price
-          ? t("forPrice", {
-              price: formatMinor(offer.price.amountMinor, offer.price.currency, locale),
-            })
-          : t("free")}
+        {swap
+          ? t("swapLine")
+          : offer.price
+            ? t("forPrice", {
+                price: formatMinor(offer.price.amountMinor, offer.price.currency, locale),
+              })
+            : t("free")}
         {open ? (
           <span className="text-fg-muted">
             {" "}
@@ -69,9 +78,86 @@ export function TradeOfferCard({
         ) : null}
       </p>
       {offer.simulated ? <DemoBadge caption="tradeSale" /> : null}
-      {open ? (
+      {swap && offer.counter ? (
+        <ul className="flex flex-col gap-1 text-body-sm text-fg">
+          <li>{t("offerSide", { title: offer.itemTitle })}</li>
+          <li>
+            {t("counterSide", {
+              title: `${t(`kind.${offer.counter.kind}`)}: ${offer.counter.title}`,
+            })}
+          </li>
+        </ul>
+      ) : null}
+      {offer.state === "offered" && swap && received ? (
+        <div className="flex flex-col gap-3">
+          <TradeSwapPicker
+            offerId={offer.offerId}
+            itemTitle={offer.itemTitle}
+            choices={swapChoices}
+            onChanged={onChanged}
+          />
+          <Button
+            variant="ghost"
+            className="w-fit"
+            disabled={pending}
+            onClick={() => respond("decline")}
+            aria-label={t("declineLabel", { title: offer.itemTitle })}
+          >
+            {t("decline")}
+          </Button>
+        </div>
+      ) : null}
+      {offer.state === "countered" && !received ? (
         <div className="flex flex-wrap gap-2">
-          {offer.direction === "received" ? (
+          <Button
+            loading={pending}
+            onClick={() => respond("accept")}
+            aria-label={t("acceptSwapLabel", { title: offer.itemTitle })}
+          >
+            {t("acceptSwap")}
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={pending}
+            onClick={() => respond("decline")}
+            aria-label={t("declineLabel", { title: offer.itemTitle })}
+          >
+            {t("decline")}
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={pending}
+            onClick={() => respond("cancel")}
+            aria-label={t("cancelLabel", { title: offer.itemTitle })}
+          >
+            {t("cancel")}
+          </Button>
+        </div>
+      ) : null}
+      {offer.state === "countered" && received ? (
+        <p className="text-body-sm text-fg-muted">
+          {t("waitingForDecision", { avatar: offer.counterpartAvatar })}
+        </p>
+      ) : null}
+      {offer.state === "offered" && swap && !received ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-body-sm text-fg-muted">
+            {t("waitingForCounter", { avatar: offer.counterpartAvatar })}
+          </p>
+          <Button
+            variant="secondary"
+            className="w-fit"
+            loading={pending}
+            onClick={() => respond("cancel")}
+            aria-label={t("cancelLabel", { title: offer.itemTitle })}
+          >
+            {t("cancel")}
+          </Button>
+        </div>
+      ) : null}
+      {offer.state === "offered" && !swap && open ? (
+        <div className="flex flex-wrap gap-2">
+          {received ? (
             <>
               <Button
                 loading={pending}

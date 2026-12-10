@@ -59,7 +59,7 @@ const TRADE_REFUSED: RouteErrorResponse = {
   status: 409,
   description:
     "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, " +
-    "`price_needs_cash`, `insufficient_cash`, `not_open`, or `terms_not_accepted` (a priced offer needs the current wallet terms accepted, once published).",
+    "`price_needs_cash`, `insufficient_cash`, `not_open`, `feature_off` (a swap while TRADE_SWAP is off), `item_in_handover` (a pickup code or post or email claim is in progress), or `terms_not_accepted` (a priced offer or a swap needs the current wallet terms accepted, once published). A swap of a voucher or with a price is refused as 400 `swap_not_possible`.",
   documented: true,
 };
 
@@ -210,6 +210,21 @@ const WALLET_COMPLETE_ROUTES: readonly RouteDefinition[] = [
   },
   {
     method: "post",
+    path: "/api/wallet/trades/{offerId}/counter",
+    summary: "Answer a received swap with one of your own holdings",
+    tags: ["wallet"],
+    pathParams: [UUID_PARAM("offerId", "The swap offer.")],
+    requestBody: {
+      description: "The caller's own prize, instant gift or freebie to put up.",
+      schema: ref("CounterTradeOffer"),
+    },
+    successStatus: 200,
+    successDescription: "The offer, now countered; the sender decides.",
+    successSchema: ref("TradeOfferView"),
+    errors: [VALIDATION_400, WALLET_NOT_FOUND, TRADE_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
+  },
+  {
+    method: "post",
     path: "/api/wallet/trades/{offerId}/{action}",
     summary: "Accept or decline a received offer, or cancel a sent one",
     tags: ["wallet"],
@@ -222,7 +237,8 @@ const WALLET_COMPLETE_ROUTES: readonly RouteDefinition[] = [
       },
     ],
     successStatus: 200,
-    successDescription: "The offer as resolved; on accept the item (and any price) has moved.",
+    successDescription:
+      "The offer as resolved; on accept the item (and any price) has moved. On a countered swap the sender accepts or declines, and both items move at once.",
     successSchema: ref("TradeOfferView"),
     errors: [WALLET_NOT_FOUND, TRADE_REFUSED, FORBIDDEN, PDP_UNAVAILABLE],
   },

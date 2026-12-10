@@ -14,6 +14,7 @@ import {
   type OutletSpendView,
 } from "@yourtal/contracts/reward/partner-outlet";
 import {
+  counterTradeOfferSchema,
   createTradeOfferSchema,
   tradeOfferViewSchema,
   type TradeItemKind,
@@ -95,9 +96,22 @@ export async function createTradeOfferAction(input: {
   recipientAvatarName: string;
   /** Null for a transfer; a price in minor units for a sale. */
   priceMinor: number | null;
+  /** True for a swap: no price, and only a prize, instant gift or freebie. */
+  swap?: boolean;
 }): Promise<WalletPlusResult<TradeOfferView>> {
   const body = checked(createTradeOfferSchema, input);
   return body ? post("/api/wallet/trades", tradeOfferViewSchema, body) : INVALID;
+}
+
+/** The recipient answers a swap with one of their own holdings. */
+export async function counterTradeAction(
+  offerId: string,
+  holdingId: string,
+): Promise<WalletPlusResult<TradeOfferView>> {
+  const body = checked(counterTradeOfferSchema, { holdingId });
+  return body
+    ? post(`/api/wallet/trades/${id(offerId)}/counter`, tradeOfferViewSchema, body)
+    : INVALID;
 }
 
 export type TradeResponse = "accept" | "decline" | "cancel";

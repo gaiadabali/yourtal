@@ -16,15 +16,22 @@ import type { TradeItemOption } from "./trade-items";
 
 export interface TradeOfferFormProps {
   items: readonly TradeItemOption[];
-  /** Null while cash is off: then an offer can only be a transfer. */
+  /** Null while cash is off: then an offer can only be a transfer or a swap. */
   cashCurrency: Currency | null;
+  /** From the API (TRADE_SWAP), never from the web's own env. */
+  swapEnabled?: boolean;
   onSent: () => void;
 }
 
-type Mode = "transfer" | "sell";
+type Mode = "transfer" | "sell" | "swap";
 
 /** Offer one item to another member by avatar name, free or for a cash price. */
-export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormProps) {
+export function TradeOfferForm({
+  items,
+  cashCurrency,
+  swapEnabled = false,
+  onSent,
+}: TradeOfferFormProps) {
   const t = useTranslations("walletExtras.trades");
   const common = useTranslations("walletExtras.common");
   const locale = useLocale();
@@ -38,6 +45,16 @@ export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormPr
   const [termsOpen, setTermsOpen] = useState(false);
   const termsT = useTranslations("walletExtras.terms");
 
+  // A swap is only for a prize, instant gift or freebie: a voucher keeps to give or sell.
+  const chosen = items.find((i) => i.key === itemKey);
+  const swapAllowed = swapEnabled && chosen !== undefined && chosen.kind !== "voucher";
+  const effectiveMode: Mode = mode === "swap" && !swapAllowed ? "transfer" : mode;
+  const modeOptions: { value: Mode; label: string }[] = [
+    { value: "transfer", label: t("modeTransfer") },
+    ...(cashCurrency ? [{ value: "sell" as const, label: t("modeSell") }] : []),
+    ...(swapAllowed ? [{ value: "swap" as const, label: t("modeSwap") }] : []),
+  ];
+
   if (items.length === 0) {
     return <p className="text-body-sm font-sans text-fg-muted">{t("noItems")}</p>;
   }
@@ -48,7 +65,7 @@ export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormPr
     const item = items.find((i) => i.key === itemKey);
     if (!item || avatar.trim() === "") return setError({ field: "form", text: common("failed") });
     let priceMinor: number | null = null;
-    if (mode === "sell" && cashCurrency) {
+    if (effectiveMode === "sell" && cashCurrency) {
       priceMinor = parseMajorToMinor(price, cashCurrency);
       if (priceMinor === null) {
         return setError({
@@ -64,6 +81,7 @@ export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormPr
         itemId: item.id,
         recipientAvatarName: avatar.trim(),
         priceMinor,
+        ...(effectiveMode === "swap" ? { swap: true } : {}),
       });
       if (!result.ok) {
         const known = [
@@ -75,6 +93,9 @@ export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormPr
           "insufficient_cash",
           "not_open",
           "terms_not_accepted",
+          "swap_not_possible",
+          "item_in_handover",
+          "feature_off",
         ];
         if (result.code === "terms_not_accepted") setTermsOpen(true);
         setError({
@@ -112,29 +133,29 @@ export function TradeOfferForm({ items, cashCurrency, onSent }: TradeOfferFormPr
         value={avatar}
         onChange={(event) => setAvatar(event.target.value)}
       />
-      {cashCurrency ? (
+      {modeOptions.length > 1 ? (
+        <SegmentedControl<Mode>
+          label={t("modeLabel")}
+          value={effectiveMode}
+          onChange={setMode}
+          options={modeOptions}
+        />
+      ) : null}
+      {effectiveMode === "sell" && cashCurrency ? (
         <>
-          <SegmentedControl<Mode>
-            label={t("modeLabel")}
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: "transfer", label: t("modeTransfer") },
-              { value: "sell", label: t("modeSell") },
-            ]}
+          <Input
+            label={t("priceLabel", { currency: cashCurrency })}
+            inputMode="decimal"
+            autoComplete="off"
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
+            {...(error?.field === "price" ? { errorMessage: error.text } : {})}
           />
-          {mode === "sell" ? (
-            <Input
-              label={t("priceLabel", { currency: cashCurrency })}
-              inputMode="decimal"
-              autoComplete="off"
-              value={price}
-              onChange={(event) => setPrice(event.target.value)}
-              {...(error?.field === "price" ? { errorMessage: error.text } : {})}
-            />
-          ) : null}
-          {mode === "sell" && price.trim() !== "" ? <DemoBadge caption="tradeSale" /> : null}
+          {price.trim() !== "" ? <DemoBadge caption="tradeSale" /> : null}
         </>
+      ) : null}
+      {effectiveMode === "swap" ? (
+        <p className="text-body-sm font-sans text-fg-muted">{t("swapNote")}</p>
       ) : null}
       {error?.field === "form" ? <Notice tone="danger">{error.text}</Notice> : null}
       {sent ? <Notice tone="success">{sent}</Notice> : null}

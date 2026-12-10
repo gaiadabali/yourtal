@@ -26,6 +26,7 @@ function ledger(overrides: Partial<CashPoolLedger> = {}): CashPoolLedger {
     heldMinor: 0,
     settled: false,
     reconciled: true,
+    uplift: { enabled: false, depositMinor: 0, spentMinor: 0, refundedMinor: 0, heldMinor: 0 },
     simulated: true,
     events: [],
     ...overrides,
@@ -72,7 +73,7 @@ describe("CampaignBasketDeposit", () => {
     expect(screen.getByText("Simulated payment: nothing is charged.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Pay deposit" }));
     expect(await screen.findByText("Paid")).toBeInTheDocument();
-    expect(payBasketDepositLive).toHaveBeenCalledWith(BUSINESS, CAMPAIGN);
+    expect(payBasketDepositLive).toHaveBeenCalledWith(BUSINESS, CAMPAIGN, undefined);
     expect(screen.queryByRole("button", { name: "Pay deposit" })).not.toBeInTheDocument();
   });
 

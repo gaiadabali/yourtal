@@ -96,8 +96,9 @@ beforeEach(async () => {
     {
       deliverSafely: (request) => {
         delivered.push({ correct: request.correct, asked: request.asked });
-        return Promise.resolve(cashMinorPaid > 0 ? { cashMinor: cashMinorPaid } : null);
+        return Promise.resolve(cashMinorPaid > 0 ? { cashMinor: cashMinorPaid, items: [] } : null);
       },
+      heldItems: () => Promise.resolve([]),
     },
   );
   delivered = [];

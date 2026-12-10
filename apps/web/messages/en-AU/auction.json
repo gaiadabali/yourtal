@@ -71,7 +71,7 @@
     "placed": "Bid placed. You're the highest bidder.",
     "invalidAud": "Enter an amount in dollars, like 21.50.",
     "invalidIdr": "Enter a whole amount in rupiah, like 25000.",
-    "fineprint": "Bids are in cash and binding. Payments are simulated on this site.",
+    "fineprint": "Bids are in cash and binding. Payments on this site are demo payments.",
     "card": {
       "title": "Add a card to bid",
       "why": "Your bid holds its amount on this card. It's only charged if you win; otherwise the hold is released when the auction ends.",

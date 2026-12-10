@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getMerchantDevice } from "@/features/merchant/merchant-data";
-import { MerchantRedemptionScreen } from "@/features/merchant/merchant-redemption-screen";
+import { MerchantCounterScreen } from "@/features/merchant/merchant-counter-screen";
 import { isDeviceUnlocked } from "@/features/merchant/provisioning/device-session-cookie";
 import { PinUnlockScreen } from "@/features/merchant/provisioning/pin-unlock-screen";
 import { MerchantSessionChrome } from "@/features/merchant/provisioning/merchant-session-chrome";
@@ -31,7 +31,7 @@ export const metadata: Metadata = { title: "Redeem Voucher · YourTal Merchant" 
  * and the auto-lock listener.
  *
  * No voucher catalogue is loaded here, or anywhere in this route —
- * `MerchantRedemptionScreen` looks up one voucher per submitted code,
+ * `MerchantCounterScreen` (vouchers or reward pickup) looks up one voucher per submitted code,
  * server-side, on demand (`counter-redemption-actions.ts`).
  */
 export default async function MerchantRedemptionPage({ searchParams }: PageProps<"/merchant">) {
@@ -48,7 +48,7 @@ export default async function MerchantRedemptionPage({ searchParams }: PageProps
 
   return (
     <MerchantSessionChrome device={device}>
-      <MerchantRedemptionScreen device={device} />
+      <MerchantCounterScreen device={device} />
     </MerchantSessionChrome>
   );
 }

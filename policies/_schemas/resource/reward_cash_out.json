@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "reward_cash_out",
+  "description": "The member cash-out queue (WP1-T8), read from reward.cash_request where direction = 'cash_out'. No attributes: the question is only whether the caller holds the finance role, same shape as voucher_dispute. See policies/resource_policies/reward_cash_out.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

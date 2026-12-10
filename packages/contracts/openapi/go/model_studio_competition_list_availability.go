@@ -23,6 +23,8 @@ var _ MappedNullable = &StudioCompetitionListAvailability{}
 type StudioCompetitionListAvailability struct {
 	Mode NullableString `json:"mode"`
 	PermittedJurisdictions []string `json:"permittedJurisdictions"`
+	HandoversAvailable bool `json:"handoversAvailable"`
+	MessagesAvailable bool `json:"messagesAvailable"`
 }
 
 type _StudioCompetitionListAvailability StudioCompetitionListAvailability
@@ -31,10 +33,12 @@ type _StudioCompetitionListAvailability StudioCompetitionListAvailability
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewStudioCompetitionListAvailability(mode NullableString, permittedJurisdictions []string) *StudioCompetitionListAvailability {
+func NewStudioCompetitionListAvailability(mode NullableString, permittedJurisdictions []string, handoversAvailable bool, messagesAvailable bool) *StudioCompetitionListAvailability {
 	this := StudioCompetitionListAvailability{}
 	this.Mode = mode
 	this.PermittedJurisdictions = permittedJurisdictions
+	this.HandoversAvailable = handoversAvailable
+	this.MessagesAvailable = messagesAvailable
 	return &this
 }
 
@@ -96,6 +100,54 @@ func (o *StudioCompetitionListAvailability) SetPermittedJurisdictions(v []string
 	o.PermittedJurisdictions = v
 }
 
+// GetHandoversAvailable returns the HandoversAvailable field value
+func (o *StudioCompetitionListAvailability) GetHandoversAvailable() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.HandoversAvailable
+}
+
+// GetHandoversAvailableOk returns a tuple with the HandoversAvailable field value
+// and a boolean to check if the value has been set.
+func (o *StudioCompetitionListAvailability) GetHandoversAvailableOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.HandoversAvailable, true
+}
+
+// SetHandoversAvailable sets field value
+func (o *StudioCompetitionListAvailability) SetHandoversAvailable(v bool) {
+	o.HandoversAvailable = v
+}
+
+// GetMessagesAvailable returns the MessagesAvailable field value
+func (o *StudioCompetitionListAvailability) GetMessagesAvailable() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.MessagesAvailable
+}
+
+// GetMessagesAvailableOk returns a tuple with the MessagesAvailable field value
+// and a boolean to check if the value has been set.
+func (o *StudioCompetitionListAvailability) GetMessagesAvailableOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.MessagesAvailable, true
+}
+
+// SetMessagesAvailable sets field value
+func (o *StudioCompetitionListAvailability) SetMessagesAvailable(v bool) {
+	o.MessagesAvailable = v
+}
+
 func (o StudioCompetitionListAvailability) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -108,6 +160,8 @@ func (o StudioCompetitionListAvailability) ToMap() (map[string]interface{}, erro
 	toSerialize := map[string]interface{}{}
 	toSerialize["mode"] = o.Mode.Get()
 	toSerialize["permittedJurisdictions"] = o.PermittedJurisdictions
+	toSerialize["handoversAvailable"] = o.HandoversAvailable
+	toSerialize["messagesAvailable"] = o.MessagesAvailable
 	return toSerialize, nil
 }
 
@@ -118,6 +172,8 @@ func (o *StudioCompetitionListAvailability) UnmarshalJSON(data []byte) (err erro
 	requiredProperties := []string{
 		"mode",
 		"permittedJurisdictions",
+		"handoversAvailable",
+		"messagesAvailable",
 	}
 
 	allProperties := make(map[string]interface{})

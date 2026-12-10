@@ -1,0 +1,22 @@
+---
+apiVersion: api.cerbos.dev/v1
+description: |-
+  WP4-T4: the staff tool that writes a demo text or piece of post into a member's avatar inbox,
+  the stand-in for a phone or P.O. Box vendor's inbound route. It is how support shows a member
+  what an item looks like and how ops checks the inbox end to end, so only support and ops use it.
+  Finance, moderators, risk analysts, the break-glass admin, business roles, devices, members and
+  anonymous callers are refused by default (no rule grants them). The route is also audited
+  (`@StaffAction`) and works only while the avatar contacts are demo.
+resourcePolicy:
+  version: default
+  resource: avatar_inbox
+  schemas:
+    principalSchema:
+      ref: cerbos:///principal.json
+    resourceSchema:
+      ref: cerbos:///resource/avatar_inbox.json
+  rules:
+    - name: support-and-ops-write-demo-inbox-items
+      actions: ["simulate"]
+      effect: EFFECT_ALLOW
+      roles: ["support", "ops"]

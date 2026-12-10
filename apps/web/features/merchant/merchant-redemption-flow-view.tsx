@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { CounterLogEntry } from "@yourtal/contracts/device/counter-redemption";
 import { Button } from "@yourtal/ui/button";
 import type { MerchantDevice } from "./merchant-device";
@@ -10,13 +11,17 @@ import { MerchantConfirmPanel } from "./merchant-confirm-panel";
 import { MerchantOutcomePanel } from "./merchant-outcome-panel";
 import { MerchantConnectivityBanner } from "./merchant-connectivity-banner";
 import { MerchantTodayLogPanel } from "./merchant-today-log-panel";
+import type { OutletSpendLogEntry } from "./merchant-outlet-spend-state";
 
 export interface MerchantRedemptionFlowViewProps {
   step: MerchantRedemptionStep;
   device: MerchantDevice;
+  /** Shown above the code entry, only while a code is waited for. */
+  modeSwitch?: ReactNode;
   copy: MerchantCopy;
   isOnline: boolean;
   logEntries: readonly CounterLogEntry[];
+  spendLog?: readonly OutletSpendLogEntry[] | undefined;
   onSubmitCode: (code: string) => void;
   onScanDetect: (payload: string) => void;
   onContinue: (amountMinor: number) => void;
@@ -54,9 +59,11 @@ function outcomeFor(step: MerchantRedemptionStep): MerchantOutcome | null {
 export function MerchantRedemptionFlowView({
   step,
   device,
+  modeSwitch,
   copy,
   isOnline,
   logEntries,
+  spendLog,
   onSubmitCode,
   onScanDetect,
   onContinue,
@@ -78,6 +85,7 @@ export function MerchantRedemptionFlowView({
         </p>
       </header>
       <MerchantConnectivityBanner isOnline={isOnline} copy={copy} />
+      {step.step === "identify" ? modeSwitch : null}
       {step.step === "identify" ? (
         <MerchantIdentifyPanel
           copy={copy}
@@ -161,6 +169,7 @@ export function MerchantRedemptionFlowView({
       ) : null}
       <MerchantTodayLogPanel
         entries={logEntries}
+        spends={spendLog}
         locale={device.locale}
         currency={device.currency}
         region={device.region}

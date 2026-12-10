@@ -25,16 +25,45 @@
     "requests": "Your requests",
     "noRequests": "No requests yet.",
     "kind": { "top_up": "Top up", "cash_out": "Cash-out" },
-    "state": { "pending": "Pending", "paid": "Paid", "refused": "Declined" },
+    "state": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "refused": "Declined",
+      "demoPaid": "Done (demo payout)"
+    },
+    "payout": {
+      "transfer_pending": "Requested",
+      "payout_pending": "On its way",
+      "paid": "Paid into {account}",
+      "paidNoAccount": "Paid into your bank account",
+      "failed": "Couldn't be paid. The money is back in your wallet."
+    },
     "refusal": {
       "below_minimum_top_up": "The least you can top up is {min}.",
       "below_minimum_cash_out": "The least you can cash out is {min}.",
       "above_maximum": "The most you can top up at once is {max}.",
       "insufficient_cash": "You only have {available} to cash out.",
       "identity_check_required": "We need to check it's you before you cash out. Verify your email or add a passkey in your account, then try again.",
-      "cash_sim_disabled": "Cash isn't available right now."
+      "cash_sim_disabled": "Cash isn't available right now.",
+      "payout_account_needed": "Add your bank details first, so we know where to pay you.",
+      "terms_not_accepted": "Read and accept the wallet terms first."
     },
-    "goToAccount": "Open your account"
+    "goToAccount": "Open your account",
+    "goToBankDetails": "Go to bank details",
+    "bank": {
+      "title": "Bank details",
+      "none": "Add the bank account you want cash-outs paid into.",
+      "needsDetails": "You started adding your bank details but didn't finish.",
+      "add": "Add bank details",
+      "finish": "Finish your bank details",
+      "ready": "Cash-outs are paid into your bank account {account}.",
+      "readyNoAccount": "Cash-outs are paid into your bank account.",
+      "update": "Update bank details",
+      "saved": "Bank details saved.",
+      "notConfirmed": "Your bank details aren't confirmed yet. If you've just finished, refresh in a moment.",
+      "unavailable": "We couldn't load your bank details. Refresh to try again.",
+      "failed": "We couldn't open the bank details page. Try again in a moment."
+    }
   },
   "outlets": {
     "title": "Partner outlets",
@@ -64,7 +93,8 @@
     },
     "refusal": {
       "insufficient_cash": "You don't have that much cash available.",
-      "cash_sim_disabled": "Cash isn't available right now."
+      "cash_sim_disabled": "Cash isn't available right now.",
+      "terms_not_accepted": "Read and accept the wallet terms first."
     }
   },
   "trades": {
@@ -78,6 +108,8 @@
     "modeLabel": "How",
     "modeTransfer": "Give it",
     "modeSell": "Sell it for cash",
+    "modeSwap": "Swap it for something of theirs",
+    "swapNote": "A swap moves no money. They choose one of their own items, and you decide whether to accept.",
     "priceLabel": "Price ({currency})",
     "invalidPrice": "Enter a price, like {example}.",
     "send": "Send offer",
@@ -98,8 +130,21 @@
     "acceptLabel": "Accept {title}",
     "declineLabel": "Decline {title}",
     "cancelLabel": "Cancel offer of {title}",
+    "acceptSwap": "Accept swap",
+    "acceptSwapLabel": "Accept swap of {title}",
+    "swapLine": "Swap, no money moves",
+    "offerSide": "Offered: {title}",
+    "counterSide": "In return: {title}",
+    "chooseSwap": "Choose what to swap",
+    "chooseSwapPlaceholder": "Choose one of your items",
+    "noSwapItems": "You have nothing that can be swapped right now.",
+    "putUp": "Offer this in swap",
+    "putUpLabel": "Offer an item in swap for {title}",
+    "waitingForCounter": "Waiting for {avatar} to choose an item.",
+    "waitingForDecision": "Waiting for {avatar} to decide.",
     "state": {
       "offered": "Open",
+      "countered": "Item chosen",
       "accepted": "Accepted",
       "declined": "Declined",
       "cancelled": "Cancelled",
@@ -108,6 +153,7 @@
     "trail": "What happened",
     "event": {
       "offered": "Offered",
+      "countered": "Item chosen",
       "accepted": "Accepted",
       "declined": "Declined",
       "cancelled": "Cancelled",
@@ -128,7 +174,11 @@
       "item_already_offered": "That item is already in an open offer.",
       "price_needs_cash": "A price needs cash, which isn't available right now.",
       "insufficient_cash": "You don't have enough cash for that.",
-      "not_open": "That offer isn't open any more."
+      "not_open": "That offer isn't open any more.",
+      "terms_not_accepted": "Read and accept the wallet terms first.",
+      "swap_not_possible": "Only a prize, instant gift or freebie can be swapped, and not for a price.",
+      "item_in_handover": "That item has a pickup or claim in progress.",
+      "feature_off": "Swaps aren't available right now."
     }
   },
   "prizes": {
@@ -151,5 +201,22 @@
     "markReceived": "Mark as received",
     "state": { "used": "Done", "expired": "Expired", "void": "Cancelled" },
     "actionLabel": "{action}: {title}"
+  },
+  "terms": {
+    "title": "Before you continue",
+    "intro": {
+      "cash_out": "To cash out, read and accept the wallet terms for cash-outs.",
+      "outlets": "To spend at a partner outlet, read and accept the wallet terms for outlet spends.",
+      "trading": "To sell an item for a price, read and accept the wallet terms for trading."
+    },
+    "readTerms": "Read the wallet terms (opens in a new tab)",
+    "version": "Version {version}",
+    "accept": "I've read and accept",
+    "cancel": "Not now",
+    "close": "Close",
+    "loading": "Loading the terms...",
+    "notPublished": "The wallet terms aren't available right now. Please try again later.",
+    "changed": "The terms have just been updated. Read them again, then accept.",
+    "accepted": "Thanks, that's saved. Submit again to carry on."
   }
 }

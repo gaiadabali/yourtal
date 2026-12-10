@@ -2,6 +2,7 @@ import * as z from "zod";
 import { avatarNameSchema } from "../avatar/avatar";
 import { AU_STATES } from "../business/business";
 import { regionSchema } from "../region/region";
+import { handoverMethodsSchema } from "../reward/handover-method";
 
 /**
  * docs/16 AB: competitions. A business runs one (prize, dates, terms), members enter once with
@@ -21,6 +22,10 @@ export type CompetitionMode = z.infer<typeof competitionModeSchema>;
 export const competitionStateSchema = z.enum(["open", "drawn", "cancelled"]);
 export type CompetitionState = z.infer<typeof competitionStateSchema>;
 
+/** Who runs it: the business (its own draw), or GOD's house draw (WP5-T3, staff-run). */
+export const competitionPromoterSchema = z.enum(["business", "god"]);
+export type CompetitionPromoter = z.infer<typeof competitionPromoterSchema>;
+
 /** How a winner index comes from the seed; recorded with every draw. */
 export const DRAW_ALGORITHM = "hmac-sha256(seed, competitionId:entriesDigest) mod n, v1";
 
@@ -32,6 +37,8 @@ export const createCompetitionSchema = z
     prizeTitle: z.string().trim().min(1).max(80),
     prizeDescription: z.string().trim().max(500).default(""),
     prizeValidDays: z.number().int().min(1).max(365).default(30),
+    /** How the winner receives the prize; omitted means the counter. */
+    prizeHandoverMethods: handoverMethodsSchema.default(["counter"]),
     terms: z.string().trim().min(20).max(5000),
     opensAt: z.iso.datetime(),
     closesAt: z.iso.datetime(),
@@ -64,6 +71,7 @@ export const memberCompetitionSchema = z.object({
   competitionId: z.uuid(),
   businessName: z.string(),
   region: regionSchema,
+  promoter: competitionPromoterSchema,
   mode: competitionModeSchema,
   title: z.string(),
   prizeTitle: z.string(),
@@ -106,11 +114,13 @@ export const studioCompetitionSchema = z.object({
   competitionId: z.uuid(),
   region: regionSchema,
   jurisdiction: competitionJurisdictionSchema,
+  promoter: competitionPromoterSchema,
   mode: competitionModeSchema,
   title: z.string(),
   prizeTitle: z.string(),
   prizeDescription: z.string(),
   prizeValidDays: z.number().int(),
+  prizeHandoverMethods: handoverMethodsSchema,
   terms: z.string(),
   opensAt: z.iso.datetime(),
   closesAt: z.iso.datetime(),
@@ -128,6 +138,10 @@ export const studioCompetitionListSchema = z.object({
   availability: z.object({
     mode: competitionModeSchema.nullable(),
     permittedJurisdictions: z.array(competitionJurisdictionSchema),
+    /** Whether the prize handover picker is shown (REWARD_HANDOVERS). */
+    handoversAvailable: z.boolean(),
+    /** Whether Studio shows "Message avatar" (AVATAR_MESSAGES and AVATAR_INBOX both on). */
+    messagesAvailable: z.boolean(),
   }),
 });
 export type StudioCompetitionList = z.infer<typeof studioCompetitionListSchema>;
@@ -184,5 +198,7 @@ export const COMPETITION_ERROR_CODES = [
   "competition_not_closed",
   "competition_already_drawn",
   "competition_jurisdiction_region",
+  "god_draw_off",
+  "god_draw_already_open",
 ] as const;
 export type CompetitionErrorCode = (typeof COMPETITION_ERROR_CODES)[number];

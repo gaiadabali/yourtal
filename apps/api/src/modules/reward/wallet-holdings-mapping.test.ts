@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoredHolding } from "./persistence/holdings.repository";
 import { toWalletHoldings, type HoldingsSources } from "./wallet-holdings-mapping";
-import { CashPayoutNotWiredError, NotWiredCashPayout } from "./cash-payout";
 
 const NOW = Date.parse("2026-12-05T00:00:00.000Z");
 
@@ -55,6 +54,7 @@ describe("toWalletHoldings", () => {
     });
     expect(wallet.cash).toEqual({
       simulated: true,
+      topUpEnabled: false,
       currency: "AUD",
       availableMinor: 500,
       pendingMinor: 200,
@@ -103,10 +103,47 @@ describe("toWalletHoldings", () => {
   });
 });
 
-describe("cash-out", () => {
-  it("is not wired: every request refuses", async () => {
-    await expect(new NotWiredCashPayout().requestPayout()).rejects.toBeInstanceOf(
-      CashPayoutNotWiredError,
-    );
+describe("toWalletHoldings business points with a loyalty account (WP3-T7)", () => {
+  it("carries the scheme's label, our member number and the demo marker", () => {
+    const wallet = toWalletHoldings({
+      ...BASE,
+      holdings: [
+        holding({ kind: "business_points", title: "Bean Club", quantity: 70 }),
+        holding({
+          id: "00000000-0000-4000-8000-000000000102",
+          kind: "business_points",
+          title: "Bean Club",
+          quantity: 50,
+        }),
+      ],
+      loyaltyAccounts: [
+        {
+          businessId: "biz-1",
+          programme: "Bean Club",
+          pointsLabel: "beans",
+          memberRef: "YT-ABCDEFGH23",
+        },
+      ],
+    });
+    expect(wallet.businessPoints).toEqual([
+      {
+        businessId: "biz-1",
+        programme: "Bean Club",
+        points: 120,
+        pointsLabel: "beans",
+        memberRef: "YT-ABCDEFGH23",
+        simulated: true,
+      },
+    ]);
+  });
+
+  it("leaves a scheme without an account exactly as before", () => {
+    const wallet = toWalletHoldings({
+      ...BASE,
+      holdings: [holding({ kind: "business_points", title: "Bean Club", quantity: 70 })],
+    });
+    expect(wallet.businessPoints).toEqual([
+      { businessId: "biz-1", programme: "Bean Club", points: 70 },
+    ]);
   });
 });

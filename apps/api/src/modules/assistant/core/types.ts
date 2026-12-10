@@ -30,10 +30,12 @@ export type Source = AnswerSource;
 export type AnswerRoute = "model" | "canned" | "refused" | "filtered" | "limited" | "error";
 
 /**
- * One fact the assistant may stand on. LIVE facts are retrievable; NOT_BUILT and LEGAL_HOLD facts are kept for
- * the record and never reach the model as prose (a fixed line answers their topic instead).
+ * One fact the assistant may stand on. LIVE facts are retrievable; NOT_BUILT, LEGAL_HOLD and SIMULATED facts are
+ * kept for the record and never reach the model as prose (a fixed line answers their topic instead). SIMULATED
+ * means the feature runs in the app as a demo, with no real money or post: it may only be described by the
+ * brand's one approved line, never as live.
  */
-export type FactStatus = "LIVE" | "NOT_BUILT" | "LEGAL_HOLD";
+export type FactStatus = "LIVE" | "NOT_BUILT" | "LEGAL_HOLD" | "SIMULATED";
 export interface Fact {
   readonly id: string;
   readonly text: string;

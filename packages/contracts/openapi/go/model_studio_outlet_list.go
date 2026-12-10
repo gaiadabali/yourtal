@@ -16,59 +16,85 @@ import (
 	"fmt"
 )
 
-// checks if the ApiStaffCompetitionsGet200Response type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &ApiStaffCompetitionsGet200Response{}
+// checks if the StudioOutletList type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &StudioOutletList{}
 
-// ApiStaffCompetitionsGet200Response struct for ApiStaffCompetitionsGet200Response
-type ApiStaffCompetitionsGet200Response struct {
-	Competitions []StudioCompetition `json:"competitions"`
+// StudioOutletList The business's outlets. `available` is false, and the list empty, while partner outlets are switched off.
+type StudioOutletList struct {
+	Available bool `json:"available"`
+	Outlets []StudioOutlet `json:"outlets"`
 }
 
-type _ApiStaffCompetitionsGet200Response ApiStaffCompetitionsGet200Response
+type _StudioOutletList StudioOutletList
 
-// NewApiStaffCompetitionsGet200Response instantiates a new ApiStaffCompetitionsGet200Response object
+// NewStudioOutletList instantiates a new StudioOutletList object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiStaffCompetitionsGet200Response(competitions []StudioCompetition) *ApiStaffCompetitionsGet200Response {
-	this := ApiStaffCompetitionsGet200Response{}
-	this.Competitions = competitions
+func NewStudioOutletList(available bool, outlets []StudioOutlet) *StudioOutletList {
+	this := StudioOutletList{}
+	this.Available = available
+	this.Outlets = outlets
 	return &this
 }
 
-// NewApiStaffCompetitionsGet200ResponseWithDefaults instantiates a new ApiStaffCompetitionsGet200Response object
+// NewStudioOutletListWithDefaults instantiates a new StudioOutletList object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewApiStaffCompetitionsGet200ResponseWithDefaults() *ApiStaffCompetitionsGet200Response {
-	this := ApiStaffCompetitionsGet200Response{}
+func NewStudioOutletListWithDefaults() *StudioOutletList {
+	this := StudioOutletList{}
 	return &this
 }
 
-// GetCompetitions returns the Competitions field value
-func (o *ApiStaffCompetitionsGet200Response) GetCompetitions() []StudioCompetition {
+// GetAvailable returns the Available field value
+func (o *StudioOutletList) GetAvailable() bool {
 	if o == nil {
-		var ret []StudioCompetition
+		var ret bool
 		return ret
 	}
 
-	return o.Competitions
+	return o.Available
 }
 
-// GetCompetitionsOk returns a tuple with the Competitions field value
+// GetAvailableOk returns a tuple with the Available field value
 // and a boolean to check if the value has been set.
-func (o *ApiStaffCompetitionsGet200Response) GetCompetitionsOk() ([]StudioCompetition, bool) {
+func (o *StudioOutletList) GetAvailableOk() (*bool, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Competitions, true
+	return &o.Available, true
 }
 
-// SetCompetitions sets field value
-func (o *ApiStaffCompetitionsGet200Response) SetCompetitions(v []StudioCompetition) {
-	o.Competitions = v
+// SetAvailable sets field value
+func (o *StudioOutletList) SetAvailable(v bool) {
+	o.Available = v
 }
 
-func (o ApiStaffCompetitionsGet200Response) MarshalJSON() ([]byte, error) {
+// GetOutlets returns the Outlets field value
+func (o *StudioOutletList) GetOutlets() []StudioOutlet {
+	if o == nil {
+		var ret []StudioOutlet
+		return ret
+	}
+
+	return o.Outlets
+}
+
+// GetOutletsOk returns a tuple with the Outlets field value
+// and a boolean to check if the value has been set.
+func (o *StudioOutletList) GetOutletsOk() ([]StudioOutlet, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Outlets, true
+}
+
+// SetOutlets sets field value
+func (o *StudioOutletList) SetOutlets(v []StudioOutlet) {
+	o.Outlets = v
+}
+
+func (o StudioOutletList) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -76,18 +102,20 @@ func (o ApiStaffCompetitionsGet200Response) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o ApiStaffCompetitionsGet200Response) ToMap() (map[string]interface{}, error) {
+func (o StudioOutletList) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["competitions"] = o.Competitions
+	toSerialize["available"] = o.Available
+	toSerialize["outlets"] = o.Outlets
 	return toSerialize, nil
 }
 
-func (o *ApiStaffCompetitionsGet200Response) UnmarshalJSON(data []byte) (err error) {
+func (o *StudioOutletList) UnmarshalJSON(data []byte) (err error) {
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"competitions",
+		"available",
+		"outlets",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -104,53 +132,53 @@ func (o *ApiStaffCompetitionsGet200Response) UnmarshalJSON(data []byte) (err err
 		}
 	}
 
-	varApiStaffCompetitionsGet200Response := _ApiStaffCompetitionsGet200Response{}
+	varStudioOutletList := _StudioOutletList{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiStaffCompetitionsGet200Response)
+	err = decoder.Decode(&varStudioOutletList)
 
 	if err != nil {
 		return err
 	}
 
-	*o = ApiStaffCompetitionsGet200Response(varApiStaffCompetitionsGet200Response)
+	*o = StudioOutletList(varStudioOutletList)
 
 	return err
 }
 
-type NullableApiStaffCompetitionsGet200Response struct {
-	value *ApiStaffCompetitionsGet200Response
+type NullableStudioOutletList struct {
+	value *StudioOutletList
 	isSet bool
 }
 
-func (v NullableApiStaffCompetitionsGet200Response) Get() *ApiStaffCompetitionsGet200Response {
+func (v NullableStudioOutletList) Get() *StudioOutletList {
 	return v.value
 }
 
-func (v *NullableApiStaffCompetitionsGet200Response) Set(val *ApiStaffCompetitionsGet200Response) {
+func (v *NullableStudioOutletList) Set(val *StudioOutletList) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableApiStaffCompetitionsGet200Response) IsSet() bool {
+func (v NullableStudioOutletList) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableApiStaffCompetitionsGet200Response) Unset() {
+func (v *NullableStudioOutletList) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableApiStaffCompetitionsGet200Response(val *ApiStaffCompetitionsGet200Response) *NullableApiStaffCompetitionsGet200Response {
-	return &NullableApiStaffCompetitionsGet200Response{value: val, isSet: true}
+func NewNullableStudioOutletList(val *StudioOutletList) *NullableStudioOutletList {
+	return &NullableStudioOutletList{value: val, isSet: true}
 }
 
-func (v NullableApiStaffCompetitionsGet200Response) MarshalJSON() ([]byte, error) {
+func (v NullableStudioOutletList) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableApiStaffCompetitionsGet200Response) UnmarshalJSON(src []byte) error {
+func (v *NullableStudioOutletList) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

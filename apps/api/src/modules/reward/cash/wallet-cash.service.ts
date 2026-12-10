@@ -6,6 +6,7 @@ import {
   cashRequestRefusal,
   walletCashDetailSchema,
   type CashEntryKind,
+  type CashPayoutStatus,
   type CashRequestRefusal,
   type CashRequestView,
   type CreateCashRequest,
@@ -22,11 +23,26 @@ import {
   USER_PROFILE_REPOSITORY,
   type UserProfileRepository,
 } from "../../identity/persistence/user-profile.repository";
-import { REWARD_CASH_SIM_ENABLED } from "../reward.tokens";
+import {
+  REWARD_CASH_SETTINGS,
+  REWARD_CASH_SIM_ENABLED,
+  type RewardCashSettings,
+} from "../reward.tokens";
+import { WalletTermsService } from "../terms/wallet-terms.service";
 import { cashBalance, lockMemberCash, writeCashEntry } from "./cash-book";
+import {
+  MEMBER_PAYOUT_ACCOUNTS,
+  type MemberPayoutAccountService,
+} from "./member-payout-account.service";
 import { CASH_RAIL, SIMULATED_SETTLE_SECONDS, type CashRail } from "./simulated-cash-rail";
 
-export type WalletCashError = "cash_sim_disabled" | "no_profile" | CashRequestRefusal;
+export type WalletCashError =
+  | "cash_sim_disabled"
+  | "no_profile"
+  | "top_up_disabled"
+  | "terms_not_accepted"
+  | "payout_account_needed"
+  | CashRequestRefusal;
 
 type RequestRow = {
   id: string;
@@ -39,7 +55,17 @@ type RequestRow = {
   identity_check: "passed" | "not_needed";
   created_at: Date;
   settled_at: Date | null;
+  /** WP1-T6: from the payout row and its account; null on the book rail and for a top-up. */
+  payout_status: CashPayoutStatus | null;
+  payout_last4: string | null;
 };
+
+/** A request with its payout (if any) and the account it goes to. */
+const REQUEST_SELECT = sql`
+  SELECT r.*, p.status AS payout_status, a.bank_last4 AS payout_last4
+    FROM reward.cash_request r
+    LEFT JOIN reward.cash_payout p ON p.request_id = r.id
+    LEFT JOIN reward.member_payout_account a ON a.account_ref = p.account_ref`;
 
 const HISTORY_LIMIT = 100;
 
@@ -57,6 +83,9 @@ export class WalletCashService {
     @Inject(EARNING_IDENTITY_CHECK) private readonly identity: EarningIdentityCheck,
     @Inject(USER_PROFILE_REPOSITORY) private readonly profiles: UserProfileRepository,
     @Inject(REWARD_CASH_SIM_ENABLED) private readonly cashSimEnabled: boolean,
+    @Inject(REWARD_CASH_SETTINGS) private readonly settings: RewardCashSettings,
+    private readonly terms: WalletTermsService,
+    @Inject(MEMBER_PAYOUT_ACCOUNTS) private readonly payoutAccounts: MemberPayoutAccountService,
   ) {}
 
   async detail(
@@ -71,7 +100,7 @@ export class WalletCashService {
     const limits = CASH_LIMITS[currency];
     const balance = await cashBalance(this.db, userId, now.getTime());
     const requests = await this.db.execute<RequestRow>(sql`
-      SELECT * FROM reward.cash_request WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT ${HISTORY_LIMIT}`);
+      ${REQUEST_SELECT} WHERE r.user_id = ${userId} ORDER BY r.created_at DESC LIMIT ${HISTORY_LIMIT}`);
     const history = await this.db.execute<{
       kind: CashEntryKind;
       amount_minor: string;
@@ -92,6 +121,8 @@ export class WalletCashService {
         createdAt: new Date(row.created_at).toISOString(),
         ...(row.label === null ? {} : { label: row.label }),
       })),
+      simulated: true,
+      topUpEnabled: this.settings.topUpEnabled,
     });
   }
 
@@ -103,14 +134,27 @@ export class WalletCashService {
     if (!this.cashSimEnabled) return "cash_sim_disabled";
     const profile = await this.profiles.findByUserId(userId);
     if (profile === null) return "no_profile";
+    // OD-3: top-up creates demo cash out of nothing, so it is off unless switched on.
+    if (body.direction === "top_up" && !this.settings.topUpEnabled) return "top_up_disabled";
     const currency = basketCurrencyFor(profile.region);
     if (body.direction === "cash_out") {
+      const blocked = await this.terms.gate(userId, "cash_out"); // WP1-T9: only once published
+      if (blocked !== null) return blocked;
       // The identity check before cash leaves (stub: a verified adult in good standing).
       const adult = isAdultAge(ageYearsFrom(profile.dateOfBirth, now));
       const verdict = await this.identity.verdictFor(userId, profile.region);
       if (!adult || !verdict.mayEarn || profile.suspendedAt !== null)
         return "identity_check_required";
     }
+    // WP1-T6 (OD-4): on the payout rail an AU cash-out goes to the member's own ready payout
+    // account. Indonesia has no payout accounts, so its cash-outs stay book entries.
+    const payoutTo =
+      body.direction === "cash_out" &&
+      this.settings.cashOutRail === "payout" &&
+      profile.region === "AU"
+        ? await this.payoutAccounts.readyAccount(userId)
+        : undefined;
+    if (payoutTo === null) return "payout_account_needed";
     const settlesAt = new Date(now.getTime() + SIMULATED_SETTLE_SECONDS * 1000);
     return this.db.transaction(async (tx) => {
       await lockMemberCash(tx, userId);
@@ -139,19 +183,37 @@ export class WalletCashService {
           externalRef: `cash-out:${row.id}`,
         });
       }
-      return toView(row);
+      if (payoutTo !== undefined) {
+        // Same transaction as the request and its debit: the sweep (CashPayoutRunner) pays it out.
+        await tx.execute(sql`
+          INSERT INTO reward.cash_payout (request_id, user_id, region, account_ref)
+          VALUES (${row.id}, ${userId}, 'AU', ${payoutTo.account_ref})`);
+        return toView({
+          ...row,
+          payout_status: "transfer_pending",
+          payout_last4: payoutTo.bank_last4,
+        });
+      }
+      return toView({ ...row, payout_status: null, payout_last4: null });
     });
   }
 
-  /** Settles the member's due requests through the rail; a top-up's cash lands here. */
+  /**
+   * Settles the member's due requests through the book rail; a top-up's cash lands here. A
+   * request with a payout row is the payout rail's (CashPayoutRunner), never settled here.
+   */
   async settleDue(userId: string, now: Date = new Date()): Promise<number> {
     const due = await this.db.execute<{ id: string }>(sql`
-      SELECT id FROM reward.cash_request WHERE user_id = ${userId} AND state = 'pending' AND settles_at <= ${now}`);
+      SELECT r.id FROM reward.cash_request r
+       WHERE r.user_id = ${userId} AND r.state = 'pending' AND r.settles_at <= ${now}
+         AND NOT EXISTS (SELECT 1 FROM reward.cash_payout p WHERE p.request_id = r.id)`);
     let settled = 0;
     for (const { id } of due.rows) {
       const done = await this.db.transaction(async (tx) => {
         const locked = await tx.execute<RequestRow>(sql`
-          SELECT * FROM reward.cash_request WHERE id = ${id} AND state = 'pending' FOR UPDATE SKIP LOCKED`);
+          SELECT * FROM reward.cash_request r WHERE id = ${id} AND state = 'pending'
+             AND NOT EXISTS (SELECT 1 FROM reward.cash_payout p WHERE p.request_id = r.id)
+             FOR UPDATE SKIP LOCKED`);
         const row = locked.rows[0];
         if (row === undefined) return false;
         const amount = Number(row.amount_minor);
@@ -186,5 +248,9 @@ function toView(row: RequestRow): CashRequestView {
     identityCheck: row.identity_check,
     createdAt: new Date(row.created_at).toISOString(),
     settledAt: row.settled_at === null ? null : new Date(row.settled_at).toISOString(),
+    payout:
+      row.payout_status === null
+        ? null
+        : { status: row.payout_status, bankLast4: row.payout_last4 },
   };
 }

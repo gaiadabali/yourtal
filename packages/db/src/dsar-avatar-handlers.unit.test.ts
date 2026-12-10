@@ -3,13 +3,15 @@ import type pg from "pg";
 import { contactsOf, eraseAvatar } from "./dsar-avatar-handlers";
 import type { AvatarContactToRelease } from "./dsar-avatar-handlers";
 
-/** A pool that answers the handler's two statements from one in-memory row. */
+/** A pool that answers the handler's statements from one in-memory row. */
 function fakePool(row: Record<string, string | null> | undefined) {
   let current = row;
   const statements: string[] = [];
   const pool = {
     query: vi.fn((sql: string) => {
       statements.push(sql.trim().split(/\s+/)[0] ?? "");
+      // The inbox and message-record erase: nothing held in this fake.
+      if (sql.trim().startsWith("DELETE")) return Promise.resolve({ rows: [], rowCount: 0 });
       if (sql.trim().startsWith("SELECT")) {
         return Promise.resolve({ rows: current === undefined ? [] : [current] });
       }
@@ -49,7 +51,7 @@ describe("eraseAvatar", () => {
 
     await expect(eraseAvatar(pool, release)("user-1")).resolves.toBe(3);
     expect(released.map((contact) => contact.kind)).toEqual(["phone", "po_box"]);
-    expect(statements).toEqual(["SELECT", "WITH"]);
+    expect(statements).toEqual(["DELETE", "DELETE", "SELECT", "WITH"]);
   });
 
   it("keeps the row when a release fails, so the deletion can be retried", async () => {
@@ -57,14 +59,14 @@ describe("eraseAvatar", () => {
     const release = vi.fn(() => Promise.reject(new Error("provider down")));
 
     await expect(eraseAvatar(pool, release)("user-1")).rejects.toThrow("provider down");
-    expect(statements).toEqual(["SELECT"]);
+    expect(statements).toEqual(["DELETE", "DELETE", "SELECT"]);
   });
 
   it("refuses to orphan contacts when no provider can release them", async () => {
     const { pool, statements } = fakePool(WITH_CONTACTS);
 
     await expect(eraseAvatar(pool)("user-1")).rejects.toThrow(/no provider/);
-    expect(statements).toEqual(["SELECT"]);
+    expect(statements).toEqual(["DELETE", "DELETE", "SELECT"]);
   });
 
   it("deletes a name-only avatar without a provider", async () => {

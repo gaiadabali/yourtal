@@ -52,7 +52,7 @@ const SCREENS = [
   },
   {
     name: "tender-accepted",
-    ready: (p: Page) => p.getByText("Simulated voucher — no payment is taken").first(),
+    ready: (p: Page) => p.getByText("Demo voucher: no payment is taken").first(),
   },
   { name: "tender-new", ready: (p: Page) => p.getByRole("button", { name: "Post tender" }) },
   { name: "library", ready: (p: Page) => p.getByText("Worth AUD $50.00").first() },
@@ -101,9 +101,12 @@ test.describe("offers behaviour", () => {
   test("the entry form shows demo labels on simulated phone and P.O. Box", async ({ page }) => {
     await gotoSettled(page, "/lab/offers/competition");
     await expect(page.getByTestId("entry-avatar-name")).toHaveText("Brave Otter");
-    await expect(page.getByText("Demo", { exact: true })).toHaveCount(2);
+    // Two contact badges in the entry form, one more for the demo draw.
+    await expect(page.getByText("Demo", { exact: true })).toHaveCount(3);
     await expect(
-      page.getByText("Staging simulation: no real draw or permit").first(),
+      page
+        .getByText("Demo draw. The winner is picked the same way, but it runs without a permit.")
+        .first(),
     ).toBeVisible();
     await expect(page.getByTestId("seed-commitment")).toBeVisible();
   });

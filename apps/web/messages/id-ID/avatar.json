@@ -10,11 +10,11 @@
   "openMailCta": "Buka Email",
   "contactNotAllowed": "Tidak tersedia selama akunmu ditahan",
   "notIssued": "Belum tersedia",
-  "demoBadge": "Demo",
-  "demoNote": "Data demo untuk pengujian. Tidak tersambung ke siapa pun.",
   "newNameCta": "Ganti nama",
   "remaining": "{count, plural, =0 {Jatah ganti nama hari ini sudah habis.} other {Bisa ganti nama # kali lagi hari ini.}}",
   "resetsAt": "Bisa lagi mulai {time}.",
   "limitReached": "Kamu sudah ganti nama tiga kali hari ini. Bisa ganti lagi mulai {time}.",
-  "failed": "Nama avatarmu gagal diganti. Coba lagi sebentar lagi."
+  "failed": "Nama avatarmu gagal diganti. Coba lagi sebentar lagi.",
+  "inboxCta": "Buka kotak masuk avatar",
+  "inboxUnread": "{count} belum dibaca"
 }

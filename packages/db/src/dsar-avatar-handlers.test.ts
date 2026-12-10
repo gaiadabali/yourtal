@@ -46,6 +46,8 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
+  await owner.query(`DELETE FROM identity.avatar_inbox_item WHERE user_id = ANY($1)`, [users]);
+  await owner.query(`DELETE FROM identity.avatar_message WHERE user_id = ANY($1)`, [users]);
   await owner.query(`DELETE FROM identity.avatar WHERE user_id = ANY($1)`, [users]);
   await owner.query(`DELETE FROM identity.avatar_retired_name WHERE name_key LIKE 'zzqq%'`);
   await app.end();
@@ -123,6 +125,67 @@ describe("the avatar DSAR domain", () => {
       [nameFor(3)],
     );
     expect(retired.rowCount).toBe(1);
+    expect(await handler(userId)).toBe(0);
+  });
+});
+
+describe("the avatar inbox and the message record", () => {
+  const item = (userId: string, channel: "text" | "post", dedupeKey: string | null = null) =>
+    app.query(
+      `INSERT INTO identity.avatar_inbox_item (user_id, region, channel, sender_label, body, simulated, source, dedupe_key)
+       VALUES ($1, 'AU', $2, 'Demo', 'hello', true, 'staff_tool', $3)`,
+      [userId, channel, dedupeKey],
+    );
+
+  it("refuses an unknown channel, state or source, and an empty body", async () => {
+    const userId = await avatar(10);
+    await expect(item(userId, "fax" as "text")).rejects.toMatchObject({ code: "23514" });
+    await expect(
+      app.query(
+        `INSERT INTO identity.avatar_inbox_item (user_id, region, channel, sender_label, body, simulated, source)
+         VALUES ($1, 'AU', 'text', 'x', '', true, 'staff_tool')`,
+        [userId],
+      ),
+    ).rejects.toMatchObject({ code: "23514" });
+  });
+
+  it("makes a keyed item once-only", async () => {
+    const userId = await avatar(11);
+    await item(userId, "post", "parcel:1");
+    await expect(item(userId, "post", "parcel:1")).rejects.toMatchObject({ code: "23505" });
+    await item(userId, "post", null);
+    await item(userId, "post", null);
+  });
+
+  it("allows one message per target per day, and records which business sent it", async () => {
+    const userId = await avatar(12);
+    const send = (target: string) =>
+      app.query(
+        `INSERT INTO identity.avatar_message (business_id, user_id, region, target_kind, target_id, channel, subject, body)
+         VALUES ('biz-1', $1, 'AU', 'entry', $2, 'email', 's', 'b')`,
+        [userId, target],
+      );
+    await send("t1");
+    await expect(send("t1")).rejects.toMatchObject({ code: "23505" });
+    await send("t2");
+  });
+
+  it("erases inbox items and message records with the account, and again harmlessly", async () => {
+    const userId = await avatar(13);
+    await item(userId, "text");
+    await app.query(
+      `INSERT INTO identity.avatar_message (business_id, user_id, region, target_kind, target_id, channel, subject, body)
+       VALUES ('biz-1', $1, 'AU', 'claim', 'c1', 'text', 's', 'b')`,
+      [userId],
+    );
+    const handler = postgresHandlers(app, { releaseAvatarContact: () => Promise.resolve() })[
+      "avatar"
+    ]!;
+    expect(await handler(userId)).toBe(3);
+    for (const table of ["avatar_inbox_item", "avatar_message"]) {
+      const left = await app.query(`SELECT 1 FROM identity.${table} WHERE user_id = $1`, [userId]);
+      expect(left.rowCount).toBe(0);
+    }
     expect(await handler(userId)).toBe(0);
   });
 });

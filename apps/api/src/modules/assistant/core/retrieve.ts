@@ -1,8 +1,8 @@
 import type { Fact, Synonyms } from "./types";
 
 /**
- * BM25 over the brand's facts (docs/32 §2.2). Built from LIVE facts only: a NOT_BUILT or LEGAL_HOLD fact is
- * not in the index, so its text can never be retrieved into a prompt. k1 1.2, b 0.75; fields weighted
+ * BM25 over the brand's facts (docs/32 §2.2). Built from LIVE facts only: a NOT_BUILT, LEGAL_HOLD or SIMULATED
+ * fact is not in the index, so its text can never be retrieved into a prompt. k1 1.2, b 0.75; fields weighted
  * keywords 2, page title 1.4, text 1; an English stemmer and stopwords; the brand's synonyms at 0.6; the
  * visitor's current page x1.35; at most 3 hits per page.
  */

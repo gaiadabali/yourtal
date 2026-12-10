@@ -8,6 +8,7 @@ import {
 } from "@yourtal/contracts/campaign/ad-format";
 import type { Audience } from "@yourtal/contracts/audience/audience";
 import type { BrandCampaignAggregates } from "../brand-roll-up";
+import type { ChannelRedemptionCount } from "../channel-breakdown";
 import type { AttemptAggregates, FunnelPositionStat } from "../quiz-metrics";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
 import type {
@@ -96,6 +97,27 @@ export class DrizzleCampaignReportRepository implements CampaignReportRepository
     const timesAsked = Number(row?.times_asked ?? 0);
     if (timesAsked === 0) return null;
     return { timesAsked, timesCorrect: Number(row?.times_correct ?? 0) };
+  }
+
+  async channelRedemptionCounts(campaignId: string): Promise<ChannelRedemptionCount[]> {
+    const result = await this.db.execute<{
+      channel: ParticipationChannel;
+      medium: ChannelRedemptionCount["medium"];
+      redemptions: string;
+    }>(sql`
+      SELECT b.channel, b.medium, count(r.id) FILTER (WHERE r.state <> 'voided') AS redemptions
+        FROM campaign.participation_code_batch b
+        LEFT JOIN campaign.participation_code c ON c.batch_id = b.id
+        LEFT JOIN campaign.participation_redemption r ON r.code_id = c.id
+       WHERE b.campaign_id = ${campaignId}
+       GROUP BY b.channel, b.medium
+       ORDER BY b.channel, b.medium NULLS LAST
+    `);
+    return result.rows.map((row) => ({
+      channel: row.channel,
+      medium: row.medium,
+      redemptions: Number(row.redemptions),
+    }));
   }
 
   async attemptAggregates(campaignId: string): Promise<AttemptAggregates> {

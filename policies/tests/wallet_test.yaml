@@ -97,3 +97,66 @@ tests:
       - principal: admin_root
         resource: wallet_wina
         actions: { view: EFFECT_DENY, redeem: EFFECT_DENY }
+
+  - name: accepting the wallet terms is for the owner, suspended or not
+    input:
+      principals: [wina, wina_suspended, wina_frozen, anon]
+      resources: [wallet_wina, wallet_someone_else]
+      actions: [accept_terms]
+    expected:
+      - principal: wina
+        resource: wallet_wina
+        actions: { accept_terms: EFFECT_ALLOW }
+      - principal: wina
+        resource: wallet_someone_else
+        actions: { accept_terms: EFFECT_DENY }
+      - principal: wina_suspended
+        resource: wallet_wina
+        actions: { accept_terms: EFFECT_ALLOW }
+      - principal: wina_frozen
+        resource: wallet_wina
+        actions: { accept_terms: EFFECT_ALLOW }
+      - principal: anon
+        resource: wallet_wina
+        actions: { accept_terms: EFFECT_DENY }
+
+  - name: the payout account is for the owner in good standing
+    input:
+      principals: [wina, wina_suspended, anon]
+      resources: [wallet_wina, wallet_someone_else]
+      actions: [manage_payout_account]
+    expected:
+      - principal: wina
+        resource: wallet_wina
+        actions: { manage_payout_account: EFFECT_ALLOW }
+      - principal: wina
+        resource: wallet_someone_else
+        actions: { manage_payout_account: EFFECT_DENY }
+      - principal: wina_suspended
+        resource: wallet_wina
+        actions: { manage_payout_account: EFFECT_DENY }
+      - principal: anon
+        resource: wallet_wina
+        actions: { manage_payout_account: EFFECT_DENY }
+
+  - name: pickup codes and claims are for the owner in good standing
+    input:
+      principals: [wina, wina_suspended, wina_frozen, anon]
+      resources: [wallet_wina, wallet_someone_else]
+      actions: [request_pickup, claim_holding]
+    expected:
+      - principal: wina
+        resource: wallet_wina
+        actions: { request_pickup: EFFECT_ALLOW, claim_holding: EFFECT_ALLOW }
+      - principal: wina
+        resource: wallet_someone_else
+        actions: { request_pickup: EFFECT_DENY, claim_holding: EFFECT_DENY }
+      - principal: wina_suspended
+        resource: wallet_wina
+        actions: { request_pickup: EFFECT_DENY, claim_holding: EFFECT_DENY }
+      - principal: wina_frozen
+        resource: wallet_wina
+        actions: { request_pickup: EFFECT_DENY, claim_holding: EFFECT_DENY }
+      - principal: anon
+        resource: wallet_wina
+        actions: { request_pickup: EFFECT_DENY, claim_holding: EFFECT_DENY }

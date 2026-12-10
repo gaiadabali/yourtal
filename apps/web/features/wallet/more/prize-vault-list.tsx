@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { PrizeClaimStep, VaultPrize } from "@yourtal/contracts/reward/prize-vault";
 import { Button } from "@yourtal/ui/button";
 import { Notice } from "@yourtal/ui/notice";
+import { DemoBadge } from "@/features/shell/demo-badge";
 import { claimPrizeAction } from "../wallet-plus-actions";
 import { formatShortDate, type SupportedLocale } from "../wallet-format";
 
@@ -70,6 +71,7 @@ function PrizeCard({ prize }: { prize: VaultPrize }) {
           </p>
         ) : null}
       </div>
+      {prize.simulated ? <DemoBadge caption="draw" /> : null}
       <Steps current={prize.step} />
       {prize.state !== "ready" ? (
         <p className="text-body-sm font-semibold text-fg">{t(`state.${prize.state}`)}</p>

@@ -80,6 +80,11 @@ import { CHARITY_CONTRACT_COMPONENTS } from "./schema-registry-charity";
 import { REPORT_CONTRACT_COMPONENTS } from "./schema-registry-report";
 import { QUIZ_RETRY_CONTRACT_COMPONENTS } from "./schema-registry-quiz-retry";
 import { REWARD_CONTRACT_COMPONENTS } from "./schema-registry-reward";
+import { DEMO_MONEY_CONTRACT_COMPONENTS } from "./schema-registry-demo-money";
+import { HANDOVER_CONTRACT_COMPONENTS } from "./schema-registry-handovers";
+import { AVATAR_INBOX_CONTRACT_COMPONENTS } from "./schema-registry-avatar-inbox";
+import { STUDIO_OUTLET_CONTRACT_COMPONENTS } from "./schema-registry-studio-outlets";
+import { OUTLET_SETTLEMENT_CONTRACT_COMPONENTS } from "./schema-registry-outlet-settlements";
 import { LEVELS_CONTRACT_COMPONENTS } from "./schema-registry-levels";
 import { OFFERS_CONTRACT_COMPONENTS } from "./schema-registry-offers";
 import { STUDIO_CONTRACT_COMPONENTS } from "./schema-registry-studio";
@@ -597,6 +602,11 @@ export const CONTRACT_COMPONENTS: readonly ContractComponent[] = [
   ...REPORT_CONTRACT_COMPONENTS,
   ...QUIZ_RETRY_CONTRACT_COMPONENTS,
   ...REWARD_CONTRACT_COMPONENTS,
+  ...DEMO_MONEY_CONTRACT_COMPONENTS,
+  ...HANDOVER_CONTRACT_COMPONENTS,
+  ...AVATAR_INBOX_CONTRACT_COMPONENTS,
+  ...STUDIO_OUTLET_CONTRACT_COMPONENTS,
+  ...OUTLET_SETTLEMENT_CONTRACT_COMPONENTS,
   ...LEVELS_CONTRACT_COMPONENTS,
   ...OFFERS_CONTRACT_COMPONENTS,
 

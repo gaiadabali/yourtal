@@ -1,6 +1,8 @@
 import type { Currency } from "@yourtal/contracts/money/currency";
 import { minorUnitExponent } from "@yourtal/contracts/money/minor-unit";
+import type { HandoverMethod } from "@yourtal/contracts/reward/handover-method";
 import {
+  HANDOVER_LINE_KINDS,
   MAX_BASKET_LINES,
   setRewardBasketSchema,
   type RewardBasket,
@@ -17,7 +19,13 @@ export interface BasketLineDraft {
   thresholdCorrect: string;
   maxUnits: string;
   listingId: string;
+  /** The competition a competition-entry line enters; blank until one is picked. */
+  competitionId: string;
   validDays: string;
+  /** How members receive it; the counter unless the business ticks more. */
+  handoverMethods: HandoverMethod[];
+  /** A points line only: the label shown next to the balance. Blank is none. */
+  pointsLabel: string;
   /** Read-only, from the server. */
   issuedUnits: number;
 }
@@ -56,7 +64,10 @@ export function emptyLine(lineNo: number): BasketLineDraft {
     thresholdCorrect: "",
     maxUnits: "",
     listingId: "",
+    competitionId: "",
     validDays: "",
+    handoverMethods: ["counter"],
+    pointsLabel: "",
     issuedUnits: 0,
   };
 }
@@ -89,7 +100,10 @@ export function basketToDrafts(basket: RewardBasket): {
       thresholdCorrect: optional(line.thresholdCorrect),
       maxUnits: optional(line.maxUnits),
       listingId: line.listingId ?? "",
+      competitionId: line.competitionId ?? "",
       validDays: optional(line.validDays),
+      handoverMethods: [...line.handoverMethods],
+      pointsLabel: line.pointsLabel ?? "",
       issuedUnits: line.issuedUnits,
     })),
   };
@@ -122,11 +136,17 @@ export function draftsToRequest(
       lineNo: line.lineNo,
       kind: line.kind,
       title: line.title,
-      unitsPerViewer: nullableInt(line.unitsPerViewer) ?? NaN,
+      // One entry per member, whatever was typed before the kind changed.
+      unitsPerViewer:
+        line.kind === "competition_entry" ? 1 : (nullableInt(line.unitsPerViewer) ?? NaN),
       thresholdCorrect: nullableInt(line.thresholdCorrect),
       maxUnits: nullableInt(line.maxUnits),
       listingId: line.kind === "voucher" ? line.listingId.trim() || null : null,
+      competitionId: line.kind === "competition_entry" ? line.competitionId.trim() || null : null,
       validDays: nullableInt(line.validDays),
+      // Only these kinds can be posted or emailed; a kind change drops the rest back to the counter.
+      handoverMethods: HANDOVER_LINE_KINDS.includes(line.kind) ? line.handoverMethods : ["counter"],
+      pointsLabel: line.kind === "business_points" ? line.pointsLabel.trim() || null : null,
     })),
   };
   const parsed = setRewardBasketSchema.safeParse(candidate);

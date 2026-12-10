@@ -31,6 +31,8 @@ export const vaultPrizeSchema = z.object({
   claimBy: z.iso.datetime().nullable(),
   /** Whole days left to claim, never below zero; null with no end date. */
   daysLeft: z.number().int().min(0).nullable(),
+  /** True when the prize came from a demo draw (a competition run without a permit). */
+  simulated: z.boolean(),
 });
 export type VaultPrize = z.infer<typeof vaultPrizeSchema>;
 

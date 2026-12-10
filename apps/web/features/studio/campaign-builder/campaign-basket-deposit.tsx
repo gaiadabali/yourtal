@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CashPoolLedger } from "@yourtal/contracts/reward/cash-pool";
 import { Button } from "@yourtal/ui/button";
+import { Input } from "@yourtal/ui/input";
 import { formatCashAmount } from "@yourtal/ui/money-amount";
 import { StatusBadge } from "@yourtal/ui/status-badge";
 import { getCashPoolLedgerLive, payBasketDepositLive } from "./campaign-basket-actions";
+import { toMinor } from "./campaign-basket-form";
 
 export interface CampaignBasketDepositProps {
   businessId: string;
@@ -35,6 +37,7 @@ export function CampaignBasketDeposit({
 }: CampaignBasketDepositProps) {
   const t = useTranslations("studio.campaignBuilder.basket.ledger");
   const locale = useLocale();
+  const [upliftText, setUpliftText] = useState("");
   const [state, setState] = useState<State>(
     initialLedger
       ? { status: "ready", ledger: initialLedger, payState: "idle" }
@@ -72,9 +75,20 @@ export function CampaignBasketDeposit({
     <span className="text-numeric">{formatCashAmount(amountMinor, ledger.currency, locale)}</span>
   );
 
+  // WP2 (AA4): the uplift line, only while the API says partner outlets are on and none is set aside yet.
+  const uplift = ledger.uplift;
+  const upliftOpen = uplift.enabled && uplift.depositMinor === 0 && !ledger.settled;
+  const upliftMinor = upliftOpen ? toMinor(upliftText, ledger.currency) : NaN;
+  const upliftAmount =
+    Number.isSafeInteger(upliftMinor) && upliftMinor > 0 ? upliftMinor : undefined;
+  const upliftBad = upliftText.trim() !== "" && upliftAmount === undefined;
+
   async function pay() {
+    if (upliftBad) return;
     setState({ status: "ready", ledger, payState: "paying" });
-    const result = await payBasketDepositLive(businessId, campaignId).catch(() => null);
+    const result = await payBasketDepositLive(businessId, campaignId, upliftAmount).catch(
+      () => null,
+    );
     setState(
       result?.ok
         ? { status: "ready", ledger: result.value, payState: "idle" }
@@ -89,6 +103,18 @@ export function CampaignBasketDeposit({
     [t("rows.refund"), ledger.settled ? money(ledger.refundedMinor) : t("refundPending")],
     [t("rows.held"), money(ledger.heldMinor)],
   ];
+  const upliftRows: readonly [string, React.ReactNode][] =
+    uplift.enabled && uplift.depositMinor > 0
+      ? [
+          [t("rows.upliftDeposit"), money(uplift.depositMinor)],
+          [t("rows.upliftSpent"), money(uplift.spentMinor)],
+          [
+            t("rows.upliftRefund"),
+            ledger.settled ? money(uplift.refundedMinor) : t("refundPending"),
+          ],
+          [t("rows.upliftHeld"), money(uplift.heldMinor)],
+        ]
+      : [];
   const events = [...ledger.events].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_EVENTS);
 
   return (
@@ -106,20 +132,31 @@ export function CampaignBasketDeposit({
         </StatusBadge>
         <span className="text-fg-muted">{t("simulated")}</span>
       </div>
-      {paid ? null : (
-        <>
-          <p className="text-xs font-sans text-fg-muted">{t("unpaidNote")}</p>
-          <Button
-            type="button"
-            size="sm"
-            className="w-fit"
-            disabled={disabled}
-            loading={payState === "paying"}
-            onClick={() => void pay()}
-          >
-            {t("pay")}
-          </Button>
-        </>
+      {paid ? null : <p className="text-xs font-sans text-fg-muted">{t("unpaidNote")}</p>}
+      {upliftOpen ? (
+        <div className="flex max-w-xs flex-col gap-1">
+          <Input
+            label={t("upliftLabel", { currency: ledger.currency })}
+            inputMode="decimal"
+            value={upliftText}
+            disabled={disabled || payState === "paying"}
+            onChange={(event) => setUpliftText(event.target.value)}
+            {...(upliftBad ? { errorMessage: t("upliftInvalid") } : {})}
+          />
+          <p className="text-xs font-sans text-fg-muted">{t("upliftNote")}</p>
+        </div>
+      ) : null}
+      {paid && upliftAmount === undefined ? null : (
+        <Button
+          type="button"
+          size="sm"
+          className="w-fit"
+          disabled={disabled || upliftBad}
+          loading={payState === "paying"}
+          onClick={() => void pay()}
+        >
+          {paid ? t("payUplift") : t("pay")}
+        </Button>
       )}
       {payState === "failed" ? (
         <p role="alert" className="text-xs font-sans text-danger">
@@ -127,7 +164,7 @@ export function CampaignBasketDeposit({
         </p>
       ) : null}
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-sans">
-        {rows.map(([label, value]) => (
+        {[...rows, ...upliftRows].map(([label, value]) => (
           <div key={label} className="col-span-2 grid grid-cols-subgrid">
             <dt className="text-fg-muted">{label}</dt>
             <dd>{value}</dd>

@@ -1,4 +1,4 @@
-import { cashPoolLedgerSchema } from "../reward/cash-pool";
+import { cashPoolLedgerSchema, payDepositSchema } from "../reward/cash-pool";
 import {
   counterOutletSpendResultSchema,
   counterOutletSpendSchema,
@@ -9,6 +9,7 @@ import {
 } from "../reward/partner-outlet";
 import { prizeClaimActionSchema, prizeVaultSchema, vaultPrizeSchema } from "../reward/prize-vault";
 import {
+  counterTradeOfferSchema,
   createTradeOfferSchema,
   tradeOfferListSchema,
   tradeOfferViewSchema,
@@ -47,7 +48,13 @@ export const REWARD_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: basketLineInputSchema,
     description:
       "One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.",
-    crossFieldRules: ["A voucher line names a listing (listingId), and only a voucher line does."],
+    crossFieldRules: [
+      "A voucher line names a listing (listingId), and only a voucher line does.",
+      "A competition-entry line names an open competition of the same business and region (competitionId), and only a competition-entry line does.",
+      "A competition-entry line gives one entry per member (unitsPerViewer is 1).",
+      'Only a freebie, instant-gift or prize line may list a handover method other than counter; every other kind is exactly ["counter"].',
+      "Only a business_points line has a pointsLabel (1 to 24 characters); every other kind has null.",
+    ],
   },
   {
     id: "BasketCashInput",
@@ -95,6 +102,13 @@ export const REWARD_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: cashPoolLedgerSchema,
     description:
       "A campaign's cash pool over its life (docs/16 AA2): deposit state, payouts, refund, what is still held, and one reconciliation row per movement. Simulated: no payment moves.",
+    crossFieldRules: [],
+  },
+  {
+    id: "PayDeposit",
+    schema: payDepositSchema,
+    description:
+      "The optional body of the cash pool's deposit: an uplift amount to set aside for partner outlets (docs/16 AA4).",
     crossFieldRules: [],
   },
   {
@@ -162,6 +176,13 @@ export const REWARD_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: createTradeOfferSchema,
     description:
       "Offer a voucher, prize, instant gift or freebie to another member by avatar name, as a transfer or for a cash price (docs/16 AA5).",
+    crossFieldRules: [],
+  },
+  {
+    id: "CounterTradeOffer",
+    schema: counterTradeOfferSchema,
+    description:
+      "The recipient's answer to a swap: one of their own prizes, instant gifts or freebies.",
     crossFieldRules: [],
   },
   {

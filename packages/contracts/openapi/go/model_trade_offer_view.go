@@ -31,6 +31,9 @@ type TradeOfferView struct {
 	CreatedAt time.Time `json:"createdAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	ExpiresAt time.Time `json:"expiresAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	ResolvedAt NullableTime `json:"resolvedAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
+	Simulated bool `json:"simulated"`
+	Swap bool `json:"swap"`
+	Counter NullableTradeOfferViewCounter `json:"counter"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -40,7 +43,7 @@ type _TradeOfferView TradeOfferView
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTradeOfferView(offerId string, direction string, itemKind string, itemTitle NullableString, counterpartAvatar NullableString, price NullableTradeOfferListOffersInnerPrice, state string, createdAt time.Time, expiresAt time.Time, resolvedAt NullableTime) *TradeOfferView {
+func NewTradeOfferView(offerId string, direction string, itemKind string, itemTitle NullableString, counterpartAvatar NullableString, price NullableTradeOfferListOffersInnerPrice, state string, createdAt time.Time, expiresAt time.Time, resolvedAt NullableTime, simulated bool, swap bool, counter NullableTradeOfferViewCounter) *TradeOfferView {
 	this := TradeOfferView{}
 	this.OfferId = offerId
 	this.Direction = direction
@@ -52,6 +55,9 @@ func NewTradeOfferView(offerId string, direction string, itemKind string, itemTi
 	this.CreatedAt = createdAt
 	this.ExpiresAt = expiresAt
 	this.ResolvedAt = resolvedAt
+	this.Simulated = simulated
+	this.Swap = swap
+	this.Counter = counter
 	return &this
 }
 
@@ -311,6 +317,80 @@ func (o *TradeOfferView) SetResolvedAt(v time.Time) {
 	o.ResolvedAt.Set(&v)
 }
 
+// GetSimulated returns the Simulated field value
+func (o *TradeOfferView) GetSimulated() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.Simulated
+}
+
+// GetSimulatedOk returns a tuple with the Simulated field value
+// and a boolean to check if the value has been set.
+func (o *TradeOfferView) GetSimulatedOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Simulated, true
+}
+
+// SetSimulated sets field value
+func (o *TradeOfferView) SetSimulated(v bool) {
+	o.Simulated = v
+}
+
+// GetSwap returns the Swap field value
+func (o *TradeOfferView) GetSwap() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.Swap
+}
+
+// GetSwapOk returns a tuple with the Swap field value
+// and a boolean to check if the value has been set.
+func (o *TradeOfferView) GetSwapOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Swap, true
+}
+
+// SetSwap sets field value
+func (o *TradeOfferView) SetSwap(v bool) {
+	o.Swap = v
+}
+
+// GetCounter returns the Counter field value
+// If the value is explicit nil, the zero value for TradeOfferViewCounter will be returned
+func (o *TradeOfferView) GetCounter() TradeOfferViewCounter {
+	if o == nil || o.Counter.Get() == nil {
+		var ret TradeOfferViewCounter
+		return ret
+	}
+
+	return *o.Counter.Get()
+}
+
+// GetCounterOk returns a tuple with the Counter field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TradeOfferView) GetCounterOk() (*TradeOfferViewCounter, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Counter.Get(), o.Counter.IsSet()
+}
+
+// SetCounter sets field value
+func (o *TradeOfferView) SetCounter(v TradeOfferViewCounter) {
+	o.Counter.Set(&v)
+}
+
 func (o TradeOfferView) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -331,6 +411,9 @@ func (o TradeOfferView) ToMap() (map[string]interface{}, error) {
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["expiresAt"] = o.ExpiresAt
 	toSerialize["resolvedAt"] = o.ResolvedAt.Get()
+	toSerialize["simulated"] = o.Simulated
+	toSerialize["swap"] = o.Swap
+	toSerialize["counter"] = o.Counter.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -354,6 +437,9 @@ func (o *TradeOfferView) UnmarshalJSON(data []byte) (err error) {
 		"createdAt",
 		"expiresAt",
 		"resolvedAt",
+		"simulated",
+		"swap",
+		"counter",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -393,6 +479,9 @@ func (o *TradeOfferView) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "expiresAt")
 		delete(additionalProperties, "resolvedAt")
+		delete(additionalProperties, "simulated")
+		delete(additionalProperties, "swap")
+		delete(additionalProperties, "counter")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "avatar_inbox",
+  "description": "The staff tool that writes a demo text or piece of post into a member's avatar inbox (WP4-T4). No attributes: the question is only whether the caller holds the support or ops role, same shape as reward_cash_out. See policies/resource_policies/avatar_inbox.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

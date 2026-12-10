@@ -20,6 +20,13 @@ import { bankLast4, bool, int, str } from "./stripe-object";
 
 const BOUNDARY = "disbursement";
 
+/** Stripe's business_type per kind of account we open. */
+const BUSINESS_TYPE = {
+  business: "company",
+  charity: "non_profit",
+  member: "individual",
+} as const satisfies Record<"business" | "charity" | "member", string>;
+
 export interface StripePayoutAccountsConfig {
   readonly apiBase?: string;
   readonly secretKey: string;
@@ -51,9 +58,13 @@ export function createStripePayoutAccounts(
           type: "express",
           country: "AU",
           email: request.email,
-          business_type: request.kind === "charity" ? "non_profit" : "company",
+          business_type: BUSINESS_TYPE[request.kind],
           // card_payments too: a charity is the on_behalf_of merchant of its auction's destination charges.
-          capabilities: { transfers: { requested: true }, card_payments: { requested: true } },
+          // A member (WP1-T5) only ever receives a transfer, so asks for nothing else.
+          capabilities:
+            request.kind === "member"
+              ? { transfers: { requested: true } }
+              : { transfers: { requested: true }, card_payments: { requested: true } },
           settings: { payouts: { schedule: { interval: request.payoutSchedule } } },
           metadata: { reference: request.reference, kind: request.kind },
         },

@@ -26,6 +26,9 @@ type WalletHoldingsBusinessPointsInner struct {
 	Programme NullableString `json:"programme"`
 	// Platform points. Always a whole number; there is no fractional point.
 	Points int64 `json:"points"`
+	PointsLabel NullableString `json:"pointsLabel,omitempty"`
+	MemberRef NullableString `json:"memberRef,omitempty"`
+	Simulated *bool `json:"simulated,omitempty"`
 }
 
 type _WalletHoldingsBusinessPointsInner WalletHoldingsBusinessPointsInner
@@ -166,6 +169,122 @@ func (o *WalletHoldingsBusinessPointsInner) SetPoints(v int64) {
 	o.Points = v
 }
 
+// GetPointsLabel returns the PointsLabel field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WalletHoldingsBusinessPointsInner) GetPointsLabel() string {
+	if o == nil || IsNil(o.PointsLabel.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.PointsLabel.Get()
+}
+
+// GetPointsLabelOk returns a tuple with the PointsLabel field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WalletHoldingsBusinessPointsInner) GetPointsLabelOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PointsLabel.Get(), o.PointsLabel.IsSet()
+}
+
+// HasPointsLabel returns a boolean if a field has been set.
+func (o *WalletHoldingsBusinessPointsInner) HasPointsLabel() bool {
+	if o != nil && o.PointsLabel.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPointsLabel gets a reference to the given NullableString and assigns it to the PointsLabel field.
+func (o *WalletHoldingsBusinessPointsInner) SetPointsLabel(v string) {
+	o.PointsLabel.Set(&v)
+}
+// SetPointsLabelNil sets the value for PointsLabel to be an explicit nil
+func (o *WalletHoldingsBusinessPointsInner) SetPointsLabelNil() {
+	o.PointsLabel.Set(nil)
+}
+
+// UnsetPointsLabel ensures that no value is present for PointsLabel, not even an explicit nil
+func (o *WalletHoldingsBusinessPointsInner) UnsetPointsLabel() {
+	o.PointsLabel.Unset()
+}
+
+// GetMemberRef returns the MemberRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WalletHoldingsBusinessPointsInner) GetMemberRef() string {
+	if o == nil || IsNil(o.MemberRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.MemberRef.Get()
+}
+
+// GetMemberRefOk returns a tuple with the MemberRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WalletHoldingsBusinessPointsInner) GetMemberRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.MemberRef.Get(), o.MemberRef.IsSet()
+}
+
+// HasMemberRef returns a boolean if a field has been set.
+func (o *WalletHoldingsBusinessPointsInner) HasMemberRef() bool {
+	if o != nil && o.MemberRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMemberRef gets a reference to the given NullableString and assigns it to the MemberRef field.
+func (o *WalletHoldingsBusinessPointsInner) SetMemberRef(v string) {
+	o.MemberRef.Set(&v)
+}
+// SetMemberRefNil sets the value for MemberRef to be an explicit nil
+func (o *WalletHoldingsBusinessPointsInner) SetMemberRefNil() {
+	o.MemberRef.Set(nil)
+}
+
+// UnsetMemberRef ensures that no value is present for MemberRef, not even an explicit nil
+func (o *WalletHoldingsBusinessPointsInner) UnsetMemberRef() {
+	o.MemberRef.Unset()
+}
+
+// GetSimulated returns the Simulated field value if set, zero value otherwise.
+func (o *WalletHoldingsBusinessPointsInner) GetSimulated() bool {
+	if o == nil || IsNil(o.Simulated) {
+		var ret bool
+		return ret
+	}
+	return *o.Simulated
+}
+
+// GetSimulatedOk returns a tuple with the Simulated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WalletHoldingsBusinessPointsInner) GetSimulatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Simulated) {
+		return nil, false
+	}
+	return o.Simulated, true
+}
+
+// HasSimulated returns a boolean if a field has been set.
+func (o *WalletHoldingsBusinessPointsInner) HasSimulated() bool {
+	if o != nil && !IsNil(o.Simulated) {
+		return true
+	}
+
+	return false
+}
+
+// SetSimulated gets a reference to the given bool and assigns it to the Simulated field.
+func (o *WalletHoldingsBusinessPointsInner) SetSimulated(v bool) {
+	o.Simulated = &v
+}
+
 func (o WalletHoldingsBusinessPointsInner) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -182,6 +301,15 @@ func (o WalletHoldingsBusinessPointsInner) ToMap() (map[string]interface{}, erro
 	}
 	toSerialize["programme"] = o.Programme.Get()
 	toSerialize["points"] = o.Points
+	if o.PointsLabel.IsSet() {
+		toSerialize["pointsLabel"] = o.PointsLabel.Get()
+	}
+	if o.MemberRef.IsSet() {
+		toSerialize["memberRef"] = o.MemberRef.Get()
+	}
+	if !IsNil(o.Simulated) {
+		toSerialize["simulated"] = o.Simulated
+	}
 	return toSerialize, nil
 }
 

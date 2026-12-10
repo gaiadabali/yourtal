@@ -28,8 +28,11 @@ type RewardBasketLinesInner struct {
 	ThresholdCorrect NullableInt32 `json:"thresholdCorrect"`
 	MaxUnits NullableInt64 `json:"maxUnits"`
 	ListingId NullableString `json:"listingId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
+	CompetitionId NullableString `json:"competitionId" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	ValidDays NullableInt64 `json:"validDays"`
 	IssuedUnits int64 `json:"issuedUnits"`
+	HandoverMethods []string `json:"handoverMethods"`
+	PointsLabel NullableString `json:"pointsLabel"`
 }
 
 type _RewardBasketLinesInner RewardBasketLinesInner
@@ -38,7 +41,7 @@ type _RewardBasketLinesInner RewardBasketLinesInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewRewardBasketLinesInner(lineNo int32, kind string, title NullableString, unitsPerViewer int64, thresholdCorrect NullableInt32, maxUnits NullableInt64, listingId NullableString, validDays NullableInt64, issuedUnits int64) *RewardBasketLinesInner {
+func NewRewardBasketLinesInner(lineNo int32, kind string, title NullableString, unitsPerViewer int64, thresholdCorrect NullableInt32, maxUnits NullableInt64, listingId NullableString, competitionId NullableString, validDays NullableInt64, issuedUnits int64, handoverMethods []string, pointsLabel NullableString) *RewardBasketLinesInner {
 	this := RewardBasketLinesInner{}
 	this.LineNo = lineNo
 	this.Kind = kind
@@ -47,8 +50,11 @@ func NewRewardBasketLinesInner(lineNo int32, kind string, title NullableString, 
 	this.ThresholdCorrect = thresholdCorrect
 	this.MaxUnits = maxUnits
 	this.ListingId = listingId
+	this.CompetitionId = competitionId
 	this.ValidDays = validDays
 	this.IssuedUnits = issuedUnits
+	this.HandoverMethods = handoverMethods
+	this.PointsLabel = pointsLabel
 	return &this
 }
 
@@ -236,6 +242,32 @@ func (o *RewardBasketLinesInner) SetListingId(v string) {
 	o.ListingId.Set(&v)
 }
 
+// GetCompetitionId returns the CompetitionId field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *RewardBasketLinesInner) GetCompetitionId() string {
+	if o == nil || o.CompetitionId.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.CompetitionId.Get()
+}
+
+// GetCompetitionIdOk returns a tuple with the CompetitionId field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *RewardBasketLinesInner) GetCompetitionIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CompetitionId.Get(), o.CompetitionId.IsSet()
+}
+
+// SetCompetitionId sets field value
+func (o *RewardBasketLinesInner) SetCompetitionId(v string) {
+	o.CompetitionId.Set(&v)
+}
+
 // GetValidDays returns the ValidDays field value
 // If the value is explicit nil, the zero value for int64 will be returned
 func (o *RewardBasketLinesInner) GetValidDays() int64 {
@@ -286,6 +318,56 @@ func (o *RewardBasketLinesInner) SetIssuedUnits(v int64) {
 	o.IssuedUnits = v
 }
 
+// GetHandoverMethods returns the HandoverMethods field value
+func (o *RewardBasketLinesInner) GetHandoverMethods() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+
+	return o.HandoverMethods
+}
+
+// GetHandoverMethodsOk returns a tuple with the HandoverMethods field value
+// and a boolean to check if the value has been set.
+func (o *RewardBasketLinesInner) GetHandoverMethodsOk() ([]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.HandoverMethods, true
+}
+
+// SetHandoverMethods sets field value
+func (o *RewardBasketLinesInner) SetHandoverMethods(v []string) {
+	o.HandoverMethods = v
+}
+
+// GetPointsLabel returns the PointsLabel field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *RewardBasketLinesInner) GetPointsLabel() string {
+	if o == nil || o.PointsLabel.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.PointsLabel.Get()
+}
+
+// GetPointsLabelOk returns a tuple with the PointsLabel field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *RewardBasketLinesInner) GetPointsLabelOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PointsLabel.Get(), o.PointsLabel.IsSet()
+}
+
+// SetPointsLabel sets field value
+func (o *RewardBasketLinesInner) SetPointsLabel(v string) {
+	o.PointsLabel.Set(&v)
+}
+
 func (o RewardBasketLinesInner) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -303,8 +385,11 @@ func (o RewardBasketLinesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["thresholdCorrect"] = o.ThresholdCorrect.Get()
 	toSerialize["maxUnits"] = o.MaxUnits.Get()
 	toSerialize["listingId"] = o.ListingId.Get()
+	toSerialize["competitionId"] = o.CompetitionId.Get()
 	toSerialize["validDays"] = o.ValidDays.Get()
 	toSerialize["issuedUnits"] = o.IssuedUnits
+	toSerialize["handoverMethods"] = o.HandoverMethods
+	toSerialize["pointsLabel"] = o.PointsLabel.Get()
 	return toSerialize, nil
 }
 
@@ -320,8 +405,11 @@ func (o *RewardBasketLinesInner) UnmarshalJSON(data []byte) (err error) {
 		"thresholdCorrect",
 		"maxUnits",
 		"listingId",
+		"competitionId",
 		"validDays",
 		"issuedUnits",
+		"handoverMethods",
+		"pointsLabel",
 	}
 
 	allProperties := make(map[string]interface{})

@@ -38,6 +38,7 @@ type CampaignReport struct {
 	PointsSpent int64 `json:"pointsSpent"`
 	MerchantVouchersRedeemed int64 `json:"merchantVouchersRedeemed"`
 	OpenViews NullableInt64 `json:"openViews"`
+	ChannelBreakdown []CampaignReportChannelBreakdownInner `json:"channelBreakdown,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -515,6 +516,38 @@ func (o *CampaignReport) SetOpenViews(v int64) {
 	o.OpenViews.Set(&v)
 }
 
+// GetChannelBreakdown returns the ChannelBreakdown field value if set, zero value otherwise.
+func (o *CampaignReport) GetChannelBreakdown() []CampaignReportChannelBreakdownInner {
+	if o == nil || IsNil(o.ChannelBreakdown) {
+		var ret []CampaignReportChannelBreakdownInner
+		return ret
+	}
+	return o.ChannelBreakdown
+}
+
+// GetChannelBreakdownOk returns a tuple with the ChannelBreakdown field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CampaignReport) GetChannelBreakdownOk() ([]CampaignReportChannelBreakdownInner, bool) {
+	if o == nil || IsNil(o.ChannelBreakdown) {
+		return nil, false
+	}
+	return o.ChannelBreakdown, true
+}
+
+// HasChannelBreakdown returns a boolean if a field has been set.
+func (o *CampaignReport) HasChannelBreakdown() bool {
+	if o != nil && !IsNil(o.ChannelBreakdown) {
+		return true
+	}
+
+	return false
+}
+
+// SetChannelBreakdown gets a reference to the given []CampaignReportChannelBreakdownInner and assigns it to the ChannelBreakdown field.
+func (o *CampaignReport) SetChannelBreakdown(v []CampaignReportChannelBreakdownInner) {
+	o.ChannelBreakdown = v
+}
+
 func (o CampaignReport) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -546,6 +579,9 @@ func (o CampaignReport) ToMap() (map[string]interface{}, error) {
 	toSerialize["pointsSpent"] = o.PointsSpent
 	toSerialize["merchantVouchersRedeemed"] = o.MerchantVouchersRedeemed
 	toSerialize["openViews"] = o.OpenViews.Get()
+	if !IsNil(o.ChannelBreakdown) {
+		toSerialize["channelBreakdown"] = o.ChannelBreakdown
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -620,6 +656,7 @@ func (o *CampaignReport) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "pointsSpent")
 		delete(additionalProperties, "merchantVouchersRedeemed")
 		delete(additionalProperties, "openViews")
+		delete(additionalProperties, "channelBreakdown")
 		o.AdditionalProperties = additionalProperties
 	}
 

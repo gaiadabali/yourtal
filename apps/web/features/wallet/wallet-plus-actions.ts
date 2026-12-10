@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/api/api-fetch";
 import {
   cashRequestViewSchema,
   createCashRequestSchema,
+  payoutAccountLinkSchema,
   type CashRequestView,
 } from "@yourtal/contracts/reward/wallet-cash";
 import {
@@ -13,6 +14,7 @@ import {
   type OutletSpendView,
 } from "@yourtal/contracts/reward/partner-outlet";
 import {
+  counterTradeOfferSchema,
   createTradeOfferSchema,
   tradeOfferViewSchema,
   type TradeItemKind,
@@ -60,6 +62,24 @@ export async function createCashRequestAction(input: {
   return body ? post("/api/wallet/cash/requests", cashRequestViewSchema, body) : INVALID;
 }
 
+/**
+ * The processor's page for the member's bank details (WP1-T5). Not value-moving, so no idempotency
+ * key. The client navigates to the url; the processor sends the member back to `/wallet/cash`.
+ */
+export async function startPayoutAccountLinkAction(): Promise<WalletPlusResult<{ url: string }>> {
+  const result = await apiFetch("/api/wallet/cash/payout-account/link", payoutAccountLinkSchema, {
+    method: "POST",
+  });
+  if (!result.ok) {
+    return { ok: false, code: result.error.kind === "http" ? result.error.code : "failed" };
+  }
+  // Only a web address is ever navigated to, whatever the API sent.
+  const protocol = new URL(result.data.url).protocol;
+  return protocol === "https:" || protocol === "http:"
+    ? { ok: true, value: { url: result.data.url } }
+    : INVALID;
+}
+
 export async function createOutletSpendAction(
   outletId: string,
   input: { amountMinor: number },
@@ -76,9 +96,22 @@ export async function createTradeOfferAction(input: {
   recipientAvatarName: string;
   /** Null for a transfer; a price in minor units for a sale. */
   priceMinor: number | null;
+  /** True for a swap: no price, and only a prize, instant gift or freebie. */
+  swap?: boolean;
 }): Promise<WalletPlusResult<TradeOfferView>> {
   const body = checked(createTradeOfferSchema, input);
   return body ? post("/api/wallet/trades", tradeOfferViewSchema, body) : INVALID;
+}
+
+/** The recipient answers a swap with one of their own holdings. */
+export async function counterTradeAction(
+  offerId: string,
+  holdingId: string,
+): Promise<WalletPlusResult<TradeOfferView>> {
+  const body = checked(counterTradeOfferSchema, { holdingId });
+  return body
+    ? post(`/api/wallet/trades/${id(offerId)}/counter`, tradeOfferViewSchema, body)
+    : INVALID;
 }
 
 export type TradeResponse = "accept" | "decline" | "cancel";

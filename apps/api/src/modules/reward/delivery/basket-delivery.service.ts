@@ -3,14 +3,17 @@ import { sql } from "drizzle-orm";
 import type { CampaignScoringRule } from "@yourtal/contracts/campaign";
 import type { Region } from "@yourtal/contracts/region";
 import { planBasketDelivery, type DeliveryPlan } from "@yourtal/contracts/reward/basket-delivery";
+import { deliveredItemsFrom, type DeliveredItem } from "@yourtal/contracts/reward/delivered-item";
 import { basketLineKindSchema } from "@yourtal/contracts/reward/reward-instrument";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
 import {
   VOUCHER_INTERNAL_CLIENT,
   type VoucherInternalClient,
 } from "../../../shared/voucher-client/voucher-internal-client";
+import { AvatarService } from "../../avatar/avatar.service";
 import { CAMPAIGN_DB } from "../../campaign/campaign.module";
 import { REWARD_CASH_SIM_ENABLED } from "../reward.tokens";
+import { deliverCompetitionEntry } from "./competition-entry-delivery";
 import { LOYALTY_PARTNER_CREDIT, type LoyaltyPartnerCredit } from "./loyalty-partner-credit";
 
 export interface DeliveryRequest {
@@ -23,6 +26,9 @@ export interface DeliveryRequest {
   readonly correct: number;
 }
 
+/** The plan that ran, plus what the member holds from this campaign now (WP3-T2). */
+export type BasketDeliveryResult = DeliveryPlan & { readonly items: readonly DeliveredItem[] };
+
 interface PendingVoucher {
   readonly sagaId: string;
   readonly listingId: string;
@@ -34,6 +40,8 @@ interface PendingCredit {
   readonly programme: string;
   readonly points: number;
   readonly businessId: string;
+  /** The line's own word for its points; null means "points". */
+  readonly pointsLabel: string | null;
 }
 
 /**
@@ -52,10 +60,11 @@ export class BasketDelivery {
     @Inject(VOUCHER_INTERNAL_CLIENT) private readonly vouchers: VoucherInternalClient,
     @Inject(LOYALTY_PARTNER_CREDIT) private readonly loyalty: LoyaltyPartnerCredit,
     @Inject(REWARD_CASH_SIM_ENABLED) private readonly cashSimEnabled: boolean,
+    private readonly avatars: AvatarService,
   ) {}
 
   /** Never throws: a basket problem must not undo or block the points already paid. */
-  async deliverSafely(request: DeliveryRequest): Promise<DeliveryPlan | null> {
+  async deliverSafely(request: DeliveryRequest): Promise<BasketDeliveryResult | null> {
     try {
       return await this.deliver(request);
     } catch (error) {
@@ -66,7 +75,7 @@ export class BasketDelivery {
     }
   }
 
-  async deliver(request: DeliveryRequest): Promise<DeliveryPlan | null> {
+  async deliver(request: DeliveryRequest): Promise<BasketDeliveryResult | null> {
     const { userId, campaignId } = request;
     const vouchers: PendingVoucher[] = [];
     const credits: PendingCredit[] = [];
@@ -101,14 +110,20 @@ export class BasketDelivery {
         max_units: string | null;
         issued_units: string;
         listing_id: string | null;
+        competition_id: string | null;
         valid_days: number | null;
+        points_label: string | null;
       }>(sql`SELECT line_no, kind, title, units_per_viewer, threshold_correct, max_units, issued_units,
-                    listing_id, valid_days
+                    listing_id, competition_id::text AS competition_id, valid_days, points_label
                FROM reward.basket_line WHERE campaign_id = ${campaignId} ORDER BY line_no`);
       const held = await tx.execute<{ line_no: number }>(sql`
         SELECT line_no FROM reward.holding WHERE campaign_id = ${campaignId} AND line_no IS NOT NULL
            AND external_ref LIKE ${`basket:${campaignId}:%:${userId}`}
-        UNION SELECT line_no FROM reward.voucher_issue WHERE campaign_id = ${campaignId} AND user_id = ${userId}`);
+        UNION SELECT line_no FROM reward.voucher_issue WHERE campaign_id = ${campaignId} AND user_id = ${userId}
+        -- A competition line is issued once the member holds an entry in its draw, by any route.
+        UNION SELECT l.line_no FROM reward.basket_line l
+                JOIN competition.entry e ON e.competition_id = l.competition_id AND e.user_id = ${userId}
+               WHERE l.campaign_id = ${campaignId}`);
       const paid = await tx.execute<{ total: string | null }>(sql`
         SELECT sum(amount_minor) AS total FROM reward.cash_sim_entry
          WHERE user_id = ${userId} AND campaign_id = ${campaignId} AND kind = 'earn'`);
@@ -160,6 +175,21 @@ export class BasketDelivery {
       for (const issue of plan.lines) {
         const line = lines.rows.find((row) => row.line_no === issue.lineNo);
         if (line === undefined) continue;
+        if (issue.kind === "competition_entry") {
+          // Its own path: the entry and its holding are one write, and nothing is counted unless made.
+          const entered = await this.enterCompetition(
+            tx,
+            request,
+            issue.lineNo,
+            line.competition_id,
+          );
+          if (entered) {
+            await tx.execute(sql`
+              UPDATE reward.basket_line SET issued_units = issued_units + 1
+               WHERE campaign_id = ${campaignId} AND line_no = ${issue.lineNo}`);
+          }
+          continue;
+        }
         const ref = `basket:${campaignId}:${String(issue.lineNo)}:${userId}`;
         await tx.execute(sql`
           UPDATE reward.basket_line SET issued_units = issued_units + ${issue.units}
@@ -191,6 +221,7 @@ export class BasketDelivery {
             programme: line.title,
             points: issue.units,
             businessId: basket.business_id,
+            pointsLabel: line.points_label,
           });
         }
       }
@@ -200,7 +231,80 @@ export class BasketDelivery {
 
     for (const voucher of vouchers) await this.issueVoucher(request, voucher);
     for (const credit of credits) await this.creditPartner(request, credit);
-    return plan;
+    return { ...plan, items: await this.heldItems(userId, campaignId) };
+  }
+
+  /**
+   * What this member holds from this campaign: its holdings plus activated vouchers. Read back
+   * rather than taken from the plan, so a replayed or retried completion lists the same lines.
+   * A voucher whose reserve or activate failed stays `failed` and is not listed.
+   */
+  async heldItems(userId: string, campaignId: string): Promise<readonly DeliveredItem[]> {
+    const held = await this.db.execute<{
+      line_no: number;
+      kind: string;
+      title: string;
+      quantity: string;
+      demo_draw: boolean;
+    }>(sql`
+      SELECT h.line_no, h.kind, h.title, h.quantity::text AS quantity,
+             coalesce(c.mode = 'staging_simulation', false) AS demo_draw
+        FROM reward.holding h
+        LEFT JOIN reward.basket_line l ON l.campaign_id = h.campaign_id AND l.line_no = h.line_no
+        LEFT JOIN competition.competition c ON c.id::text = l.competition_id::text AND h.kind = 'competition_entry'
+       WHERE h.user_id = ${userId} AND h.campaign_id = ${campaignId} AND h.line_no IS NOT NULL
+       ORDER BY h.line_no`);
+    const vouchers = await this.db.execute<{ line_no: number; title: string }>(sql`
+      SELECT v.line_no, l.title
+        FROM reward.voucher_issue v
+        JOIN reward.basket_line l ON l.campaign_id = v.campaign_id AND l.line_no = v.line_no
+       WHERE v.user_id = ${userId} AND v.campaign_id = ${campaignId} AND v.state = 'activated'`);
+    return deliveredItemsFrom(
+      held.rows.flatMap((row) => {
+        const kind = basketLineKindSchema.parse(row.kind);
+        if (kind === "voucher") return [];
+        return [
+          {
+            lineNo: row.line_no,
+            kind,
+            title: row.title,
+            quantity: Number(row.quantity),
+            demoDraw: row.demo_draw,
+          },
+        ];
+      }),
+      vouchers.rows.map((row) => ({ lineNo: row.line_no, title: row.title })),
+    );
+  }
+
+  /** A failure here (the avatar read) skips this line only; it is issued on the next delivery. */
+  private async enterCompetition(
+    tx: Parameters<Parameters<AppDb["transaction"]>[0]>[0],
+    request: DeliveryRequest,
+    lineNo: number,
+    competitionId: string | null,
+  ): Promise<boolean> {
+    if (competitionId === null) {
+      this.logger.warn(
+        `campaign ${request.campaignId} line ${String(lineNo)} names no competition: no entry made`,
+      );
+      return false;
+    }
+    try {
+      return await deliverCompetitionEntry(tx, this.avatars, {
+        userId: request.userId,
+        region: request.region,
+        campaignId: request.campaignId,
+        lineNo,
+        competitionId,
+        now: new Date(),
+      });
+    } catch (error) {
+      this.logger.error(
+        `competition entry for campaign ${request.campaignId} line ${String(lineNo)} failed: ${error instanceof Error ? error.message : "unknown"}`,
+      );
+      return false;
+    }
   }
 
   /** Mints one voucher from the line's listing stock; a refusal is recorded, not retried here. */
@@ -230,13 +334,17 @@ export class BasketDelivery {
   }
 
   private async creditPartner(request: DeliveryRequest, credit: PendingCredit): Promise<void> {
-    const outcome = await this.loyalty.credit({
-      businessId: credit.businessId,
-      programme: credit.programme,
-      memberRef: `holding:${credit.holdingId}`,
-      points: credit.points,
-      region: request.region,
-    });
+    const outcome = await this.loyalty.credit(
+      {
+        businessId: credit.businessId,
+        programme: credit.programme,
+        memberRef: `holding:${credit.holdingId}`,
+        points: credit.points,
+        region: request.region,
+        ...(credit.pointsLabel === null ? {} : { pointsLabel: credit.pointsLabel }),
+      },
+      { holdingId: credit.holdingId, userId: request.userId },
+    );
     await this.db.execute(sql`
       UPDATE reward.holding SET partner_credit_state = ${outcome.ok ? "credited" : "failed"},
                                 partner_credit_ref = ${outcome.ok ? outcome.ref : null}

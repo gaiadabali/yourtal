@@ -25,7 +25,6 @@
     "title": "Competition not found",
     "body": "It may have been removed, or it isn't open in your region."
   },
-  "simulationBadge": "Staging simulation: no real draw or permit",
   "by": "From {business}",
   "prize": "Prize",
   "terms": "Terms",
@@ -110,6 +109,14 @@
       "timeHelp": "In your device's time zone.",
       "jurisdiction": "Permit jurisdiction",
       "jurisdictionHelp": "The state, territory or country whose permit this runs under.",
+      "handover": {
+        "legend": "How the prize reaches the winner",
+        "hint": "Tick every way you can get it to them.",
+        "counter": "At the counter",
+        "post": "By post",
+        "email": "By email",
+        "none": "Tick at least one way."
+      },
       "submit": "Create competition",
       "creating": "Creating...",
       "created": "Competition created.",
@@ -146,6 +153,7 @@
       "avatarName": "Avatar name",
       "avatarEmail": "Avatar email",
       "contactVia": "Contact via",
+      "message": "Message",
       "viaAvatarContacts": "Avatar contacts",
       "viaAvatarEmail": "Avatar email",
       "none": "No entries yet.",
@@ -170,5 +178,9 @@
         "failed": "Couldn't draw the winner. Try again in a minute."
       }
     }
+  },
+  "godDraw": {
+    "label": "GOD's draw",
+    "note": "GOD's draw is a demo for now, so no prize is sent to the winner. You're entered automatically, in your own state's draw."
   }
 }

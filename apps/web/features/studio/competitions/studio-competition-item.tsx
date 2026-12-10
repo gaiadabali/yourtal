@@ -11,6 +11,7 @@ import { Button } from "@yourtal/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@yourtal/ui/card";
 import { Text } from "@yourtal/ui/text";
 import { formatWhen, shortHash } from "@/features/offers/offers-format";
+import { AvatarMessageButton } from "@/features/studio/avatar-message/avatar-message-button";
 import { drawCompetitionAction, listCompetitionEntriesAction } from "./competitions-actions";
 import { CompetitionDrawRecord } from "./competition-draw-record";
 import { CompetitionEntries } from "./competition-entries";
@@ -22,6 +23,8 @@ export interface StudioCompetitionItemProps {
   nowMs: number;
   /** False for a role that may view but not run competitions (an analyst). */
   canEdit: boolean;
+  /** The list's `availability.messagesAvailable`: "Message avatar" is hidden while it is off. */
+  messagesAvailable?: boolean;
 }
 
 const STATE_VARIANT = { open: "success", drawn: "secondary", cancelled: "outline" } as const;
@@ -35,8 +38,10 @@ export function StudioCompetitionItem({
   businessId,
   nowMs,
   canEdit,
+  messagesAvailable = false,
 }: StudioCompetitionItemProps) {
   const t = useTranslations("competitions");
+  const studio = useTranslations("studio.competitions");
   const locale = useLocale();
   const [competition, setCompetition] = useState<StudioCompetition>(initial);
   const [entries, setEntries] = useState<readonly BusinessCompetitionEntry[] | null>(null);
@@ -86,7 +91,7 @@ export function StudioCompetitionItem({
               {t(`status.${competition.state}`)}
             </Badge>
             {competition.mode === "staging_simulation" ? (
-              <Badge variant="warning">{t("simulationBadge")}</Badge>
+              <Badge variant="warning">{studio("simulationBadge")}</Badge>
             ) : null}
           </div>
         </div>
@@ -153,7 +158,12 @@ export function StudioCompetitionItem({
               {t("studio.entries.failed")}
             </Text>
           ) : entries ? (
-            <CompetitionEntries title={competition.title} entries={entries} />
+            <CompetitionEntries
+              title={competition.title}
+              entries={entries}
+              businessId={businessId}
+              canMessage={messagesAvailable && canEdit}
+            />
           ) : null
         ) : null}
 
@@ -165,6 +175,14 @@ export function StudioCompetitionItem({
                 ? t("studio.list.winner", { name: competition.winner.avatarName })
                 : t("studio.list.noWinner")}
             </Text>
+            {competition.winner ? (
+              <AvatarMessageButton
+                available={messagesAvailable && canEdit}
+                businessId={businessId}
+                target={{ entryId: competition.winner.entryId }}
+                avatarName={competition.winner.avatarName}
+              />
+            ) : null}
             <CompetitionDrawRecord draw={competition.draw} region={region} />
           </section>
         ) : null}

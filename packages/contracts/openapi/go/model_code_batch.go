@@ -25,6 +25,7 @@ type CodeBatch struct {
 	Kind string `json:"kind"`
 	Count int64 `json:"count"`
 	Label NullableString `json:"label"`
+	Medium NullableString `json:"medium,omitempty"`
 	CreatedAt NullableString `json:"createdAt"`
 	Exported bool `json:"exported"`
 	Redemptions CodeBatchRedemptions `json:"redemptions"`
@@ -180,6 +181,48 @@ func (o *CodeBatch) SetLabel(v string) {
 	o.Label.Set(&v)
 }
 
+// GetMedium returns the Medium field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CodeBatch) GetMedium() string {
+	if o == nil || IsNil(o.Medium.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Medium.Get()
+}
+
+// GetMediumOk returns a tuple with the Medium field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CodeBatch) GetMediumOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Medium.Get(), o.Medium.IsSet()
+}
+
+// HasMedium returns a boolean if a field has been set.
+func (o *CodeBatch) HasMedium() bool {
+	if o != nil && o.Medium.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMedium gets a reference to the given NullableString and assigns it to the Medium field.
+func (o *CodeBatch) SetMedium(v string) {
+	o.Medium.Set(&v)
+}
+// SetMediumNil sets the value for Medium to be an explicit nil
+func (o *CodeBatch) SetMediumNil() {
+	o.Medium.Set(nil)
+}
+
+// UnsetMedium ensures that no value is present for Medium, not even an explicit nil
+func (o *CodeBatch) UnsetMedium() {
+	o.Medium.Unset()
+}
+
 // GetCreatedAt returns the CreatedAt field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *CodeBatch) GetCreatedAt() string {
@@ -269,6 +312,9 @@ func (o CodeBatch) ToMap() (map[string]interface{}, error) {
 	toSerialize["kind"] = o.Kind
 	toSerialize["count"] = o.Count
 	toSerialize["label"] = o.Label.Get()
+	if o.Medium.IsSet() {
+		toSerialize["medium"] = o.Medium.Get()
+	}
 	toSerialize["createdAt"] = o.CreatedAt.Get()
 	toSerialize["exported"] = o.Exported
 	toSerialize["redemptions"] = o.Redemptions
@@ -327,6 +373,7 @@ func (o *CodeBatch) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "kind")
 		delete(additionalProperties, "count")
 		delete(additionalProperties, "label")
+		delete(additionalProperties, "medium")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "exported")
 		delete(additionalProperties, "redemptions")

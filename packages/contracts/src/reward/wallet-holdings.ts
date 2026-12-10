@@ -3,6 +3,7 @@ import { minorUnitsSchema, pointsSchema } from "../money/money";
 import { currencySchema } from "../money/money-value";
 import { regionSchema } from "../region/region";
 import { walletVoucherSchema } from "../wallet/wallet";
+import { walletHoldingHandoverSchema } from "./holding-handover";
 import { holdingKindSchema, type HoldingKind } from "./reward-instrument";
 
 /**
@@ -26,6 +27,11 @@ export const walletHoldingSchema = z.object({
   earnedAt: z.iso.datetime(),
   expiresAt: z.iso.datetime().nullable(),
   campaignId: z.uuid().nullable(),
+  /**
+   * WP3: how this freebie, gift or prize may be received and the claim so far. Present only
+   * while REWARD_HANDOVERS is on, and only on those three kinds.
+   */
+  handover: walletHoldingHandoverSchema.optional(),
 });
 export type WalletHolding = z.infer<typeof walletHoldingSchema>;
 
@@ -36,6 +42,8 @@ export const walletCashSchema = z.object({
   availableMinor: minorUnitsSchema,
   /** Still in the trust tier's holdback, as points are. */
   pendingMinor: minorUnitsSchema,
+  /** OD-3: whether the wallet may offer a top-up; absent reads as no. */
+  topUpEnabled: z.boolean().optional(),
 });
 export type WalletCash = z.infer<typeof walletCashSchema>;
 
@@ -45,6 +53,15 @@ export const walletBusinessPointsSchema = z.object({
   businessName: z.string().optional(),
   programme: z.string(),
   points: pointsSchema,
+  /** WP3-T7: the scheme's own word for its points ("stamps"); absent means "points". */
+  pointsLabel: z.string().optional(),
+  /**
+   * WP3-T7: the account's number, issued by us and held in the avatar's name (OD-8). Never the
+   * member's own loyalty number. Absent for points held before loyalty accounts existed.
+   */
+  memberRef: z.string().optional(),
+  /** WP3-T7: true when the points sit on the demo partner ledger (nothing reaches a real scheme). */
+  simulated: z.boolean().optional(),
 });
 export type WalletBusinessPoints = z.infer<typeof walletBusinessPointsSchema>;
 
@@ -80,11 +97,27 @@ export interface GroupedHoldings {
 }
 
 /**
+ * One avatar-held loyalty account (WP3-T7, OD-8): our own member number for a business's scheme,
+ * read back for the wallet. Never the member's own loyalty number.
+ */
+export interface LoyaltyAccountView {
+  readonly businessId: string;
+  /** The scheme's name, which is the basket line's title. */
+  readonly programme: string;
+  readonly pointsLabel: string;
+  readonly memberRef: string;
+}
+
+/**
  * Splits holdings into the response's groups, newest first within each.
  * Business points are summed per business and programme, ready rows only:
- * used or lapsed points are not a balance.
+ * used or lapsed points are not a balance. A scheme with a loyalty account also carries its
+ * label and member number, and `simulated: true`.
  */
-export function groupHoldings(holdings: readonly WalletHolding[]): GroupedHoldings {
+export function groupHoldings(
+  holdings: readonly WalletHolding[],
+  accounts: readonly LoyaltyAccountView[] = [],
+): GroupedHoldings {
   const sorted = [...holdings].sort((a, b) => b.earnedAt.localeCompare(a.earnedAt));
   const lists: Record<"freebies" | "prizes" | "entries" | "gifts", WalletHolding[]> = {
     freebies: [],
@@ -101,11 +134,17 @@ export function groupHoldings(holdings: readonly WalletHolding[]): GroupedHoldin
     if (holding.state !== "ready") continue;
     const key = `${holding.businessId}\u0000${holding.title}`;
     const current = totals.get(key);
+    const account = accounts.find(
+      (row) => row.businessId === holding.businessId && row.programme === holding.title,
+    );
     totals.set(key, {
       businessId: holding.businessId,
       ...(holding.businessName === undefined ? {} : { businessName: holding.businessName }),
       programme: holding.title,
       points: pointsSchema.parse((current?.points ?? 0) + holding.quantity),
+      ...(account === undefined
+        ? {}
+        : { pointsLabel: account.pointsLabel, memberRef: account.memberRef, simulated: true }),
     });
   }
   return { businessPoints: [...totals.values()], ...lists };

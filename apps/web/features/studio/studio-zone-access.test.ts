@@ -8,6 +8,8 @@ describe("studio-zone-access", () => {
     expect(getVisibleZones("owner", ALL_RELATIONSHIPS)).toEqual([
       "campaigns",
       "competitions",
+      "handovers",
+      "outlets",
       "inventory",
       "tenders",
       "reports",
@@ -20,6 +22,8 @@ describe("studio-zone-access", () => {
     expect(getVisibleZones("admin", ALL_RELATIONSHIPS)).toEqual([
       "campaigns",
       "competitions",
+      "handovers",
+      "outlets",
       "inventory",
       "tenders",
       "reports",
@@ -37,6 +41,8 @@ describe("studio-zone-access", () => {
     expect(getVisibleZones("owner", relationships)).toEqual([
       "campaigns",
       "competitions",
+      "handovers",
+      "outlets",
       "inventory",
       "tenders",
       "reports",
@@ -55,6 +61,16 @@ describe("studio-zone-access", () => {
       for (const role of ["marketer", "merchandiser", "finance", "analyst"] as const) {
         expect(canViewZone(zone, role, ALL_RELATIONSHIPS)).toBe(false);
       }
+    }
+  });
+
+  it("gates Outlets like Team: owner and admin, whatever relationships the business holds", () => {
+    for (const role of ["owner", "admin"] as const) {
+      expect(canViewZone("outlets", role, [])).toBe(true);
+      expect(canEditZone("outlets", role, [])).toBe(true);
+    }
+    for (const role of ["marketer", "merchandiser", "finance", "analyst"] as const) {
+      expect(canViewZone("outlets", role, ALL_RELATIONSHIPS)).toBe(false);
     }
   });
 
@@ -97,6 +113,14 @@ describe("studio-zone-access", () => {
     // Each follows the relationship its resource needs.
     expect(canViewZone("competitions", "owner", ["supplier"])).toBe(false);
     expect(canViewZone("tenders", "owner", ["advertiser"])).toBe(false);
+  });
+
+  it("gates Handovers like Campaigns: the advertiser relationship, marketers send, analysts only look", () => {
+    expect(canEditZone("handovers", "marketer", ALL_RELATIONSHIPS)).toBe(true);
+    expect(canViewZone("handovers", "analyst", ALL_RELATIONSHIPS)).toBe(true);
+    expect(canEditZone("handovers", "analyst", ALL_RELATIONSHIPS)).toBe(false);
+    expect(canViewZone("handovers", "merchandiser", ALL_RELATIONSHIPS)).toBe(false);
+    expect(canViewZone("handovers", "owner", ["supplier"])).toBe(false);
   });
 
   it("gives marketer campaigns edit but no inventory access at all", () => {

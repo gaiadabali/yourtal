@@ -28,6 +28,22 @@ export type RegenerateOutcome =
   | { readonly ok: true; readonly avatar: Avatar }
   | { readonly ok: false; readonly code: "avatar_regeneration_limit"; readonly resetsAt: string };
 
+/**
+ * Provider ids whose contacts are real (a phone that rings, a box mail reaches). Empty today:
+ * every provider is simulated. A future vendor provider must be added here on purpose, in the
+ * same change that contracts it; nothing is real by default.
+ */
+export const REAL_CONTACT_PROVIDER_IDS: ReadonlySet<string> = new Set<string>();
+
+/**
+ * Fails closed: a stored contact (or an inbox item that reached it) is demo unless its provider is
+ * on the explicit real list, so a provider id nobody thought about can never put a made-up contact
+ * in front of a business. The one place this rule lives: the avatar card and the inbox both use it.
+ */
+export function isSimulatedContactProvider(providerId: string | null): boolean {
+  return !(providerId !== null && REAL_CONTACT_PROVIDER_IDS.has(providerId));
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Plain pairs tried before a two-digit number is added, then numbered tries. */
 const PLAIN_TRIES = 10;
@@ -107,6 +123,19 @@ export class AvatarService {
     return stored;
   }
 
+  /** The member's stored avatar row, or null when they have none (nothing is made). */
+  find(userId: string): Promise<AvatarRecord | null> {
+    return this.deps.store.find(userId);
+  }
+
+  /**
+   * The avatar's own address: the member's active Spambank mailbox, or null. Never the address the
+   * member signed up with. Notices and business messages are mailed to this and nothing else.
+   */
+  emailOf(userId: string): Promise<string | null> {
+    return this.deps.store.emailOf(userId);
+  }
+
   /** What the member sees on their avatar card. */
   async view(person: AvatarPerson): Promise<Avatar> {
     return this.present(person, await this.ensure(person));
@@ -142,7 +171,7 @@ export class AvatarService {
 
   private async present(person: AvatarPerson, record: AvatarRecord): Promise<Avatar> {
     const window = liveWindow(record, this.now());
-    const simulated = record.contactsProvider === "simulated";
+    const simulated = isSimulatedContactProvider(record.contactsProvider);
     const slot = (value: string | null): AvatarContact => {
       if (!person.adult) return { state: "not_allowed" };
       return value === null ? { state: "not_issued" } : { state: "issued", value, simulated };

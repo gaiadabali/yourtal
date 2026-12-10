@@ -90,8 +90,9 @@ export class CompetitionStore {
   async insert(db: Db, c: NewCompetition): Promise<CompetitionRow> {
     const { rows } = await db.query<RawCompetition>(
       `INSERT INTO competition.competition (business_id, region, jurisdiction, mode, title, prize_title,
-         prize_description, prize_valid_days, terms, opens_at, closes_at, seed_commitment, seed_secret, created_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+         prize_description, prize_valid_days, prize_handover_methods, terms, opens_at, closes_at, seed_commitment,
+         seed_secret, created_by, promoter)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
        RETURNING ${COMPETITION_COLUMNS}`,
       [
         c.businessId,
@@ -102,12 +103,14 @@ export class CompetitionStore {
         c.prizeTitle,
         c.prizeDescription,
         c.prizeValidDays,
+        [...c.prizeHandoverMethods],
         c.terms,
         c.opensAt,
         c.closesAt,
         c.seedCommitment,
         c.seedSecret,
         c.createdBy,
+        c.promoter ?? "business",
       ],
     );
     return toCompetition(firstRow(rows, "competition insert"));
@@ -132,17 +135,20 @@ export class CompetitionStore {
   async listForBusiness(businessId: string): Promise<CompetitionRow[]> {
     const { rows } = await this.pool.query<RawCompetition>(
       `SELECT ${COMPETITION_COLUMNS} FROM competition.competition
-        WHERE business_id = $1 ORDER BY created_at DESC LIMIT 100`,
+        WHERE business_id = $1 AND promoter = 'business' ORDER BY created_at DESC LIMIT 100`,
       [businessId],
     );
     return rows.map(toCompetition);
   }
 
-  /** Open now, or closed within the last 30 days (so results stay visible), in one region. */
+  /**
+   * Open now, or closed within the last 30 days (so results stay visible), in one region.
+   * Business draws only: GOD's draw enters members by state, never by a tap (WP5-T3).
+   */
   async listForMembers(region: Region, now: Date): Promise<CompetitionRow[]> {
     const { rows } = await this.pool.query<RawCompetition>(
       `SELECT ${COMPETITION_COLUMNS} FROM competition.competition
-        WHERE region = $1 AND state <> 'cancelled' AND opens_at <= $2
+        WHERE region = $1 AND promoter = 'business' AND state <> 'cancelled' AND opens_at <= $2
           AND closes_at > $2 - interval '30 days'
         ORDER BY (state = 'open' AND closes_at > $2) DESC, closes_at ASC LIMIT 100`,
       [region, now],

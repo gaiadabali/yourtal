@@ -39,6 +39,7 @@ import { MeGodGroupSection } from "@/features/me/me-god-group-lazy";
 import { getGodConsentStatus } from "@/features/god-notice/god-notice-data";
 import { AvatarCard } from "@/features/avatar/avatar-card-lazy";
 import { getAvatar } from "@/features/avatar/avatar-data";
+import { getAvatarInbox } from "@/features/avatar/inbox/avatar-inbox-data";
 
 /**
  * `/me` (TASKS.md 6.7.a), replacing the Phase U placeholder wholesale — see
@@ -70,6 +71,7 @@ export default async function MePage() {
     signInMethods,
     god,
     avatar,
+    avatarInbox,
     levels,
   ] = await Promise.all([
     getMeProfile(),
@@ -83,6 +85,7 @@ export default async function MePage() {
     getSignInMethods(),
     getGodConsentStatus(),
     getAvatar(),
+    getAvatarInbox(),
     getMyLevels(),
   ]);
 
@@ -110,7 +113,14 @@ export default async function MePage() {
         />
 
         {avatar.ok ? (
-          <AvatarCard initialAvatar={avatar.data} />
+          <AvatarCard
+            initialAvatar={avatar.data}
+            inbox={
+              avatarInbox.ok && avatarInbox.data.available
+                ? { unread: avatarInbox.data.unread }
+                : null
+            }
+          />
         ) : (
           <MeSectionError title={tAvatar("heading")} error={avatar.error} />
         )}

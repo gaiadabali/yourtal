@@ -31,6 +31,13 @@ import {
   CounterOutletSpendController,
 } from "./counter/counter-outlet-spend.controller";
 import { OutletSpends } from "../reward/outlets/outlet-spends";
+import { COUNTER_PICKUPS, CounterPickupController } from "./counter/counter-pickup.controller";
+import { HoldingPickups } from "../reward/handover/holding-pickups";
+import {
+  PARTNER_OUTLETS,
+  partnerOutletsProvider,
+  rewardHandoversProvider,
+} from "../reward/reward.tokens";
 import { StudioRedemptionsController } from "./studio-redemptions.controller";
 import { StudioDevelopersController } from "./studio-developers.controller";
 import { DEVELOPER_CREDENTIAL_REPOSITORY } from "./developers/persistence/developer-credential.repository";
@@ -98,6 +105,7 @@ class DevicesQueueShutdown implements OnApplicationShutdown {
     DeviceUnlockController,
     CounterController,
     CounterOutletSpendController,
+    CounterPickupController,
     StudioRedemptionsController,
     StudioDevelopersController,
   ],
@@ -110,9 +118,18 @@ class DevicesQueueShutdown implements OnApplicationShutdown {
     // docs/16 AA4: partner-outlet cash spends at the counter.
     {
       provide: COUNTER_OUTLET_SPENDS,
-      useFactory: (db: AppDb) => new OutletSpends(db),
+      useFactory: (db: AppDb, partnerOutlets: boolean) =>
+        new OutletSpends(db, undefined, partnerOutlets),
+      inject: [DEVICES_DB, PARTNER_OUTLETS],
+    },
+    // WP3-T4: pickup codes for freebies, gifts and prizes at the counter (REWARD_HANDOVERS).
+    {
+      provide: COUNTER_PICKUPS,
+      useFactory: (db: AppDb) => new HoldingPickups(db),
       inject: [DEVICES_DB],
     },
+    rewardHandoversProvider,
+    partnerOutletsProvider,
     {
       provide: COUNTER_DEVICE_REPOSITORY,
       useFactory: (db: AppDb) => new DrizzleCounterDeviceRepository(db),

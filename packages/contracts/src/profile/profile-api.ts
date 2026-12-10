@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  BROADCAST_MEDIA,
   CODE_CHANNELS,
   CODE_KINDS,
   MAX_BATCH_SIZE,
@@ -101,13 +102,20 @@ export type AudienceEstimate = z.infer<typeof audienceEstimateSchema>;
 export const inboxCodeSchema = inboxSchema;
 
 /** `POST .../participation-codes`. */
-export const createCodeBatchSchema = z.object({
-  channel: z.enum(CODE_CHANNELS),
-  kind: z.enum(CODE_KINDS),
-  /** `per_member` batches hold exactly one code. */
-  count: z.number().int().min(1).max(MAX_BATCH_SIZE),
-  label: z.string().max(80).default(""),
-});
+export const createCodeBatchSchema = z
+  .object({
+    channel: z.enum(CODE_CHANNELS),
+    kind: z.enum(CODE_KINDS),
+    /** `per_member` batches hold exactly one code. */
+    count: z.number().int().min(1).max(MAX_BATCH_SIZE),
+    label: z.string().max(80).default(""),
+    /** TV or radio; only for a `broadcast_response` batch, so reports can tell them apart. */
+    medium: z.enum(BROADCAST_MEDIA).optional(),
+  })
+  .refine((batch) => batch.medium === undefined || batch.channel === "broadcast_response", {
+    path: ["medium"],
+    message: "A medium (tv or radio) only applies to a broadcast response batch.",
+  });
 
 export const codeBatchSchema = z.object({
   id: z.uuid(),
@@ -115,6 +123,8 @@ export const codeBatchSchema = z.object({
   kind: z.enum(CODE_KINDS),
   count: z.number().int(),
   label: z.string(),
+  /** `null` for any channel but `broadcast_response`, and for older batches. */
+  medium: z.enum(BROADCAST_MEDIA).nullable().optional(),
   createdAt: z.string(),
   exported: z.boolean(),
   redemptions: z.object({

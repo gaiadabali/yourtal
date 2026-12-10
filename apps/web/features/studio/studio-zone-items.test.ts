@@ -32,6 +32,23 @@ describe("buildStudioNavItems", () => {
     ]);
   });
 
+  it("lists Handovers after Competitions, named in both languages", () => {
+    const items = buildStudioNavItems(["competitions", "handovers"], t);
+    expect(items.map(({ href, label }) => ({ href, label }))).toEqual([
+      { href: "/studio/competitions", label: "Competitions" },
+      { href: "/studio/handovers", label: "Handovers" },
+    ]);
+    expect(buildStudioNavItems(["handovers"], tId).map((i) => i.label)).toEqual(["Penyerahan"]);
+  });
+
+  it("lists Outlets, named in both languages", () => {
+    const items = buildStudioNavItems(["outlets"], t);
+    expect(items.map(({ href, label }) => ({ href, label }))).toEqual([
+      { href: "/studio/outlets", label: "Outlets" },
+    ]);
+    expect(buildStudioNavItems(["outlets"], tId).map((i) => i.label)).toEqual(["Outlet"]);
+  });
+
   it("returns nothing for an empty zone list", () => {
     expect(buildStudioNavItems([], t)).toEqual([]);
   });

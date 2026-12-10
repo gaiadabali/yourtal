@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import demoEn from "@/messages/en-AU/demo.json";
+import demoId from "@/messages/id-ID/demo.json";
 import type { WalletHolding, WalletHoldings } from "@yourtal/contracts/reward/wallet-holdings";
 import type { WalletActivity } from "@yourtal/contracts/reward/wallet-activity";
 import { WalletHoldingsSection } from "./wallet-holdings";
@@ -43,7 +46,16 @@ function holding(overrides: Partial<WalletHolding>): WalletHolding {
 }
 
 async function show(holdings: WalletHoldings, activity: WalletActivity | null = null) {
-  return render(<>{await WalletHoldingsSection({ holdings, locale, nowMs: NOW, activity })}</>);
+  const section = await WalletHoldingsSection({ holdings, locale, nowMs: NOW, activity });
+  // The Demo badge reads the `demo` catalogue through next-intl; the rest uses the mocked server translator.
+  return render(
+    <NextIntlClientProvider
+      locale={locale}
+      messages={{ demo: locale === "en-AU" ? demoEn : demoId }}
+    >
+      {section}
+    </NextIntlClientProvider>,
+  );
 }
 
 describe("WalletHoldingsSection (en-AU)", () => {
@@ -98,14 +110,35 @@ describe("WalletHoldingsSection (en-AU)", () => {
     expect(screen.getByText(/From Bean Co · Use by/)).toBeInTheDocument();
     expect(screen.getByText("Summer draw × 3")).toBeInTheDocument();
     expect(screen.getByText("From Bean Co · Used")).toBeInTheDocument();
-    expect(screen.getByText("Bean Club · Bean Co")).toBeInTheDocument();
+    expect(screen.getByText("Bean Co points: 40")).toBeInTheDocument();
+    expect(screen.getByText("Bean Club")).toBeInTheDocument();
+  });
+
+  it("puts the Demo badge on the cash card only, and only while there is cash", async () => {
+    locale = "en-AU";
+    const { unmount } = await show(empty());
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+    unmount();
+    await show(
+      empty({
+        cash: { simulated: true, currency: "AUD", availableMinor: 100, pendingMinor: 0 },
+      } as Partial<WalletHoldings>),
+    );
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(screen.getByText("Demo").closest("li")).toHaveTextContent("Cash");
   });
 
   it("shows cash in the region's currency with top up and cash-out, and no test wording", async () => {
     locale = "en-AU";
     const { container } = await show(
       empty({
-        cash: { simulated: true, currency: "AUD", availableMinor: 1_250, pendingMinor: 300 },
+        cash: {
+          simulated: true,
+          topUpEnabled: true,
+          currency: "AUD",
+          availableMinor: 1_250,
+          pendingMinor: 300,
+        },
       } as Partial<WalletHoldings>),
     );
     expect(screen.getByText("Cash")).toBeInTheDocument();
@@ -123,7 +156,18 @@ describe("WalletHoldingsSection (en-AU)", () => {
       "href",
       "/wallet/outlets",
     );
-    expect(container.textContent).not.toMatch(/simulat|demo|test balance/i);
+    expect(container.textContent).not.toMatch(/simulat|test balance/i);
+  });
+
+  it("leaves the Top up link out while top-up is switched off (OD-3)", async () => {
+    locale = "en-AU";
+    await show(
+      empty({
+        cash: { simulated: true, currency: "AUD", availableMinor: 1_250, pendingMinor: 0 },
+      } as Partial<WalletHoldings>),
+    );
+    expect(screen.queryByRole("link", { name: "Top up" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Cash out" })).toBeInTheDocument();
   });
 
   it("shows each holding's history newest first, cash lines signed, trades by avatar name", async () => {
@@ -194,14 +238,85 @@ describe("WalletHoldingsSection (id-ID)", () => {
     const { container } = await show(
       empty({
         region: "ID",
-        cash: { simulated: true, currency: "IDR", availableMinor: 0, pendingMinor: 0 },
+        cash: {
+          simulated: true,
+          topUpEnabled: true,
+          currency: "IDR",
+          availableMinor: 0,
+          pendingMinor: 0,
+        },
       } as Partial<WalletHoldings>),
     );
     expect(screen.getByText("Isi dompetmu")).toBeInTheDocument();
     expect(screen.getByText("Uang tunai")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Isi saldo" })).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/simulasi|uji coba|demo/i);
+    expect(container.textContent).not.toMatch(/simulasi|uji coba/i);
+    expect(screen.getByText("Demo")).toBeInTheDocument();
     expect(screen.getByText("Belum ada hadiah langsung.")).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\bNo \w+ yet\b|Everything you hold/);
+  });
+});
+
+describe("WalletHoldingsSection business points (WP3-T7)", () => {
+  const demoPoints = {
+    businessId: "biz-1",
+    businessName: "Bean Co",
+    programme: "Bean Club",
+    points: 120,
+    pointsLabel: "beans",
+    memberRef: "YT-ABCDEFGH23",
+    simulated: true,
+  };
+
+  it("reads '<Business> <label>: 120' with the Demo badge, the demo line and our member number", async () => {
+    locale = "en-AU";
+    const { container } = await show(
+      empty({ businessPoints: [demoPoints] } as Partial<WalletHoldings>),
+    );
+    expect(screen.getByText("Bean Co beans: 120")).toBeInTheDocument();
+    expect(screen.getByText("Your avatar's member number: YT-ABCDEFGH23")).toBeInTheDocument();
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(
+      screen.getByText("Demo points. They show how a business's points are added for you."),
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/simulat|staging|fake|test mode/i);
+  });
+
+  it("asks for nothing: no input, form or link in the row", async () => {
+    locale = "en-AU";
+    await show(empty({ businessPoints: [demoPoints] } as Partial<WalletHoldings>));
+    const row = screen.getByText("Bean Co beans: 120").closest("li")!;
+    expect(row.querySelector("input, textarea, select, button, form, a")).toBeNull();
+    expect(row.textContent).not.toMatch(/loyalty number|enter your|link your/i);
+  });
+
+  it("calls them 'points' when the scheme has no label, and shows no number or badge without an account", async () => {
+    locale = "en-AU";
+    await show(
+      empty({
+        businessPoints: [
+          { businessId: "biz-1", businessName: "Bean Co", programme: "Bean Club", points: 40 },
+        ],
+      } as Partial<WalletHoldings>),
+    );
+    expect(screen.getByText("Bean Co points: 40")).toBeInTheDocument();
+    expect(screen.queryByText(/member number/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+  });
+
+  it("speaks Indonesian", async () => {
+    locale = "id-ID";
+    await show(
+      empty({
+        region: "ID",
+        businessPoints: [{ ...demoPoints, pointsLabel: undefined }],
+      } as Partial<WalletHoldings>),
+    );
+    expect(screen.getByText("Bean Co poin: 120")).toBeInTheDocument();
+    expect(screen.getByText("Nomor anggota avatarmu: YT-ABCDEFGH23")).toBeInTheDocument();
+    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(
+      screen.getByText("Poin demo. Ini contoh cara poin bisnis ditambahkan untukmu."),
+    ).toBeInTheDocument();
   });
 });

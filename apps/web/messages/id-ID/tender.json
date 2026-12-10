@@ -72,7 +72,7 @@
     "accept": "Pilih penawaran ini",
     "accepted": "Dipilih",
     "confirmTitle": "Pilih penawaran {business} seharga {price}?",
-    "confirmBody": "Penawaran ini jadi voucher simulasi di dompetmu. Tidak ada pembayaran yang dipotong, dan bisnis lain diberi tahu.",
+    "confirmBody": "Penawaran ini jadi voucher demo di dompetmu. Tidak ada pembayaran yang dipotong, dan bisnis lain diberi tahu.",
     "confirm": "Ya, pilih",
     "cancel": "Nanti dulu",
     "accepting": "Memilih...",
@@ -85,7 +85,7 @@
   },
   "voucher": {
     "heading": "Vouchermu",
-    "simulated": "Voucher simulasi — tidak ada pembayaran yang dipotong",
+    "simulated": "Voucher demo: tidak ada pembayaran yang dipotong",
     "worth": "Senilai {value}",
     "code": "Kode",
     "useBy": "Pakai sebelum {date}",
@@ -98,7 +98,7 @@
   },
   "wallet": {
     "heading": "Voucher tender",
-    "intro": "Voucher dari penawaran yang kamu pilih. Ini voucher simulasi, jadi tidak ada pembayaran yang dipotong.",
+    "intro": "Voucher dari penawaran yang kamu pilih. Ini voucher demo, jadi tidak ada pembayaran yang dipotong.",
     "empty": "Belum ada voucher tender.",
     "cta": "Pasang tender"
   },
@@ -132,7 +132,7 @@
     "bid": {
       "heading": "Kirim penawaran",
       "price": "Harga penawaran Anda ({currency})",
-      "priceHelp": "Kalau member memilihnya, penawaran ini jadi voucher simulasi dengan harga tersebut.",
+      "priceHelp": "Kalau member memilihnya, penawaran ini jadi voucher demo dengan harga tersebut.",
       "note": "Catatan (opsional)",
       "noteHelp": "Maksimal 280 karakter.",
       "validDays": "Penawaran berlaku selama (hari)",

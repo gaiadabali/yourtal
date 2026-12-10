@@ -44,11 +44,45 @@ describe("draftsToRequest", () => {
             thresholdCorrect: null,
             maxUnits: 100,
             listingId: null,
+            competitionId: null,
             validDays: 30,
+            handoverMethods: ["counter"],
+            pointsLabel: null,
           },
         ],
       },
     });
+  });
+
+  it("sends a competition-entry line with its competition and one entry per member", () => {
+    const COMPETITION = "00000000-0000-4000-8000-0000000000c1";
+    const line = {
+      ...emptyLine(1),
+      kind: "competition_entry" as const,
+      title: "Weekend draw",
+      unitsPerViewer: "5",
+      competitionId: COMPETITION,
+    };
+    const result = draftsToRequest(OFF, [line], "AUD");
+    expect(result.ok && result.body.lines[0]).toMatchObject({
+      kind: "competition_entry",
+      competitionId: COMPETITION,
+      unitsPerViewer: 1,
+    });
+  });
+
+  it("points at a competition-entry line that has no competition yet", () => {
+    const line = { ...emptyLine(3), kind: "competition_entry" as const, title: "Weekend draw" };
+    expect(draftsToRequest(OFF, [line], "AUD")).toEqual({
+      ok: false,
+      problem: { at: "line", lineNo: 3 },
+    });
+  });
+
+  it("drops a competition picked on a line that is not a competition entry", () => {
+    const line = { ...emptyLine(1), title: "Prize", kind: "prize" as const, competitionId: "x" };
+    const result = draftsToRequest(OFF, [line], "AUD");
+    expect(result.ok && result.body.lines[0]?.competitionId).toBeNull();
   });
 
   it("points at the cash pool when per viewer exceeds the deposit", () => {
@@ -115,7 +149,10 @@ describe("lines", () => {
           thresholdCorrect: 5,
           maxUnits: 1,
           listingId: null,
+          competitionId: null,
           validDays: null,
+          handoverMethods: ["post", "email"],
+          pointsLabel: null,
           issuedUnits: 0,
         },
       ],
@@ -127,6 +164,43 @@ describe("lines", () => {
       perViewer: "2.50",
       thresholdCorrect: "",
     });
-    expect(drafts.lines[0]).toMatchObject({ lineNo: 2, thresholdCorrect: "5", validDays: "" });
+    expect(drafts.lines[0]).toMatchObject({
+      lineNo: 2,
+      thresholdCorrect: "5",
+      validDays: "",
+      handoverMethods: ["post", "email"],
+    });
+  });
+});
+
+describe("handover methods and points label", () => {
+  const send = (line: ReturnType<typeof emptyLine>) => draftsToRequest(OFF, [line], "AUD");
+
+  it("sends the ticked methods on a freebie, and refuses a line with none", () => {
+    const line = { ...emptyLine(1), title: "Free coffee" };
+    const ok = send({ ...line, handoverMethods: ["post", "email"] });
+    expect(ok.ok && ok.body.lines[0]?.handoverMethods).toEqual(["post", "email"]);
+    expect(send({ ...line, handoverMethods: [] })).toEqual({
+      ok: false,
+      problem: { at: "line", lineNo: 1 },
+    });
+  });
+
+  it("drops back to the counter when the kind cannot be posted", () => {
+    const line = { ...emptyLine(1), title: "Club", kind: "business_points" as const };
+    const result = send({ ...line, handoverMethods: ["post"], pointsLabel: " stamps " });
+    expect(result.ok && result.body.lines[0]).toMatchObject({
+      handoverMethods: ["counter"],
+      pointsLabel: "stamps",
+    });
+  });
+
+  it("sends no points label on other kinds, and none for a blank one", () => {
+    const freebie = { ...emptyLine(1), title: "Mug", pointsLabel: "stamps" };
+    expect(send(freebie).ok && send(freebie)).toMatchObject({
+      body: { lines: [{ pointsLabel: null }] },
+    });
+    const blank = { ...emptyLine(1), title: "Club", kind: "business_points" as const };
+    expect(send(blank)).toMatchObject({ body: { lines: [{ pointsLabel: null }] } });
   });
 });

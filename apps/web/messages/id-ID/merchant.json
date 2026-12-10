@@ -44,6 +44,7 @@
     "todayTotalLabel": "Total terkonfirmasi",
     "todayEmpty": "Belum ada redeem hari ini.",
     "todayUnnamedVoucher": "Voucher",
+    "todayCashSpend": "Belanja tunai",
     "remainingValueLabel": "Sisa nilai voucher: ",
     "expiresInMinutes": "Kedaluwarsa dalam {minutes} menit"
   },
@@ -75,6 +76,92 @@
     "networkError": {
       "heading": "Redeem gagal diproses",
       "body": "Terjadi kendala jaringan saat memproses redeem. Voucher belum terpotong — coba lagi."
+    }
+  },
+  "modes": {
+    "label": "Mau melakukan apa?",
+    "vouchers": "Voucher",
+    "pickup": "Ambil reward",
+    "cash_spend": "Belanja tunai"
+  },
+  "pickup": {
+    "manualCodeLabel": "Kode pengambilan",
+    "manualCodeHelp": "Minta pelanggan membuka item gratis, hadiah langsung, atau hadiah utamanya di Wallet, lalu tunjukkan kodenya.",
+    "manualCodePlaceholder": "Contoh: K7M2Q9XT4P",
+    "lookUpButton": "Cari pengambilan",
+    "scanHint": "Arahkan kamera ke kode QR di layar pengambilan pelanggan.",
+    "lookingUp": "Sedang mencari…",
+    "foundHeading": "Serahkan sekarang?",
+    "foundBody": "Berikan item di bawah ini ke pelanggan, lalu konfirmasi. Belum ada yang tercatat sampai Anda konfirmasi.",
+    "itemLabel": "Item",
+    "quantityLabel": "Jumlah",
+    "avatarLabel": "Pelanggan",
+    "confirmButton": "Konfirmasi penyerahan",
+    "processing": "Mencatat penyerahan…",
+    "successHeading": "Sudah diserahkan",
+    "newPickupButton": "Serahkan yang lain",
+    "error": {
+      "notFound": {
+        "heading": "Kode tidak ditemukan",
+        "body": "Tidak ada pengambilan dengan kode ini. Periksa lagi dengan pelanggan, atau minta mereka membuka kode baru di Wallet."
+      },
+      "expired": {
+        "heading": "Kode sudah kedaluwarsa",
+        "body": "Kode ini sudah lebih dari 15 menit. Minta pelanggan membuka kode baru di Wallet."
+      },
+      "alreadyUsed": {
+        "heading": "Sudah diserahkan",
+        "body": "Pengambilan ini sudah dipakai. Jangan serahkan itemnya lagi."
+      },
+      "featureOff": {
+        "heading": "Ambil reward belum diaktifkan",
+        "body": "Minta Admin bisnis Anda untuk mengaktifkannya, lalu coba lagi."
+      }
+    }
+  },
+  "cashSpend": {
+    "manualCodeLabel": "Kode belanja",
+    "manualCodeHelp": "Minta pelanggan membuka Outlet mitra di Wallet mereka, lalu tunjukkan kode belanjanya.",
+    "manualCodePlaceholder": "Contoh: K7M2Q9XT4P",
+    "lookUpButton": "Cari belanja",
+    "scanHint": "Arahkan kamera ke kode QR di layar belanja pelanggan.",
+    "lookingUp": "Sedang mencari…",
+    "foundHeading": "Potong dari tagihan?",
+    "foundBody": "Potong jumlah di bawah ini dari tagihan pelanggan, lalu konfirmasi. Belum ada yang tercatat sampai Anda konfirmasi.",
+    "outletLabel": "Outlet",
+    "memberCashLabel": "Uang tunai pelanggan",
+    "upliftLabel": "Tambahan dari bisnis",
+    "totalLabel": "Potong dari tagihan",
+    "confirmButton": "Konfirmasi belanja",
+    "processing": "Sedang mencatat belanja…",
+    "successHeading": "Belanja tercatat",
+    "successBody": "Potong {amount} dari tagihan.",
+    "newSpendButton": "Catat belanja lain",
+    "error": {
+      "notFound": {
+        "heading": "Kode tidak ditemukan",
+        "body": "Tidak ada belanja dengan kode ini di outlet ini. Periksa lagi dengan pelanggan, atau minta mereka membuka kode baru di Wallet."
+      },
+      "expired": {
+        "heading": "Kode sudah kedaluwarsa",
+        "body": "Kode ini sudah lebih dari 15 menit. Minta pelanggan membuka kode baru di Wallet."
+      },
+      "alreadyUsed": {
+        "heading": "Sudah dipakai",
+        "body": "Belanja ini sudah dipotong dari tagihan. Jangan dipotong lagi."
+      },
+      "closed": {
+        "heading": "Kode sudah tidak berlaku",
+        "body": "Pelanggan membatalkan belanja ini. Minta mereka membuka kode baru di Wallet."
+      },
+      "insufficientCash": {
+        "heading": "Uang tunai tidak cukup",
+        "body": "Uang tunai pelanggan di Wallet sudah tidak sebesar itu. Minta mereka membuka kode baru dengan jumlah yang lebih kecil."
+      },
+      "network": {
+        "heading": "Belanja gagal dicatat",
+        "body": "Ada kendala jaringan saat mencatat belanja ini. Coba lagi; kode yang sama tidak akan dipotong dua kali."
+      }
     }
   },
   "provisioning": {

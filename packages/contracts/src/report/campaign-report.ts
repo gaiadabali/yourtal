@@ -1,7 +1,7 @@
 import * as z from "zod";
 import { pointsSchema } from "../money/money";
 import { REPORT_FORMATS } from "../campaign/ad-format";
-import { PARTICIPATION_CHANNELS } from "../participation/participation";
+import { BROADCAST_MEDIA, PARTICIPATION_CHANNELS } from "../participation/participation";
 
 /**
  * docs/16 Y: the format dimension, on every report. A Short is reported apart
@@ -27,6 +27,21 @@ export const reportFormatSchema = z.enum(REPORT_FORMATS);
  * whether the rest of the report is `suppressed`, since a campaign can
  * clear one population's floor without the other's.
  */
+/**
+ * WP5-T5, behind CHANNEL_BREAKDOWN: "channels in this plan". One row per code-batch channel the
+ * campaign has, `broadcast_response` split by `medium` (`tv`, `radio`, or `null` when the batch
+ * did not say). `redemptions` counts entries that were not voided and is `null` below the F12
+ * cohort floor, so a small channel is hidden rather than shown as a number. The field is absent
+ * when the flag is off. Its population (code redemptions) is not the watch-session one, so it
+ * carries its own floor and also appears on a suppressed report.
+ */
+export const channelBreakdownRowSchema = z.object({
+  channel: z.enum(PARTICIPATION_CHANNELS),
+  medium: z.enum(BROADCAST_MEDIA).nullable(),
+  redemptions: z.number().int().min(0).nullable(),
+});
+export type ChannelBreakdownRow = z.infer<typeof channelBreakdownRowSchema>;
+
 export const campaignReportSuppressedSchema = z.object({
   campaignId: z.uuid(),
   format: reportFormatSchema.optional(),
@@ -37,6 +52,7 @@ export const campaignReportSuppressedSchema = z.object({
   floor: z.number().int().positive(),
   /** `null` below the floor; see this file's header. Present even when the rest of the report is suppressed. */
   openViews: z.number().int().min(0).nullable(),
+  channelBreakdown: z.array(channelBreakdownRowSchema).optional(),
 });
 export type CampaignReportSuppressed = z.infer<typeof campaignReportSuppressedSchema>;
 
@@ -103,6 +119,7 @@ export const campaignReportSchema = attemptMetricsSchema.extend({
   merchantVouchersRedeemed: z.number().int().min(0),
   /** `null` below the floor; see this file's header. */
   openViews: z.number().int().min(0).nullable(),
+  channelBreakdown: z.array(channelBreakdownRowSchema).optional(),
 });
 export type CampaignReport = z.infer<typeof campaignReportSchema>;
 

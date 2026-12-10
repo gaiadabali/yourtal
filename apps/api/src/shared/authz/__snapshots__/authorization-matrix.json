@@ -24,6 +24,8 @@
     ],
     "me-AU": [],
     "me-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -48,8 +50,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -58,12 +58,20 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -106,6 +114,8 @@
     ],
     "me-AU": [],
     "me-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -130,8 +140,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -140,12 +148,20 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -165,15 +181,23 @@
   },
   "user@AU": {
     "wallet-AU": [
+      "accept_terms",
+      "claim_holding",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
     ],
     "wallet-ID": [
+      "accept_terms",
+      "claim_holding",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
@@ -221,12 +245,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -246,12 +272,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -264,6 +292,8 @@
       "view_settings",
       "view_streak"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [
@@ -302,8 +332,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [
       "enter",
       "view"
@@ -319,6 +347,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -335,8 +365,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -360,15 +396,23 @@
   },
   "user@ID": {
     "wallet-AU": [
+      "accept_terms",
+      "claim_holding",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
     ],
     "wallet-ID": [
+      "accept_terms",
+      "claim_holding",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
@@ -416,12 +460,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -441,12 +487,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -459,6 +507,8 @@
       "view_settings",
       "view_streak"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -497,8 +547,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [
       "enter",
@@ -514,6 +562,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -530,8 +580,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -555,15 +611,23 @@
   },
   "business_user@AU": {
     "wallet-AU": [
+      "accept_terms",
+      "claim_holding",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
     ],
     "wallet-ID": [
+      "accept_terms",
+      "claim_holding",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
@@ -611,12 +675,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -636,12 +702,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -654,6 +722,14 @@
       "view_settings",
       "view_streak"
     ],
+    "campaign-AU": [
+      "create",
+      "edit",
+      "edit_questions",
+      "submit_for_review",
+      "view"
+    ],
+    "campaign-ID": [],
     "billing-AU": [
       "manage_payouts",
       "purchase_points",
@@ -715,14 +791,6 @@
       "view_credential"
     ],
     "redemption-ID": [],
-    "campaign-AU": [
-      "create",
-      "edit",
-      "edit_questions",
-      "submit_for_review",
-      "view"
-    ],
-    "campaign-ID": [],
     "competition-AU": [
       "enter",
       "view"
@@ -747,6 +815,13 @@
       "view"
     ],
     "report-ID": [],
+    "partner_outlet-AU": [
+      "create",
+      "edit",
+      "view",
+      "view_settlements"
+    ],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -763,8 +838,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -800,15 +881,23 @@
   },
   "business_user@ID": {
     "wallet-AU": [
+      "accept_terms",
+      "claim_holding",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
     ],
     "wallet-ID": [
+      "accept_terms",
+      "claim_holding",
+      "manage_payout_account",
       "receive_voucher",
       "redeem",
+      "request_pickup",
       "transfer",
       "view",
       "view_history"
@@ -856,12 +945,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -881,12 +972,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -898,6 +991,14 @@
       "view_sessions",
       "view_settings",
       "view_streak"
+    ],
+    "campaign-AU": [],
+    "campaign-ID": [
+      "create",
+      "edit",
+      "edit_questions",
+      "submit_for_review",
+      "view"
     ],
     "billing-AU": [],
     "billing-ID": [
@@ -960,14 +1061,6 @@
       "rotate_credential",
       "view_credential"
     ],
-    "campaign-AU": [],
-    "campaign-ID": [
-      "create",
-      "edit",
-      "edit_questions",
-      "submit_for_review",
-      "view"
-    ],
     "competition-AU": [],
     "competition-ID": [
       "enter",
@@ -992,6 +1085,13 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [
+      "create",
+      "edit",
+      "view",
+      "view_settlements"
+    ],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1008,8 +1108,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -1052,6 +1158,8 @@
     "session-ID": [],
     "me-AU": [],
     "me-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -1070,8 +1178,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -1080,12 +1186,20 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -1112,6 +1226,8 @@
     "session-ID": [],
     "me-AU": [],
     "me-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -1130,8 +1246,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -1140,12 +1254,20 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -1205,12 +1327,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1230,12 +1354,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1247,6 +1373,12 @@
       "view_sessions",
       "view_settings",
       "view_streak"
+    ],
+    "campaign-AU": [
+      "view"
+    ],
+    "campaign-ID": [
+      "view"
     ],
     "billing-AU": [],
     "billing-ID": [],
@@ -1270,12 +1402,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [
-      "view"
-    ],
-    "campaign-ID": [
-      "view"
-    ],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -1288,6 +1414,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1308,8 +1436,18 @@
     "spambank_lead-ID": [
       "view"
     ],
+    "avatar_inbox-AU": [
+      "simulate"
+    ],
+    "avatar_inbox-ID": [
+      "simulate"
+    ],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -1383,12 +1521,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1408,12 +1548,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1425,6 +1567,12 @@
       "view_sessions",
       "view_settings",
       "view_streak"
+    ],
+    "campaign-AU": [
+      "view"
+    ],
+    "campaign-ID": [
+      "view"
     ],
     "billing-AU": [],
     "billing-ID": [],
@@ -1448,12 +1596,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [
-      "view"
-    ],
-    "campaign-ID": [
-      "view"
-    ],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -1466,6 +1608,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1486,8 +1630,18 @@
     "spambank_lead-ID": [
       "view"
     ],
+    "avatar_inbox-AU": [
+      "simulate"
+    ],
+    "avatar_inbox-ID": [
+      "simulate"
+    ],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -1561,12 +1715,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1586,12 +1742,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1603,6 +1761,12 @@
       "view_sessions",
       "view_settings",
       "view_streak"
+    ],
+    "campaign-AU": [
+      "view"
+    ],
+    "campaign-ID": [
+      "view"
     ],
     "billing-AU": [],
     "billing-ID": [],
@@ -1626,12 +1790,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [
-      "view"
-    ],
-    "campaign-ID": [
-      "view"
-    ],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -1640,6 +1798,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1656,8 +1816,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -1733,12 +1899,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1758,12 +1926,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1775,6 +1945,12 @@
       "view_sessions",
       "view_settings",
       "view_streak"
+    ],
+    "campaign-AU": [
+      "view"
+    ],
+    "campaign-ID": [
+      "view"
     ],
     "billing-AU": [],
     "billing-ID": [],
@@ -1798,12 +1974,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [
-      "view"
-    ],
-    "campaign-ID": [
-      "view"
-    ],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -1812,6 +1982,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1828,8 +2000,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -1905,12 +2083,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1930,12 +2110,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -1948,6 +2130,8 @@
       "view_settings",
       "view_streak"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -1970,8 +2154,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -1984,6 +2166,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2000,8 +2184,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -2083,12 +2273,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2108,12 +2300,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2126,6 +2320,8 @@
       "view_settings",
       "view_streak"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -2148,8 +2344,6 @@
     "platform_setting-ID": [],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -2162,6 +2356,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2178,8 +2374,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -2261,12 +2463,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2286,12 +2490,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2304,6 +2510,8 @@
       "view_settings",
       "view_streak"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [
       "resolve_dispute",
       "view",
@@ -2350,8 +2558,6 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -2364,6 +2570,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2380,6 +2588,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [
+      "view"
+    ],
+    "reward_cash_out-ID": [
+      "view"
+    ],
     "ledger_adjustment-AU": [
       "approve",
       "approve_listing_price",
@@ -2406,6 +2622,14 @@
       "propose_payout",
       "propose_payout_retry",
       "propose_refund",
+      "view"
+    ],
+    "outlet_settlement-AU": [
+      "approve",
+      "view"
+    ],
+    "outlet_settlement-ID": [
+      "approve",
       "view"
     ],
     "staff_console-AU": [
@@ -2477,12 +2701,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2502,12 +2728,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2520,6 +2748,8 @@
       "view_settings",
       "view_streak"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [
       "resolve_dispute",
       "view",
@@ -2566,8 +2796,6 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -2580,6 +2808,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2596,6 +2826,14 @@
     ],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [
+      "view"
+    ],
+    "reward_cash_out-ID": [
+      "view"
+    ],
     "ledger_adjustment-AU": [
       "approve",
       "approve_listing_price",
@@ -2622,6 +2860,14 @@
       "propose_payout",
       "propose_payout_retry",
       "propose_refund",
+      "view"
+    ],
+    "outlet_settlement-AU": [
+      "approve",
+      "view"
+    ],
+    "outlet_settlement-ID": [
+      "approve",
       "view"
     ],
     "staff_console-AU": [
@@ -2697,12 +2943,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2722,12 +2970,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2740,6 +2990,8 @@
       "view_settings",
       "view_streak"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [
       "resolve_dispute",
       "view_statement_queue"
@@ -2796,8 +3048,6 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -2818,6 +3068,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2840,8 +3092,18 @@
       "update",
       "view"
     ],
+    "avatar_inbox-AU": [
+      "simulate"
+    ],
+    "avatar_inbox-ID": [
+      "simulate"
+    ],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -2909,12 +3171,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2934,12 +3198,14 @@
       "redeem_code",
       "remove_connected_app",
       "unlink_app",
+      "update_avatar_inbox",
       "update_consent",
       "update_follows",
       "update_interests",
       "update_notifications",
       "update_saves",
       "update_settings",
+      "view_avatar_inbox",
       "view_connected_apps",
       "view_consents",
       "view_continue_watching",
@@ -2952,6 +3218,8 @@
       "view_settings",
       "view_streak"
     ],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [
       "resolve_dispute",
       "view_statement_queue"
@@ -3008,8 +3276,6 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -3030,6 +3296,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -3052,8 +3320,18 @@
       "update",
       "view"
     ],
+    "avatar_inbox-AU": [
+      "simulate"
+    ],
+    "avatar_inbox-ID": [
+      "simulate"
+    ],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -3084,6 +3362,8 @@
     "session-ID": [],
     "me-AU": [],
     "me-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -3112,8 +3392,6 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -3122,12 +3400,20 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -3154,6 +3440,8 @@
     "session-ID": [],
     "me-AU": [],
     "me-ID": [],
+    "campaign-AU": [],
+    "campaign-ID": [],
     "billing-AU": [],
     "billing-ID": [],
     "business-AU": [],
@@ -3182,8 +3470,6 @@
     ],
     "redemption-AU": [],
     "redemption-ID": [],
-    "campaign-AU": [],
-    "campaign-ID": [],
     "competition-AU": [],
     "competition-ID": [],
     "tender-AU": [],
@@ -3192,12 +3478,20 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
     "spambank_lead-ID": [],
+    "avatar_inbox-AU": [],
+    "avatar_inbox-ID": [],
+    "reward_cash_out-AU": [],
+    "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],

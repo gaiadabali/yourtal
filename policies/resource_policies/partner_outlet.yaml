@@ -1,0 +1,36 @@
+---
+apiVersion: api.cerbos.dev/v1
+description: |-
+  WP2-T2: a business's own partner outlets, managed in Studio. Owner and admin of
+  the same business view, create and edit them: the outlet decides what the
+  business is willing to add on top of a member's cash, so it sits with the
+  people who run the business (the same pair as the team zone), not with
+  marketers or analysts. Another business, every other role, devices, members
+  and anonymous callers are refused by default (no rule grants them).
+resourcePolicy:
+  version: default
+  resource: partner_outlet
+  importDerivedRoles:
+    - business
+  schemas:
+    principalSchema:
+      ref: cerbos:///principal.json
+    resourceSchema:
+      ref: cerbos:///resource/partner_outlet.json
+  rules:
+    - name: owner-and-admin-run-the-outlets
+      actions: ["view", "create", "edit", "view_settlements"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - business_team_editor_of
+
+    - name: f2-region-wall
+      # 1.5.b: a consumer or business-side caller may never act on a resource
+      # governed by the OTHER region. has(R.attr.region) makes this a no-op
+      # for an action with no resource yet (a create).
+      actions: ["view", "create", "edit", "view_settlements"]
+      effect: EFFECT_DENY
+      roles: ["user", "business_user"]
+      condition:
+        match:
+          expr: has(R.attr.region) && has(P.attr.jurisdiction) && P.attr.jurisdiction != R.attr.region

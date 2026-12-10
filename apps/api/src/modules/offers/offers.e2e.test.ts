@@ -81,6 +81,44 @@ async function competitionFor(region: "AU" | "ID") {
 }
 
 describe("competitions", () => {
+  it("stores the prize handover methods, reads an old payload as counter, and refuses an empty list", async () => {
+    const { owner, businessId, competition } = await competitionFor("AU");
+    // competitionFor sends no methods, as an older client would.
+    expect(competition.prizeHandoverMethods).toEqual(["counter"]);
+    const base = {
+      title: "Post it to the winner",
+      prizeTitle: "A hamper",
+      terms: "One entry per member. Adults only. Drawn at random after it closes.",
+      opensAt: new Date(Date.now() - HOUR).toISOString(),
+      closesAt: new Date(Date.now() + 24 * HOUR).toISOString(),
+      jurisdiction: "NSW",
+    };
+    const post = (extra: object) =>
+      app.inject({
+        method: "POST",
+        url: `/api/${businessId}/studio/competitions`,
+        headers: json(owner.cookie),
+        payload: { ...base, ...extra },
+      });
+    const created = await post({ prizeHandoverMethods: ["post", "email"] });
+    expect(created.statusCode).toBe(201);
+    const stored = studioCompetitionSchema.parse(created.json());
+    expect(stored.prizeHandoverMethods).toEqual(["post", "email"]);
+    const list = await app.inject({
+      method: "GET",
+      url: `/api/${businessId}/studio/competitions`,
+      headers: { cookie: owner.cookie },
+    });
+    const parsed = studioCompetitionListSchema.parse(list.json());
+    expect(
+      parsed.competitions.find((c) => c.competitionId === stored.competitionId)
+        ?.prizeHandoverMethods,
+    ).toEqual(["post", "email"]);
+    // Off by default, yet stored.
+    expect(parsed.availability.handoversAvailable).toBe(false);
+    expect((await post({ prizeHandoverMethods: [] })).statusCode).toBe(400);
+  });
+
   it("runs as a staging simulation, refuses the other region's jurisdiction, and lists it", async () => {
     const { owner, businessId, competition } = await competitionFor("AU");
     expect(competition.mode).toBe("staging_simulation");

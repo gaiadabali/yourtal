@@ -1,4 +1,4 @@
-import type { BrandProfile, FixedLine } from "../../core/types";
+import type { BrandProfile, Fact, FixedLine } from "../../core/types";
 import { ERROR_TEXT, FIXED_LINES, SAFE_REPLIES } from "./canned";
 import { FACTS } from "./facts";
 import { classify, defaultCta, preRoute } from "./intents";
@@ -11,8 +11,8 @@ import { BANNED_COPY, BANNED_PHRASES, CONTACT_EMAIL, PAGES, SITE_URL, allowedHre
  */
 
 /**
- * Topics an answer must not raise (NOT_BUILT and LEGAL_HOLD rows of facts.ts): any hit withdraws the model's answer
- * and sends the safe reply instead. The pre-route answers the same topics with fixed lines when the visitor asks.
+ * Topics an answer must not raise (NOT_BUILT, LEGAL_HOLD and SIMULATED rows of facts.ts): any hit withdraws the
+ * model's answer and sends the safe reply instead. The pre-route answers the same topics with fixed lines when the visitor asks.
  */
 const UNBUILT: readonly RegExp[] = Object.freeze([
   /\bcash\w*|\bwithdraw\w*|\bpay ?outs?\b|\bpaid out\b/i,
@@ -70,6 +70,39 @@ export const HELD: readonly string[] = Object.freeze([
 
 const FALLBACK: FixedLine = SAFE_REPLIES.unbuilt;
 
+/**
+ * Which facts each pre-route topic speaks for. When every one of them is SIMULATED the topic is answered by the
+ * one approved demo line (canned.ts `simulated`); while any is NOT_BUILT or LEGAL_HOLD it keeps its neutral held
+ * line, so a feature is never called a demo before its row says so.
+ */
+export const TOPIC_FACTS: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  cash: ["cash"],
+  cashOut: ["cash-out"],
+  deposit: ["deposit"],
+  // Trading: giving an item away and selling it for demo cash work with the cash simulation on (swaps are off).
+  trade: ["trade"],
+  // The rows below are NOT_BUILT while their switches are off (facts.ts FLAG_GATES), so these topics keep the
+  // neutral line until the owner flips the row. Draws run as a demo until permits are recorded, GOD's draw included
+  // (WP5-T6); the avatar's phone number and P.O. Box are demo ones until a vendor is contracted (OD-10).
+  wallet2: ["wallet-2"],
+  competitions: ["entries"],
+  avatarContact: ["avatar-contact"],
+  // One line for every other reward kind, so every one of them has to be a demo before it is used.
+  baskets: ["loyalty", "freebies", "prizes", "gifts", "effortless"],
+});
+
+/** The fixed line for a pre-route key, given the facts' current statuses. */
+export function fixedLineFor(facts: readonly Fact[]): (key: string) => FixedLine {
+  const status = new Map(facts.map((f) => [f.id, f.status]));
+  return (key) => {
+    const ids = TOPIC_FACTS[key];
+    if (ids !== undefined && ids.every((id) => status.get(id) === "SIMULATED")) {
+      return FIXED_LINES["simulated"] ?? FALLBACK;
+    }
+    return FIXED_LINES[key] ?? FALLBACK;
+  };
+}
+
 export const yortiProfile: BrandProfile = {
   id: "yorti",
   name: "YORTI",
@@ -91,7 +124,7 @@ export const yortiProfile: BrandProfile = {
     { t: ["app", "iphone", "android"], x: ["web", "browser", "download"] },
   ]),
   preRoute,
-  fixedLine: (key) => FIXED_LINES[key] ?? FALLBACK,
+  fixedLine: fixedLineFor(FACTS),
   safeReply: (why) => SAFE_REPLIES[why],
   errorText: (code) => ERROR_TEXT[code],
   banned: BANNED_COPY,

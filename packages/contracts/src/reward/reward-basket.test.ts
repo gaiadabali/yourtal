@@ -14,6 +14,8 @@ import {
   rewardInstrumentSchema,
 } from "./reward-instrument";
 
+const COMPETITION = "00000000-0000-4000-8000-0000000000c1";
+
 const freebie = {
   lineNo: 1,
   kind: "freebie",
@@ -39,8 +41,8 @@ describe("reward taxonomy", () => {
     expect(HOLDING_KINDS).not.toContain("voucher");
   });
 
-  it("never offers a way to take cash out", () => {
-    expect(REWARD_INSTRUMENTS.cash.redeemPath).toBe("not_redeemable");
+  it("redeems cash at a partner outlet's counter, from the simulated book", () => {
+    expect(REWARD_INSTRUMENTS.cash.redeemPath).toBe("counter_code");
     expect(REWARD_INSTRUMENTS.cash.store).toBe("cash_sim");
   });
 });
@@ -51,10 +53,46 @@ describe("setRewardBasketSchema", () => {
       cash: { currency: "AUD", depositMinor: 50_000, perViewerMinor: 200, thresholdCorrect: null },
       lines: [
         freebie,
-        { ...freebie, lineNo: 2, kind: "competition_entry", title: "Entry", maxUnits: null },
+        {
+          ...freebie,
+          lineNo: 2,
+          kind: "competition_entry",
+          title: "Entry",
+          maxUnits: null,
+          competitionId: COMPETITION,
+        },
       ],
     });
     expect(parsed.lines).toHaveLength(2);
+    expect(parsed.lines[0]?.competitionId).toBeNull();
+  });
+
+  it("makes a competition-entry line name its competition, and only that kind does", () => {
+    const entry = { ...freebie, kind: "competition_entry", title: "Entry" };
+    const parse = (line: object) =>
+      setRewardBasketSchema.safeParse({ cash: null, lines: [line] }).success;
+    expect(parse(entry)).toBe(false);
+    expect(parse({ ...entry, competitionId: null })).toBe(false);
+    expect(parse({ ...entry, competitionId: "not-a-uuid" })).toBe(false);
+    expect(parse({ ...entry, competitionId: COMPETITION })).toBe(true);
+    expect(parse({ ...freebie, competitionId: COMPETITION })).toBe(false);
+  });
+
+  it("gives one entry per member on a competition-entry line", () => {
+    const entry = {
+      ...freebie,
+      kind: "competition_entry",
+      title: "Entry",
+      competitionId: COMPETITION,
+    };
+    expect(
+      setRewardBasketSchema.safeParse({ cash: null, lines: [{ ...entry, unitsPerViewer: 2 }] })
+        .success,
+    ).toBe(false);
+    expect(
+      setRewardBasketSchema.safeParse({ cash: null, lines: [{ ...entry, unitsPerViewer: 1 }] })
+        .success,
+    ).toBe(true);
   });
 
   it("accepts a basket with no cash at all", () => {
@@ -113,6 +151,58 @@ describe("setRewardBasketSchema", () => {
   });
 });
 
+describe("handover methods and points label", () => {
+  const parseLine = (line: object) =>
+    setRewardBasketSchema.safeParse({ cash: null, lines: [line] });
+
+  it("reads an old payload with neither field as counter and no label", () => {
+    const parsed = setRewardBasketSchema.parse({ cash: null, lines: [freebie] });
+    expect(parsed.lines[0]?.handoverMethods).toEqual(["counter"]);
+    expect(parsed.lines[0]?.pointsLabel).toBeNull();
+  });
+
+  it("lets a freebie, gift or prize be posted or emailed", () => {
+    for (const kind of ["freebie", "instant_gift", "prize"]) {
+      const parsed = parseLine({ ...freebie, kind, handoverMethods: ["counter", "post", "email"] });
+      expect(parsed.success).toBe(true);
+    }
+  });
+
+  it("keeps points, voucher and entry lines at the counter", () => {
+    const voucher = {
+      ...freebie,
+      kind: "voucher",
+      listingId: "00000000-0000-4000-8000-000000000010",
+    };
+    const entry = {
+      ...freebie,
+      kind: "competition_entry",
+      competitionId: COMPETITION,
+      maxUnits: null,
+    };
+    const points = { ...freebie, kind: "business_points" };
+    for (const line of [voucher, entry, points]) {
+      expect(parseLine({ ...line, handoverMethods: ["post"] }).success).toBe(false);
+      expect(parseLine({ ...line, handoverMethods: ["counter", "email"] }).success).toBe(false);
+      expect(parseLine({ ...line, handoverMethods: ["counter"] }).success).toBe(true);
+    }
+  });
+
+  it("refuses an empty, repeated or unknown list", () => {
+    expect(parseLine({ ...freebie, handoverMethods: [] }).success).toBe(false);
+    expect(parseLine({ ...freebie, handoverMethods: ["post", "post"] }).success).toBe(false);
+    expect(parseLine({ ...freebie, handoverMethods: ["courier"] }).success).toBe(false);
+  });
+
+  it("allows a points label of 1 to 24 characters on a points line only", () => {
+    const points = { ...freebie, kind: "business_points" };
+    expect(parseLine({ ...points, pointsLabel: "stamps" }).success).toBe(true);
+    expect(parseLine({ ...points, pointsLabel: "" }).success).toBe(false);
+    expect(parseLine({ ...points, pointsLabel: "x".repeat(25) }).success).toBe(false);
+    expect(parseLine({ ...freebie, pointsLabel: "stamps" }).success).toBe(false);
+  });
+});
+
 describe("cash pool arithmetic", () => {
   const pool = { depositMinor: 1_000, paidMinor: 600, refundedMinor: 0, perViewerMinor: 150 };
 
@@ -136,6 +226,7 @@ describe("cash pool arithmetic", () => {
       campaignId: "00000000-0000-4000-8000-000000000001",
       region: "AU",
       cashAvailable: true,
+      handoversAvailable: false,
       cash: {
         currency: "AUD",
         depositMinor: 1_000,

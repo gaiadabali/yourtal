@@ -17,6 +17,7 @@ import {
   type QuizRetrySubmit,
 } from "@yourtal/contracts/watch/quiz-retry";
 import { AD_FORMATS, REPORT_FORMATS } from "@yourtal/contracts/campaign/ad-format";
+import { deliveredItemSchema } from "@yourtal/contracts/reward/delivered-item";
 import { apiFetch } from "@/lib/api/api-fetch";
 import type { ApiResult } from "@/lib/api/api-fetch";
 
@@ -111,6 +112,8 @@ const completeSchema = z.object({
   pendingPoints: z.number(),
   /** Cash the campaign's basket paid for this watch; absent when it pays none. */
   cashEarned: z.object({ amountMinor: z.number(), currency: z.enum(["AUD", "IDR"]) }).optional(),
+  /** The basket the member holds from this campaign; absent unless the API has handovers on. */
+  delivered: z.array(deliveredItemSchema).optional(),
   unlockAt: z.iso.datetime().optional(),
   reason: z.string().nullable().optional(),
   /** 5.9.f: with `identity_check_required`, the steps still missing. */

@@ -134,8 +134,28 @@ export const RESOURCE_ACTIONS = {
   /** A business's own outlets (YT-0502) -- what a listing's `locationIds` reference. */
   merchant_location: ["view", "create", "edit", "archive"],
 
+  /** WP2-T2: a business's partner outlets in Studio; owner and admin only (`partner_outlet.yaml`). */
+  partner_outlet: ["view", "create", "edit", "view_settlements"],
+
+  /**
+   * WP2-T5: a partner outlet's weekly settlement (what its business is paid). Finance reads the
+   * queue and approves; no attributes, the same "only the working role matters" shape as
+   * `reward_cash_out`. A business reads its own through `partner_outlet.view_settlements`.
+   */
+  outlet_settlement: ["view", "approve"],
+
   /** A consumer's own balance, history and vouchers. */
-  wallet: ["view", "view_history", "redeem", "transfer", "receive_voucher"],
+  wallet: [
+    "view",
+    "view_history",
+    "redeem",
+    "transfer",
+    "receive_voucher",
+    "accept_terms",
+    "manage_payout_account",
+    "request_pickup",
+    "claim_holding",
+  ],
 
   /**
    * 13.22 (F86): a charity auction in the caller's region.
@@ -341,6 +361,9 @@ export const RESOURCE_ACTIONS = {
     "redeem_code",
     "view_settings",
     "update_settings",
+    // WP4-T2: the avatar's inbox of texts and post; adults only (me.yaml).
+    "view_avatar_inbox",
+    "update_avatar_inbox",
   ],
 
   /**
@@ -387,6 +410,19 @@ export const RESOURCE_ACTIONS = {
   // voucher_dispute.yaml's own header already named finance as "who
   // eventually posts the recovery line").
   voucher_dispute: ["view", "resolve"],
+
+  /**
+   * WP1-T8: finance's read-only queue of member cash-out requests and their payout
+   * status. No attributes, same "only the working role matters" shape as
+   * `voucher_dispute`; every other staff role is refused.
+   */
+  reward_cash_out: ["view"],
+
+  /**
+   * WP4-T4: the staff tool that writes a demo text or piece of post into a member's avatar inbox.
+   * No attributes; support and ops only, the roles that help members. Every other role is refused.
+   */
+  avatar_inbox: ["simulate"],
 
   /**
    * TASKS.md 10.5.a: the real RiskGate's manual-review queue (10.4.b,

@@ -4,6 +4,9 @@ import type { AppConfig } from "../../config/app-config";
 import { IdentityModule } from "../identity/identity.module";
 import { AvatarModule } from "../avatar/avatar.module";
 import { AvatarService } from "../avatar/avatar.service";
+import { AvatarMailer } from "../avatar/mail/avatar-mailer";
+import { AVATAR_INBOX_ENABLED } from "../avatar/inbox/avatar-inbox.tokens";
+import { AVATAR_MESSAGES_ENABLED } from "../avatar/messages/avatar-messages.tokens";
 import { CompetitionService } from "./competition/competition.service";
 import { CompetitionStore } from "./competition/competition.store";
 import {
@@ -11,6 +14,8 @@ import {
   StudioCompetitionController,
 } from "./competition/competition.controller";
 import { StaffCompetitionController } from "./competition/staff-competition.controller";
+import { GodDrawService } from "./competition/god-draw.service";
+import { GodDrawStore } from "./competition/god-draw.store";
 import { LibraryController } from "./library/library.controller";
 import { CompetitionAttributeLoader, TenderAttributeLoader } from "./offers-attribute-loaders";
 import { OffersDb } from "./offers-db";
@@ -39,14 +44,53 @@ import { TenderStore } from "./tender/tender.store";
     OffersDb,
     {
       provide: CompetitionService,
-      useFactory: (db: OffersDb, avatars: AvatarService, config: AppConfig) =>
+      useFactory: (
+        db: OffersDb,
+        avatars: AvatarService,
+        avatarMailer: AvatarMailer,
+        config: AppConfig,
+        inboxOn: boolean,
+        messagesOn: boolean,
+      ) =>
         new CompetitionService({
           store: new CompetitionStore(db.pool),
           avatars,
+          avatarMailer,
+          stagingEnabled:
+            config.appEnv !== "production" && config.competitionsStaging?.enabled === true,
+          handoversEnabled: config.rewardHandovers?.enabled === true,
+          // The same two switches the send route needs: a message lands in the inbox or mailbox.
+          messagesEnabled: inboxOn && messagesOn,
+        }),
+      inject: [
+        OffersDb,
+        AvatarService,
+        AvatarMailer,
+        APP_CONFIG,
+        AVATAR_INBOX_ENABLED,
+        AVATAR_MESSAGES_ENABLED,
+      ],
+    },
+    {
+      // WP5-T3: GOD's own draw, off unless GOD_DRAW names a house business.
+      provide: GodDrawService,
+      useFactory: (
+        db: OffersDb,
+        competitions: CompetitionService,
+        avatars: AvatarService,
+        config: AppConfig,
+      ) =>
+        new GodDrawService({
+          competitions,
+          store: new CompetitionStore(db.pool),
+          godStore: new GodDrawStore(),
+          avatars,
+          enabled: config.godDraw?.enabled === true,
+          houseBusinessId: config.godDraw?.businessId ?? null,
           stagingEnabled:
             config.appEnv !== "production" && config.competitionsStaging?.enabled === true,
         }),
-      inject: [OffersDb, AvatarService, APP_CONFIG],
+      inject: [OffersDb, CompetitionService, AvatarService, APP_CONFIG],
     },
     {
       provide: TenderService,
@@ -57,7 +101,7 @@ import { TenderStore } from "./tender/tender.store";
     CompetitionAttributeLoader,
     TenderAttributeLoader,
   ],
-  exports: [CompetitionAttributeLoader, TenderAttributeLoader, TenderService],
+  exports: [CompetitionAttributeLoader, TenderAttributeLoader, TenderService, GodDrawService],
 })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS module classes carry only decorator metadata
 export class OffersModule {}

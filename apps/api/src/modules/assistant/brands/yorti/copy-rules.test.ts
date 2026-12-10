@@ -67,7 +67,9 @@ describe("YORTI copy rules", () => {
     const withAmounts = FACTS.filter((f) => f.text.match(AMOUNT) !== null);
     expect(withAmounts.map((f) => f.id)).toEqual(["wallet-2"]);
     for (const f of withAmounts) {
-      expect(f.status, f.id).toBe("NOT_BUILT");
+      // wallet-2 stays NOT_BUILT while PARTNER_OUTLETS is off; a SIMULATED row is answered by the approved demo
+      // line, never by its text. Either way Yorti never says the $2 (it is the legal team's "up to" claim).
+      expect(["NOT_BUILT", "SIMULATED"], f.id).toContain(f.status);
       for (const a of f.text.match(AMOUNT) ?? [])
         expect(ALLOWED_AMOUNTS.has(a), `${f.id}: ${a}`).toBe(true);
     }
@@ -115,7 +117,7 @@ describe("YORTI facts", () => {
     expect(FACTS.length).toBeGreaterThanOrEqual(90);
     expect(live.length).toBeGreaterThanOrEqual(70);
     for (const f of FACTS) {
-      expect(["LIVE", "NOT_BUILT", "LEGAL_HOLD"]).toContain(f.status);
+      expect(["LIVE", "NOT_BUILT", "LEGAL_HOLD", "SIMULATED"]).toContain(f.status);
       expect(f.source).toMatch(
         /^(?:yourtal-website@db406a1 src\/i18n\/en-AU\.ts:\d+|reg:.+|site:.+)$/,
       );
@@ -207,7 +209,10 @@ describe("YORTI pre-route (plan §4.3)", () => {
     ["How do I get rewarded for an ad?", null],
     ["What is an avatar?", null],
     ["How much does it cost to join?", null],
-    ["Can I cash out? When does it launch?", "cash"],
+    ["Can I cash out? When does it launch?", "cashOut"],
+    ["Is the cash in my wallet real money?", "cash"],
+    ["Do businesses deposit cash, and is unspent cash refunded?", "deposit"],
+    ["Can I get a refund on a voucher?", null],
     ["Is each dollar worth $2?", "wallet2"],
     ["Can I trade or sell my rewards?", "trade"],
     ["Can my avatar get a phone number or P.O. Box?", "avatarContact"],

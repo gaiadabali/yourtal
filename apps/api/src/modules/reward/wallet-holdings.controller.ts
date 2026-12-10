@@ -30,7 +30,12 @@ import {
 } from "../identity/persistence/user-profile.repository";
 import { toWalletSummary, toWalletVoucher } from "../wallet/wallet-mapping";
 import { HOLDINGS_REPOSITORY, type HoldingsRepository } from "./persistence/holdings.repository";
-import { REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
+import {
+  REWARD_CASH_SETTINGS,
+  REWARD_CASH_SIM_ENABLED,
+  REWARD_HANDOVERS,
+  type RewardCashSettings,
+} from "./reward.tokens";
 import { toWalletHoldings } from "./wallet-holdings-mapping";
 
 const VOUCHER_PAGE = 20;
@@ -53,6 +58,8 @@ export class WalletHoldingsController {
     @Inject(BUSINESS_ACCOUNT_REPOSITORY) private readonly businesses: BusinessAccountRepository,
     @Inject(HOLDINGS_REPOSITORY) private readonly holdings: HoldingsRepository,
     @Inject(REWARD_CASH_SIM_ENABLED) private readonly cashSimEnabled: boolean,
+    @Inject(REWARD_CASH_SETTINGS) private readonly settings: RewardCashSettings,
+    @Inject(REWARD_HANDOVERS) private readonly handoversOn: boolean,
   ) {}
 
   @Authorize({ kind: "wallet", action: "view" })
@@ -62,11 +69,14 @@ export class WalletHoldingsController {
     const profile = await this.profiles.findByUserId(userId);
     if (profile === null) throw new NotFoundException("No such wallet.");
 
-    const [balance, page, held, cashEntries] = await Promise.all([
+    const [balance, page, held, cashEntries, loyaltyAccounts, handovers] = await Promise.all([
       settle(this.ledger.balance(userId)),
       settle(this.vouchers.listForUser({ userId, limit: VOUCHER_PAGE })),
       this.holdings.listHoldings(userId, HOLDING_LIMIT),
       this.cashSimEnabled ? this.holdings.listCashEntries(userId) : Promise.resolve(null),
+      this.holdings.listLoyaltyAccounts(userId),
+      // WP3: the ways to use each freebie, gift and prize, only while handovers are on.
+      this.handoversOn ? this.holdings.listHandovers(userId) : Promise.resolve(undefined),
     ]);
     const summary = toWalletSummary(profile.region, balance);
     const names = await this.namesOf([
@@ -79,7 +89,10 @@ export class WalletHoldingsController {
       vouchers: page.vouchers.map((row) => toWalletVoucher(row, names)),
       vouchersHasMore: page.hasMore,
       holdings: held,
+      loyaltyAccounts,
+      ...(handovers === undefined ? {} : { handovers }),
       cashEntries,
+      topUpEnabled: this.settings.topUpEnabled,
       businessNames: names,
       nowMs: Date.now(),
     });

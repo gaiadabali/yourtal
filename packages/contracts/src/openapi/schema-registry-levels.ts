@@ -79,7 +79,7 @@ export const LEVELS_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     id: "CreateCodeBatch",
     schema: createCodeBatchSchema,
     description: "A new batch of participation codes for an off-line channel.",
-    crossFieldRules: [],
+    crossFieldRules: ["medium (tv or radio) is only valid when channel is broadcast_response."],
   },
   {
     id: "CodeBatch",

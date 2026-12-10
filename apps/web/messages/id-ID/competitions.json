@@ -25,7 +25,6 @@
     "title": "Kompetisi tidak ditemukan",
     "body": "Mungkin sudah dihapus, atau tidak dibuka di wilayahmu."
   },
-  "simulationBadge": "Simulasi staging: bukan undian dan izin sungguhan",
   "by": "Dari {business}",
   "prize": "Hadiah",
   "terms": "Syarat dan ketentuan",
@@ -110,6 +109,14 @@
       "timeHelp": "Mengikuti zona waktu perangkat Anda.",
       "jurisdiction": "Yurisdiksi izin",
       "jurisdictionHelp": "Negara bagian, wilayah, atau negara yang izinnya dipakai kompetisi ini.",
+      "handover": {
+        "legend": "Cara hadiah sampai ke pemenang",
+        "hint": "Centang semua cara yang bisa Anda lakukan.",
+        "counter": "Ambil di kasir",
+        "post": "Dikirim lewat pos",
+        "email": "Dikirim lewat email",
+        "none": "Pilih minimal satu cara."
+      },
       "submit": "Buat kompetisi",
       "creating": "Membuat...",
       "created": "Kompetisi sudah dibuat.",
@@ -146,6 +153,7 @@
       "avatarName": "Nama avatar",
       "avatarEmail": "Email avatar",
       "contactVia": "Dihubungi lewat",
+      "message": "Pesan",
       "viaAvatarContacts": "Kontak avatar",
       "viaAvatarEmail": "Email avatar",
       "none": "Belum ada peserta.",
@@ -170,5 +178,9 @@
         "failed": "Pemenang belum bisa diundi. Coba lagi sebentar lagi."
       }
     }
+  },
+  "godDraw": {
+    "label": "Undian GOD",
+    "note": "Untuk sekarang undian GOD masih demo, jadi pemenangnya tidak dikirimi hadiah. Kamu ikut otomatis, di undian wilayahmu sendiri."
   }
 }

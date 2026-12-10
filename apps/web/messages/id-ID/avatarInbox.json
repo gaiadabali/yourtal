@@ -1,0 +1,36 @@
+{
+  "title": "Kotak masuk avatar",
+  "intro": "SMS dan surat yang dikirim ke nomor telepon dan Kotak Pos avatarmu masuk ke sini.",
+  "back": "Kembali ke Saya",
+  "emailLine": "Email untuk avatarmu masuk ke kotak masuk Spambank-mu.",
+  "emailCta": "Buka Spambank",
+  "listLabel": "Pesan untuk avatarmu",
+  "unreadCount": "{count, plural, =0 {Semua sudah dibaca.} other {# belum dibaca}}",
+  "unread": "Belum dibaca",
+  "channel": {
+    "text": "SMS",
+    "post": "Surat"
+  },
+  "noSubject": {
+    "text": "Pesan SMS",
+    "post": "Surat pos"
+  },
+  "from": "Dari {sender}",
+  "markRead": "Tandai sudah dibaca",
+  "discard": "Buang",
+  "discardAsk": "Buang pesan ini? Pesan yang sudah dibuang tidak bisa dikembalikan.",
+  "discardConfirm": "Ya, buang",
+  "keep": "Simpan",
+  "forward": "Teruskan",
+  "forwardDemo": "Ini pesan demo. Tidak ada yang dikirim lewat pos atau SMS, jadi tidak ada yang bisa diteruskan.",
+  "forwardRequested": "Permintaan meneruskan sudah dikirim.",
+  "actionFailed": "Gagal. Coba lagi sebentar lagi.",
+  "loadMore": "Muat lagi",
+  "loadMoreFailed": "Pesan lainnya gagal dimuat. Coba lagi sebentar lagi.",
+  "loadFailedTitle": "Kotak masuk avatarmu gagal dimuat",
+  "loadFailedBody": "Ada yang tidak beres. Coba lagi sebentar lagi.",
+  "empty": {
+    "title": "Belum ada apa-apa",
+    "body": "Kalau ada SMS atau surat yang dikirim ke avatarmu, isinya muncul di sini."
+  }
+}

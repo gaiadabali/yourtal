@@ -68,6 +68,32 @@ const LEDGER_AND_VOUCHER_INTERNAL_REASON =
   "ledger-internal/voucher-internal (1.2.a-c): an internal service-to-service operation type, not a public/business-facing HTTP contract -- see this file's comment above NOT_PUBLISHED.";
 
 const NOT_PUBLISHED: Readonly<Record<string, string>> = {
+  upliftLedgerSchema:
+    "WP2-T4: the `uplift` block of the cash-pool ledger, documented inline with CashPoolLedger.",
+  outletSettlementStateSchema:
+    "WP2-T5: a leaf enum (open, approved, paid, failed, account_needed) inlined into the settlement views.",
+  outletSettlementSchema:
+    "WP2-T5: one settlement row of StudioOutletSettlements, documented inline there.",
+  staffOutletSettlementQuerySchema:
+    "WP2-T5: the `state` query of the staff settlement queue, documented in route-registry.c-outlet-settlements.ts.",
+  loyaltyCreditRequestedPayloadSchema:
+    "WP3-T7: the payload of the planned loyalty.credit_requested event for the later live path; not sent, not an HTTP shape.",
+  deliveredItemSchema:
+    "WP3-T2: one item of the quiz-complete response's `delivered` list, documented inline there.",
+  counterPickupStateSchema:
+    "WP3-T4: a leaf enum (issued, captured) inlined into CounterPickupResult.",
+  claimMethodSchema: "WP3-T5: a leaf enum (post, email) inlined into the claim request and views.",
+  holdingClaimStateSchema:
+    "WP3-T5: a leaf enum (requested, sent, received, cancelled) inlined into the claim views.",
+  walletHoldingHandoverSchema:
+    "WP3-T5: the optional `handover` block of a wallet holding, documented inline with WalletHoldings.",
+  studioHandoverTabSchema:
+    "WP3-T5: a leaf enum (to_send, sent, done), documented as the `tab` query parameter in route-registry.c-handovers.ts.",
+  handoverMethodSchema:
+    "WP3: a leaf enum (counter, post, email) inlined into the basket line and competition prize fields.",
+  handoverMethodsSchema:
+    "WP3: one to three unique handover methods, inlined into the basket line and competition prize fields.",
+  pointsLabelSchema: "WP3: a 1 to 24 character string inlined into the basket line's pointsLabel.",
   rewardCashSchema:
     "docs/16 AC: inlined into the feed item, campaign and quiz-complete responses where it is used.",
   reportFormatSchema:
@@ -161,6 +187,8 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "13.10: GET .../studio/reports/vouchers, not yet in a route registry, same as the campaign report beside it.",
   voucherStatusReportSchema: "Same as voucherStatusReportRowSchema above.",
   questionFunnelRowSchema: "A row of CampaignReport.questionFunnel, inlined there.",
+  channelBreakdownRowSchema:
+    "A row of CampaignReport.channelBreakdown (and the suppressed form), inlined there.",
   topUpAttestationSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   grantTopUpRequestSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
   topUpSchema: LEDGER_AND_VOUCHER_INTERNAL_REASON,
@@ -177,6 +205,9 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "A leaf enum of CreateCompetition and StudioCompetition, inlined there.",
   competitionModeSchema: "A leaf enum of StudioCompetition and MemberCompetition, inlined there.",
   competitionStateSchema: "A leaf enum of StudioCompetition and MemberCompetition, inlined there.",
+  competitionPromoterSchema:
+    "A leaf enum of StudioCompetition and MemberCompetition, inlined there.",
+  godDrawStatusSchema: "A leaf enum of MemberGodDraw, inlined there.",
   tenderCategorySchema: "A leaf enum of PostTender, MemberTender and OpenTender, inlined there.",
   tenderStateSchema: "A leaf enum of MemberTender, inlined there.",
   bidStateSchema: "A leaf enum of TenderOffer and OpenTender, inlined there.",
@@ -193,6 +224,7 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   outletFundingSchema: "OutletSpendView.funding, inlined there.",
   tradeItemKindSchema: "A leaf enum of CreateTradeOffer, inlined there.",
   tradeStateSchema: "A leaf enum of TradeOfferView, inlined there.",
+  swapItemKindSchema: "A leaf enum of TradeOfferView.counter, inlined there.",
   tradeAuditEventSchema: "One item of TradeOfferList.offers[].audit, inlined there.",
   prizeClaimStepSchema: "A leaf enum of VaultPrize, inlined there.",
   depositStateSchema: "A leaf enum of CashPoolLedger, inlined there.",
@@ -326,6 +358,13 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "10.5.b's dispute resolve. Same as staffUserSearchQuerySchema above.",
   disputeResolutionResultSchema:
     "10.5.b's dispute resolve. Same as staffUserSearchQuerySchema above.",
+  // --- staff/cash-outs (WP1-T8): the row is published as StaffCashOutRow; these are its pieces.
+  cashPayoutStatusSchema:
+    "WP1-T6/T8: the payout status enum (reward/wallet-cash), published inside CashRequestView and StaffCashOutRow.",
+  staffCashOutQuerySchema:
+    "WP1-T8: the `state` query parameter, documented in route-registry.c-demo-money.ts.",
+  staffCashOutListSchema:
+    "WP1-T8: the response array of StaffCashOutRow, referenced by arrayOf() in route-registry.c-demo-money.ts.",
   regionSettingSchema:
     "1.2.f's ledger-internal settings row (getSettings/proposeSetting/approveSetting). Internal to the ledger and 9.5.d's staff console, not a public/business-facing HTTP contract -- same reason ledger-internal and voucher-internal's own operation types are not routed through this registry.",
 
@@ -718,6 +757,20 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
     "avatar/avatar.ts's 429 body for POST /api/avatar/me/name, documented inline (route-registry.a-avatar.ts).",
   businessFacingMemberSchema:
     "avatar/avatar.ts's member shape for business-facing responses; no route returns it yet, business-facing-identity.test.ts holds every business schema to it.",
+
+  // --- avatar inbox (route-registry.c-avatar-inbox.ts) ---
+  avatarInboxChannelSchema:
+    "WP4: a leaf enum (text, post) inlined into AvatarInboxItem and StaffAvatarInboxSimulate.",
+  avatarInboxSourceSchema:
+    "WP4: a leaf enum (business, staff_tool, vendor, handover) inlined into AvatarInboxItem.",
+  avatarInboxStateSchema:
+    "WP4: a leaf enum (unread, read, forward_requested, discarded) inlined into AvatarInboxItem.",
+  avatarInboxQuerySchema:
+    "WP4-T2: the `cursor` query parameter, documented in route-registry.c-avatar-inbox.ts.",
+  avatarMessageTargetSchema:
+    "WP4-T6: the target union inside SendAvatarMessage (entryId, claimId or prizeHoldingId), inlined there.",
+  avatarMessageChannelSchema:
+    "WP4-T6: a leaf enum (email, text, post) inlined into SendAvatarMessage and AvatarMessageSent.",
 
   // --- spambank (spambank/BUILD.md section 5; routes arrive with T4/T5) ---
   spambankErrorSchema:

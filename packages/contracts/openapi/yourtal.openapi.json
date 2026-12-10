@@ -2657,6 +2657,47 @@
                       ],
                       "additionalProperties": false
                     },
+                    "delivered": {
+                      "type": "array",
+                      "description": "What the member holds from this campaign's basket (instant gifts, freebies, vouchers, prizes, competition entries, business points), the same list on every replay. Present only while REWARD_HANDOVERS is on. `simulated` is true for an entry in a demo draw.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "business_points",
+                              "voucher",
+                              "freebie",
+                              "prize",
+                              "competition_entry",
+                              "instant_gift"
+                            ]
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991,
+                            "format": "int64"
+                          },
+                          "simulated": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "title",
+                          "quantity",
+                          "simulated"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "unlockAt": {
                       "type": "string",
                       "format": "date-time"
@@ -3791,7 +3832,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled` or `deposit_already_paid`.",
+            "description": "`cash_sim_disabled`, `deposit_already_paid`, `partner_outlets_off` (an uplift line while PARTNER_OUTLETS is off), `uplift_already_funded` or `pool_settled`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3842,6 +3883,17 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "description": "Optional. `upliftMinor` also sets aside the uplift line for partner outlets, once (needs PARTNER_OUTLETS). A plain deposit sends no body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayDeposit"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "The pool with its deposit paid; the cash terms are fixed from here.",
@@ -3874,7 +3926,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled` or `deposit_already_paid`.",
+            "description": "`cash_sim_disabled`, `deposit_already_paid`, `partner_outlets_off` (an uplift line while PARTNER_OUTLETS is off), `uplift_already_funded` or `pool_settled`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3935,7 +3987,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). `terms_not_accepted`: a cash-out or outlet spend needs the current wallet terms accepted (only once published). `payout_account_needed`: on the payout rail (REWARD_CASH_OUT_RAIL=payout) a cash-out needs a ready payout account. Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4010,7 +4062,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). `terms_not_accepted`: a cash-out or outlet spend needs the current wallet terms accepted (only once published). `payout_account_needed`: on the payout rail (REWARD_CASH_OUT_RAIL=payout) a cash-out needs a ready payout account. Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4188,7 +4240,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
+            "description": "`cash_sim_disabled`: this deployment does not run the cash simulation (never in production). `top_up_disabled`: top-up is switched off (REWARD_CASH_TOPUP_ENABLED, off by default). `terms_not_accepted`: a cash-out or outlet spend needs the current wallet terms accepted (only once published). `payout_account_needed`: on the payout rail (REWARD_CASH_OUT_RAIL=payout) a cash-out needs a ready payout account. Other codes: `below_minimum`, `above_maximum`, `insufficient_cash`, `identity_check_required`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4344,7 +4396,93 @@
             }
           },
           "409": {
-            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash` or `not_open`.",
+            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, `feature_off` (a swap while TRADE_SWAP is off), `item_in_handover` (a pickup code or post or email claim is in progress), or `terms_not_accepted` (a priced offer or a swap needs the current wallet terms accepted, once published). A swap of a voucher or with a price is refused as 400 `swap_not_possible`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/trades/{offerId}/counter": {
+      "post": {
+        "summary": "Answer a received swap with one of your own holdings",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [
+          {
+            "name": "offerId",
+            "in": "path",
+            "required": true,
+            "description": "The swap offer.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The caller's own prize, instant gift or freebie to put up.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CounterTradeOffer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The offer, now countered; the sender decides.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeOfferView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such item, offer, outlet or wallet for the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, `feature_off` (a swap while TRADE_SWAP is off), `item_in_handover` (a pickup code or post or email claim is in progress), or `terms_not_accepted` (a priced offer or a swap needs the current wallet terms accepted, once published). A swap of a voucher or with a price is refused as 400 `swap_not_possible`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4400,7 +4538,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The offer as resolved; on accept the item (and any price) has moved.",
+            "description": "The offer as resolved; on accept the item (and any price) has moved. On a countered swap the sender accepts or declines, and both items move at once.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4430,7 +4568,7 @@
             }
           },
           "409": {
-            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash` or `not_open`.",
+            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, `feature_off` (a swap while TRADE_SWAP is off), `item_in_handover` (a pickup code or post or email claim is in progress), or `terms_not_accepted` (a priced offer or a swap needs the current wallet terms accepted, once published). A swap of a voucher or with a price is refused as 400 `swap_not_possible`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4728,6 +4866,1800 @@
           },
           "410": {
             "description": "`spend_expired`: the code is past its 15 minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/simulations": {
+      "get": {
+        "summary": "Every simulated money or vendor leg, its switch and mode",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "One row per leg. Modes are fixed words; no variable's value is ever returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSimulations"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/cash-outs": {
+      "get": {
+        "summary": "The cash-out queue, newest first, for finance",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Narrows the queue to cash-out requests in this state.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "paid",
+                "refused"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 100 cash-out requests, newest first, each with its payout status and the payout account's last four digits. Read only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffCashOutRow"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/wallet-terms": {
+      "get": {
+        "summary": "Whether the wallet terms are published, and which version",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Public. `published: false` and a null version until the legal text is live.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicWalletTerms"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/terms": {
+      "get": {
+        "summary": "Which wallet terms the caller has accepted",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Per feature, whether the current version is accepted. All false while unpublished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletTermsAcceptance"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/terms/{feature}/accept": {
+      "post": {
+        "summary": "Accept the current wallet terms for one feature",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [
+          {
+            "name": "feature",
+            "in": "path",
+            "required": true,
+            "description": "The feature the terms cover: `cash_out`, `outlets` or `trading`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cash_out",
+                "outlets",
+                "trading"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The version the member read.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptWalletTerms"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The caller's acceptance after this one. Accepting twice changes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletTermsAcceptance"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such feature, or no wallet for the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`terms_not_published`: the wallet terms are switched off, so there is nothing to accept. `terms_version_mismatch`: the version sent is not the current one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/cash/payout-account": {
+      "get": {
+        "summary": "The caller's own payout account for cash-out",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "`none`, `needs_details` or `ready`, with the bank account's last four digits once known. Payout rail only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPayoutAccountView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: cash-out settles as a book entry here (REWARD_CASH_OUT_RAIL=book, the default) or cash is off. `not_in_region`: payout accounts are Australia only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`provider_failed`: the payment provider refused or could not be reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/cash/payout-account/link": {
+      "post": {
+        "summary": "Open the processor's page to add bank details for cash-out",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The onboarding page; it returns to /wallet/cash. The account is keyed on the member, so calling twice reuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutAccountLink"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: cash-out settles as a book entry here (REWARD_CASH_OUT_RAIL=book, the default) or cash is off. `not_in_region`: payout accounts are Australia only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`provider_failed`: the payment provider refused or could not be reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/holdings/{holdingId}/pickup": {
+      "post": {
+        "summary": "Make a 15-minute code to use a freebie, gift or prize at the counter",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [
+          {
+            "name": "holdingId",
+            "in": "path",
+            "required": true,
+            "description": "The caller's own freebie, instant gift or prize.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The code, shown once; only its hash is kept. Asking again cancels the open code first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingPickupCode"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such item for the caller (`holding_not_found`), or no claim on it (`claim_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: handovers are switched off (REWARD_HANDOVERS, off by default). `holding_not_open`: the item is used, expired, or not a freebie, gift or prize. `method_not_allowed`: the business did not allow this way. `already_claimed`: a post or email claim already holds the item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/holdings/{holdingId}/claim": {
+      "post": {
+        "summary": "Claim a freebie, gift or prize by post or email",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [
+          {
+            "name": "holdingId",
+            "in": "path",
+            "required": true,
+            "description": "The caller's own freebie, instant gift or prize.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "How the business should send it.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimHolding"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The claim. The business is shown the avatar only; `demoAddress` is true when the P.O. Box is a demo one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingClaimView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such item for the caller (`holding_not_found`), or no claim on it (`claim_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`, `holding_not_open`, `method_not_allowed`, `already_claimed` as for a pickup code. `avatar_email_needed`: the avatar has no email yet. `avatar_po_box_needed`: the avatar has no P.O. Box yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/holdings/{holdingId}/received": {
+      "post": {
+        "summary": "Confirm that a claimed item arrived",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [
+          {
+            "name": "holdingId",
+            "in": "path",
+            "required": true,
+            "description": "The caller's own claimed item.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The claim, received. Only a claim marked sent can be confirmed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingClaimView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such item for the caller (`holding_not_found`), or no claim on it (`claim_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`, or `claim_not_sent`: the business has not marked it sent yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counter/pickups/lookup": {
+      "post": {
+        "summary": "Preview a member's pickup code (nothing changes)",
+        "tags": [
+          "counter"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The code the member shows.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CounterPickup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The item and the avatar's name; nothing else about the member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CounterPickupResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "401": {
+            "description": "No device credential presented, or it is unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`pickup_not_found`: no such code at this business, including a code that belongs to another business.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`, or `pickup_not_open`: the code was replaced, or the item is no longer ready.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "`pickup_expired`: the code is past its 15 minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/counter/pickups/capture": {
+      "post": {
+        "summary": "Capture a pickup code: the item is used (a prize received)",
+        "tags": [
+          "counter"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The code the member shows.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CounterPickup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The captured pickup; a replay answers the same and never captures twice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CounterPickupResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "401": {
+            "description": "No device credential presented, or it is unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`pickup_not_found`: no such code at this business, including a code that belongs to another business.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`, or `pickup_not_open`: the code was replaced, or the item is no longer ready.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "`pickup_expired`: the code is past its 15 minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/handovers": {
+      "get": {
+        "summary": "The business's post and email claims, by tab",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tab",
+            "in": "query",
+            "required": false,
+            "description": "`to_send` (default), `sent` or `done`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "to_send",
+                "sent",
+                "done"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 200 claims on this business's own items, competition prizes included. Members appear by avatar only. `available: false` while handovers are off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioHandoverList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/handovers/{holdingId}/sent": {
+      "post": {
+        "summary": "Mark a claim as sent",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "holdingId",
+            "in": "path",
+            "required": true,
+            "description": "The claimed item.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The claim, sent. Marking a sent claim again answers the same row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioHandover"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such claim for this business (`handover_not_found`); another business's item answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`claim_not_open`: the claim is already received or was cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/avatar/inbox": {
+      "get": {
+        "summary": "The texts and post that reached the member's avatar, newest first",
+        "tags": [
+          "avatar"
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the previous page. Omit it for the first page.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 25 items of the caller's own inbox, discarded ones left out, and the unread count. `available: false` and no items while the inbox is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarInboxPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: the cursor was not one this inbox gave out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/avatar/inbox/{id}/read": {
+      "post": {
+        "summary": "Mark an inbox item read",
+        "tags": [
+          "avatar"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "An item in the caller's own avatar inbox.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The item. Reading it again changes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarInboxItem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`item_not_found`: no such item for the caller. Another member's item answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: the avatar inbox is switched off (AVATAR_INBOX, off by default).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/avatar/inbox/{id}/discard": {
+      "post": {
+        "summary": "Discard an inbox item; it no longer appears in the list",
+        "tags": [
+          "avatar"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "An item in the caller's own avatar inbox.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Discarded. Discarding it again is the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`item_not_found`: no such item for the caller. Another member's item answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: the avatar inbox is switched off (AVATAR_INBOX, off by default).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/avatar/inbox/{id}/forward": {
+      "post": {
+        "summary": "Ask for a piece of post to be forwarded",
+        "tags": [
+          "avatar"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "An item in the caller's own avatar inbox.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A demo item answers `forwarded: false` with `reason: demo_nothing_to_forward` and is unchanged. A real item moves to `forward_requested`; asking again answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarInboxForwardResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`item_not_found`: no such item for the caller. Another member's item answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: the avatar inbox is switched off (AVATAR_INBOX, off by default).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/avatar-inbox/simulate": {
+      "post": {
+        "summary": "Write a demo text or piece of post into a member's avatar inbox",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The member (by id), the channel, the sender the member sees, and the text.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffAvatarInboxSimulate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new item's id and time. Always demo; the member's number, box and email are never returned. Audited.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAvatarInboxSimulated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`avatar_not_found`: this member has no avatar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: AVATAR_INBOX is off. `contacts_off`: avatar contacts are off, so there is no inbox to fill. `contacts_not_demo`: the contacts are real, and demo items are never written for them.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/avatar-messages": {
+      "post": {
+        "summary": "Message the avatar behind one of the business's entries, claims or prizes",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The target (exactly one of `entryId`, `claimId`, `prizeHoldingId`), the channel (`email`, `text` or `post`), a subject and a body of 1,000 characters or fewer.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAvatarMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recorded and delivered: `email` to the avatar's own Spambank address, `text` and `post` as an item in the avatar's inbox (`demo: true` while the contacts are demo). No user id, address, number or box is ever returned. Needs the campaign edit capability, like marking a handover sent. Limits: one message per target per day, 200 per business per day.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarMessageSent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`target_not_found`: no such entry, claim or prize for this business. Another business's target answers exactly the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: AVATAR_MESSAGES (or AVATAR_INBOX) is off. `avatar_unreachable`: the avatar has no active mailbox, phone number or P.O. Box for that channel; nothing is recorded. `message_already_sent_today`: this target was already messaged today (UTC).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`business_daily_limit`: the business has sent 200 messages to avatars today (UTC).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/outlets": {
+      "get": {
+        "summary": "The business's partner outlets",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The business's own outlets, active or not. `available: false` and an empty list while partner outlets are off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioOutletList"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: partner outlets are switched off (PARTNER_OUTLETS, off by default). `region_not_supported`: outlets run in Australia only. `name_taken`: this business already has an outlet with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a partner outlet",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The new outlet.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudioOutlet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The outlet. When active it shows in members' outlet list straight away (partner outlets on).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioOutlet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here. OR: `invalid_district`: the postcode is not in the area list. A rate above 10 000 basis points, a blank or long name or a wrong type is refused by validation."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: partner outlets are switched off (PARTNER_OUTLETS, off by default). `region_not_supported`: outlets run in Australia only. `name_taken`: this business already has an outlet with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/outlets/{outletId}": {
+      "patch": {
+        "summary": "Change a partner outlet, or switch it on or off",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "outletId",
+            "in": "path",
+            "required": true,
+            "description": "One of this business's own outlets.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Any of the outlet's fields.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudioOutlet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The outlet as it is now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioOutlet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here. OR: `invalid_district`: the postcode is not in the area list. A rate above 10 000 basis points, a blank or long name or a wrong type is refused by validation."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such outlet for this business (`outlet_not_found`); another business's outlet answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: partner outlets are switched off (PARTNER_OUTLETS, off by default). `region_not_supported`: outlets run in Australia only. `name_taken`: this business already has an outlet with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/outlet-settlements": {
+      "get": {
+        "summary": "A business's own outlet settlements, newest period first",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 100 settlements: member cash, uplift and total per outlet per week, with state. `available: false` while PARTNER_OUTLETS is off. Owner and admin only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioOutletSettlements"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/outlet-settlements": {
+      "get": {
+        "summary": "The outlet settlement queue, newest period first, for finance",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Narrows the queue to settlements in this state.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "approved",
+                "paid",
+                "failed",
+                "account_needed"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 100 settlements across businesses. Finance only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOutletSettlementList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/outlet-settlements/{settlementId}/approve": {
+      "post": {
+        "summary": "Approve a settlement and send its transfer through the payout driver",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "settlementId",
+            "in": "path",
+            "required": true,
+            "description": "The settlement.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settlement after the attempt: `paid` with a transfer reference, `account_needed` when the business has no ready payout account, `failed` when the transfer was declined, or still `approved` when the answer was lost and the next sweep repeats it. Repeating it never moves the money twice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOutletSettlement"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`settlement_not_found`: no such settlement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: partner outlets are switched off (PARTNER_OUTLETS, off by default).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5925,6 +7857,47 @@
         }
       }
     },
+    "/api/competitions/god-draw": {
+      "get": {
+        "summary": "Where the caller stands with GOD's draw",
+        "tags": [
+          "competition"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "`off` while GOD's draw is switched off; otherwise entered, not yet entered, no draw, or why not (no area set, or an area across a state line).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberGodDraw"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/competitions/{competitionId}": {
       "get": {
         "summary": "One competition",
@@ -6134,28 +8107,166 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "The newest 200.",
+            "description": "The newest 200, and whether GOD's draw is switched on.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "competitions": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/StudioCompetition"
-                      }
-                    }
-                  },
-                  "required": [
-                    "competitions"
-                  ]
+                  "$ref": "#/components/schemas/StaffCompetitionList"
                 }
               }
             }
           },
           "403": {
             "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/competitions/god-draws": {
+      "post": {
+        "summary": "Create GOD's draw for one state",
+        "tags": [
+          "staff",
+          "competition"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The draw: title, example prize, period, terms and the state.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompetition"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created on the house business, seed committed. A demo (`staging_simulation`) until GOD's permit for the state is recorded; no prize is funded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioCompetition"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "Not allowed (PDP), or `competitions_not_permitted`: this business has no permit for the jurisdiction and this deployment runs no staging simulation. OR: The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`god_draw_off`: GOD's draw is switched off here, or `competition_not_found` (the house business, or a draw that is not GOD's).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`god_draw_already_open` (one open GOD draw per state), `competition_jurisdiction_region`, `competition_not_closed` or `competition_already_drawn`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/competitions/{competitionId}/draw": {
+      "post": {
+        "summary": "Draw one of GOD's draws",
+        "tags": [
+          "staff",
+          "competition"
+        ],
+        "parameters": [
+          {
+            "name": "competitionId",
+            "in": "path",
+            "required": true,
+            "description": "The competition.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Drawn with the committed seed, revealed so anyone can recompute the winner. No prize is issued while prize funding is open.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioCompetition"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed (PDP), or `competitions_not_permitted`: this business has no permit for the jurisdiction and this deployment runs no staging simulation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`god_draw_off`: GOD's draw is switched off here, or `competition_not_found` (the house business, or a draw that is not GOD's).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`god_draw_already_open` (one open GOD draw per state), `competition_jurisdiction_region`, `competition_not_closed` or `competition_already_drawn`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36586,6 +38697,21 @@
         ],
         "additionalProperties": false
       },
+      "AcceptWalletTerms": {
+        "description": "The version of the wallet terms the member read; it must be the current one.",
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "additionalProperties": false
+      },
       "AgeBand": {
         "description": "Computed from date of birth when a profile is read, never stored (1.4.a). Only 18+ accounts exist, so this has one value.",
         "type": "string",
@@ -36901,6 +39027,189 @@
           "NT"
         ]
       },
+      "AvatarInboxForwardResult": {
+        "description": "The answer to asking for an item to be forwarded. A demo item cannot be: `forwarded` is false, `reason` says why, and the item is unchanged.",
+        "type": "object",
+        "properties": {
+          "forwarded": {
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "demo_nothing_to_forward"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/AvatarInboxItem"
+          }
+        },
+        "required": [
+          "forwarded",
+          "reason",
+          "item"
+        ],
+        "additionalProperties": false
+      },
+      "AvatarInboxItem": {
+        "description": "One text or piece of post in the avatar's inbox. `simulated` is true for a demo item: nothing was dialled or posted.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "text",
+              "post"
+            ]
+          },
+          "senderLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "business",
+              "staff_tool",
+              "vendor",
+              "handover"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "unread",
+              "read",
+              "forward_requested",
+              "discarded"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "senderLabel",
+          "subject",
+          "body",
+          "simulated",
+          "source",
+          "state",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "AvatarInboxPage": {
+        "description": "A page of the avatar inbox, newest first, discarded items left out. `available` is false while the inbox is switched off. `nextCursor` is opaque.",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "items": {
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvatarInboxItem"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "available",
+          "items",
+          "nextCursor",
+          "unread"
+        ],
+        "additionalProperties": false
+      },
+      "AvatarMessageSent": {
+        "description": "The answer to a business: that the message was recorded and delivered, never where. No address, number or box appears. `demo` is true when a text or post went to a demo number or box (an inbox item; nothing was dialled or posted).",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "text",
+              "post"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "recorded"
+            ]
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "state",
+          "demo",
+          "sentAt"
+        ],
+        "additionalProperties": false
+      },
       "Balance": {
         "description": "What the Wallet surface answers: what do I have, what is coming, what am I about to lose (docs/17 section 3).\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - pendingUnlockAt is set if and only if pendingPoints is positive.\n  - expiringAt is set if and only if expiringPoints is positive.\n  - expiringPoints cannot exceed availablePoints — points still in holdback cannot be about to expire.",
         "type": "object",
@@ -37057,7 +39366,7 @@
         "additionalProperties": false
       },
       "BasketLineInput": {
-        "description": "One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A voucher line names a listing (listingId), and only a voucher line does.",
+        "description": "One non-cash line of a campaign's basket. A null threshold means any completed view earns it; a null cap runs until the campaign ends.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - A voucher line names a listing (listingId), and only a voucher line does.\n  - A competition-entry line names an open competition of the same business and region (competitionId), and only a competition-entry line does.\n  - A competition-entry line gives one entry per member (unitsPerViewer is 1).\n  - Only a freebie, instant-gift or prize line may list a handover method other than counter; every other kind is exactly [\"counter\"].\n  - Only a business_points line has a pointsLabel (1 to 24 characters); every other kind has null.",
         "type": "object",
         "properties": {
           "lineNo": {
@@ -37122,12 +39431,54 @@
               }
             ]
           },
+          "competitionId": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "validDays": {
             "anyOf": [
               {
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 365
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "handoverMethods": {
+            "default": [
+              "counter"
+            ],
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "counter",
+                "post",
+                "email"
+              ]
+            }
+          },
+          "pointsLabel": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
               },
               {
                 "type": "null"
@@ -37143,7 +39494,10 @@
           "thresholdCorrect",
           "maxUnits",
           "listingId",
-          "validDays"
+          "competitionId",
+          "validDays",
+          "handoverMethods",
+          "pointsLabel"
         ],
         "additionalProperties": false
       },
@@ -38818,6 +41172,59 @@
                 "type": "null"
               }
             ]
+          },
+          "channelBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "online",
+                    "text_reply",
+                    "print_code",
+                    "direct_mail",
+                    "event_scan",
+                    "sampling",
+                    "broadcast_response"
+                  ]
+                },
+                "medium": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "tv",
+                        "radio"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "redemptions": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "format": "int64"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "channel",
+                "medium",
+                "redemptions"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -38902,6 +41309,59 @@
                 "type": "null"
               }
             ]
+          },
+          "channelBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "online",
+                    "text_reply",
+                    "print_code",
+                    "direct_mail",
+                    "event_scan",
+                    "sampling",
+                    "broadcast_response"
+                  ]
+                },
+                "medium": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "tv",
+                        "radio"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "redemptions": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "format": "int64"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "channel",
+                "medium",
+                "redemptions"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -39195,6 +41655,34 @@
           "heldMinor": {
             "$ref": "#/components/schemas/MinorUnits"
           },
+          "uplift": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "depositMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              },
+              "spentMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              },
+              "refundedMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              },
+              "heldMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              }
+            },
+            "required": [
+              "enabled",
+              "depositMinor",
+              "spentMinor",
+              "refundedMinor",
+              "heldMinor"
+            ],
+            "additionalProperties": false
+          },
           "settled": {
             "type": "boolean"
           },
@@ -39215,7 +41703,10 @@
                   "enum": [
                     "deposit",
                     "payout",
-                    "refund"
+                    "refund",
+                    "uplift_deposit",
+                    "uplift",
+                    "uplift_refund"
                   ]
                 },
                 "amountMinor": {
@@ -39251,6 +41742,7 @@
           "paidOutMinor",
           "refundedMinor",
           "heldMinor",
+          "uplift",
           "settled",
           "reconciled",
           "simulated",
@@ -39311,6 +41803,43 @@
                 "type": "null"
               }
             ]
+          },
+          "payout": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "transfer_pending",
+                      "payout_pending",
+                      "paid",
+                      "failed"
+                    ]
+                  },
+                  "bankLast4": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "bankLast4"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -39321,7 +41850,8 @@
           "state",
           "identityCheck",
           "createdAt",
-          "settledAt"
+          "settledAt",
+          "payout"
         ],
         "additionalProperties": false
       },
@@ -39801,6 +42331,23 @@
         ],
         "additionalProperties": false
       },
+      "ClaimHolding": {
+        "description": "How the member wants the business to send an item: `post` or `email`.",
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "post",
+              "email"
+            ]
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "additionalProperties": false
+      },
       "CodeBatch": {
         "description": "A batch of participation codes with its redemption counts.",
         "type": "object",
@@ -39836,6 +42383,20 @@
           },
           "label": {
             "type": "string"
+          },
+          "medium": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "tv",
+                  "radio"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "createdAt": {
             "type": "string"
@@ -40657,6 +43218,86 @@
         ],
         "additionalProperties": false
       },
+      "CounterPickup": {
+        "description": "The pickup code a member shows at the counter.",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "CounterPickupResult": {
+        "description": "What the counter sees for a pickup code: the item and the avatar's name. Nothing else about the member.",
+        "type": "object",
+        "properties": {
+          "pickupId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "itemTitle": {
+            "type": "string"
+          },
+          "itemKind": {
+            "type": "string",
+            "enum": [
+              "business_points",
+              "freebie",
+              "prize",
+              "competition_entry",
+              "instant_gift"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "avatarName": {
+            "type": "string",
+            "pattern": "^[A-Z][a-z]{2,11} [A-Z][a-z]{2,11}( [1-9][0-9])?$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "issued",
+              "captured"
+            ]
+          }
+        },
+        "required": [
+          "pickupId",
+          "itemTitle",
+          "itemKind",
+          "quantity",
+          "avatarName",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "CounterTradeOffer": {
+        "description": "The recipient's answer to a swap: one of their own prizes, instant gifts or freebies.",
+        "type": "object",
+        "properties": {
+          "holdingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "holdingId"
+        ],
+        "additionalProperties": false
+      },
       "CounterVoucherPreview": {
         "description": "POST /api/counter/lookup's read-only preview — no hold placed (8.2.a).",
         "type": "object",
@@ -40720,7 +43361,7 @@
         "additionalProperties": false
       },
       "CreateCodeBatch": {
-        "description": "A new batch of participation codes for an off-line channel.",
+        "description": "A new batch of participation codes for an off-line channel.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - medium (tv or radio) is only valid when channel is broadcast_response.",
         "type": "object",
         "properties": {
           "channel": {
@@ -40750,6 +43391,13 @@
             "default": "",
             "type": "string",
             "maxLength": 80
+          },
+          "medium": {
+            "type": "string",
+            "enum": [
+              "tv",
+              "radio"
+            ]
           }
         },
         "required": [
@@ -40784,6 +43432,22 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 365
+          },
+          "prizeHandoverMethods": {
+            "default": [
+              "counter"
+            ],
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "counter",
+                "post",
+                "email"
+              ]
+            }
           },
           "terms": {
             "type": "string",
@@ -40820,6 +43484,7 @@
           "prizeTitle",
           "prizeDescription",
           "prizeValidDays",
+          "prizeHandoverMethods",
           "terms",
           "opensAt",
           "closesAt",
@@ -40837,6 +43502,37 @@
         },
         "required": [
           "amountMinor"
+        ],
+        "additionalProperties": false
+      },
+      "CreateStudioOutlet": {
+        "description": "A new outlet. The business is the route's tenant and the region comes from it; neither is in the body.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "district": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$"
+          },
+          "upliftBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "active": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "district",
+          "upliftBps",
+          "active"
         ],
         "additionalProperties": false
       },
@@ -40872,13 +43568,18 @@
                 "type": "null"
               }
             ]
+          },
+          "swap": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
           "itemKind",
           "itemId",
           "recipientAvatarName",
-          "priceMinor"
+          "priceMinor",
+          "swap"
         ],
         "additionalProperties": false
       },
@@ -41365,6 +44066,106 @@
         },
         "required": [
           "recipientEmail"
+        ],
+        "additionalProperties": false
+      },
+      "HoldingClaimView": {
+        "description": "The member's view of a post or email claim; `demoAddress` is true when the avatar's P.O. Box is a demo one and nothing can be posted.",
+        "type": "object",
+        "properties": {
+          "holdingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "post",
+              "email"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "sent",
+              "received",
+              "cancelled"
+            ]
+          },
+          "demoAddress": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "sentAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receivedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "holdingId",
+          "method",
+          "state",
+          "demoAddress",
+          "createdAt",
+          "sentAt",
+          "receivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "HoldingPickupCode": {
+        "description": "A one-time, 15-minute code for using a freebie, gift or prize at the counter. Shown once; only its hash is stored.",
+        "type": "object",
+        "properties": {
+          "holdingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 32
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "holdingId",
+          "title",
+          "code",
+          "expiresAt"
         ],
         "additionalProperties": false
       },
@@ -42514,6 +45315,13 @@
           "region": {
             "$ref": "#/components/schemas/Region"
           },
+          "promoter": {
+            "type": "string",
+            "enum": [
+              "business",
+              "god"
+            ]
+          },
           "mode": {
             "type": "string",
             "enum": [
@@ -42591,6 +45399,7 @@
           "competitionId",
           "businessName",
           "region",
+          "promoter",
           "mode",
           "title",
           "prizeTitle",
@@ -42620,6 +45429,94 @@
         },
         "required": [
           "competitions"
+        ],
+        "additionalProperties": false
+      },
+      "MemberGodDraw": {
+        "description": "Where a member stands with GOD's draw: entered, not yet, no draw, or why not. `simulated` while it runs without a permit.",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "off",
+              "no_draw",
+              "needs_area",
+              "area_unclear",
+              "not_entered",
+              "entered"
+            ]
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "NSW",
+                  "VIC",
+                  "QLD",
+                  "WA",
+                  "SA",
+                  "TAS",
+                  "ACT",
+                  "NT",
+                  "ID"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "competition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MemberCompetition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "simulated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "jurisdiction",
+          "competition",
+          "simulated"
+        ],
+        "additionalProperties": false
+      },
+      "MemberPayoutAccountView": {
+        "description": "The member's own payout account for cash-out (payout rail, AU): its state and the bank account's last four digits.",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "needs_details",
+              "ready"
+            ]
+          },
+          "bankLast4": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "bankLast4"
         ],
         "additionalProperties": false
       },
@@ -43163,6 +46060,9 @@
                 "type": "null"
               }
             ]
+          },
+          "simulated": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -43173,7 +46073,8 @@
           "funding",
           "expiresAt",
           "createdAt",
-          "capturedAt"
+          "capturedAt",
+          "simulated"
         ],
         "additionalProperties": false
       },
@@ -43258,10 +46159,14 @@
             "items": {
               "$ref": "#/components/schemas/PartnerOutlet"
             }
+          },
+          "simulated": {
+            "type": "boolean"
           }
         },
         "required": [
-          "outlets"
+          "outlets",
+          "simulated"
         ],
         "additionalProperties": false
       },
@@ -43337,6 +46242,18 @@
         ],
         "additionalProperties": false
       },
+      "PayDeposit": {
+        "description": "The optional body of the cash pool's deposit: an uplift amount to set aside for partner outlets (docs/16 AA4).",
+        "type": "object",
+        "properties": {
+          "upliftMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "additionalProperties": false
+      },
       "PayoutAccount": {
         "description": "Where a brand or charity is paid. available is false outside Australia (F104). Only the bank's last four digits ever leave the server.",
         "type": "object",
@@ -43367,6 +46284,20 @@
           "state",
           "bankLast4",
           "hostedOnboarding"
+        ],
+        "additionalProperties": false
+      },
+      "PayoutAccountLink": {
+        "description": "The processor's onboarding page for the member's payout account.",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "url"
         ],
         "additionalProperties": false
       },
@@ -44196,6 +47127,32 @@
           "imageUrl",
           "channel",
           "partialRedemption"
+        ],
+        "additionalProperties": false
+      },
+      "PublicWalletTerms": {
+        "description": "Whether the wallet terms are published, and which version. Version is null while unpublished.",
+        "type": "object",
+        "properties": {
+          "published": {
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "published",
+          "version"
         ],
         "additionalProperties": false
       },
@@ -45139,6 +48096,9 @@
           "cashAvailable": {
             "type": "boolean"
           },
+          "handoversAvailable": {
+            "type": "boolean"
+          },
           "cash": {
             "anyOf": [
               {
@@ -45263,6 +48223,18 @@
                     }
                   ]
                 },
+                "competitionId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "validDays": {
                   "anyOf": [
                     {
@@ -45281,6 +48253,31 @@
                   "minimum": 0,
                   "maximum": 9007199254740991,
                   "format": "int64"
+                },
+                "handoverMethods": {
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "counter",
+                      "post",
+                      "email"
+                    ]
+                  }
+                },
+                "pointsLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -45291,8 +48288,11 @@
                 "thresholdCorrect",
                 "maxUnits",
                 "listingId",
+                "competitionId",
                 "validDays",
-                "issuedUnits"
+                "issuedUnits",
+                "handoverMethods",
+                "pointsLabel"
               ],
               "additionalProperties": false
             }
@@ -45302,6 +48302,7 @@
           "campaignId",
           "region",
           "cashAvailable",
+          "handoversAvailable",
           "cash",
           "lines"
         ],
@@ -45445,6 +48446,83 @@
           "campaigns",
           "channels",
           "listings"
+        ],
+        "additionalProperties": false
+      },
+      "SendAvatarMessage": {
+        "description": "A business's message to an avatar (OD-11, transactional only). `target` is exactly one of `entryId` (an entry in one of its competitions), `claimId` (the holding id of a claim on its handovers) or `prizeHoldingId` (a prize from one of its competitions). The member is found on the server; the business never names or learns who they are.",
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "entryId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "entryId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "claimId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "claimId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "prizeHoldingId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "prizeHoldingId"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "text",
+              "post"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "target",
+          "channel",
+          "subject",
+          "body"
         ],
         "additionalProperties": false
       },
@@ -45690,6 +48768,326 @@
           "pending",
           "approved"
         ]
+      },
+      "StaffAvatarInboxSimulate": {
+        "description": "Support or ops writing a demo text or piece of post into a member's avatar inbox.",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "text",
+              "post"
+            ]
+          },
+          "senderLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "subject": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "userId",
+          "channel",
+          "senderLabel",
+          "subject",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "StaffAvatarInboxSimulated": {
+        "description": "The item the staff tool wrote: its id and time, always demo. The member's contacts are never returned.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "simulated": {
+            "type": "boolean",
+            "const": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "simulated",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "StaffCashOutRow": {
+        "description": "One cash-out request in the staff queue: request state, payout status (null on the book rail) and the payout account's last four digits.",
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "amountMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "refused"
+            ]
+          },
+          "payoutStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "transfer_pending",
+                  "payout_pending",
+                  "paid",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failureCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accountLast4": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "requestId",
+          "userId",
+          "currency",
+          "amountMinor",
+          "state",
+          "payoutStatus",
+          "failureCode",
+          "accountLast4"
+        ],
+        "additionalProperties": false
+      },
+      "StaffCompetition": {
+        "description": "A competition as GOD's staff console lists it: the business's view plus whose it is.",
+        "type": "object",
+        "properties": {
+          "competitionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "NSW",
+              "VIC",
+              "QLD",
+              "WA",
+              "SA",
+              "TAS",
+              "ACT",
+              "NT",
+              "ID"
+            ]
+          },
+          "promoter": {
+            "type": "string",
+            "enum": [
+              "business",
+              "god"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "staging_simulation",
+              "permitted"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "prizeTitle": {
+            "type": "string"
+          },
+          "prizeDescription": {
+            "type": "string"
+          },
+          "prizeValidDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "prizeHandoverMethods": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "counter",
+                "post",
+                "email"
+              ]
+            }
+          },
+          "terms": {
+            "type": "string"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "drawn",
+              "cancelled"
+            ]
+          },
+          "seedCommitment": {
+            "type": "string"
+          },
+          "entryCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "draw": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompetitionDraw"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BusinessCompetitionEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "businessId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "businessName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "competitionId",
+          "region",
+          "jurisdiction",
+          "promoter",
+          "mode",
+          "title",
+          "prizeTitle",
+          "prizeDescription",
+          "prizeValidDays",
+          "prizeHandoverMethods",
+          "terms",
+          "opensAt",
+          "closesAt",
+          "state",
+          "seedCommitment",
+          "entryCount",
+          "draw",
+          "winner",
+          "businessId",
+          "businessName"
+        ],
+        "additionalProperties": false
+      },
+      "StaffCompetitionList": {
+        "description": "Every competition for GOD's audit, and whether GOD's draw is switched on.",
+        "type": "object",
+        "properties": {
+          "competitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffCompetition"
+            }
+          },
+          "godDraw": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "competitions",
+          "godDraw"
+        ],
+        "additionalProperties": false
       },
       "StaffDisbursement": {
         "description": "The staff settlement screen's view of one approved payout's transfer and payout.",
@@ -45944,6 +49342,228 @@
         ],
         "additionalProperties": false
       },
+      "StaffOutletSettlement": {
+        "description": "One outlet settlement in the staff queue, with the business it is paid to. Demo money: never written to the ledger.",
+        "type": "object",
+        "properties": {
+          "settlementId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "outletId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "outletName": {
+            "type": "string"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "spendMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "upliftMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "totalMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "approved",
+              "paid",
+              "failed",
+              "account_needed"
+            ]
+          },
+          "transferRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approvedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failureReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "businessId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "settlementId",
+          "outletId",
+          "outletName",
+          "currency",
+          "periodStart",
+          "periodEnd",
+          "spendMinor",
+          "upliftMinor",
+          "totalMinor",
+          "state",
+          "transferRef",
+          "approvedAt",
+          "paidAt",
+          "failureReason",
+          "businessId"
+        ],
+        "additionalProperties": false
+      },
+      "StaffOutletSettlementList": {
+        "description": "The staff settlement queue; `available: false` while PARTNER_OUTLETS is off.",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "settlements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffOutletSettlement"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "settlements"
+        ],
+        "additionalProperties": false
+      },
+      "StaffSimulations": {
+        "description": "Every simulated money or vendor leg: its switch by name, its mode as a fixed word, and what going real needs.",
+        "type": "object",
+        "properties": {
+          "appEnv": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "staging",
+              "production"
+            ]
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "wallet_cash",
+                    "cash_out_payout",
+                    "business_deposit",
+                    "partner_outlets",
+                    "payment_simulation",
+                    "avatar_contacts",
+                    "avatar_email",
+                    "competition_draws",
+                    "loyalty_credit",
+                    "god_draw"
+                  ]
+                },
+                "switchName": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]*$"
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "on",
+                    "off",
+                    "simulated",
+                    "live",
+                    "book",
+                    "payout",
+                    "record_only",
+                    "invalid"
+                  ]
+                },
+                "simulated": {
+                  "type": "boolean"
+                },
+                "realNeeds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "legal_position",
+                      "cash_ledger_project",
+                      "stripe_live_key",
+                      "stripe_reward_payouts",
+                      "permits",
+                      "phone_vendor",
+                      "po_box_vendor",
+                      "payer",
+                      "spambank_mail_live",
+                      "loyalty_signed_event",
+                      "loyalty_ack_endpoint",
+                      "loyalty_business_agreement",
+                      "god_permits",
+                      "prize_funding"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "switchName",
+                "mode",
+                "simulated",
+                "realNeeds"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "appEnv",
+          "legs"
+        ],
+        "additionalProperties": false
+      },
       "StartBidderCardBody": {
         "description": "Optionally the auction the bidder came from, so the card page returns there. Never a URL.",
         "type": "object",
@@ -46089,6 +49709,13 @@
               "ID"
             ]
           },
+          "promoter": {
+            "type": "string",
+            "enum": [
+              "business",
+              "god"
+            ]
+          },
           "mode": {
             "type": "string",
             "enum": [
@@ -46110,6 +49737,19 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "format": "int64"
+          },
+          "prizeHandoverMethods": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "counter",
+                "post",
+                "email"
+              ]
+            }
           },
           "terms": {
             "type": "string"
@@ -46166,11 +49806,13 @@
           "competitionId",
           "region",
           "jurisdiction",
+          "promoter",
           "mode",
           "title",
           "prizeTitle",
           "prizeDescription",
           "prizeValidDays",
+          "prizeHandoverMethods",
           "terms",
           "opensAt",
           "closesAt",
@@ -46225,11 +49867,19 @@
                     "ID"
                   ]
                 }
+              },
+              "handoversAvailable": {
+                "type": "boolean"
+              },
+              "messagesAvailable": {
+                "type": "boolean"
               }
             },
             "required": [
               "mode",
-              "permittedJurisdictions"
+              "permittedJurisdictions",
+              "handoversAvailable",
+              "messagesAvailable"
             ],
             "additionalProperties": false
           }
@@ -46237,6 +49887,349 @@
         "required": [
           "competitions",
           "availability"
+        ],
+        "additionalProperties": false
+      },
+      "StudioHandover": {
+        "description": "One claim in the business's queue. The member is the avatar only; a demo P.O. Box (or phone) is null and `addressIsDemo` says so.",
+        "type": "object",
+        "properties": {
+          "holdingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "itemTitle": {
+            "type": "string"
+          },
+          "itemKind": {
+            "type": "string",
+            "enum": [
+              "freebie",
+              "prize",
+              "instant_gift"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "campaign",
+              "competition"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "post",
+              "email"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "sent",
+              "received",
+              "cancelled"
+            ]
+          },
+          "avatar": {
+            "type": "object",
+            "properties": {
+              "avatarName": {
+                "type": "string",
+                "pattern": "^[A-Z][a-z]{2,11} [A-Z][a-z]{2,11}( [1-9][0-9])?$"
+              },
+              "avatarEmail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "avatarPhone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "avatarPoBox": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "avatarName",
+              "avatarEmail",
+              "avatarPhone",
+              "avatarPoBox"
+            ],
+            "additionalProperties": false
+          },
+          "addressIsDemo": {
+            "type": "boolean"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "sentAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receivedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "holdingId",
+          "itemTitle",
+          "itemKind",
+          "quantity",
+          "source",
+          "method",
+          "state",
+          "avatar",
+          "addressIsDemo",
+          "requestedAt",
+          "sentAt",
+          "receivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "StudioHandoverList": {
+        "description": "The business's handover queue for one tab. `available` is false while handovers are switched off.",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "messagesAvailable": {
+            "type": "boolean"
+          },
+          "handovers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudioHandover"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "messagesAvailable",
+          "handovers"
+        ],
+        "additionalProperties": false
+      },
+      "StudioOutlet": {
+        "description": "One of the business's partner outlets: name, district (a postcode), uplift in basis points (10 000 doubles the cash spent) and whether it is active.",
+        "type": "object",
+        "properties": {
+          "outletId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "district": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "upliftBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "outletId",
+          "name",
+          "district",
+          "upliftBps",
+          "active",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "StudioOutletList": {
+        "description": "The business's outlets. `available` is false, and the list empty, while partner outlets are switched off.",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "outlets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudioOutlet"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "outlets"
+        ],
+        "additionalProperties": false
+      },
+      "StudioOutletSettlements": {
+        "description": "A business's outlet settlements: per outlet per week the members' cash, the uplift paid from campaign budgets and the total, with state; `accountNeeded` when one waits for payout details.",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "accountNeeded": {
+            "type": "boolean"
+          },
+          "settlements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "settlementId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "outletId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "outletName": {
+                  "type": "string"
+                },
+                "currency": {
+                  "$ref": "#/components/schemas/Currency"
+                },
+                "periodStart": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "periodEnd": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "spendMinor": {
+                  "$ref": "#/components/schemas/MinorUnits"
+                },
+                "upliftMinor": {
+                  "$ref": "#/components/schemas/MinorUnits"
+                },
+                "totalMinor": {
+                  "$ref": "#/components/schemas/MinorUnits"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "approved",
+                    "paid",
+                    "failed",
+                    "account_needed"
+                  ]
+                },
+                "transferRef": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "approvedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "paidAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "failureReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "settlementId",
+                "outletId",
+                "outletName",
+                "currency",
+                "periodStart",
+                "periodEnd",
+                "spendMinor",
+                "upliftMinor",
+                "totalMinor",
+                "state",
+                "transferRef",
+                "approvedAt",
+                "paidAt",
+                "failureReason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "available",
+          "accountNeeded",
+          "settlements"
         ],
         "additionalProperties": false
       },
@@ -46529,6 +50522,9 @@
         "description": "The member's sent and received trade offers, each with its audit trail.",
         "type": "object",
         "properties": {
+          "swapEnabled": {
+            "type": "boolean"
+          },
           "offers": {
             "type": "array",
             "items": {
@@ -46588,6 +50584,7 @@
                   "type": "string",
                   "enum": [
                     "offered",
+                    "countered",
                     "accepted",
                     "declined",
                     "cancelled",
@@ -46616,6 +50613,40 @@
                     }
                   ]
                 },
+                "simulated": {
+                  "type": "boolean"
+                },
+                "swap": {
+                  "type": "boolean"
+                },
+                "counter": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "prize",
+                            "instant_gift",
+                            "freebie"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "audit": {
                   "type": "array",
                   "items": {
@@ -46625,6 +50656,7 @@
                         "type": "string",
                         "enum": [
                           "offered",
+                          "countered",
                           "accepted",
                           "declined",
                           "cancelled",
@@ -46661,6 +50693,9 @@
                 "createdAt",
                 "expiresAt",
                 "resolvedAt",
+                "simulated",
+                "swap",
+                "counter",
                 "audit"
               ],
               "additionalProperties": false
@@ -46668,6 +50703,7 @@
           }
         },
         "required": [
+          "swapEnabled",
           "offers"
         ],
         "additionalProperties": false
@@ -46730,6 +50766,7 @@
             "type": "string",
             "enum": [
               "offered",
+              "countered",
               "accepted",
               "declined",
               "cancelled",
@@ -46757,6 +50794,40 @@
                 "type": "null"
               }
             ]
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "swap": {
+            "type": "boolean"
+          },
+          "counter": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "prize",
+                      "instant_gift",
+                      "freebie"
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -46769,8 +50840,35 @@
           "state",
           "createdAt",
           "expiresAt",
-          "resolvedAt"
+          "resolvedAt",
+          "simulated",
+          "swap",
+          "counter"
         ],
+        "additionalProperties": false
+      },
+      "UpdateStudioOutlet": {
+        "description": "Any of the outlet's fields; a body with none changes nothing.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "district": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$"
+          },
+          "upliftBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
         "additionalProperties": false
       },
       "UploadSidecarCaptionsRequest": {
@@ -46885,6 +50983,9 @@
                 "type": "null"
               }
             ]
+          },
+          "simulated": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -46894,7 +50995,8 @@
           "state",
           "earnedAt",
           "claimBy",
-          "daysLeft"
+          "daysLeft",
+          "simulated"
         ],
         "additionalProperties": false
       },
@@ -47171,6 +51273,9 @@
           },
           "pendingMinor": {
             "$ref": "#/components/schemas/MinorUnits"
+          },
+          "topUpEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -47249,6 +51354,12 @@
               ],
               "additionalProperties": false
             }
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "topUpEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -47259,7 +51370,9 @@
           "minTopUpMinor",
           "maxTopUpMinor",
           "requests",
-          "history"
+          "history",
+          "simulated",
+          "topUpEnabled"
         ],
         "additionalProperties": false
       },
@@ -47544,6 +51657,38 @@
                 "type": "null"
               }
             ]
+          },
+          "handover": {
+            "type": "object",
+            "properties": {
+              "methods": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "counter",
+                    "post",
+                    "email"
+                  ]
+                }
+              },
+              "claim": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/HoldingClaimView"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "methods",
+              "claim"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -47628,6 +51773,15 @@
                 },
                 "points": {
                   "$ref": "#/components/schemas/Points"
+                },
+                "pointsLabel": {
+                  "type": "string"
+                },
+                "memberRef": {
+                  "type": "string"
+                },
+                "simulated": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -47785,6 +51939,57 @@
           "pending",
           "expiringPoints",
           "expiringAt"
+        ],
+        "additionalProperties": false
+      },
+      "WalletTermsAcceptance": {
+        "description": "Per feature (cash_out, outlets, trading), whether the caller accepted the current version of the wallet terms.",
+        "type": "object",
+        "properties": {
+          "published": {
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "feature": {
+                  "type": "string",
+                  "enum": [
+                    "cash_out",
+                    "outlets",
+                    "trading"
+                  ]
+                },
+                "accepted": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "feature",
+                "accepted"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "published",
+          "version",
+          "features"
         ],
         "additionalProperties": false
       },

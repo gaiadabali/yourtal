@@ -90,10 +90,31 @@ export interface AppConfig {
   };
   /** docs/16 X5: the simulated reward cash. Optional so hand-built test configs need not name it; absent is off. */
   readonly rewardCashSim?: { readonly enabled: boolean };
+  /** WP1: member top-up (off by default, OD-3). */
+  readonly rewardCash?: {
+    readonly topUpEnabled: boolean;
+    readonly cashOutRail: "book" | "payout";
+  };
+  /** WP3: handover methods (counter, post, email). Absent is off. */
+  readonly rewardHandovers?: { readonly enabled: boolean };
+  /** WP4: the avatar inbox (texts and post) and business messages to avatars. Absent is off. */
+  readonly avatarInbox?: { readonly inbox: boolean; readonly messages: boolean };
+  /** WP2: partner outlets funded from the campaign budget, Studio outlets and settlements. Absent is off. */
+  readonly partnerOutlets?: { readonly enabled: boolean };
+  /** WP2-T6: swaps between members. Absent is off. */
+  readonly tradeSwap?: { readonly enabled: boolean };
+  /** WP3-T7: who credits a business's loyalty points. Absent is `record_only`. */
+  readonly loyaltyPartner?: { readonly driver: "record_only" | "simulated" };
+  /** WP1-T9 (OD-5): the wallet terms. Absent is unpublished and nothing is gated. */
+  readonly walletTerms?: { readonly published: boolean; readonly version: string | null };
+  /** WP5-T5: the report's channels-in-this-plan split. Absent means off. */
+  readonly channelBreakdown?: { readonly enabled: boolean };
   /** docs/16 AC2: the under-age sweep erases only when this is on. Absent means off. */
   readonly underAgeSweep?: { readonly enabled: boolean };
   /** docs/16 AB: competitions without a permit, as a named staging simulation. Absent is off. */
   readonly competitionsStaging?: { readonly enabled: boolean };
+  /** WP5-T3: GOD's own draw and its house business. Absent is off. */
+  readonly godDraw?: { readonly enabled: boolean; readonly businessId: string | null };
   /** Spambank (spambank/BUILD.md §5.8). Optional so hand-built test configs need not name it. */
   readonly spambank?: SpambankConfig;
 }
@@ -131,6 +152,24 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
   if (env.APP_ENV === "production" && env.REWARD_CASH_SIM_ENABLED === "true") {
     throw new Error(
       "REWARD_CASH_SIM_ENABLED is refused on APP_ENV=production: reward cash is a simulation.",
+    );
+  }
+  if (env.APP_ENV === "production" && env.REWARD_CASH_OUT_RAIL === "payout") {
+    throw new Error(
+      "REWARD_CASH_OUT_RAIL=payout is refused on APP_ENV=production: cash-out payouts are a demo through the payment simulator.",
+    );
+  }
+  if (env.APP_ENV === "production" && env.LOYALTY_PARTNER_DRIVER === "simulated") {
+    throw new Error(
+      "LOYALTY_PARTNER_DRIVER=simulated is refused on APP_ENV=production: loyalty points on the demo ledger are not a real scheme's points.",
+    );
+  }
+  if (env.GOD_DRAW === "true" && env.GOD_DRAW_BUSINESS_ID === undefined) {
+    throw new Error("GOD_DRAW=true needs GOD_DRAW_BUSINESS_ID: name the house business account.");
+  }
+  if (env.WALLET_TERMS_PUBLISHED === "true" && env.WALLET_TERMS_VERSION === undefined) {
+    throw new Error(
+      "WALLET_TERMS_PUBLISHED=true needs WALLET_TERMS_VERSION: say which text is live.",
     );
   }
 
@@ -199,8 +238,23 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
     },
     spambank: spambankConfigFrom(env, { appEnv: env.APP_ENV, webOrigin }),
     rewardCashSim: { enabled: env.REWARD_CASH_SIM_ENABLED === "true" },
+    rewardCash: {
+      topUpEnabled: env.REWARD_CASH_TOPUP_ENABLED === "true",
+      cashOutRail: env.REWARD_CASH_OUT_RAIL,
+    },
+    rewardHandovers: { enabled: env.REWARD_HANDOVERS === "true" },
+    avatarInbox: { inbox: env.AVATAR_INBOX === "true", messages: env.AVATAR_MESSAGES === "true" },
+    partnerOutlets: { enabled: env.PARTNER_OUTLETS === "true" },
+    tradeSwap: { enabled: env.TRADE_SWAP === "true" },
+    loyaltyPartner: { driver: env.LOYALTY_PARTNER_DRIVER },
+    walletTerms: {
+      published: env.WALLET_TERMS_PUBLISHED === "true",
+      version: env.WALLET_TERMS_VERSION ?? null,
+    },
+    channelBreakdown: { enabled: env.CHANNEL_BREAKDOWN === "true" },
     underAgeSweep: { enabled: env.UNDER_AGE_SWEEP === "on" },
     competitionsStaging: { enabled: env.COMPETITIONS_STAGING_MODE === "true" },
+    godDraw: { enabled: env.GOD_DRAW === "true", businessId: env.GOD_DRAW_BUSINESS_ID ?? null },
   };
 }
 

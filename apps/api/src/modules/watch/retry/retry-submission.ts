@@ -1,6 +1,7 @@
 import { Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import type { CampaignTerms } from "@yourtal/contracts/campaign/terms";
 import type { Region } from "@yourtal/contracts/region";
+import type { DeliveredItem } from "@yourtal/contracts/reward/delivered-item";
 import type { Currency } from "@yourtal/contracts/money/currency";
 import { basketCurrencyFor } from "@yourtal/contracts/reward/reward-basket";
 import type { WatchSession } from "@yourtal/contracts/watch/session";
@@ -110,6 +111,11 @@ export class RetrySubmission {
       now: input.completedAt,
     });
     return cash;
+  }
+
+  /** What the member holds from this campaign (WP3-T2); the same list on every call, delivers nothing. */
+  async heldItems(userId: string, campaignId: string): Promise<readonly DeliveredItem[]> {
+    return (await this.basket?.heldItems(userId, campaignId)) ?? [];
   }
 
   async submit(

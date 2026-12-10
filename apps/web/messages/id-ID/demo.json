@@ -1,0 +1,12 @@
+{
+  "badge": "Demo",
+  "cash": "Uang tunai demo. Bisa dipakai di seluruh YourTal, tapi tidak ada uang sungguhan yang berpindah.",
+  "cashOut": "Penarikan demo. Tidak ada dana yang masuk ke rekening bank sungguhan.",
+  "bankDetails": "Pakai data rekening demo: BSB 110-000, nomor rekening 000123456.",
+  "outlets": "Belanja demo. Outlet hanya melihat totalmu, dan tidak ada uang sungguhan yang berpindah tangan.",
+  "tradeSale": "Penjualan dibayar dengan uang tunai demo.",
+  "loyalty": "Poin demo. Ini contoh cara poin bisnis ditambahkan untukmu.",
+  "contacts": "Nomor dan Kotak Pos demo. Apa pun yang dikirim ke sana muncul di kotak masuk avatarmu. Tidak ada yang sampai ke ponsel atau kotak pos sungguhan.",
+  "draw": "Undian demo. Pemenangnya dipilih dengan cara yang sama, tapi undian ini berjalan tanpa izin.",
+  "parcel": "Paket demo. Tidak ada yang dikirim lewat pos."
+}

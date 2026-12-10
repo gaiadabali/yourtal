@@ -1,6 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { AVATAR_NAME_PATTERN, avatarSchema } from "@yourtal/contracts/avatar/avatar";
-import { AvatarService } from "./avatar.service";
+import {
+  AVATAR_NAME_PATTERN,
+  avatarSchema,
+  toBusinessFacingMember,
+} from "@yourtal/contracts/avatar/avatar";
+import {
+  AvatarService,
+  REAL_CONTACT_PROVIDER_IDS,
+  isSimulatedContactProvider,
+} from "./avatar.service";
 import type { AvatarPerson } from "./avatar.service";
 import { OFF_PROVIDER } from "./contacts/avatar-contact-provider";
 import type { AvatarContactProvider } from "./contacts/avatar-contact-provider";
@@ -139,6 +147,26 @@ describe("AvatarService.view", () => {
   });
 });
 
+describe("AvatarService contacts fail closed", () => {
+  it("treats a stored contact of an unknown provider as simulated, so a business gets null", async () => {
+    const { service, store } = setup();
+    await service.ensure(ADULT);
+    await store.setContacts(ADULT.userId, {
+      provider: "demo2",
+      phone: { value: "+61491570006", providerRef: "p1" },
+      poBox: { value: "PO Box 12 (demo2), Sydney NSW 2001", providerRef: "b1" },
+    });
+    const avatar = await service.view(ADULT);
+    expect(avatar.phone).toMatchObject({ state: "issued", simulated: true });
+    expect(avatar.poBox).toMatchObject({ state: "issued", simulated: true });
+    expect(toBusinessFacingMember(avatar)).toMatchObject({ avatarPhone: null, avatarPoBox: null });
+  });
+
+  it("lists no real provider today", () => {
+    expect(REAL_CONTACT_PROVIDER_IDS.size).toBe(0);
+  });
+});
+
 describe("AvatarService.regenerate", () => {
   it("changes the name and counts down from three", async () => {
     const { service } = setup();
@@ -200,5 +228,14 @@ describe("AvatarService.regenerate", () => {
     const before = await service.view(ADULT);
     const outcome = await service.regenerate(ADULT);
     expect(outcome.ok && outcome.avatar.phone).toEqual(before.phone);
+  });
+});
+
+describe("isSimulatedContactProvider", () => {
+  it("fails closed: only a provider on the real list is real, and no provider means demo", () => {
+    expect(isSimulatedContactProvider("simulated")).toBe(true);
+    expect(isSimulatedContactProvider("some-new-vendor")).toBe(true);
+    expect(isSimulatedContactProvider(null)).toBe(true);
+    expect(REAL_CONTACT_PROVIDER_IDS.size).toBe(0);
   });
 });

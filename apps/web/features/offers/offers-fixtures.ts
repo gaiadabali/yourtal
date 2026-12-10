@@ -31,6 +31,7 @@ export const OPEN_COMPETITION: MemberCompetition = {
   competitionId: "5b0f4a58-4c52-4a41-8f64-0a1f6d0d3c01",
   businessName: "Kopi Kemang",
   region: "AU",
+  promoter: "business",
   mode: "staging_simulation",
   title: "Summer coffee giveaway",
   prizeTitle: "A month of free coffee",
@@ -126,11 +127,13 @@ const STUDIO_OPEN: StudioCompetition = {
   competitionId: OPEN_COMPETITION.competitionId,
   region: "AU",
   jurisdiction: "NSW",
+  promoter: "business",
   mode: "staging_simulation",
   title: OPEN_COMPETITION.title,
   prizeTitle: OPEN_COMPETITION.prizeTitle,
   prizeDescription: OPEN_COMPETITION.prizeDescription,
   prizeValidDays: 30,
+  prizeHandoverMethods: ["counter"],
   terms: OPEN_COMPETITION.terms,
   opensAt: OPEN_COMPETITION.opensAt,
   closesAt: OPEN_COMPETITION.closesAt,
@@ -161,11 +164,21 @@ const STUDIO_DRAWN: StudioCompetition = {
 
 export const STUDIO_COMPETITIONS: StudioCompetitionList = {
   competitions: [STUDIO_OPEN, STUDIO_CLOSED, STUDIO_DRAWN],
-  availability: { mode: "staging_simulation", permittedJurisdictions: [] },
+  availability: {
+    mode: "staging_simulation",
+    permittedJurisdictions: [],
+    handoversAvailable: false,
+    messagesAvailable: false,
+  },
 };
 export const STUDIO_COMPETITIONS_NO_PERMIT: StudioCompetitionList = {
   competitions: [],
-  availability: { mode: null, permittedJurisdictions: [] },
+  availability: {
+    mode: null,
+    permittedJurisdictions: [],
+    handoversAvailable: false,
+    messagesAvailable: false,
+  },
 };
 
 export const AU_JURISDICTIONS = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"] as const;

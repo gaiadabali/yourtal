@@ -19,7 +19,9 @@ import { CashPoolService } from "./cash/cash-pool.service";
 import { WalletCashService } from "./cash/wallet-cash.service";
 import { BasketDelivery } from "./delivery/basket-delivery.service";
 import { OutletSpends } from "./outlets/outlet-spends";
-import { REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
+import { REWARD_CASH_SETTINGS, REWARD_CASH_SIM_ENABLED } from "./reward.tokens";
+
+process.env["COMPETITIONS_STAGING_MODE"] = "true";
 
 /**
  * docs/16 AA end to end over HTTP and Postgres, with the cash simulation on
@@ -37,6 +39,9 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(REWARD_CASH_SIM_ENABLED)
     .useValue(true)
+    // These journeys predate OD-3 and top up on purpose; the switch-off is in wallet-cash-topup.e2e.
+    .overrideProvider(REWARD_CASH_SETTINGS)
+    .useValue({ topUpEnabled: true })
     .compile();
   app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   app.useGlobalPipes(new ZodValidationPipe());
@@ -48,24 +53,48 @@ afterAll(async () => {
   await app.close();
 });
 
-const LINES = [
-  { lineNo: 1, kind: "competition_entry", title: "Summer draw", thresholdCorrect: null },
-  { lineNo: 2, kind: "freebie", title: "Free coffee", thresholdCorrect: 5 },
-  { lineNo: 3, kind: "prize", title: "Picnic hamper", thresholdCorrect: null, validDays: 30 },
-  { lineNo: 4, kind: "business_points", title: "Bean Club points", thresholdCorrect: null },
-  { lineNo: 5, kind: "instant_gift", title: "Tote bag", thresholdCorrect: null, validDays: 14 },
-].map((line) => ({
-  unitsPerViewer: 1,
-  maxUnits: null,
-  listingId: null,
-  validDays: null,
-  ...line,
-}));
+const linesFor = (competitionId: string) =>
+  [
+    {
+      lineNo: 1,
+      kind: "competition_entry",
+      title: "Summer draw",
+      thresholdCorrect: null,
+      competitionId,
+    },
+    { lineNo: 2, kind: "freebie", title: "Free coffee", thresholdCorrect: 5 },
+    { lineNo: 3, kind: "prize", title: "Picnic hamper", thresholdCorrect: null, validDays: 30 },
+    { lineNo: 4, kind: "business_points", title: "Bean Club points", thresholdCorrect: null },
+    { lineNo: 5, kind: "instant_gift", title: "Tote bag", thresholdCorrect: null, validDays: 14 },
+  ].map((line) => ({
+    unitsPerViewer: 1,
+    maxUnits: null,
+    listingId: null,
+    competitionId: null,
+    validDays: null,
+    ...line,
+  }));
 
 async function fundedCampaign(deposit: number, perViewer: number) {
   const owner = await sessionFor(app, { jurisdiction: "AU" });
   const businessId = await seedBusinessMembership(db, { userId: owner.userId, role: "owner" });
   const now = Date.now();
+  // The basket's competition-entry line enters a real, open draw (WP5-T2).
+  const competition = await app.inject({
+    method: "POST",
+    url: `/api/${businessId}/studio/competitions`,
+    headers: { cookie: owner.cookie, ...key() },
+    payload: {
+      title: "Summer draw",
+      prizeTitle: "Picnic hamper",
+      terms: "One entry per member. Adults only. Drawn at random after it closes.",
+      opensAt: new Date(now - 3_600_000).toISOString(),
+      closesAt: new Date(now + 30 * 86_400_000).toISOString(),
+      jurisdiction: "NSW",
+    },
+  });
+  expect(competition.statusCode).toBe(201);
+  const LINES = linesFor(competition.json<{ competitionId: string }>().competitionId);
   const created = await app.inject({
     method: "POST",
     url: `/api/${businessId}/studio/campaigns`,
@@ -208,6 +237,50 @@ describe("basket delivery", () => {
       heldMinor: 0,
       reconciled: true,
     });
+  });
+});
+
+describe("the basket a member holds, as the finish screen lists it (WP3-T2)", () => {
+  it("lists the gift and the freebie, and a replayed delivery returns the same list and issues nothing twice", async () => {
+    const ctx = await fundedCampaign(10_000, 1_000);
+    const a = await sessionFor(app, { jurisdiction: "AU" });
+
+    const first = await deliver(a, ctx.campaignId, 3);
+    // Attempt 1 is under the freebie's threshold of 5: the gift is listed, the freebie is not yet.
+    expect(first?.items.map((item) => item.kind)).toEqual([
+      "competition_entry",
+      "prize",
+      "business_points",
+      "instant_gift",
+    ]);
+    const better = await deliver(a, ctx.campaignId, 5);
+    expect(better?.items).toEqual(
+      expect.arrayContaining([
+        { kind: "instant_gift", title: "Tote bag", quantity: 1, simulated: false },
+        { kind: "freebie", title: "Free coffee", quantity: 1, simulated: false },
+      ]),
+    );
+    // The draw runs as a staging simulation here, so its entry carries the Demo marker.
+    expect(better?.items.find((item) => item.kind === "competition_entry")?.simulated).toBe(true);
+
+    const issued = async () =>
+      (
+        await db.execute<{ issued_units: string }>(
+          sql`SELECT issued_units FROM reward.basket_line WHERE campaign_id = ${ctx.campaignId} ORDER BY line_no`,
+        )
+      ).rows.map((row) => row.issued_units);
+    const before = await issued();
+    const replay = await deliver(a, ctx.campaignId, 5);
+    expect(replay?.items).toEqual(better?.items);
+    expect(await issued()).toEqual(before);
+    const gifts = await db.execute(
+      sql`SELECT 1 FROM reward.holding WHERE user_id = ${a.userId} AND campaign_id = ${ctx.campaignId} AND kind = 'instant_gift'`,
+    );
+    expect(gifts.rows).toHaveLength(1);
+    // Reading back without delivering gives the same list (what a replayed `complete` returns).
+    expect(
+      await app.get(BasketDelivery, { strict: false }).heldItems(a.userId, ctx.campaignId),
+    ).toEqual(better?.items);
   });
 });
 

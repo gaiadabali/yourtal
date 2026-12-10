@@ -1,0 +1,21 @@
+---
+apiVersion: api.cerbos.dev/v1
+description: |-
+  WP2-T5: the weekly settlements that pay a partner outlet's business what members spent there
+  (member cash plus uplift; demo money through the payout driver). Finance reads the queue and
+  approves a settlement, which sends the transfer. Support, moderator, risk, ops, business roles,
+  devices, members and anonymous callers are refused by default (no rule grants them). A business
+  reads its OWN settlements through `partner_outlet` (`view_settlements`), not here.
+resourcePolicy:
+  version: default
+  resource: outlet_settlement
+  schemas:
+    principalSchema:
+      ref: cerbos:///principal.json
+    resourceSchema:
+      ref: cerbos:///resource/outlet_settlement.json
+  rules:
+    - name: finance-reads-and-approves-settlements
+      actions: ["view", "approve"]
+      effect: EFFECT_ALLOW
+      roles: ["finance"]

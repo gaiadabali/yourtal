@@ -27,6 +27,7 @@ type WalletCash struct {
 	AvailableMinor int64 `json:"availableMinor"`
 	// A whole number of some currency's minor unit, WITHOUT saying which (YT-0513). The currency is a sibling field on the same record — listingSchema.currency, voucherSchema.currency — one per record, so an amount can never be stored without its currency and two amounts on one record can never disagree. This replaced IdrMinorUnits on the wire: that brand named a currency it did not always hold, and AU fixtures stored AUD cents in a field typed IdrMinorUnits. Not a nested Money object, because the contracts-to-migrations drift gate maps each field to a snake_case column and a nested object needs columns corresponding to nothing; callers compose money(record.fooMinor, record.currency) at the point of use.
 	PendingMinor int64 `json:"pendingMinor"`
+	TopUpEnabled *bool `json:"topUpEnabled,omitempty"`
 }
 
 type _WalletCash WalletCash
@@ -148,6 +149,38 @@ func (o *WalletCash) SetPendingMinor(v int64) {
 	o.PendingMinor = v
 }
 
+// GetTopUpEnabled returns the TopUpEnabled field value if set, zero value otherwise.
+func (o *WalletCash) GetTopUpEnabled() bool {
+	if o == nil || IsNil(o.TopUpEnabled) {
+		var ret bool
+		return ret
+	}
+	return *o.TopUpEnabled
+}
+
+// GetTopUpEnabledOk returns a tuple with the TopUpEnabled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WalletCash) GetTopUpEnabledOk() (*bool, bool) {
+	if o == nil || IsNil(o.TopUpEnabled) {
+		return nil, false
+	}
+	return o.TopUpEnabled, true
+}
+
+// HasTopUpEnabled returns a boolean if a field has been set.
+func (o *WalletCash) HasTopUpEnabled() bool {
+	if o != nil && !IsNil(o.TopUpEnabled) {
+		return true
+	}
+
+	return false
+}
+
+// SetTopUpEnabled gets a reference to the given bool and assigns it to the TopUpEnabled field.
+func (o *WalletCash) SetTopUpEnabled(v bool) {
+	o.TopUpEnabled = &v
+}
+
 func (o WalletCash) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -162,6 +195,9 @@ func (o WalletCash) ToMap() (map[string]interface{}, error) {
 	toSerialize["currency"] = o.Currency
 	toSerialize["availableMinor"] = o.AvailableMinor
 	toSerialize["pendingMinor"] = o.PendingMinor
+	if !IsNil(o.TopUpEnabled) {
+		toSerialize["topUpEnabled"] = o.TopUpEnabled
+	}
 	return toSerialize, nil
 }
 

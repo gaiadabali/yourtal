@@ -27,6 +27,7 @@ export function CompetitionsScreen({
   canEdit,
 }: CompetitionsScreenProps) {
   const t = useTranslations("competitions");
+  const studio = useTranslations("studio.competitions");
   const { availability, competitions } = data;
   const canCreate = canEdit && availability.mode !== null && jurisdictions.length > 0;
 
@@ -35,7 +36,7 @@ export function CompetitionsScreen({
       {availability.mode === null ? (
         <Notice tone="warning">{t("studio.notPermitted")}</Notice>
       ) : availability.mode === "staging_simulation" ? (
-        <Notice tone="info">{t("simulationBadge")}</Notice>
+        <Notice tone="info">{studio("simulationBadge")}</Notice>
       ) : (
         <Notice tone="success">
           {availability.permittedJurisdictions.length > 0
@@ -45,7 +46,11 @@ export function CompetitionsScreen({
       )}
 
       {canCreate ? (
-        <CompetitionCreateForm businessId={businessId} jurisdictions={jurisdictions} />
+        <CompetitionCreateForm
+          businessId={businessId}
+          jurisdictions={jurisdictions}
+          handoversAvailable={availability.handoversAvailable}
+        />
       ) : null}
 
       <section aria-labelledby="studio-competitions-list" className="flex flex-col gap-3">
@@ -67,6 +72,7 @@ export function CompetitionsScreen({
                   businessId={businessId}
                   nowMs={nowMs}
                   canEdit={canEdit}
+                  messagesAvailable={availability.messagesAvailable}
                 />
               </li>
             ))}

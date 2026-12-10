@@ -1,6 +1,7 @@
 "use server";
 
 import { apiFetch, type ApiError } from "@/lib/api/api-fetch";
+import { studioCompetitionListSchema } from "@yourtal/contracts/competition/competition";
 import { cashPoolLedgerSchema, type CashPoolLedger } from "@yourtal/contracts/reward/cash-pool";
 import {
   rewardBasketSchema,
@@ -56,15 +57,48 @@ export async function getCashPoolLedgerLive(
   return result.ok ? { ok: true, value: result.data } : refusal(result.error);
 }
 
-/** `POST .../basket/deposit`: pays the deposit through the simulated rail and returns the new ledger. */
+/**
+ * `POST .../basket/deposit`: pays the deposit through the simulated rail and returns the new
+ * ledger. `upliftMinor` also sets aside the uplift line for partner outlets (WP2, once).
+ */
 export async function payBasketDepositLive(
   businessId: string,
   campaignId: string,
+  upliftMinor?: number,
 ): Promise<CampaignBuilderActionResult<CashPoolLedger>> {
   const result = await apiFetch(
     `${basketUrl(businessId, campaignId)}/deposit`,
     cashPoolLedgerSchema,
-    { method: "POST", headers: { "idempotency-key": crypto.randomUUID() } },
+    {
+      method: "POST",
+      headers: { "idempotency-key": crypto.randomUUID() },
+      ...(upliftMinor !== undefined && upliftMinor > 0 ? { body: { upliftMinor } } : {}),
+    },
   );
   return result.ok ? { ok: true, value: result.data } : refusal(result.error);
+}
+
+/** A competition a basket line may enter: open now, so the API will accept it. */
+export interface OpenCompetitionOption {
+  readonly competitionId: string;
+  readonly title: string;
+  readonly closesAt: string;
+}
+
+/** `GET /api/:tenantId/studio/competitions`, narrowed to the ones still open (WP5-T2's picker). */
+export async function listOpenCompetitionsLive(
+  businessId: string,
+): Promise<CampaignBuilderActionResult<readonly OpenCompetitionOption[]>> {
+  const result = await apiFetch(
+    `/api/${businessId}/studio/competitions`,
+    studioCompetitionListSchema,
+  );
+  if (!result.ok) return refusal(result.error);
+  const now = Date.now();
+  return {
+    ok: true,
+    value: result.data.competitions
+      .filter((c) => c.state === "open" && Date.parse(c.closesAt) > now)
+      .map((c) => ({ competitionId: c.competitionId, title: c.title, closesAt: c.closesAt })),
+  };
 }

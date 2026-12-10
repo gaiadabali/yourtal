@@ -34,7 +34,7 @@ beforeEach(() => {
 });
 
 describe("the sender's pay buttons", () => {
-  it("pays one invoice with a fresh url-safe key and says it was simulated", async () => {
+  it("pays one invoice with a fresh url-safe key and says it was a demo", async () => {
     const user = userEvent.setup();
     vi.mocked(actions.payInvoiceAction).mockResolvedValue("paid");
     renderIntl(
@@ -46,7 +46,7 @@ describe("the sender's pay buttons", () => {
     expect([domain, ref]).toEqual(["brand.com.au", "SB-KLMNOPQRST"]);
     expect(sig).toHaveLength(22);
     expect(key).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
-    expect(await screen.findByText(/Payment recorded \(simulated\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Payment recorded \(demo\)/)).toBeInTheDocument();
     // The paid invoice has no button left; the other is untouched.
     expect(screen.queryByRole("button", { name: /SB-KLMNOPQRST/ })).not.toBeInTheDocument();
     expect(

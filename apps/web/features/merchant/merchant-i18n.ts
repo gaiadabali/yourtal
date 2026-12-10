@@ -71,6 +71,8 @@ export interface MerchantCopy {
   todayEmpty: string;
   /** A log row from before voucher titles were kept. */
   todayUnnamedVoucher: string;
+  /** A log row for a member's cash spend at a partner outlet. */
+  todayCashSpend: string;
   continueButton: string;
   /** YT-0583 follow-up: the outcome panel's "remaining voucher value" prefix — previously a hardcoded `locale === "id-ID" ? … : …` ternary in `merchant-outcome-panel.tsx`. */
   remainingValueLabel: string;
@@ -111,6 +113,7 @@ export function getMerchantCopy(locale: MerchantLocale): MerchantCopy {
     todayTotalLabel: t("portal.todayTotalLabel"),
     todayEmpty: t("portal.todayEmpty"),
     todayUnnamedVoucher: t("portal.todayUnnamedVoucher"),
+    todayCashSpend: t("portal.todayCashSpend"),
     continueButton: t("portal.continueButton"),
     remainingValueLabel: t("portal.remainingValueLabel"),
   };

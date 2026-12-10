@@ -14,7 +14,12 @@ import { formatCashAmount } from "@yourtal/ui/money-amount";
 import type { CashAmount } from "@/features/campaign/campaign-reward-cash";
 import { Switch } from "@yourtal/ui/switch";
 import { useRegion } from "@/features/region/use-region";
-import { getRewardBasketLive, setRewardBasketLive } from "./campaign-basket-actions";
+import {
+  getRewardBasketLive,
+  listOpenCompetitionsLive,
+  setRewardBasketLive,
+  type OpenCompetitionOption,
+} from "./campaign-basket-actions";
 import {
   basketToDrafts,
   draftsToRequest,
@@ -41,7 +46,13 @@ type SaveState =
   | { status: "problem"; problem: BasketFormProblem }
   | { status: "refused"; message: string };
 
-const REFUSALS = ["campaign_not_draft", "cash_sim_disabled", "cash_currency_mismatch"] as const;
+const REFUSALS = [
+  "campaign_not_draft",
+  "cash_sim_disabled",
+  "cash_currency_mismatch",
+  "competition_not_found",
+  "competition_not_open",
+] as const;
 
 /**
  * docs/16 X: the reward basket beside the points reward. Non-cash lines
@@ -65,6 +76,7 @@ export function CampaignBasketBuilder({
   });
   const [lines, setLines] = useState<BasketLineDraft[]>([]);
   const [state, setState] = useState<SaveState>({ status: "loading" });
+  const [competitions, setCompetitions] = useState<readonly OpenCompetitionOption[]>([]);
 
   function load(next: RewardBasket) {
     const drafts = basketToDrafts(next);
@@ -89,6 +101,20 @@ export function CampaignBasketBuilder({
       live = false;
     };
   }, [businessId, campaignId]);
+
+  // The picker for competition-entry lines. A failed read leaves it empty; the API still checks.
+  useEffect(() => {
+    let live = true;
+    listOpenCompetitionsLive(businessId).then(
+      (result) => {
+        if (live && result.ok) setCompetitions(result.value);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [businessId]);
 
   const cashAvailable = basket?.cashAvailable === true;
   const perViewerMinor = cashAvailable && cash.on ? toMinor(cash.perViewer, currency) : NaN;
@@ -163,6 +189,8 @@ export function CampaignBasketBuilder({
           line={line}
           index={index}
           disabled={busy}
+          competitions={competitions}
+          handoversAvailable={basket?.handoversAvailable === true}
           {...(lineError(line.lineNo) ? { errorMessage: lineError(line.lineNo) } : {})}
           onChange={(next) => {
             touched();

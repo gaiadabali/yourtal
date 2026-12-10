@@ -459,6 +459,21 @@ resources:
     id: self
     attr: {}
 
+  outlet_settlement_queue:
+    kind: outlet_settlement
+    id: queue
+    attr: {}
+
+  cash_out_queue_self:
+    kind: reward_cash_out
+    id: self
+    attr: {}
+
+  avatar_inbox_self:
+    kind: avatar_inbox
+    id: self
+    attr: {}
+
   risk_flag_self:
     kind: risk_flag
     id: self
@@ -491,9 +506,22 @@ resources:
     attr:
       key: "merchant.kill_switch"
 
+  # WP5-T3: GOD's own draw, created and drawn from the staff console.
+  god_draws_setting:
+    kind: platform_setting
+    id: competition.god_draws
+    attr:
+      key: "competition.god_draws"
+
   # 1.2.f: a still-pending region_setting proposal, `proposedBy` set so the
   # separation-of-duties rule (nobody-approves-their-own-setting-proposal)
   # has something to compare `P.id` against.
+  simulations_register:
+    kind: platform_setting
+    id: staff.simulations
+    attr:
+      key: "staff.simulations"
+
   region_setting_by_finance_yani:
     kind: platform_setting
     id: set-daily-earn-cap-au
@@ -606,3 +634,9 @@ resources:
     kind: auction
     id: auction-1
     attr: { region: "ID", sellerId: "wina", hasReason: false }
+
+  partner_outlet_kopi:
+    kind: partner_outlet
+    id: outlet-1
+    attr:
+      businessId: "biz-kopi"

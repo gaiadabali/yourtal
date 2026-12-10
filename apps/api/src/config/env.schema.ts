@@ -258,6 +258,61 @@ export const envSchema = z.object({
    */
   REWARD_CASH_SIM_ENABLED: z.enum(["true", "false"]).default("false"),
   /**
+   * WP1-T4 (OD-3): a member adding demo cash with no payment step. Off by default: it creates
+   * cash out of nothing, and a real version would be a member buying stored value (docs/24 AU-2).
+   */
+  REWARD_CASH_TOPUP_ENABLED: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP3: how members receive freebies, gifts and prizes (counter, post, email). Off by default;
+   * handover methods are stored either way, and Studio shows the pickers only when this is on.
+   */
+  REWARD_HANDOVERS: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP4: the avatar's inbox for texts and post (`/api/me/avatar/inbox`), the staff tool that
+   * writes demo items, and parcel items for postal handovers. Off by default.
+   */
+  AVATAR_INBOX: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP4-T6 (OD-11): businesses send transactional messages to an avatar (email to its Spambank
+   * mailbox, text and post into the inbox). Off by default; it also needs AVATAR_INBOX for the
+   * member to read text and post.
+   */
+  AVATAR_MESSAGES: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP2 (AA4, OD-6): partner outlets run for real on the book. On: Studio manages outlets, the
+   * campaign budget pays the "up to $2" uplift (the campaign ending soonest first), and outlet
+   * settlements are closed and paid through the disbursement driver. Off (default): the member and
+   * counter routes behave as before, and Studio shows nothing. Demo cash still needs
+   * REWARD_CASH_SIM_ENABLED.
+   */
+  PARTNER_OUTLETS: z.enum(["true", "false"]).default("false"),
+  /** WP2-T6 (OD-7): swaps of a prize, instant gift or freebie between two members. Off by default. */
+  TRADE_SWAP: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP3-T7 (OD-8): who credits a business's loyalty points. `record_only` (default) records a
+   * reference and nothing else. `simulated` also keeps a demo balance per avatar-held account in
+   * `reward.*`, under a member number we issue. Boot refuses `simulated` on APP_ENV=production.
+   */
+  LOYALTY_PARTNER_DRIVER: z.enum(["record_only", "simulated"]).default("record_only"),
+  /**
+   * WP5-T5: the "channels in this plan" split on a campaign's report (code redemptions per batch
+   * channel, TV and radio apart). Off by default: the report then carries no breakdown.
+   */
+  CHANNEL_BREAKDOWN: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP1-T5/T6 (OD-4): how a demo cash-out settles. `book` (default) marks it paid after the
+   * holdback, a book entry only. `payout` sends it through the payout-accounts driver (paysim on
+   * staging) to the member's own payout account, AU only. Boot refuses `payout` in production.
+   */
+  REWARD_CASH_OUT_RAIL: z.enum(["book", "payout"]).default("book"),
+  /**
+   * WP1-T9 (OD-5): the wallet terms gate cash-out, outlet spends and priced trades. The text is the
+   * legal team's, so it is off by default and nothing is gated. Switching it on needs a version;
+   * boot refuses PUBLISHED=true without one.
+   */
+  WALLET_TERMS_PUBLISHED: z.enum(["true", "false"]).default("false"),
+  WALLET_TERMS_VERSION: z.string().min(1).max(40).optional(),
+  /**
    * docs/16 AC2: whether the under-age sweep erases legacy under-18 accounts. Off by default:
    * they stay suspended and signed out, and nothing is erased until an operator sets `on`.
    */
@@ -267,6 +322,15 @@ export const envSchema = z.object({
    * default; boot refuses it on APP_ENV=production, where only admin-permitted ones run.
    */
   COMPETITIONS_STAGING_MODE: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP5-T3 (OD-9): GOD's own draw, one per state, staff-run, members entered on their first
+   * rewarded completion in a draw's period. Off by default. Allowed in production, where the
+   * permit gate still applies: without GOD's permits no draw can be made there.
+   * GOD_DRAW_BUSINESS_ID names the house business account (made through normal onboarding);
+   * boot refuses GOD_DRAW=true without it.
+   */
+  GOD_DRAW: z.enum(["true", "false"]).default("false"),
+  GOD_DRAW_BUSINESS_ID: z.uuid().optional(),
   /**
    * Browser-facing base of the simulation's pages (a Checkout session `url` is
    * `<this>/checkout/<id>`). Unset: this API's own loopback address, see

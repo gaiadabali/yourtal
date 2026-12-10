@@ -2,7 +2,6 @@ import { randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { toBusinessFacingMember } from "@yourtal/contracts/avatar/avatar";
 import {
-  DRAW_ALGORITHM,
   competitionAuditRowSchema,
   type CompetitionErrorCode,
   type CompetitionPermit,
@@ -11,17 +10,16 @@ import {
   type StudioCompetition,
 } from "@yourtal/contracts/competition/competition";
 import type { CompetitionEntryForm } from "@yourtal/contracts/competition/competition-entry";
-import { commitmentOf, entriesDigestOf, winnerIndexOf } from "@yourtal/contracts/competition/draw";
+import type { StaffCompetition } from "@yourtal/contracts/competition/god-draw";
+import { commitmentOf } from "@yourtal/contracts/competition/draw";
 import type { AvatarPerson, AvatarService } from "../../avatar/avatar.service";
+import type { AvatarMailer } from "../../avatar/mail/avatar-mailer";
 import { notifyMember } from "../member-notice";
 import { competitionModeFor, jurisdictionInRegion, mayDraw } from "./competition-gate";
 import type { CompetitionRow, CompetitionStore, DrawRow, EntryRow } from "./competition.store";
 import { toBusinessEntry, toMemberCompetition, toStudioCompetition } from "./competition-view";
-import {
-  issueCompetitionEntryHolding,
-  issuePrizeHolding,
-  retireEntryHoldings,
-} from "./prize-issuer";
+import { runDraw } from "./draw-run";
+import { issueCompetitionEntryHolding, issuePrizeHolding } from "./prize-issuer";
 
 export class CompetitionError extends Error {
   constructor(readonly code: CompetitionErrorCode) {
@@ -33,6 +31,12 @@ export interface CompetitionDeps {
   readonly store: CompetitionStore;
   readonly avatars: Pick<AvatarService, "view">;
   readonly stagingEnabled: boolean;
+  /** WP3: whether Studio shows the prize handover picker; the methods are stored either way. */
+  readonly handoversEnabled?: boolean;
+  /** WP4-T6: whether Studio shows "Message avatar" (AVATAR_MESSAGES and AVATAR_INBOX both on). */
+  readonly messagesEnabled?: boolean;
+  /** WP4-T5: also mails the winner's avatar address (only while AVATAR_INBOX is on). */
+  readonly avatarMailer?: Pick<AvatarMailer, "send">;
   readonly now?: () => Date;
 }
 
@@ -62,6 +66,8 @@ export class CompetitionService {
       mode:
         permitted.length > 0 ? "permitted" : this.deps.stagingEnabled ? "staging_simulation" : null,
       permittedJurisdictions: permitted,
+      handoversAvailable: this.deps.handoversEnabled === true,
+      messagesAvailable: this.deps.messagesEnabled === true,
     };
   }
 
@@ -91,6 +97,7 @@ export class CompetitionService {
         prizeTitle: input.prizeTitle,
         prizeDescription: input.prizeDescription,
         prizeValidDays: input.prizeValidDays,
+        prizeHandoverMethods: input.prizeHandoverMethods,
         terms: input.terms,
         opensAt: new Date(input.opensAt),
         closesAt: new Date(input.closesAt),
@@ -142,7 +149,8 @@ export class CompetitionService {
 
   async ownedBy(businessId: string, competitionId: string): Promise<CompetitionRow> {
     const row = await this.store.find(this.store.pool, competitionId);
-    if (row === null || row.businessId !== businessId)
+    // GOD's draw on the house account is staff-run: its business sees none of it in Studio.
+    if (row === null || row.businessId !== businessId || row.promoter !== "business")
       throw new CompetitionError("competition_not_found");
     return row;
   }
@@ -163,55 +171,29 @@ export class CompetitionService {
     const permitted = await this.store.grantedJurisdictions(businessId);
     const outcome = await this.store.transaction(async (tx) => {
       const row = await this.store.find(tx, competitionId, true);
-      if (row === null || row.businessId !== businessId)
+      if (row === null || row.businessId !== businessId || row.promoter !== "business")
         throw new CompetitionError("competition_not_found");
       if (row.state !== "open") throw new CompetitionError("competition_already_drawn");
       if (row.closesAt > now) throw new CompetitionError("competition_not_closed");
       if (!mayDraw({ ...row, permitted, stagingEnabled: this.deps.stagingEnabled })) {
         throw new CompetitionError("competitions_not_permitted");
       }
-      const seed = await this.store.seedOf(tx, row.id);
-      const entries = await this.store.entriesInDrawOrder(tx, row.id);
-      const digest = entriesDigestOf(entries.map((e) => e.id));
-      const index = winnerIndexOf(seed, row.id, digest, entries.length);
-      const winner = index === null ? null : (entries[index] ?? null);
-      await this.store.insertDraw(tx, {
-        competitionId: row.id,
-        region: row.region,
-        drawnBy: actorId,
-        algorithm: DRAW_ALGORITHM,
-        seed,
-        entriesDigest: digest,
-        entryCount: entries.length,
-        winnerIndex: index,
-        winnerEntryId: winner?.id ?? null,
-      });
-      await this.store.audit(tx, {
-        competitionId: row.id,
-        region: row.region,
-        action: "drawn",
-        actorKind: "business_user",
-        actorRef: actorId,
-        detail: {
-          seed,
-          entriesDigest: digest,
-          entryCount: entries.length,
-          winnerIndex: index,
-          winnerEntryId: winner?.id ?? null,
-        },
-      });
-      await retireEntryHoldings(tx, row.id);
+      const winner = await runDraw(this.store, tx, row, { kind: "business_user", ref: actorId });
       if (winner !== null) await this.issuePrize(tx, row, winner, now);
       return { row: { ...row, state: "drawn" as const }, winner };
     });
     if (outcome.winner !== null) {
-      await notifyMember(this.store.pool, {
+      const notice = await notifyMember(this.store.pool, {
         userId: outcome.winner.userId,
         category: "competition_won",
         dedupeKey: `competition:${outcome.row.id}`,
         args: { avatar: outcome.winner.member.avatarName, prize: outcome.row.prizeTitle },
         metadata: { competitionId: outcome.row.id, channel: "avatar" },
       });
+      // The same words to the avatar's own address; a replayed notice mails nothing again.
+      if (notice?.created === true) {
+        await this.mailWinner(outcome.row, outcome.winner.userId, notice);
+      }
       await this.store.audit(this.store.pool, {
         competitionId: outcome.row.id,
         region: outcome.row.region,
@@ -224,6 +206,24 @@ export class CompetitionService {
     const [view] = await this.studioViews([outcome.row]);
     if (view === undefined) throw new CompetitionError("competition_not_found");
     return view;
+  }
+
+  private async mailWinner(
+    row: CompetitionRow,
+    userId: string,
+    notice: { readonly title: string; readonly body: string },
+  ): Promise<void> {
+    const mailer = this.deps.avatarMailer;
+    if (mailer === undefined) return;
+    const names = await this.store.businessNames([row.businessId]);
+    await mailer.send({
+      userId,
+      region: row.region,
+      businessName: names.get(row.businessId) ?? "",
+      subject: notice.title,
+      body: notice.body,
+      dedupeKey: `competition-won:${row.id}`,
+    });
   }
 
   private async issuePrize(
@@ -263,10 +263,7 @@ export class CompetitionService {
     return this.memberViews(person.userId, rows);
   }
 
-  private async memberViews(
-    userId: string,
-    rows: readonly CompetitionRow[],
-  ): Promise<MemberCompetition[]> {
+  async memberViews(userId: string, rows: readonly CompetitionRow[]): Promise<MemberCompetition[]> {
     const ids = rows.map((r) => r.id);
     const [entries, draws, names] = await Promise.all([
       this.store.entriesOfUser(userId, ids),
@@ -290,6 +287,9 @@ export class CompetitionService {
     }
     const [view] = await this.memberViews(person.userId, [row]);
     if (view === undefined) throw new CompetitionError("competition_not_found");
+    // GOD's draw is shown only to a member it entered (by state, WP5-T3).
+    if (row.promoter === "god" && !view.entered)
+      throw new CompetitionError("competition_not_found");
     return view;
   }
 
@@ -328,7 +328,13 @@ export class CompetitionService {
     const member = toBusinessFacingMember(avatar);
     await this.store.transaction(async (tx) => {
       const row = await this.store.find(tx, competitionId);
-      if (row === null || row.region !== person.region || row.state === "cancelled") {
+      // GOD's draw takes no tap entries: its auto-entry checks the member's state.
+      if (
+        row === null ||
+        row.region !== person.region ||
+        row.state === "cancelled" ||
+        row.promoter !== "business"
+      ) {
         throw new CompetitionError("competition_not_found");
       }
       if (row.opensAt > now) throw new CompetitionError("competition_not_open_yet");
@@ -370,8 +376,17 @@ export class CompetitionService {
 
   // --- GOD's audit ----------------------------------------------------------------------------
 
-  async listAll(): Promise<StudioCompetition[]> {
-    return this.studioViews(await this.store.listAll(200));
+  /** GOD's audit list: every competition, whose it is, and who runs it. */
+  async listAll(): Promise<StaffCompetition[]> {
+    const rows = await this.store.listAll(200);
+    const [views, names] = await Promise.all([
+      this.studioViews(rows),
+      this.store.businessNames(rows.map((r) => r.businessId)),
+    ]);
+    return views.map((view, i) => {
+      const businessId = rows[i]?.businessId ?? "";
+      return { ...view, businessId, businessName: names.get(businessId) ?? "" };
+    });
   }
 
   async setPermit(input: {
@@ -410,4 +425,6 @@ export class CompetitionService {
 export interface StudioCompetitionAvailability {
   readonly mode: "staging_simulation" | "permitted" | null;
   readonly permittedJurisdictions: StudioCompetition["jurisdiction"][];
+  readonly handoversAvailable: boolean;
+  readonly messagesAvailable: boolean;
 }

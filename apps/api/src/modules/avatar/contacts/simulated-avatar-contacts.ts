@@ -5,6 +5,8 @@ import type {
   AvatarContactRequest,
   AvatarContactsDriver,
   ContactIssue,
+  InboundMessageRequest,
+  InboundResult,
 } from "./avatar-contact-provider";
 
 /**
@@ -64,6 +66,19 @@ export function createSimulatedAvatarContacts(): AvatarContactProvider & {
           ? `PO Box ${String(box)} (demo), Sydney NSW 2001`
           : `Kotak Pos ${String(box)} (demo), Jakarta 10000`;
       return Promise.resolve(hold(value));
+    },
+    receiveInbound(request: InboundMessageRequest): Promise<InboundResult> {
+      // Nothing is dialled or posted: the draft is the whole delivery, and it is marked as demo.
+      return Promise.resolve({
+        ok: true,
+        draft: {
+          channel: request.channel,
+          senderLabel: request.senderLabel,
+          subject: request.subject,
+          body: request.body,
+          simulated: true,
+        },
+      });
     },
     release(contact): Promise<void> {
       // Unknown refs (issued before a restart) are already gone from memory: nothing to release.

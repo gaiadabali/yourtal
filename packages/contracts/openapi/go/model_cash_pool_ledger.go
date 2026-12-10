@@ -31,6 +31,7 @@ type CashPoolLedger struct {
 	RefundedMinor int64 `json:"refundedMinor"`
 	// A whole number of some currency's minor unit, WITHOUT saying which (YT-0513). The currency is a sibling field on the same record — listingSchema.currency, voucherSchema.currency — one per record, so an amount can never be stored without its currency and two amounts on one record can never disagree. This replaced IdrMinorUnits on the wire: that brand named a currency it did not always hold, and AU fixtures stored AUD cents in a field typed IdrMinorUnits. Not a nested Money object, because the contracts-to-migrations drift gate maps each field to a snake_case column and a nested object needs columns corresponding to nothing; callers compose money(record.fooMinor, record.currency) at the point of use.
 	HeldMinor int64 `json:"heldMinor"`
+	Uplift CashPoolLedgerUplift `json:"uplift"`
 	Settled bool `json:"settled"`
 	Reconciled bool `json:"reconciled"`
 	Simulated bool `json:"simulated"`
@@ -44,7 +45,7 @@ type _CashPoolLedger CashPoolLedger
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCashPoolLedger(campaignId string, currency Currency, depositState string, depositMinor int64, paidOutMinor int64, refundedMinor int64, heldMinor int64, settled bool, reconciled bool, simulated bool, events []CashPoolLedgerEventsInner) *CashPoolLedger {
+func NewCashPoolLedger(campaignId string, currency Currency, depositState string, depositMinor int64, paidOutMinor int64, refundedMinor int64, heldMinor int64, uplift CashPoolLedgerUplift, settled bool, reconciled bool, simulated bool, events []CashPoolLedgerEventsInner) *CashPoolLedger {
 	this := CashPoolLedger{}
 	this.CampaignId = campaignId
 	this.Currency = currency
@@ -53,6 +54,7 @@ func NewCashPoolLedger(campaignId string, currency Currency, depositState string
 	this.PaidOutMinor = paidOutMinor
 	this.RefundedMinor = refundedMinor
 	this.HeldMinor = heldMinor
+	this.Uplift = uplift
 	this.Settled = settled
 	this.Reconciled = reconciled
 	this.Simulated = simulated
@@ -236,6 +238,30 @@ func (o *CashPoolLedger) SetHeldMinor(v int64) {
 	o.HeldMinor = v
 }
 
+// GetUplift returns the Uplift field value
+func (o *CashPoolLedger) GetUplift() CashPoolLedgerUplift {
+	if o == nil {
+		var ret CashPoolLedgerUplift
+		return ret
+	}
+
+	return o.Uplift
+}
+
+// GetUpliftOk returns a tuple with the Uplift field value
+// and a boolean to check if the value has been set.
+func (o *CashPoolLedger) GetUpliftOk() (*CashPoolLedgerUplift, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Uplift, true
+}
+
+// SetUplift sets field value
+func (o *CashPoolLedger) SetUplift(v CashPoolLedgerUplift) {
+	o.Uplift = v
+}
+
 // GetSettled returns the Settled field value
 func (o *CashPoolLedger) GetSettled() bool {
 	if o == nil {
@@ -349,6 +375,7 @@ func (o CashPoolLedger) ToMap() (map[string]interface{}, error) {
 	toSerialize["paidOutMinor"] = o.PaidOutMinor
 	toSerialize["refundedMinor"] = o.RefundedMinor
 	toSerialize["heldMinor"] = o.HeldMinor
+	toSerialize["uplift"] = o.Uplift
 	toSerialize["settled"] = o.Settled
 	toSerialize["reconciled"] = o.Reconciled
 	toSerialize["simulated"] = o.Simulated
@@ -373,6 +400,7 @@ func (o *CashPoolLedger) UnmarshalJSON(data []byte) (err error) {
 		"paidOutMinor",
 		"refundedMinor",
 		"heldMinor",
+		"uplift",
 		"settled",
 		"reconciled",
 		"simulated",
@@ -413,6 +441,7 @@ func (o *CashPoolLedger) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "paidOutMinor")
 		delete(additionalProperties, "refundedMinor")
 		delete(additionalProperties, "heldMinor")
+		delete(additionalProperties, "uplift")
 		delete(additionalProperties, "settled")
 		delete(additionalProperties, "reconciled")
 		delete(additionalProperties, "simulated")

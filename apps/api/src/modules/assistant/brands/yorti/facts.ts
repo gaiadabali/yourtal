@@ -123,8 +123,8 @@ prizes | NOT_BUILT | L194 | home | - | - | Prizes for the winners of a draw, kep
 entries | SIMULATED | L199 | home | - | - | Competition entries in the business's draw and GOD's draw.
 gifts | NOT_BUILT | L204 | home | - | - | Instant gifts the moment you finish.
 effortless | NOT_BUILT | L111 | home | - | - | Effortless Freebies: entry forms filled in with the avatar's details.
-avatar-contact | NOT_BUILT | L209 | home | - | - | The avatar's own phone number and a real P.O. Box in its name.
-avatar-mail | NOT_BUILT | L409 | members | - | - | Competitions, freebies and business mail go to the avatar.
+avatar-contact | SIMULATED | L209 | home | - | - | The avatar's own phone number and a real P.O. Box in its name.
+avatar-mail | SIMULATED | L409 | members | - | - | Competitions, freebies and business mail go to the avatar.
 channels | NOT_BUILT | L495 | business | - | - | One plan rewards participation in TV, radio, print, online, direct mail, text, sampling and events.
 deposit | SIMULATED | L500 | business | - | - | Cash rewards on deposit, unspent cash refunded, other rewards continue after the cash runs out.
 levels | LEGAL_HOLD | L291 | home | - | - | Higher profile levels open better-paying offers.

@@ -81,6 +81,8 @@ export const TOPIC_FACTS: Readonly<Record<string, readonly string[]>> = Object.f
   deposit: ["deposit"],
   // WP5-T6: draws run as a demo until permits are recorded, GOD's draw included.
   competitions: ["entries"],
+  // WP4-T8: the avatar's phone number and P.O. Box are demo ones until a vendor is contracted (OD-10).
+  avatarContact: ["avatar-contact"],
 });
 
 /** The fixed line for a pre-route key, given the facts' current statuses. */

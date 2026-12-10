@@ -88,6 +88,9 @@ describe("the real facts", () => {
     expect(statusOf("cash-out")).toBe("SIMULATED");
     expect(statusOf("deposit")).toBe("SIMULATED");
     expect(statusOf("entries")).toBe("SIMULATED");
+    // WP4-T8: the avatar's phone, P.O. Box and mail work on demo contacts (OD-10, OD-11).
+    expect(statusOf("avatar-contact")).toBe("SIMULATED");
+    expect(statusOf("avatar-mail")).toBe("SIMULATED");
     expect(statusOf("cash-out-help")).toBe("NOT_BUILT");
     // WP3-T8: a business's loyalty points are added on a demo partner ledger.
     expect(statusOf("loyalty")).toBe("SIMULATED");
@@ -113,6 +116,7 @@ describe("the real facts", () => {
       "Can I cash out?",
       "Do businesses deposit cash?",
       "Is there a competition I can enter?",
+      "Can my avatar get a phone number or P.O. Box?",
     ]) {
       const plan = h.plan(ask(q));
       expect(plan.kind, q).toBe("canned");

@@ -4,7 +4,11 @@ import {
   avatarSchema,
   toBusinessFacingMember,
 } from "@yourtal/contracts/avatar/avatar";
-import { AvatarService, REAL_CONTACT_PROVIDER_IDS } from "./avatar.service";
+import {
+  AvatarService,
+  REAL_CONTACT_PROVIDER_IDS,
+  isSimulatedContactProvider,
+} from "./avatar.service";
 import type { AvatarPerson } from "./avatar.service";
 import { OFF_PROVIDER } from "./contacts/avatar-contact-provider";
 import type { AvatarContactProvider } from "./contacts/avatar-contact-provider";
@@ -224,5 +228,14 @@ describe("AvatarService.regenerate", () => {
     const before = await service.view(ADULT);
     const outcome = await service.regenerate(ADULT);
     expect(outcome.ok && outcome.avatar.phone).toEqual(before.phone);
+  });
+});
+
+describe("isSimulatedContactProvider", () => {
+  it("fails closed: only a provider on the real list is real, and no provider means demo", () => {
+    expect(isSimulatedContactProvider("simulated")).toBe(true);
+    expect(isSimulatedContactProvider("some-new-vendor")).toBe(true);
+    expect(isSimulatedContactProvider(null)).toBe(true);
+    expect(REAL_CONTACT_PROVIDER_IDS.size).toBe(0);
   });
 });

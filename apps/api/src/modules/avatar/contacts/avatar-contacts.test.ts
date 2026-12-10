@@ -36,6 +36,48 @@ describe("the off provider", () => {
     expect(await OFF_PROVIDER.issuePhone(AU)).toEqual({ ok: false, reason: "unsupported" });
     expect(await OFF_PROVIDER.issuePoBox(AU)).toEqual({ ok: false, reason: "unsupported" });
   });
+
+  it("takes no inbound messages", async () => {
+    expect(await OFF_PROVIDER.receiveInbound({ ...INBOUND })).toEqual({
+      ok: false,
+      reason: "unsupported",
+    });
+  });
+});
+
+const INBOUND = {
+  userId: "u-1",
+  region: "AU" as const,
+  channel: "text" as const,
+  senderLabel: "Demo Cafe",
+  subject: "",
+  body: "Your free coffee is ready.",
+};
+
+describe("the simulated provider's inbound seam", () => {
+  it("answers a draft marked as demo, in either region and for both channels", async () => {
+    const provider = createSimulatedAvatarContacts();
+    for (const region of ["AU", "ID"] as const) {
+      for (const channel of ["text", "post"] as const) {
+        const result = await provider.receiveInbound({ ...INBOUND, region, channel });
+        expect(result).toEqual({
+          ok: true,
+          draft: {
+            channel,
+            senderLabel: "Demo Cafe",
+            subject: "",
+            body: "Your free coffee is ready.",
+            simulated: true,
+          },
+        });
+      }
+    }
+  });
+
+  it("keeps one provider id, so a demo item can never look like a second provider's", () => {
+    expect(createSimulatedAvatarContacts().id).toBe("simulated");
+    expect(createSimulatedAvatarContacts().simulated).toBe(true);
+  });
 });
 
 describe("the simulated provider", () => {

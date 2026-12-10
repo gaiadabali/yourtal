@@ -82,6 +82,7 @@ import { QUIZ_RETRY_CONTRACT_COMPONENTS } from "./schema-registry-quiz-retry";
 import { REWARD_CONTRACT_COMPONENTS } from "./schema-registry-reward";
 import { DEMO_MONEY_CONTRACT_COMPONENTS } from "./schema-registry-demo-money";
 import { HANDOVER_CONTRACT_COMPONENTS } from "./schema-registry-handovers";
+import { AVATAR_INBOX_CONTRACT_COMPONENTS } from "./schema-registry-avatar-inbox";
 import { LEVELS_CONTRACT_COMPONENTS } from "./schema-registry-levels";
 import { OFFERS_CONTRACT_COMPONENTS } from "./schema-registry-offers";
 import { STUDIO_CONTRACT_COMPONENTS } from "./schema-registry-studio";
@@ -601,6 +602,7 @@ export const CONTRACT_COMPONENTS: readonly ContractComponent[] = [
   ...REWARD_CONTRACT_COMPONENTS,
   ...DEMO_MONEY_CONTRACT_COMPONENTS,
   ...HANDOVER_CONTRACT_COMPONENTS,
+  ...AVATAR_INBOX_CONTRACT_COMPONENTS,
   ...LEVELS_CONTRACT_COMPONENTS,
   ...OFFERS_CONTRACT_COMPONENTS,
 

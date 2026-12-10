@@ -13,6 +13,10 @@ import {
   resolveAvatarContactsDriver,
 } from "./contacts/simulated-avatar-contacts";
 import { PgAvatarStore } from "./persistence/avatar.store";
+import { AvatarInboxController } from "./inbox/avatar-inbox.controller";
+import { AvatarInboxService } from "./inbox/avatar-inbox.service";
+import { PgAvatarInboxStore } from "./inbox/avatar-inbox.store";
+import { AVATAR_INBOX_ENABLED, avatarInboxEnabledProvider } from "./inbox/avatar-inbox.tokens";
 
 /** The avatar's own small pool: a few single-statement reads and writes per request. */
 @Injectable()
@@ -34,9 +38,11 @@ export class AvatarDb implements OnApplicationShutdown {
  * one phone and one P.O. Box per avatar; `off` leaves the slots empty; simulated is refused in
  * production). Exports the service so registration can make the
  * avatar, and the provider so an account deletion can release its contacts.
+ * WP4: the avatar's inbox of texts and post (AVATAR_INBOX, off by default). It exports
+ * `AvatarInboxService`, the one writer later tickets use, and the switch as a boolean.
  */
 @Module({
-  controllers: [AvatarController],
+  controllers: [AvatarController, AvatarInboxController],
   providers: [
     AvatarDb,
     {
@@ -50,8 +56,14 @@ export class AvatarDb implements OnApplicationShutdown {
         new AvatarService({ store: new PgAvatarStore(db.pool), provider }),
       inject: [AvatarDb, AVATAR_CONTACT_PROVIDER],
     },
+    {
+      provide: AvatarInboxService,
+      useFactory: (db: AvatarDb) => new AvatarInboxService(new PgAvatarInboxStore(db.pool)),
+      inject: [AvatarDb],
+    },
+    avatarInboxEnabledProvider,
   ],
-  exports: [AvatarService, AVATAR_CONTACT_PROVIDER],
+  exports: [AvatarService, AVATAR_CONTACT_PROVIDER, AvatarInboxService, AVATAR_INBOX_ENABLED],
 })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS module classes carry only decorator metadata
 export class AvatarModule {}

@@ -35,6 +35,15 @@ export type RegenerateOutcome =
  */
 export const REAL_CONTACT_PROVIDER_IDS: ReadonlySet<string> = new Set<string>();
 
+/**
+ * Fails closed: a stored contact (or an inbox item that reached it) is demo unless its provider is
+ * on the explicit real list, so a provider id nobody thought about can never put a made-up contact
+ * in front of a business. The one place this rule lives: the avatar card and the inbox both use it.
+ */
+export function isSimulatedContactProvider(providerId: string | null): boolean {
+  return !(providerId !== null && REAL_CONTACT_PROVIDER_IDS.has(providerId));
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Plain pairs tried before a two-digit number is added, then numbered tries. */
 const PLAIN_TRIES = 10;
@@ -114,6 +123,11 @@ export class AvatarService {
     return stored;
   }
 
+  /** The member's stored avatar row, or null when they have none (nothing is made). */
+  find(userId: string): Promise<AvatarRecord | null> {
+    return this.deps.store.find(userId);
+  }
+
   /** What the member sees on their avatar card. */
   async view(person: AvatarPerson): Promise<Avatar> {
     return this.present(person, await this.ensure(person));
@@ -149,11 +163,7 @@ export class AvatarService {
 
   private async present(person: AvatarPerson, record: AvatarRecord): Promise<Avatar> {
     const window = liveWindow(record, this.now());
-    // Fails closed: a stored contact is demo unless its provider is on the explicit real list, so
-    // a provider id nobody thought about can never put a made-up contact in front of a business.
-    const simulated = !(
-      record.contactsProvider !== null && REAL_CONTACT_PROVIDER_IDS.has(record.contactsProvider)
-    );
+    const simulated = isSimulatedContactProvider(record.contactsProvider);
     const slot = (value: string | null): AvatarContact => {
       if (!person.adult) return { state: "not_allowed" };
       return value === null ? { state: "not_issued" } : { state: "issued", value, simulated };

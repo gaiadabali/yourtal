@@ -28,6 +28,8 @@ import { BillingModule } from "../billing/billing.module";
 import { PaymentProvidersModule } from "../../shared/drivers/payment-providers.module";
 import { StaffAuditInterceptor } from "./staff-audit.interceptor";
 import { StaffSimulationsController } from "./simulations/staff-simulations.controller";
+import { AvatarModule } from "../avatar/avatar.module";
+import { StaffAvatarInboxController } from "./avatar-inbox/staff-avatar-inbox.controller";
 import { StaffCashOutsController } from "./cash-outs/staff-cash-outs.controller";
 import { PostgresStaffCashOutQueue, STAFF_CASH_OUT_QUEUE } from "./cash-outs/staff-cash-out-queue";
 import { UserAccountAttributeLoader } from "./user-account-attribute-loader";
@@ -76,6 +78,7 @@ class StaffPoolShutdown implements OnApplicationShutdown {
     PayoutsModule,
     BillingModule,
     PaymentProvidersModule,
+    AvatarModule,
   ],
   controllers: [
     StaffConsoleController,
@@ -90,6 +93,7 @@ class StaffPoolShutdown implements OnApplicationShutdown {
     StaffDisbursementRecoveryController,
     StaffSimulationsController,
     StaffCashOutsController,
+    StaffAvatarInboxController,
   ],
   providers: [
     {

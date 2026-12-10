@@ -749,6 +749,21 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   businessFacingMemberSchema:
     "avatar/avatar.ts's member shape for business-facing responses; no route returns it yet, business-facing-identity.test.ts holds every business schema to it.",
 
+  // --- avatar inbox (route-registry.c-avatar-inbox.ts) ---
+  avatarInboxChannelSchema:
+    "WP4: a leaf enum (text, post) inlined into AvatarInboxItem and StaffAvatarInboxSimulate.",
+  avatarInboxSourceSchema:
+    "WP4: a leaf enum (business, staff_tool, vendor, handover) inlined into AvatarInboxItem.",
+  avatarInboxStateSchema:
+    "WP4: a leaf enum (unread, read, forward_requested, discarded) inlined into AvatarInboxItem.",
+  avatarInboxQuerySchema:
+    "WP4-T2: the `cursor` query parameter, documented in route-registry.c-avatar-inbox.ts.",
+  sendAvatarMessageSchema:
+    "WP4-T6: the Studio message to an avatar; its route is published with the T6 ticket.",
+  avatarMessageTargetSchema: "WP4-T6: the target union inside sendAvatarMessageSchema.",
+  avatarMessageChannelSchema: "WP4-T6: a leaf enum (email, text, post) in the Studio message.",
+  avatarMessageSentSchema: "WP4-T6: the answer to a Studio message; published with the T6 route.",
+
   // --- spambank (spambank/BUILD.md section 5; routes arrive with T4/T5) ---
   spambankErrorSchema:
     "spambank/common.ts's { code, message } error body, shared by every Spambank route; published with the routes (T4/T5).",

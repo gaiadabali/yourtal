@@ -68,6 +68,27 @@ resourcePolicy:
           "ops",
         ]
 
+    # WP4-T2: the avatar's inbox of texts and post. Like Spambank, the avatar's contacts are for
+    # adults, so a principal with no age band (a legacy account) is refused. An account on hold can
+    # still read what reached it. Each route reads and changes only the caller's own items.
+    - name: adults-use-their-own-avatar-inbox
+      actions: [view_avatar_inbox, update_avatar_inbox]
+      effect: EFFECT_ALLOW
+      roles:
+        [
+          "user",
+          "business_user",
+          "charity_admin",
+          "support",
+          "moderator",
+          "risk_analyst",
+          "finance",
+          "ops",
+        ]
+      condition:
+        match:
+          expr: has(P.attr.ageBand) && P.attr.ageBand == "adult"
+
     - name: anonymous-has-no-me-surface-to-manage
       actions:
         [
@@ -94,6 +115,8 @@ resourcePolicy:
           redeem_code,
           view_settings,
           update_settings,
+          view_avatar_inbox,
+          update_avatar_inbox,
         ]
       effect: EFFECT_DENY
       roles: ["anonymous"]

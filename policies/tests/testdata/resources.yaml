@@ -464,6 +464,11 @@ resources:
     id: self
     attr: {}
 
+  avatar_inbox_self:
+    kind: avatar_inbox
+    id: self
+    attr: {}
+
   risk_flag_self:
     kind: risk_flag
     id: self

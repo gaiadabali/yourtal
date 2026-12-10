@@ -33,6 +33,8 @@ type TradeOfferListOffersInner struct {
 	ExpiresAt time.Time `json:"expiresAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	ResolvedAt NullableTime `json:"resolvedAt" validate:"regexp=^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"`
 	Simulated bool `json:"simulated"`
+	Swap bool `json:"swap"`
+	Counter NullableTradeOfferListOffersInnerCounter `json:"counter"`
 	Audit []TradeOfferListOffersInnerAuditInner `json:"audit"`
 }
 
@@ -42,7 +44,7 @@ type _TradeOfferListOffersInner TradeOfferListOffersInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTradeOfferListOffersInner(offerId string, direction string, itemKind string, itemTitle NullableString, counterpartAvatar NullableString, price NullableTradeOfferListOffersInnerPrice, state string, createdAt time.Time, expiresAt time.Time, resolvedAt NullableTime, simulated bool, audit []TradeOfferListOffersInnerAuditInner) *TradeOfferListOffersInner {
+func NewTradeOfferListOffersInner(offerId string, direction string, itemKind string, itemTitle NullableString, counterpartAvatar NullableString, price NullableTradeOfferListOffersInnerPrice, state string, createdAt time.Time, expiresAt time.Time, resolvedAt NullableTime, simulated bool, swap bool, counter NullableTradeOfferListOffersInnerCounter, audit []TradeOfferListOffersInnerAuditInner) *TradeOfferListOffersInner {
 	this := TradeOfferListOffersInner{}
 	this.OfferId = offerId
 	this.Direction = direction
@@ -55,6 +57,8 @@ func NewTradeOfferListOffersInner(offerId string, direction string, itemKind str
 	this.ExpiresAt = expiresAt
 	this.ResolvedAt = resolvedAt
 	this.Simulated = simulated
+	this.Swap = swap
+	this.Counter = counter
 	this.Audit = audit
 	return &this
 }
@@ -339,6 +343,56 @@ func (o *TradeOfferListOffersInner) SetSimulated(v bool) {
 	o.Simulated = v
 }
 
+// GetSwap returns the Swap field value
+func (o *TradeOfferListOffersInner) GetSwap() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.Swap
+}
+
+// GetSwapOk returns a tuple with the Swap field value
+// and a boolean to check if the value has been set.
+func (o *TradeOfferListOffersInner) GetSwapOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Swap, true
+}
+
+// SetSwap sets field value
+func (o *TradeOfferListOffersInner) SetSwap(v bool) {
+	o.Swap = v
+}
+
+// GetCounter returns the Counter field value
+// If the value is explicit nil, the zero value for TradeOfferListOffersInnerCounter will be returned
+func (o *TradeOfferListOffersInner) GetCounter() TradeOfferListOffersInnerCounter {
+	if o == nil || o.Counter.Get() == nil {
+		var ret TradeOfferListOffersInnerCounter
+		return ret
+	}
+
+	return *o.Counter.Get()
+}
+
+// GetCounterOk returns a tuple with the Counter field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TradeOfferListOffersInner) GetCounterOk() (*TradeOfferListOffersInnerCounter, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Counter.Get(), o.Counter.IsSet()
+}
+
+// SetCounter sets field value
+func (o *TradeOfferListOffersInner) SetCounter(v TradeOfferListOffersInnerCounter) {
+	o.Counter.Set(&v)
+}
+
 // GetAudit returns the Audit field value
 func (o *TradeOfferListOffersInner) GetAudit() []TradeOfferListOffersInnerAuditInner {
 	if o == nil {
@@ -384,6 +438,8 @@ func (o TradeOfferListOffersInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["expiresAt"] = o.ExpiresAt
 	toSerialize["resolvedAt"] = o.ResolvedAt.Get()
 	toSerialize["simulated"] = o.Simulated
+	toSerialize["swap"] = o.Swap
+	toSerialize["counter"] = o.Counter.Get()
 	toSerialize["audit"] = o.Audit
 	return toSerialize, nil
 }
@@ -404,6 +460,8 @@ func (o *TradeOfferListOffersInner) UnmarshalJSON(data []byte) (err error) {
 		"expiresAt",
 		"resolvedAt",
 		"simulated",
+		"swap",
+		"counter",
 		"audit",
 	}
 

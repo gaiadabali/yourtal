@@ -14,8 +14,7 @@ import { Notice } from "@yourtal/ui/notice";
 import { DemoBadge } from "@/features/shell/demo-badge";
 import { claimHoldingAction, confirmReceivedAction } from "./handover-actions";
 import { handoverErrorKey, type HandoverAvatar, type HandoverErrorKey } from "./handover-avatar";
-import { ClaimSheet } from "./claim-sheet";
-import { PickupCodeSheet } from "./pickup-code-sheet";
+import { ClaimSheet, PickupCodeSheet } from "./sheets-lazy";
 import { usePickupCode } from "./use-pickup-code";
 
 export interface HoldingHandoverProps {
@@ -138,31 +137,35 @@ export function HoldingHandover({
       ) : null}
       {error && sheet === null ? <Notice tone="danger">{t(`error.${error}`)}</Notice> : null}
 
-      <PickupCodeSheet
-        title={title}
-        view={pickup.view}
-        open={sheet === "counter"}
-        onOpenChange={(open) => (open ? setSheet("counter") : closeSheet())}
-        onNewCode={() => void pickup.request()}
-      />
-      {(["post", "email"] as const).map((method: ClaimMethod) => (
-        <ClaimSheet
-          key={method}
+      {sheet === "counter" ? (
+        <PickupCodeSheet
           title={title}
-          method={method}
-          avatar={avatar}
-          open={sheet === method}
-          onOpenChange={(open) => (open ? setSheet(method) : closeSheet())}
-          onConfirm={() =>
-            run(
-              () => claimHoldingAction(holdingId, method),
-              () => setSheet(null),
-            )
-          }
-          pending={pending}
-          errorKey={sheet === method ? error : null}
+          view={pickup.view}
+          open
+          onOpenChange={(open) => (open ? setSheet("counter") : closeSheet())}
+          onNewCode={() => void pickup.request()}
         />
-      ))}
+      ) : null}
+      {(["post", "email"] as const)
+        .filter((method) => sheet === method)
+        .map((method: ClaimMethod) => (
+          <ClaimSheet
+            key={method}
+            title={title}
+            method={method}
+            avatar={avatar}
+            open={sheet === method}
+            onOpenChange={(open) => (open ? setSheet(method) : closeSheet())}
+            onConfirm={() =>
+              run(
+                () => claimHoldingAction(holdingId, method),
+                () => setSheet(null),
+              )
+            }
+            pending={pending}
+            errorKey={sheet === method ? error : null}
+          />
+        ))}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { NativeSelect } from "@yourtal/ui/native-select";
 import { Section } from "@yourtal/ui/section";
 import { Text } from "@yourtal/ui/text";
 import { Textarea } from "@yourtal/ui/textarea";
-import { HandoverMethodsField } from "../handover-methods-field";
+import { HandoverMethodsField } from "../handover-methods-field-lazy";
 import type { HandoverMethod } from "@yourtal/contracts/reward/handover-method";
 import { formText } from "@/features/offers/offers-form";
 import { createCompetitionAction } from "./competitions-actions";

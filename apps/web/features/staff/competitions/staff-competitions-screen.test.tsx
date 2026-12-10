@@ -57,6 +57,7 @@ const competition = (overrides: Partial<StaffCompetition> = {}): StaffCompetitio
   prizeTitle: "Coffee hamper",
   prizeDescription: "",
   prizeValidDays: 30,
+  prizeHandoverMethods: ["counter"],
   terms: "Terms that are long enough to read.",
   opensAt: "2026-12-01T00:00:00.000Z",
   closesAt: "2026-12-30T00:00:00.000Z",

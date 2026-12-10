@@ -241,7 +241,7 @@ describe("prize handover picker", () => {
   it("defaults to the counter and sends the ticked ways", async () => {
     create.mockResolvedValue({ ok: true, value: STUDIO_COMPETITIONS.competitions[0]! });
     renderScreen(withHandovers);
-    expect(screen.getByRole("checkbox", { name: "At the counter" })).toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: "At the counter" })).toBeChecked();
     await fillRequired();
     await userEvent.click(screen.getByRole("checkbox", { name: "By post" }));
     await userEvent.click(screen.getByRole("button", { name: "Create competition" }));
@@ -251,7 +251,7 @@ describe("prize handover picker", () => {
   it("refuses a form with nothing ticked", async () => {
     renderScreen(withHandovers);
     await fillRequired();
-    await userEvent.click(screen.getByRole("checkbox", { name: "At the counter" }));
+    await userEvent.click(await screen.findByRole("checkbox", { name: "At the counter" }));
     await userEvent.click(screen.getByRole("button", { name: "Create competition" }));
     expect(screen.getByText("Tick at least one way.")).toBeInTheDocument();
     expect(create).not.toHaveBeenCalled();

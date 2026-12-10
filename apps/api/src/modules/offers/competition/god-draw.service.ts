@@ -102,6 +102,7 @@ export class GodDrawService {
         prizeTitle: input.prizeTitle,
         prizeDescription: input.prizeDescription,
         prizeValidDays: input.prizeValidDays,
+        prizeHandoverMethods: ["counter"],
         terms: input.terms,
         opensAt: new Date(input.opensAt),
         closesAt: new Date(input.closesAt),

@@ -1,8 +1,5 @@
 import type { CreateCompetition } from "@yourtal/contracts/competition/competition";
-import {
-  handoverMethodsSchema,
-  type HandoverMethod,
-} from "@yourtal/contracts/reward/handover-method";
+import type { HandoverMethod } from "@yourtal/contracts/reward/handover-method";
 
 /** The fields a create form can get wrong; each maps to one input. */
 export type CompetitionField =
@@ -44,7 +41,13 @@ export function readCompetitionForm(
   if (prizeTitle.length < 1 || prizeTitle.length > 80) invalid.push("prizeTitle");
   if (prizeDescription.length > 500) invalid.push("prizeDescription");
   if (!Number.isInteger(days) || days < 1 || days > 365) invalid.push("prizeValidDays");
-  if (!handoverMethodsSchema.safeParse(prizeHandoverMethods).success) {
+  // A structural check only: the handover schema is zod, and a runtime import would put zod in
+  // this route's first load (200 KB gate). The server validates the list again.
+  if (
+    prizeHandoverMethods.length < 1 ||
+    prizeHandoverMethods.length > 3 ||
+    new Set(prizeHandoverMethods).size !== prizeHandoverMethods.length
+  ) {
     invalid.push("prizeHandoverMethods");
   }
   if (terms.length < 20 || terms.length > 5000) invalid.push("terms");

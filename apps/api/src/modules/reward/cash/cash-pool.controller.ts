@@ -43,7 +43,10 @@ export class CashPoolController {
   ): Promise<CashPoolLedger> {
     const body = payDepositSchema.safeParse(raw ?? {});
     if (!body.success) {
-      throw new BadRequestException({ code: "invalid_body", message: "The uplift is a whole amount." });
+      throw new BadRequestException({
+        code: "invalid_body",
+        message: "The uplift is a whole amount.",
+      });
     }
     return unwrap(await this.pools.payDeposit(tenantId, campaignId, body.data.upliftMinor ?? 0));
   }
@@ -64,12 +67,19 @@ function unwrap(result: CashPoolLedger | CashPoolError): CashPoolLedger {
       return fail(new ConflictException({ code: result, message: "The deposit is already paid." }));
     case "partner_outlets_off":
       return fail(
-        new ConflictException({ code: result, message: "Partner outlet uplift is not available here." }),
+        new ConflictException({
+          code: result,
+          message: "Partner outlet uplift is not available here.",
+        }),
       );
     case "uplift_already_funded":
-      return fail(new ConflictException({ code: result, message: "The uplift is already set aside." }));
+      return fail(
+        new ConflictException({ code: result, message: "The uplift is already set aside." }),
+      );
     case "pool_settled":
-      return fail(new ConflictException({ code: result, message: "This campaign's pool is closed." }));
+      return fail(
+        new ConflictException({ code: result, message: "This campaign's pool is closed." }),
+      );
   }
 }
 

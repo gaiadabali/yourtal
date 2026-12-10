@@ -13,10 +13,22 @@ tests:
     expected:
       - principal: budi_owner
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_ALLOW, create: EFFECT_ALLOW, edit: EFFECT_ALLOW, view_settlements: EFFECT_ALLOW }
+        actions:
+          {
+            view: EFFECT_ALLOW,
+            create: EFFECT_ALLOW,
+            edit: EFFECT_ALLOW,
+            view_settlements: EFFECT_ALLOW,
+          }
       - principal: citra_admin
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_ALLOW, create: EFFECT_ALLOW, edit: EFFECT_ALLOW, view_settlements: EFFECT_ALLOW }
+        actions:
+          {
+            view: EFFECT_ALLOW,
+            create: EFFECT_ALLOW,
+            edit: EFFECT_ALLOW,
+            view_settlements: EFFECT_ALLOW,
+          }
 
   - name: the other office roles are refused
     input:
@@ -26,16 +38,40 @@ tests:
     expected:
       - principal: dewi_marketer
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_DENY, create: EFFECT_DENY, edit: EFFECT_DENY, view_settlements: EFFECT_DENY }
+        actions:
+          {
+            view: EFFECT_DENY,
+            create: EFFECT_DENY,
+            edit: EFFECT_DENY,
+            view_settlements: EFFECT_DENY,
+          }
       - principal: eka_merchandiser
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_DENY, create: EFFECT_DENY, edit: EFFECT_DENY, view_settlements: EFFECT_DENY }
+        actions:
+          {
+            view: EFFECT_DENY,
+            create: EFFECT_DENY,
+            edit: EFFECT_DENY,
+            view_settlements: EFFECT_DENY,
+          }
       - principal: fajar_finance
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_DENY, create: EFFECT_DENY, edit: EFFECT_DENY, view_settlements: EFFECT_DENY }
+        actions:
+          {
+            view: EFFECT_DENY,
+            create: EFFECT_DENY,
+            edit: EFFECT_DENY,
+            view_settlements: EFFECT_DENY,
+          }
       - principal: gita_analyst
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_DENY, create: EFFECT_DENY, edit: EFFECT_DENY, view_settlements: EFFECT_DENY }
+        actions:
+          {
+            view: EFFECT_DENY,
+            create: EFFECT_DENY,
+            edit: EFFECT_DENY,
+            view_settlements: EFFECT_DENY,
+          }
 
   - name: a rival business's owner, a counter device, a member and an anonymous caller are strangers
     input:
@@ -45,16 +81,40 @@ tests:
     expected:
       - principal: rival_owner
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_DENY, create: EFFECT_DENY, edit: EFFECT_DENY, view_settlements: EFFECT_DENY }
+        actions:
+          {
+            view: EFFECT_DENY,
+            create: EFFECT_DENY,
+            edit: EFFECT_DENY,
+            view_settlements: EFFECT_DENY,
+          }
       - principal: counter_kemang
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_DENY, create: EFFECT_DENY, edit: EFFECT_DENY, view_settlements: EFFECT_DENY }
+        actions:
+          {
+            view: EFFECT_DENY,
+            create: EFFECT_DENY,
+            edit: EFFECT_DENY,
+            view_settlements: EFFECT_DENY,
+          }
       - principal: wina
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_DENY, create: EFFECT_DENY, edit: EFFECT_DENY, view_settlements: EFFECT_DENY }
+        actions:
+          {
+            view: EFFECT_DENY,
+            create: EFFECT_DENY,
+            edit: EFFECT_DENY,
+            view_settlements: EFFECT_DENY,
+          }
       - principal: anon
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_DENY, create: EFFECT_DENY, edit: EFFECT_DENY, view_settlements: EFFECT_DENY }
+        actions:
+          {
+            view: EFFECT_DENY,
+            create: EFFECT_DENY,
+            edit: EFFECT_DENY,
+            view_settlements: EFFECT_DENY,
+          }
 
   - name: a person with two hats is owner at one business and analyst at the other, never both
     input:
@@ -65,4 +125,10 @@ tests:
       # analyst at biz-kopi
       - principal: hasan_two_hats
         resource: partner_outlet_kopi
-        actions: { view: EFFECT_DENY, create: EFFECT_DENY, edit: EFFECT_DENY, view_settlements: EFFECT_DENY }
+        actions:
+          {
+            view: EFFECT_DENY,
+            create: EFFECT_DENY,
+            edit: EFFECT_DENY,
+            view_settlements: EFFECT_DENY,
+          }

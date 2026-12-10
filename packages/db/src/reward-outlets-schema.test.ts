@@ -65,8 +65,14 @@ beforeAll(async () => {
 afterAll(async () => {
   const like = `rou-${RUN}-%`;
   await owner.query(`DELETE FROM reward.cash_pool_event WHERE campaign_id = $1`, [campaign.id]);
-  await owner.query(`DELETE FROM reward.trade_counter WHERE offer_id IN (SELECT id FROM reward.trade_offer WHERE from_user LIKE $1)`, [like]);
-  await owner.query(`DELETE FROM reward.trade_audit WHERE offer_id IN (SELECT id FROM reward.trade_offer WHERE from_user LIKE $1)`, [like]);
+  await owner.query(
+    `DELETE FROM reward.trade_counter WHERE offer_id IN (SELECT id FROM reward.trade_offer WHERE from_user LIKE $1)`,
+    [like],
+  );
+  await owner.query(
+    `DELETE FROM reward.trade_audit WHERE offer_id IN (SELECT id FROM reward.trade_offer WHERE from_user LIKE $1)`,
+    [like],
+  );
   await owner.query(`DELETE FROM reward.trade_offer WHERE from_user LIKE $1`, [like]);
   await owner.query(`DELETE FROM reward.holding WHERE user_id LIKE $1`, [like]);
   await owner.query(`DELETE FROM reward.outlet_settlement WHERE business_id = $1`, [BIZ]);
@@ -92,7 +98,10 @@ describe("the uplift line on reward.campaign_basket", () => {
     // The deposit has not arrived: no uplift line either.
     expect(
       await codeOf(
-        app.query(`UPDATE reward.campaign_basket SET uplift_deposit_minor = 500 WHERE campaign_id = $1`, [campaign.id]),
+        app.query(
+          `UPDATE reward.campaign_basket SET uplift_deposit_minor = 500 WHERE campaign_id = $1`,
+          [campaign.id],
+        ),
       ),
     ).toBe("23514");
     await app.query(
@@ -108,9 +117,10 @@ describe("the uplift line on reward.campaign_basket", () => {
         ),
       ),
     ).toBe("23514");
-    await app.query(`UPDATE reward.campaign_basket SET uplift_spent_minor = 300, uplift_refunded_minor = 200 WHERE campaign_id = $1`, [
-      campaign.id,
-    ]);
+    await app.query(
+      `UPDATE reward.campaign_basket SET uplift_spent_minor = 300, uplift_refunded_minor = 200 WHERE campaign_id = $1`,
+      [campaign.id],
+    );
   });
 
   it("takes uplift events with no rail ref, and refuses an uplift deposit without one", async () => {
@@ -156,12 +166,16 @@ describe("reward.outlet_settlement", () => {
   it("is paid only with a transfer reference, and an unknown state is refused", async () => {
     expect(
       await codeOf(
-        app.query(`UPDATE reward.outlet_settlement SET state = 'paid' WHERE business_id = $1`, [BIZ]),
+        app.query(`UPDATE reward.outlet_settlement SET state = 'paid' WHERE business_id = $1`, [
+          BIZ,
+        ]),
       ),
     ).toBe("23514");
     expect(
       await codeOf(
-        app.query(`UPDATE reward.outlet_settlement SET state = 'maybe' WHERE business_id = $1`, [BIZ]),
+        app.query(`UPDATE reward.outlet_settlement SET state = 'maybe' WHERE business_id = $1`, [
+          BIZ,
+        ]),
       ),
     ).toBe("23514");
     await app.query(
@@ -174,7 +188,10 @@ describe("reward.outlet_settlement", () => {
     const client = await app.connect();
     try {
       await client.query(`SELECT set_config('yourtal.region', 'ID', false)`);
-      const { rows } = await client.query(`SELECT 1 FROM reward.outlet_settlement WHERE business_id = $1`, [BIZ]);
+      const { rows } = await client.query(
+        `SELECT 1 FROM reward.outlet_settlement WHERE business_id = $1`,
+        [BIZ],
+      );
       expect(rows).toHaveLength(0);
     } finally {
       await client.query(`SELECT set_config('yourtal.region', '', false)`);
@@ -228,7 +245,9 @@ describe("swaps", () => {
     );
     // A countered offer is still open: it carries no resolved_at.
     expect(
-      await codeOf(app.query(`UPDATE reward.trade_offer SET resolved_at = now() WHERE id = $1`, [offer])),
+      await codeOf(
+        app.query(`UPDATE reward.trade_offer SET resolved_at = now() WHERE id = $1`, [offer]),
+      ),
     ).toBe("23514");
   });
 
@@ -259,7 +278,11 @@ describe("swaps", () => {
       [a, b, await holdingFor(a, `${a}-h3`)],
     );
     expect(
-      await codeOf(app.query(`UPDATE reward.trade_offer SET state = 'countered' WHERE id = $1`, [plain.rows[0]!.id])),
+      await codeOf(
+        app.query(`UPDATE reward.trade_offer SET state = 'countered' WHERE id = $1`, [
+          plain.rows[0]!.id,
+        ]),
+      ),
     ).toBe("23514");
   });
 
@@ -274,7 +297,9 @@ describe("swaps", () => {
       [offer, theirs],
     );
     await owner.query(`DELETE FROM reward.holding WHERE id = $1`, [theirs]);
-    const { rows } = await owner.query(`SELECT 1 FROM reward.trade_counter WHERE offer_id = $1`, [offer]);
+    const { rows } = await owner.query(`SELECT 1 FROM reward.trade_counter WHERE offer_id = $1`, [
+      offer,
+    ]);
     expect(rows).toHaveLength(0);
   });
 });

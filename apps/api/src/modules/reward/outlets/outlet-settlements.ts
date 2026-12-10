@@ -1,4 +1,10 @@
-import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from "@nestjs/common";
 import { sql } from "drizzle-orm";
 import type { Currency } from "@yourtal/contracts/money/currency";
 import {
@@ -197,7 +203,9 @@ export class OutletSettlementService implements OnModuleInit, OnModuleDestroy {
            WHERE outlet_id = ${outletId} AND period_start = ${start} AND state = 'open' RETURNING id`);
         settlementId = open.rows[0]?.id;
         if (settlementId === undefined) {
-          this.logger.warn(`outlet ${outletId}: late spends for a settled week ${start.toISOString()} left unsettled`);
+          this.logger.warn(
+            `outlet ${outletId}: late spends for a settled week ${start.toISOString()} left unsettled`,
+          );
           return false;
         }
       }
@@ -223,7 +231,7 @@ export class OutletSettlementService implements OnModuleInit, OnModuleDestroy {
        WHERE id = ${settlementId} AND state IN ('open', 'failed', 'account_needed', 'approved')
        RETURNING id`);
     if (moved.rows.length > 0) await this.attempt(settlementId);
-    const row = (await this.staffRow(settlementId));
+    const row = await this.staffRow(settlementId);
     return row ?? "settlement_not_found";
   }
 
@@ -290,7 +298,9 @@ export class OutletSettlementService implements OnModuleInit, OnModuleDestroy {
   ): Promise<void> {
     if (failure.mayHaveSucceeded || failure.kind !== "declined") {
       this.logger.warn(`outlet settlement ${id}: ${failure.kind}, retried next sweep`);
-      await tx.execute(sql`UPDATE reward.outlet_settlement SET state = 'approved' WHERE id = ${id}`);
+      await tx.execute(
+        sql`UPDATE reward.outlet_settlement SET state = 'approved' WHERE id = ${id}`,
+      );
       return;
     }
     await tx.execute(sql`UPDATE reward.outlet_settlement SET state = 'failed', failure_reason = ${failure.detail.slice(0, 200)}
@@ -326,7 +336,9 @@ export class OutletSettlementService implements OnModuleInit, OnModuleDestroy {
     try {
       await this.sweep();
     } catch (error) {
-      this.logger.error(`outlet settlement sweep failed: ${error instanceof Error ? error.message : "unknown"}`);
+      this.logger.error(
+        `outlet settlement sweep failed: ${error instanceof Error ? error.message : "unknown"}`,
+      );
     }
   }
 }

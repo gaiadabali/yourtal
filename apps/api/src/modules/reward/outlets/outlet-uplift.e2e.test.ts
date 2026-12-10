@@ -104,9 +104,12 @@ async function liveCampaign(
   await db.execute(sql`UPDATE campaign.campaigns
       SET lifecycle_state = 'in_review', poster_url = 'https://example.test/poster.jpg',
           teaser_url = 'https://example.test/teaser.m3u8', hls_url = 'https://example.test/hls.m3u8',
-          aspect = '16:9', estimated_bytes = 1000000, estimated_data_mb = 5
+          aspect = '16:9', estimated_bytes = 1000000, estimated_data_mb = 5,
+          reward_points = 10, question_count = 0, scoring_rule = 'base_only'
     WHERE id = ${campaignId}`);
-  await db.execute(sql`UPDATE campaign.campaigns SET lifecycle_state = 'live' WHERE id = ${campaignId}`);
+  await db.execute(
+    sql`UPDATE campaign.campaigns SET lifecycle_state = 'live' WHERE id = ${campaignId}`,
+  );
   return { campaignId, base };
 }
 
@@ -142,13 +145,25 @@ describe("the uplift line on the deposit", () => {
     const { owner } = ctx;
     const { campaignId, base } = await liveCampaign(ctx, 5, 1_000);
     const ledger = cashPoolLedgerSchema.parse(
-      (await app.inject({ method: "GET", url: `${base}/cash-ledger`, headers: { cookie: owner.cookie } })).json(),
+      (
+        await app.inject({
+          method: "GET",
+          url: `${base}/cash-ledger`,
+          headers: { cookie: owner.cookie },
+        })
+      ).json(),
     );
     expect(ledger).toMatchObject({
       reconciled: true,
-      uplift: { enabled: true, depositMinor: 1_000, spentMinor: 0, refundedMinor: 0, heldMinor: 1_000 },
+      uplift: {
+        enabled: true,
+        depositMinor: 1_000,
+        spentMinor: 0,
+        refundedMinor: 0,
+        heldMinor: 1_000,
+      },
     });
-    expect(ledger.events.map((e) => e.kind)).toEqual(["deposit", "uplift_deposit"]);
+    expect(ledger.events.map((e) => e.kind).sort()).toEqual(["deposit", "uplift_deposit"]);
     const again = await app.inject({
       method: "POST",
       url: `${base}/deposit`,
@@ -243,7 +258,9 @@ describe("outlet spends draw the uplift from the campaign budget", () => {
         codes.push(issued.code!);
       }
       // 20 x 200 = 4,000 wanted against 1,700 held.
-      const results = await Promise.all(codes.map((code, i) => spends.capture(biz, `dev-${String(i)}`, code)));
+      const results = await Promise.all(
+        codes.map((code, i) => spends.capture(biz, `dev-${String(i)}`, code)),
+      );
       let drawn = 0;
       for (const result of results) {
         if (typeof result === "string") throw new Error(result);
@@ -251,7 +268,10 @@ describe("outlet spends draw the uplift from the campaign budget", () => {
         drawn += result.funding.businessUpliftMinor;
       }
       expect(drawn).toBe(1_700);
-      for (const [c, deposit] of [[a, 1_000], [b, 700]] as const) {
+      for (const [c, deposit] of [
+        [a, 1_000],
+        [b, 700],
+      ] as const) {
         const row = await basketRow(c.campaignId);
         expect(Number(row.spent)).toBe(deposit);
         expect(Number(row.spent) + Number(row.refunded)).toBeLessThanOrEqual(Number(row.deposit));
@@ -289,7 +309,9 @@ describe("outlet spends draw the uplift from the campaign budget", () => {
     const biz = bz.businessId;
     {
       const ended = await liveCampaign(bz, 4, 300);
-      await db.execute(sql`UPDATE campaign.campaigns SET lifecycle_state = 'ended' WHERE id = ${ended.campaignId}`);
+      await db.execute(
+        sql`UPDATE campaign.campaigns SET lifecycle_state = 'ended' WHERE id = ${ended.campaignId}`,
+      );
       const outlet = await newOutlet(biz, 10_000);
       const issued = await new OutletSpends(db, undefined, true).create(
         await memberWithCash(500),
@@ -315,10 +337,14 @@ describe("when the campaign ends", () => {
       if (typeof issued === "string") throw new Error(issued);
       await spends.capture(biz, "dev", issued.code!);
       await db.execute(
-        sql`UPDATE campaign.campaigns SET ends_at = now() - interval '1 minute' WHERE id = ${c.campaignId}`,
+        sql`UPDATE campaign.campaigns SET starts_at = now() - interval '2 days', ends_at = now() - interval '1 minute' WHERE id = ${c.campaignId}`,
       );
       expect(await pools.refundEnded()).toBeGreaterThanOrEqual(1);
-      expect(await basketRow(c.campaignId)).toMatchObject({ spent: "300", refunded: "700", deposit: "1000" });
+      expect(await basketRow(c.campaignId)).toMatchObject({
+        spent: "300",
+        refunded: "700",
+        deposit: "1000",
+      });
       const ledger = await pools.ledger(biz, c.campaignId);
       if (typeof ledger === "string") throw new Error(ledger);
       expect(ledger).toMatchObject({

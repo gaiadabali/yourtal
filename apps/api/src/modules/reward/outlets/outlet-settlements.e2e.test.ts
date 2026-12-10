@@ -12,7 +12,10 @@ import {
   studioOutletSettlementsSchema,
 } from "@yourtal/contracts/reward/outlet-settlement";
 import { AppModule } from "../../../app.module";
-import { PAYMENT_PROVIDERS, type RegionPaymentProviders } from "../../../shared/drivers/payment-providers.module";
+import {
+  PAYMENT_PROVIDERS,
+  type RegionPaymentProviders,
+} from "../../../shared/drivers/payment-providers.module";
 import { sessionFor, type TestSession } from "../../../shared/testing/session-for";
 import { seedBusinessMembership } from "../../../shared/testing/seed-business-membership";
 import { createAppDb } from "../../../shared/persistence/drizzle-client";
@@ -76,7 +79,12 @@ async function newOutlet(businessId: string): Promise<string> {
   return rows[0]!.id;
 }
 
-async function capturedSpend(outletId: string, cash: number, uplift: number, at: Date): Promise<string> {
+async function capturedSpend(
+  outletId: string,
+  cash: number,
+  uplift: number,
+  at: Date,
+): Promise<string> {
   const { rows } = await owner.query<{ id: string }>(
     `INSERT INTO reward.outlet_spend (outlet_id, user_id, region, currency, cash_minor, uplift_minor, code_hash,
                                       state, expires_at, captured_at)
@@ -90,8 +98,13 @@ async function capturedSpend(outletId: string, cash: number, uplift: number, at:
 const pastWeek = (weeksAgo: number, plusHours = 5): Date =>
   new Date(weekStartUtc(new Date()).getTime() - weeksAgo * 7 * DAY + plusHours * 3_600_000);
 
-const settlementsOf = async (outletId: string) =>
-  (await owner.query(`SELECT * FROM reward.outlet_settlement WHERE outlet_id = $1 ORDER BY period_start`, [outletId])).rows;
+const settlementsOf = async (outletId: string): Promise<Record<string, unknown>[]> =>
+  (
+    await owner.query(
+      `SELECT * FROM reward.outlet_settlement WHERE outlet_id = $1 ORDER BY period_start`,
+      [outletId],
+    )
+  ).rows;
 
 async function businessAccount(businessId: string): Promise<string> {
   const created = await providers.AU.payoutAccounts.createAccount({
@@ -119,7 +132,14 @@ describe("closing a week", () => {
     expect(await service.closeDue()).toBeGreaterThanOrEqual(2);
     const rows = await settlementsOf(outletId);
     expect(rows).toHaveLength(2);
-    expect(rows.map((r) => [Number(r.spend_minor), Number(r.uplift_minor), Number(r.total_minor), r.state])).toEqual([
+    expect(
+      rows.map((r) => [
+        Number(r.spend_minor),
+        Number(r.uplift_minor),
+        Number(r.total_minor),
+        r.state,
+      ]),
+    ).toEqual([
       [300, 300, 600, "open"],
       [3_000, 500, 3_500, "open"],
     ]);
@@ -140,7 +160,10 @@ describe("closing a week", () => {
 
 describe("approval and the transfer", () => {
   it("tells a business with no payout account, then pays once after account.updated", async () => {
-    const biz = await seedBusinessMembership(db, { userId: (await sessionFor(app, { jurisdiction: "AU" })).userId, role: "owner" });
+    const biz = await seedBusinessMembership(db, {
+      userId: (await sessionFor(app, { jurisdiction: "AU" })).userId,
+      role: "owner",
+    });
     const outletId = await newOutlet(biz);
     await capturedSpend(outletId, 1_500, 500, pastWeek(2));
     await service.closeDue();
@@ -178,16 +201,26 @@ describe("approval and the transfer", () => {
   });
 
   it("marks a declined transfer failed, and retries it when the account updates", async () => {
-    const biz = await seedBusinessMembership(db, { userId: (await sessionFor(app, { jurisdiction: "AU" })).userId, role: "owner" });
+    const biz = await seedBusinessMembership(db, {
+      userId: (await sessionFor(app, { jurisdiction: "AU" })).userId,
+      role: "owner",
+    });
     const accountRef = await businessAccount(biz);
     const outletId = await newOutlet(biz);
     await capturedSpend(outletId, 900, 100, pastWeek(2));
     await service.closeDue();
     const [row] = await settlementsOf(outletId);
     const driver = providers.AU.payoutAccounts;
-    const spy = vi.spyOn(driver, "transfer").mockResolvedValueOnce(
-      err({ kind: "declined", boundary: "disbursement", detail: "Account closed.", mayHaveSucceeded: false }),
-    );
+    const spy = vi
+      .spyOn(driver, "transfer")
+      .mockResolvedValueOnce(
+        err({
+          kind: "declined",
+          boundary: "disbursement",
+          detail: "Account closed.",
+          mayHaveSucceeded: false,
+        }),
+      );
     try {
       const failed = await app.inject({
         method: "POST",
@@ -203,15 +236,25 @@ describe("approval and the transfer", () => {
   });
 
   it("keeps a transfer whose answer was lost approved, for the next sweep", async () => {
-    const biz = await seedBusinessMembership(db, { userId: (await sessionFor(app, { jurisdiction: "AU" })).userId, role: "owner" });
+    const biz = await seedBusinessMembership(db, {
+      userId: (await sessionFor(app, { jurisdiction: "AU" })).userId,
+      role: "owner",
+    });
     await businessAccount(biz);
     const outletId = await newOutlet(biz);
     await capturedSpend(outletId, 900, 100, pastWeek(2));
     await service.closeDue();
     const [row] = await settlementsOf(outletId);
-    const spy = vi.spyOn(providers.AU.payoutAccounts, "transfer").mockResolvedValueOnce(
-      err({ kind: "timeout", boundary: "disbursement", detail: "No answer.", mayHaveSucceeded: true }),
-    );
+    const spy = vi
+      .spyOn(providers.AU.payoutAccounts, "transfer")
+      .mockResolvedValueOnce(
+        err({
+          kind: "timeout",
+          boundary: "disbursement",
+          detail: "No answer.",
+          mayHaveSucceeded: true,
+        }),
+      );
     try {
       await service.approve(row.id as string, "finance-test");
       expect((await settlementsOf(outletId))[0]!.state).toBe("approved");

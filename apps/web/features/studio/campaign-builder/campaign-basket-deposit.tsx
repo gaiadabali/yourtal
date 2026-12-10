@@ -77,7 +77,7 @@ export function CampaignBasketDeposit({
 
   // WP2 (AA4): the uplift line, only while the API says partner outlets are on and none is set aside yet.
   const uplift = ledger.uplift;
-  const upliftOpen = uplift?.enabled === true && uplift.depositMinor === 0 && !ledger.settled;
+  const upliftOpen = uplift.enabled && uplift.depositMinor === 0 && !ledger.settled;
   const upliftMinor = upliftOpen ? toMinor(upliftText, ledger.currency) : NaN;
   const upliftAmount =
     Number.isSafeInteger(upliftMinor) && upliftMinor > 0 ? upliftMinor : undefined;
@@ -104,7 +104,7 @@ export function CampaignBasketDeposit({
     [t("rows.held"), money(ledger.heldMinor)],
   ];
   const upliftRows: readonly [string, React.ReactNode][] =
-    uplift?.enabled === true && uplift.depositMinor > 0
+    uplift.enabled && uplift.depositMinor > 0
       ? [
           [t("rows.upliftDeposit"), money(uplift.depositMinor)],
           [t("rows.upliftSpent"), money(uplift.spentMinor)],

@@ -26,6 +26,7 @@ function ledger(overrides: Partial<CashPoolLedger> = {}): CashPoolLedger {
     heldMinor: 0,
     settled: false,
     reconciled: true,
+    uplift: { enabled: false, depositMinor: 0, spentMinor: 0, refundedMinor: 0, heldMinor: 0 },
     simulated: true,
     events: [],
     ...overrides,

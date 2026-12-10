@@ -67,7 +67,8 @@ describe("YORTI copy rules", () => {
     const withAmounts = FACTS.filter((f) => f.text.match(AMOUNT) !== null);
     expect(withAmounts.map((f) => f.id)).toEqual(["wallet-2"]);
     for (const f of withAmounts) {
-      expect(f.status, f.id).toBe("NOT_BUILT");
+      // WP2: wallet-2 is SIMULATED now; a SIMULATED row is answered by the one approved demo line, never by its text.
+      expect(["NOT_BUILT", "SIMULATED"], f.id).toContain(f.status);
       for (const a of f.text.match(AMOUNT) ?? [])
         expect(ALLOWED_AMOUNTS.has(a), `${f.id}: ${a}`).toBe(true);
     }

@@ -100,7 +100,7 @@ const pastWeek = (weeksAgo: number, plusHours = 5): Date =>
 
 const settlementsOf = async (outletId: string): Promise<Record<string, unknown>[]> =>
   (
-    await owner.query(
+    await owner.query<Record<string, unknown>>(
       `SELECT * FROM reward.outlet_settlement WHERE outlet_id = $1 ORDER BY period_start`,
       [outletId],
     )
@@ -167,7 +167,7 @@ describe("approval and the transfer", () => {
     const outletId = await newOutlet(biz);
     await capturedSpend(outletId, 1_500, 500, pastWeek(2));
     await service.closeDue();
-    const [row] = await settlementsOf(outletId);
+    const row = (await settlementsOf(outletId))[0]!;
     const id = row.id as string;
 
     const approve = await app.inject({
@@ -184,7 +184,7 @@ describe("approval and the transfer", () => {
 
     const accountRef = await businessAccount(biz);
     await service.retryForAccount(accountRef);
-    const [paid] = await settlementsOf(outletId);
+    const paid = (await settlementsOf(outletId))[0]!;
     expect(paid.state).toBe("paid");
     expect(paid.transfer_ref).toMatch(/^simtr_/);
     const ref = paid.transfer_ref;
@@ -209,7 +209,7 @@ describe("approval and the transfer", () => {
     const outletId = await newOutlet(biz);
     await capturedSpend(outletId, 900, 100, pastWeek(2));
     await service.closeDue();
-    const [row] = await settlementsOf(outletId);
+    const row = (await settlementsOf(outletId))[0]!;
     const driver = providers.AU.payoutAccounts;
     const spy = vi
       .spyOn(driver, "transfer")
@@ -244,7 +244,7 @@ describe("approval and the transfer", () => {
     const outletId = await newOutlet(biz);
     await capturedSpend(outletId, 900, 100, pastWeek(2));
     await service.closeDue();
-    const [row] = await settlementsOf(outletId);
+    const row = (await settlementsOf(outletId))[0]!;
     const spy = vi
       .spyOn(providers.AU.payoutAccounts, "transfer")
       .mockResolvedValueOnce(

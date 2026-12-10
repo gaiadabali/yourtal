@@ -268,6 +268,17 @@ export const envSchema = z.object({
    */
   REWARD_HANDOVERS: z.enum(["true", "false"]).default("false"),
   /**
+   * WP4: the avatar's inbox for texts and post (`/api/me/avatar/inbox`), the staff tool that
+   * writes demo items, and parcel items for postal handovers. Off by default.
+   */
+  AVATAR_INBOX: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP4-T6 (OD-11): businesses send transactional messages to an avatar (email to its Spambank
+   * mailbox, text and post into the inbox). Off by default; it also needs AVATAR_INBOX for the
+   * member to read text and post.
+   */
+  AVATAR_MESSAGES: z.enum(["true", "false"]).default("false"),
+  /**
    * WP3-T7 (OD-8): who credits a business's loyalty points. `record_only` (default) records a
    * reference and nothing else. `simulated` also keeps a demo balance per avatar-held account in
    * `reward.*`, under a member number we issue. Boot refuses `simulated` on APP_ENV=production.

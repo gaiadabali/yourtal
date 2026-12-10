@@ -97,6 +97,8 @@ export interface AppConfig {
   };
   /** WP3: handover methods (counter, post, email). Absent is off. */
   readonly rewardHandovers?: { readonly enabled: boolean };
+  /** WP4: the avatar inbox (texts and post) and business messages to avatars. Absent is off. */
+  readonly avatarInbox?: { readonly inbox: boolean; readonly messages: boolean };
   /** WP3-T7: who credits a business's loyalty points. Absent is `record_only`. */
   readonly loyaltyPartner?: { readonly driver: "record_only" | "simulated" };
   /** WP1-T9 (OD-5): the wallet terms. Absent is unpublished and nothing is gated. */
@@ -237,6 +239,7 @@ export function loadAppConfig(source: NodeJS.ProcessEnv = process.env): AppConfi
       cashOutRail: env.REWARD_CASH_OUT_RAIL,
     },
     rewardHandovers: { enabled: env.REWARD_HANDOVERS === "true" },
+    avatarInbox: { inbox: env.AVATAR_INBOX === "true", messages: env.AVATAR_MESSAGES === "true" },
     loyaltyPartner: { driver: env.LOYALTY_PARTNER_DRIVER },
     walletTerms: {
       published: env.WALLET_TERMS_PUBLISHED === "true",

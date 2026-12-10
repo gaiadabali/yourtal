@@ -72,6 +72,7 @@ export function CompetitionsScreen({
                   businessId={businessId}
                   nowMs={nowMs}
                   canEdit={canEdit}
+                  messagesAvailable={availability.messagesAvailable}
                 />
               </li>
             ))}

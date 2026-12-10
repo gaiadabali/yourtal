@@ -23,7 +23,10 @@ import { AvatarMailer } from "./mail/avatar-mailer";
 import { AvatarMessagesController } from "./messages/avatar-messages.controller";
 import { AvatarMessages } from "./messages/avatar-messages.service";
 import { PgAvatarMessageStore } from "./messages/avatar-messages.store";
-import { avatarMessagesEnabledProvider } from "./messages/avatar-messages.tokens";
+import {
+  AVATAR_MESSAGES_ENABLED,
+  avatarMessagesEnabledProvider,
+} from "./messages/avatar-messages.tokens";
 
 /** The avatar's own small pool: a few single-statement reads and writes per request. */
 @Injectable()
@@ -95,6 +98,7 @@ export class AvatarDb implements OnApplicationShutdown {
     AVATAR_CONTACT_PROVIDER,
     AvatarInboxService,
     AVATAR_INBOX_ENABLED,
+    AVATAR_MESSAGES_ENABLED,
     AvatarMailer,
   ],
 })

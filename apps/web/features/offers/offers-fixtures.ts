@@ -168,11 +168,17 @@ export const STUDIO_COMPETITIONS: StudioCompetitionList = {
     mode: "staging_simulation",
     permittedJurisdictions: [],
     handoversAvailable: false,
+    messagesAvailable: false,
   },
 };
 export const STUDIO_COMPETITIONS_NO_PERMIT: StudioCompetitionList = {
   competitions: [],
-  availability: { mode: null, permittedJurisdictions: [], handoversAvailable: false },
+  availability: {
+    mode: null,
+    permittedJurisdictions: [],
+    handoversAvailable: false,
+    messagesAvailable: false,
+  },
 };
 
 export const AU_JURISDICTIONS = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"] as const;

@@ -140,6 +140,8 @@ export const studioCompetitionListSchema = z.object({
     permittedJurisdictions: z.array(competitionJurisdictionSchema),
     /** Whether the prize handover picker is shown (REWARD_HANDOVERS). */
     handoversAvailable: z.boolean(),
+    /** Whether Studio shows "Message avatar" (AVATAR_MESSAGES and AVATAR_INBOX both on). */
+    messagesAvailable: z.boolean(),
   }),
 });
 export type StudioCompetitionList = z.infer<typeof studioCompetitionListSchema>;

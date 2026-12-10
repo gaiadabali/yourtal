@@ -80,7 +80,11 @@ describe("handovers switched off", () => {
       headers: { cookie: shop.owner.cookie },
     });
     expect(list.statusCode).toBe(200);
-    expect(list.json()).toEqual({ available: false, handovers: [] });
+    expect(list.json()).toEqual({
+      available: false,
+      messagesAvailable: false,
+      handovers: [],
+    });
 
     const held = await app.inject({
       method: "GET",

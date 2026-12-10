@@ -120,6 +120,8 @@ export type StudioHandover = z.infer<typeof studioHandoverSchema>;
 export const studioHandoverListSchema = z.object({
   /** Whether handovers are switched on for this deployment. */
   available: z.boolean(),
+  /** Whether Studio shows "Message avatar" (AVATAR_MESSAGES and AVATAR_INBOX both on). */
+  messagesAvailable: z.boolean(),
   handovers: z.array(studioHandoverSchema),
 });
 export type StudioHandoverList = z.infer<typeof studioHandoverListSchema>;

@@ -7,6 +7,8 @@ import demoEn from "@/messages/en-AU/demo.json";
 import demoId from "@/messages/id-ID/demo.json";
 import libraryEn from "@/messages/en-AU/library.json";
 import libraryId from "@/messages/id-ID/library.json";
+import avatarMessageEn from "@/messages/en-AU/studioAvatarMessage.json";
+import avatarMessageId from "@/messages/id-ID/studioAvatarMessage.json";
 import studioEn from "@/messages/en-AU/studio.json";
 import studioId from "@/messages/id-ID/studio.json";
 import tenderEn from "@/messages/en-AU/tender.json";
@@ -18,6 +20,7 @@ const CATALOGUES = {
     demo: demoEn,
     library: libraryEn,
     studio: studioEn,
+    studioAvatarMessage: avatarMessageEn,
     tender: tenderEn,
   },
   "id-ID": {
@@ -25,6 +28,7 @@ const CATALOGUES = {
     demo: demoId,
     library: libraryId,
     studio: studioId,
+    studioAvatarMessage: avatarMessageId,
     tender: tenderId,
   },
 } as const;

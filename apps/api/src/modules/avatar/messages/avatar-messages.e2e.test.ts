@@ -6,6 +6,8 @@ import {
   avatarInboxPageSchema,
   avatarMessageSentSchema,
 } from "@yourtal/contracts/avatar/avatar-inbox";
+import { studioCompetitionListSchema } from "@yourtal/contracts/competition/competition";
+import { studioHandoverListSchema } from "@yourtal/contracts/reward/holding-handover";
 import { businessMembers } from "../../business/persistence/schema/business-member.table";
 import { giveMailbox } from "../../reward/handover/handover-e2e.helpers";
 import { OFF_PROVIDER } from "../contacts/avatar-contact-provider";
@@ -80,6 +82,26 @@ const inboxOf = async (member: { cookie: string }) =>
       })
     ).json(),
   );
+
+describe("the Studio lists tell the page that messaging is on", () => {
+  it("reports messagesAvailable on the competitions list and the handovers queue", async () => {
+    const { shop } = await setup();
+    const get = (path: string) =>
+      app.inject({
+        method: "GET",
+        url: `/api/${shop.businessId}/studio/${path}`,
+        headers: { cookie: shop.owner.cookie },
+      });
+    const competitions = await get("competitions");
+    expect(studioCompetitionListSchema.parse(competitions.json()).availability).toMatchObject({
+      messagesAvailable: true,
+    });
+    const handovers = await get("handovers");
+    expect(studioHandoverListSchema.parse(handovers.json())).toMatchObject({
+      messagesAvailable: true,
+    });
+  });
+});
 
 describe("each channel reaches the member", () => {
   it("email goes to the avatar's Spambank address and never to the member's own", async () => {

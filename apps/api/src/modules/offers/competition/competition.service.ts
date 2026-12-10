@@ -33,6 +33,8 @@ export interface CompetitionDeps {
   readonly stagingEnabled: boolean;
   /** WP3: whether Studio shows the prize handover picker; the methods are stored either way. */
   readonly handoversEnabled?: boolean;
+  /** WP4-T6: whether Studio shows "Message avatar" (AVATAR_MESSAGES and AVATAR_INBOX both on). */
+  readonly messagesEnabled?: boolean;
   /** WP4-T5: also mails the winner's avatar address (only while AVATAR_INBOX is on). */
   readonly avatarMailer?: Pick<AvatarMailer, "send">;
   readonly now?: () => Date;
@@ -65,6 +67,7 @@ export class CompetitionService {
         permitted.length > 0 ? "permitted" : this.deps.stagingEnabled ? "staging_simulation" : null,
       permittedJurisdictions: permitted,
       handoversAvailable: this.deps.handoversEnabled === true,
+      messagesAvailable: this.deps.messagesEnabled === true,
     };
   }
 
@@ -423,4 +426,5 @@ export interface StudioCompetitionAvailability {
   readonly mode: "staging_simulation" | "permitted" | null;
   readonly permittedJurisdictions: StudioCompetition["jurisdiction"][];
   readonly handoversAvailable: boolean;
+  readonly messagesAvailable: boolean;
 }

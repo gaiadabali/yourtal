@@ -1,5 +1,7 @@
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { studioCompetitionListSchema } from "@yourtal/contracts/competition/competition";
+import { studioHandoverListSchema } from "@yourtal/contracts/reward/holding-handover";
 import {
   business,
   bootApp,
@@ -36,5 +38,19 @@ describe.each([
     });
     expect(refused.statusCode).toBe(409);
     expect(refused.json()).toMatchObject({ code: "feature_off" });
+
+    // The Studio pages are told, so they hide the button instead of showing a dead control.
+    const get = (path: string) =>
+      app.inject({
+        method: "GET",
+        url: `/api/${shop.businessId}/studio/${path}`,
+        headers: { cookie: shop.owner.cookie },
+      });
+    expect(studioCompetitionListSchema.parse((await get("competitions")).json())).toMatchObject({
+      availability: { messagesAvailable: false },
+    });
+    expect(studioHandoverListSchema.parse((await get("handovers")).json())).toMatchObject({
+      messagesAvailable: false,
+    });
   });
 });

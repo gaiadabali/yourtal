@@ -5,6 +5,8 @@ import { IdentityModule } from "../identity/identity.module";
 import { AvatarModule } from "../avatar/avatar.module";
 import { AvatarService } from "../avatar/avatar.service";
 import { AvatarMailer } from "../avatar/mail/avatar-mailer";
+import { AVATAR_INBOX_ENABLED } from "../avatar/inbox/avatar-inbox.tokens";
+import { AVATAR_MESSAGES_ENABLED } from "../avatar/messages/avatar-messages.tokens";
 import { CompetitionService } from "./competition/competition.service";
 import { CompetitionStore } from "./competition/competition.store";
 import {
@@ -47,6 +49,8 @@ import { TenderStore } from "./tender/tender.store";
         avatars: AvatarService,
         avatarMailer: AvatarMailer,
         config: AppConfig,
+        inboxOn: boolean,
+        messagesOn: boolean,
       ) =>
         new CompetitionService({
           store: new CompetitionStore(db.pool),
@@ -55,8 +59,17 @@ import { TenderStore } from "./tender/tender.store";
           stagingEnabled:
             config.appEnv !== "production" && config.competitionsStaging?.enabled === true,
           handoversEnabled: config.rewardHandovers?.enabled === true,
+          // The same two switches the send route needs: a message lands in the inbox or mailbox.
+          messagesEnabled: inboxOn && messagesOn,
         }),
-      inject: [OffersDb, AvatarService, AvatarMailer, APP_CONFIG],
+      inject: [
+        OffersDb,
+        AvatarService,
+        AvatarMailer,
+        APP_CONFIG,
+        AVATAR_INBOX_ENABLED,
+        AVATAR_MESSAGES_ENABLED,
+      ],
     },
     {
       // WP5-T3: GOD's own draw, off unless GOD_DRAW names a house business.

@@ -23,13 +23,13 @@ WP3 (#153), WP2 (#154) and WP4 (#155). Every new capability sits behind a switch
 
 The migrations in this release, in apply order (the live database is at `20261208100000_adults_only`):
 
-| # | Migration | Adds |
-|---|---|---|
-| 1 | `20261209170000_wp5_competition_links` | `reward.basket_line.competition_id`, `competition.competition.promoter`, `campaign.participation_code_batch.medium` |
-| 2 | `20261210090000_reward_cash_out_and_terms` | `reward.member_payout_account`, `reward.cash_payout`, `reward.terms_acceptance`; `platform.erase_reward_subject` rewritten |
-| 3 | `20261210110000_reward_handovers_loyalty` | handover columns on `reward.basket_line` and `competition.competition`; `reward.holding_pickup`, `holding_claim`, `loyalty_programme`, `loyalty_account`, `loyalty_credit`; `platform.erase_reward_subject` rewritten again |
-| 4 | `20261210200000_reward_outlets_uplift_settlement_swap` | uplift columns on `reward.campaign_basket`, `reward.outlet_settlement`, `reward.trade_counter`, swap columns on `reward.trade_offer`; four CHECK constraints and one unique index replaced |
-| 5 | `20261210210000_avatar_inbox` | `identity.avatar_inbox_item`, `identity.avatar_message` |
+| #   | Migration                                              | Adds                                                                                                                                                                                                                        |
+| --- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `20261209170000_wp5_competition_links`                 | `reward.basket_line.competition_id`, `competition.competition.promoter`, `campaign.participation_code_batch.medium`                                                                                                         |
+| 2   | `20261210090000_reward_cash_out_and_terms`             | `reward.member_payout_account`, `reward.cash_payout`, `reward.terms_acceptance`; `platform.erase_reward_subject` rewritten                                                                                                  |
+| 3   | `20261210110000_reward_handovers_loyalty`              | handover columns on `reward.basket_line` and `competition.competition`; `reward.holding_pickup`, `holding_claim`, `loyalty_programme`, `loyalty_account`, `loyalty_credit`; `platform.erase_reward_subject` rewritten again |
+| 4   | `20261210200000_reward_outlets_uplift_settlement_swap` | uplift columns on `reward.campaign_basket`, `reward.outlet_settlement`, `reward.trade_counter`, swap columns on `reward.trade_offer`; four CHECK constraints and one unique index replaced                                  |
+| 5   | `20261210210000_avatar_inbox`                          | `identity.avatar_inbox_item`, `identity.avatar_message`                                                                                                                                                                     |
 
 ## 2. Why migrations go first, by hand
 
@@ -127,20 +127,20 @@ release serving. After any `app.env` change: `startOrReload --update-env` (the e
 Do not change any of these as part of the merge: the merge ships with every one at its default. Flipping is a
 separate, per-switch decision (last column) made after the smoke tests in section 6.
 
-| Name | Default | What flipping it on does | Production guard | Who decides |
-|---|---|---|---|---|
-| `REWARD_CASH_TOPUP_ENABLED` | `false` | Brings back the member "Top up" demo cash route. Off: top-up is removed and the API answers `top_up_disabled`. Recommended: stay off (it makes demo cash from nothing; owner decision OD-3). | allowed | Owner |
-| `REWARD_CASH_OUT_RAIL` | `book` | `payout` sends demo cash-outs through the payout-accounts driver (paysim on staging) to the member's own payout account, Australia only. `book` marks them paid after the holdback, a book entry only. | `payout` refused at boot when `APP_ENV=production` | Owner (OD-4) |
-| `WALLET_TERMS_PUBLISHED` (+ `WALLET_TERMS_VERSION`) | `false`, unset | Gates cash-out, outlet spends and priced trades behind acceptance of the wallet terms. Needs the legal team's text and a version string. | boot refuses `PUBLISHED=true` with no `VERSION` | Owner + legal (OD-5) |
-| `REWARD_HANDOVERS` | `false` | Handover methods (counter, post, email) for freebies, gifts and prizes: pickers in Studio and the finish-screen list. Methods are stored either way. | allowed | Owner |
-| `LOYALTY_PARTNER_DRIVER` | `record_only` | `simulated` keeps a demo points balance per avatar-held loyalty account. `record_only` is today's behaviour. | `simulated` refused at boot when `APP_ENV=production` | Owner (OD-8) |
-| `GOD_DRAW` (+ `GOD_DRAW_BUSINESS_ID`) | `false`, unset | GOD's own draw, one per state, staff-run from Staff > Competitions; members auto-entered on their first rewarded completion. Without GOD's permits it stays a demo. | boot refuses `GOD_DRAW=true` with no business id; permit gate still applies | Owner (OD-9) |
-| `COMPETITIONS_STAGING_MODE` | unset on Helios today (existing flag, not new) | Competitions without permits run as the demo. This release only relabels it: "Demo (no permit)". Leave as it is. | existing | Owner |
-| `CHANNEL_BREAKDOWN` | `false` | The "channels in this plan" split (TV and radio apart) on a campaign report. | allowed | Owner |
-| `PARTNER_OUTLETS` | `false` | Studio manages outlets; campaign budget pays the "up to $2" uplift (soonest-ending campaign first); weekly outlet settlements are closed and paid through the disbursement driver. Demo cash still needs `REWARD_CASH_SIM_ENABLED` (true on Helios). | allowed | Owner (OD-6) |
-| `TRADE_SWAP` | `false` | Swaps of a prize, instant gift or freebie between two members. | allowed | Owner (OD-7) |
-| `AVATAR_INBOX` | `false` | The avatar's inbox for text and post (`/api/me/avatar/inbox`), the staff tool that writes demo items, parcel items for postal handovers. All demo: nothing reaches a real phone or box. | allowed | Owner |
-| `AVATAR_MESSAGES` | `false` | Businesses send transactional messages to an avatar (email to its Spambank mailbox, text and post into the inbox). Needs `AVATAR_INBOX` for the member to read text and post. | allowed | Owner (OD-11) |
+| Name                                                | Default                                        | What flipping it on does                                                                                                                                                                                                                             | Production guard                                                            | Who decides          |
+| --------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------- |
+| `REWARD_CASH_TOPUP_ENABLED`                         | `false`                                        | Brings back the member "Top up" demo cash route. Off: top-up is removed and the API answers `top_up_disabled`. Recommended: stay off (it makes demo cash from nothing; owner decision OD-3).                                                         | allowed                                                                     | Owner                |
+| `REWARD_CASH_OUT_RAIL`                              | `book`                                         | `payout` sends demo cash-outs through the payout-accounts driver (paysim on staging) to the member's own payout account, Australia only. `book` marks them paid after the holdback, a book entry only.                                               | `payout` refused at boot when `APP_ENV=production`                          | Owner (OD-4)         |
+| `WALLET_TERMS_PUBLISHED` (+ `WALLET_TERMS_VERSION`) | `false`, unset                                 | Gates cash-out, outlet spends and priced trades behind acceptance of the wallet terms. Needs the legal team's text and a version string.                                                                                                             | boot refuses `PUBLISHED=true` with no `VERSION`                             | Owner + legal (OD-5) |
+| `REWARD_HANDOVERS`                                  | `false`                                        | Handover methods (counter, post, email) for freebies, gifts and prizes: pickers in Studio and the finish-screen list. Methods are stored either way.                                                                                                 | allowed                                                                     | Owner                |
+| `LOYALTY_PARTNER_DRIVER`                            | `record_only`                                  | `simulated` keeps a demo points balance per avatar-held loyalty account. `record_only` is today's behaviour.                                                                                                                                         | `simulated` refused at boot when `APP_ENV=production`                       | Owner (OD-8)         |
+| `GOD_DRAW` (+ `GOD_DRAW_BUSINESS_ID`)               | `false`, unset                                 | GOD's own draw, one per state, staff-run from Staff > Competitions; members auto-entered on their first rewarded completion. Without GOD's permits it stays a demo.                                                                                  | boot refuses `GOD_DRAW=true` with no business id; permit gate still applies | Owner (OD-9)         |
+| `COMPETITIONS_STAGING_MODE`                         | unset on Helios today (existing flag, not new) | Competitions without permits run as the demo. This release only relabels it: "Demo (no permit)". Leave as it is.                                                                                                                                     | existing                                                                    | Owner                |
+| `CHANNEL_BREAKDOWN`                                 | `false`                                        | The "channels in this plan" split (TV and radio apart) on a campaign report.                                                                                                                                                                         | allowed                                                                     | Owner                |
+| `PARTNER_OUTLETS`                                   | `false`                                        | Studio manages outlets; campaign budget pays the "up to $2" uplift (soonest-ending campaign first); weekly outlet settlements are closed and paid through the disbursement driver. Demo cash still needs `REWARD_CASH_SIM_ENABLED` (true on Helios). | allowed                                                                     | Owner (OD-6)         |
+| `TRADE_SWAP`                                        | `false`                                        | Swaps of a prize, instant gift or freebie between two members.                                                                                                                                                                                       | allowed                                                                     | Owner (OD-7)         |
+| `AVATAR_INBOX`                                      | `false`                                        | The avatar's inbox for text and post (`/api/me/avatar/inbox`), the staff tool that writes demo items, parcel items for postal handovers. All demo: nothing reaches a real phone or box.                                                              | allowed                                                                     | Owner                |
+| `AVATAR_MESSAGES`                                   | `false`                                        | Businesses send transactional messages to an avatar (email to its Spambank mailbox, text and post into the inbox). Needs `AVATAR_INBOX` for the member to read text and post.                                                                        | allowed                                                                     | Owner (OD-11)        |
 
 No other new variables appear in the diff (`apps/api/src/config/env.schema.ts` and `.env.example` were compared
 against `main`). `WP5-T2` (basket competition entries now enter a real draw) has no flag on purpose: it repairs
@@ -173,16 +173,15 @@ curl -sS  -o /dev/null -w '%{http_code}\n' "$B/api/staff/simulations"   # 401 (n
 curl -sS  -o /dev/null -w '%{http_code}\n' "$B/api/me/avatar/inbox"     # 401 when signed out; signed in with AVATAR_INBOX off: 200 {"available":false,"items":[]}; never 5xx
 ```
 
-   Then, signed in as a **staff** account, open Staff > Simulations (`/staff/simulations`). It lists every demo
-   leg with an on/off state: wallet cash, cash-out payout, business deposit, partner outlets, payment
-   simulation, avatar contacts, avatar email, competition draws, loyalty credit, GOD draw. Expected with the
-   defaults in section 5: wallet cash on, payment simulation on, partner outlets off, GOD draw off, loyalty
-   credit off, competition draws as today. The page is the proof the new switches are off; if any is
-   "invalid" the value in `app.env` is wrong.
+Then, signed in as a **staff** account, open Staff > Simulations (`/staff/simulations`). It lists every demo
+leg with an on/off state: wallet cash, cash-out payout, business deposit, partner outlets, payment
+simulation, avatar contacts, avatar email, competition draws, loyalty credit, GOD draw. Expected with the
+defaults in section 5: wallet cash on, payment simulation on, partner outlets off, GOD draw off, loyalty
+credit off, competition draws as today. The page is the proof the new switches are off; if any is
+"invalid" the value in `app.env` is wrong.
 
-   Signed in as a **test member** (adult, with demo cash), confirm the day-one changes in section 7, and that
-   a cash-out request still works end to end. Do not use a real member's account.
-5. `pm2 list` (read-only): api, worker and web `online`, restart count not climbing.
+Signed in as a **test member** (adult, with demo cash), confirm the day-one changes in section 7, and that
+a cash-out request still works end to end. Do not use a real member's account. 5. `pm2 list` (read-only): api, worker and web `online`, restart count not climbing.
 
 ## 7. What members see on day one (all switches at their defaults)
 
@@ -223,20 +222,20 @@ confirmation. That is a state-destroying operation and is not part of the normal
 Run on server-f on 2026-12-10, one full run on the merged tree (`origin/main` `009dcf0b` was already inside
 `release/unbuilt-16`, so `git merge origin/main` was a no-op and nothing needed resolving).
 
-| Check | Result |
-|---|---|
-| line endings, Prettier format, typecheck + lint (19 packages) | pass |
-| migrate from scratch + seed; `atlas.sum` re-hash | pass; `atlas.sum` already correct |
-| OpenAPI update + Go regen, `openapi:go:check` / `verify`, then no file drift | pass, no drift |
-| Cerbos `policy:test` | 1225 of 1225 |
-| `packages/db` tests (includes `dsar-me-tables` 10 tests and `dsar-avatar-handlers`) | 326 of 326, no skips |
-| idempotency, paysim `test:pg` | pass |
-| `apps/api` | 3262 of 3262 (336 files), no skips |
-| all other packages (web, contracts, ...) via turbo | pass |
-| Go modules: tidy, vet, build, sqlc diff | pass |
-| Web bundle (200 KB hard gate per route) | "All routes within the hard gate" (largest listed 183.4 KB) |
-| Migration chain on the live schema | see below |
-| Boot with all new flags unset (defaults) | worker `--check` ok (32 jobs); api answered 200; also with `APP_ENV=production` |
+| Check                                                                               | Result                                                                          |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| line endings, Prettier format, typecheck + lint (19 packages)                       | pass                                                                            |
+| migrate from scratch + seed; `atlas.sum` re-hash                                    | pass; `atlas.sum` already correct                                               |
+| OpenAPI update + Go regen, `openapi:go:check` / `verify`, then no file drift        | pass, no drift                                                                  |
+| Cerbos `policy:test`                                                                | 1225 of 1225                                                                    |
+| `packages/db` tests (includes `dsar-me-tables` 10 tests and `dsar-avatar-handlers`) | 326 of 326, no skips                                                            |
+| idempotency, paysim `test:pg`                                                       | pass                                                                            |
+| `apps/api`                                                                          | 3262 of 3262 (336 files), no skips                                              |
+| all other packages (web, contracts, ...) via turbo                                  | pass                                                                            |
+| Go modules: tidy, vet, build, sqlc diff                                             | pass                                                                            |
+| Web bundle (200 KB hard gate per route)                                             | "All routes within the hard gate" (largest listed 183.4 KB)                     |
+| Migration chain on the live schema                                                  | see below                                                                       |
+| Boot with all new flags unset (defaults)                                            | worker `--check` ok (32 jobs); api answered 200; also with `APP_ENV=production` |
 
 Migration chain on the live schema: a schema-only `pg_dump` of the live database (read-only, no data) plus the
 Atlas revision rows was loaded into a throwaway Postgres 18.6, which Atlas reported at version

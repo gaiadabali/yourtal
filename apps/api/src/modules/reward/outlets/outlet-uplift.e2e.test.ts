@@ -100,7 +100,10 @@ async function liveCampaign(
     ...(upliftMinor === null ? {} : { payload: { upliftMinor } }),
   });
   expect(paid.statusCode).toBe(200);
-  await db.execute(sql`UPDATE campaign.campaigns SET lifecycle_state = 'live' WHERE id = ${campaignId}`);
+  // draft -> in_review -> live: the lifecycle trigger allows no shortcut.
+  for (const state of ["in_review", "live"]) {
+    await db.execute(sql`UPDATE campaign.campaigns SET lifecycle_state = ${state} WHERE id = ${campaignId}`);
+  }
   return { campaignId, base };
 }
 

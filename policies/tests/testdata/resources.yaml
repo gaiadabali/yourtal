@@ -459,6 +459,11 @@ resources:
     id: self
     attr: {}
 
+  outlet_settlement_queue:
+    kind: outlet_settlement
+    id: queue
+    attr: {}
+
   cash_out_queue_self:
     kind: reward_cash_out
     id: self

@@ -19,7 +19,7 @@ resourcePolicy:
       ref: cerbos:///resource/partner_outlet.json
   rules:
     - name: owner-and-admin-run-the-outlets
-      actions: ["view", "create", "edit"]
+      actions: ["view", "create", "edit", "view_settlements"]
       effect: EFFECT_ALLOW
       derivedRoles:
         - business_team_editor_of
@@ -28,7 +28,7 @@ resourcePolicy:
       # 1.5.b: a consumer or business-side caller may never act on a resource
       # governed by the OTHER region. has(R.attr.region) makes this a no-op
       # for an action with no resource yet (a create).
-      actions: ["view", "create", "edit"]
+      actions: ["view", "create", "edit", "view_settlements"]
       effect: EFFECT_DENY
       roles: ["user", "business_user"]
       condition:

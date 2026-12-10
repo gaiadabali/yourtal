@@ -40,7 +40,10 @@ import {
 } from "./cash/member-payout-account.service";
 import { CASH_RAIL, SimulatedCashRail } from "./cash/simulated-cash-rail";
 import { WalletCashService } from "./cash/wallet-cash.service";
+import { OutletSettlementService } from "./outlets/outlet-settlements";
 import { OutletSpends } from "./outlets/outlet-spends";
+import { StudioOutletSettlementsController } from "./outlets/studio-outlet-settlements.controller";
+import { StaffOutletSettlementsController } from "../staff/outlet-settlements/staff-outlet-settlements.controller";
 import { WalletTermsController } from "./terms/wallet-terms.controller";
 import { WalletTermsService } from "./terms/wallet-terms.service";
 import { walletTermsSettingsProvider } from "./terms/wallet-terms.tokens";
@@ -82,6 +85,8 @@ import { WalletHandoversController } from "./handover/wallet-handovers.controlle
     WalletHandoversController,
     StudioHandoversController,
     StudioOutletsController,
+    StudioOutletSettlementsController,
+    StaffOutletSettlementsController,
   ],
   providers: [
     rewardCashSimProvider,
@@ -137,6 +142,7 @@ import { WalletHandoversController } from "./handover/wallet-handovers.controlle
     },
     CashPayoutRunner,
     CashPoolService,
+    OutletSettlementService,
     WalletCashService,
     TradeService,
     PrizeVaultService,

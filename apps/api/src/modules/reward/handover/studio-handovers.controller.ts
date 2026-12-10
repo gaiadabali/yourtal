@@ -17,6 +17,8 @@ import {
 } from "@yourtal/contracts/reward/holding-handover";
 import { Authorize } from "../../../shared/authz/authorize.decorator";
 import { NotValueMoving } from "../../../shared/idempotency/idempotent.decorator";
+import { AVATAR_INBOX_ENABLED } from "../../avatar/inbox/avatar-inbox.tokens";
+import { AVATAR_MESSAGES_ENABLED } from "../../avatar/messages/avatar-messages.tokens";
 import { REWARD_HANDOVERS } from "../reward.tokens";
 import { handoverRefusal, unwrapHandover } from "./handover-http";
 import { STUDIO_HANDOVERS } from "./handover.providers";
@@ -38,6 +40,8 @@ export class StudioHandoversController {
   constructor(
     @Inject(STUDIO_HANDOVERS) private readonly handovers: StudioHandovers,
     @Inject(REWARD_HANDOVERS) private readonly enabled: boolean,
+    @Inject(AVATAR_INBOX_ENABLED) private readonly inboxOn: boolean,
+    @Inject(AVATAR_MESSAGES_ENABLED) private readonly messagesOn: boolean,
   ) {}
 
   @Authorize({ kind: "campaign", action: "view" })
@@ -46,8 +50,14 @@ export class StudioHandoversController {
     @Param("tenantId") tenantId: string,
     @Query() query: StudioHandoverQueryDto,
   ): Promise<StudioHandoverList> {
-    if (!this.enabled) return { available: false, handovers: [] };
-    return { available: true, handovers: await this.handovers.list(tenantId, query.tab) };
+    // Hides "Message avatar" while either switch behind the send route is off.
+    const messagesAvailable = this.inboxOn && this.messagesOn;
+    if (!this.enabled) return { available: false, messagesAvailable, handovers: [] };
+    return {
+      available: true,
+      messagesAvailable,
+      handovers: await this.handovers.list(tenantId, query.tab),
+    };
   }
 
   @NotValueMoving("Marking a claim sent is one-way; marking it again answers the same row.")

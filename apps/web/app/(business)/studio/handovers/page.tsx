@@ -56,6 +56,7 @@ export default async function StudioHandoversPage(props: PageProps<"/studio/hand
           }}
           businessId={business.id}
           canEdit={canEdit}
+          messagesAvailable={toSend.data.messagesAvailable}
         />
       ) : (
         <ErrorState title={th("title")} description={th("loadFailed")} headingLevel={2} />

@@ -16,10 +16,18 @@ export interface HandoversScreenProps {
   lists: Readonly<Record<StudioHandoverTab, readonly StudioHandover[]>>;
   businessId: string;
   canEdit: boolean;
+  /** The API's `messagesAvailable` (AVATAR_MESSAGES and AVATAR_INBOX on): shows "Message avatar". */
+  messagesAvailable?: boolean;
 }
 
 /** Studio → Handovers: what members claimed by post or email, by stage. Competition prizes are included. */
-export function HandoversScreen({ available, lists, businessId, canEdit }: HandoversScreenProps) {
+export function HandoversScreen({
+  available,
+  lists,
+  businessId,
+  canEdit,
+  messagesAvailable = false,
+}: HandoversScreenProps) {
   const t = useTranslations("studioHandovers");
   const [tab, setTab] = useState<StudioHandoverTab>("to_send");
 
@@ -50,6 +58,7 @@ export function HandoversScreen({ available, lists, businessId, canEdit }: Hando
                   handover={handover}
                   businessId={businessId}
                   canEdit={canEdit}
+                  messagesAvailable={messagesAvailable}
                 />
               ))}
             </ul>

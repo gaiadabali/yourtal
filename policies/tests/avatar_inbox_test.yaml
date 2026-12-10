@@ -1,0 +1,93 @@
+---
+name: AvatarInboxSuite
+description: |-
+  WP4: the avatar's inbox. Members read and change their own inbox through the `me` resource, but
+  only adults (the avatar's contacts are adult-only, like Spambank); anonymous callers, admin and
+  counter devices reach nothing. The staff tool that writes a demo item (`avatar_inbox.simulate`)
+  is for support and ops only; every other role is refused.
+tests:
+  - name: an adult uses their own avatar inbox, in either region, on hold or not
+    input:
+      principals: [adi_adult, adi_adult_au, adi_suspended, ops_zul_adult]
+      resources: [me_self]
+      actions: [view_avatar_inbox, update_avatar_inbox]
+    expected:
+      - principal: adi_adult
+        resource: me_self
+        actions: { view_avatar_inbox: EFFECT_ALLOW, update_avatar_inbox: EFFECT_ALLOW }
+      - principal: adi_adult_au
+        resource: me_self
+        actions: { view_avatar_inbox: EFFECT_ALLOW, update_avatar_inbox: EFFECT_ALLOW }
+      - principal: adi_suspended
+        resource: me_self
+        actions: { view_avatar_inbox: EFFECT_ALLOW, update_avatar_inbox: EFFECT_ALLOW }
+      - principal: ops_zul_adult
+        resource: me_self
+        actions: { view_avatar_inbox: EFFECT_ALLOW, update_avatar_inbox: EFFECT_ALLOW }
+
+  - name: no age band, anonymous, admin and a counter device have no avatar inbox
+    input:
+      principals: [wina_no_ageband, anon, admin_root, counter_kemang]
+      resources: [me_self]
+      actions: [view_avatar_inbox, update_avatar_inbox]
+    expected:
+      - principal: wina_no_ageband
+        resource: me_self
+        actions: { view_avatar_inbox: EFFECT_DENY, update_avatar_inbox: EFFECT_DENY }
+      - principal: anon
+        resource: me_self
+        actions: { view_avatar_inbox: EFFECT_DENY, update_avatar_inbox: EFFECT_DENY }
+      - principal: admin_root
+        resource: me_self
+        actions: { view_avatar_inbox: EFFECT_DENY, update_avatar_inbox: EFFECT_DENY }
+      - principal: counter_kemang
+        resource: me_self
+        actions: { view_avatar_inbox: EFFECT_DENY, update_avatar_inbox: EFFECT_DENY }
+
+  - name: support and ops write demo inbox items
+    input:
+      principals: [support_sari, ops_zul]
+      resources: [avatar_inbox_self]
+      actions: [simulate]
+    expected:
+      - {
+          principal: support_sari,
+          resource: avatar_inbox_self,
+          actions: { simulate: EFFECT_ALLOW },
+        }
+      - { principal: ops_zul, resource: avatar_inbox_self, actions: { simulate: EFFECT_ALLOW } }
+
+  - name: no other role writes demo inbox items
+    input:
+      principals:
+        [
+          moderator_tono,
+          risk_umi,
+          finance_yani,
+          admin_root,
+          budi_owner,
+          wina,
+          adi_adult,
+          counter_kemang,
+          anon,
+        ]
+      resources: [avatar_inbox_self]
+      actions: [simulate]
+    expected:
+      - {
+          principal: moderator_tono,
+          resource: avatar_inbox_self,
+          actions: { simulate: EFFECT_DENY },
+        }
+      - { principal: risk_umi, resource: avatar_inbox_self, actions: { simulate: EFFECT_DENY } }
+      - { principal: finance_yani, resource: avatar_inbox_self, actions: { simulate: EFFECT_DENY } }
+      - { principal: admin_root, resource: avatar_inbox_self, actions: { simulate: EFFECT_DENY } }
+      - { principal: budi_owner, resource: avatar_inbox_self, actions: { simulate: EFFECT_DENY } }
+      - { principal: wina, resource: avatar_inbox_self, actions: { simulate: EFFECT_DENY } }
+      - { principal: adi_adult, resource: avatar_inbox_self, actions: { simulate: EFFECT_DENY } }
+      - {
+          principal: counter_kemang,
+          resource: avatar_inbox_self,
+          actions: { simulate: EFFECT_DENY },
+        }
+      - { principal: anon, resource: avatar_inbox_self, actions: { simulate: EFFECT_DENY } }

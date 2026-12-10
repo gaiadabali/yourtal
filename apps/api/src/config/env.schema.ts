@@ -268,6 +268,17 @@ export const envSchema = z.object({
    */
   REWARD_HANDOVERS: z.enum(["true", "false"]).default("false"),
   /**
+   * WP4: the avatar's inbox for texts and post (`/api/me/avatar/inbox`), the staff tool that
+   * writes demo items, and parcel items for postal handovers. Off by default.
+   */
+  AVATAR_INBOX: z.enum(["true", "false"]).default("false"),
+  /**
+   * WP4-T6 (OD-11): businesses send transactional messages to an avatar (email to its Spambank
+   * mailbox, text and post into the inbox). Off by default; it also needs AVATAR_INBOX for the
+   * member to read text and post.
+   */
+  AVATAR_MESSAGES: z.enum(["true", "false"]).default("false"),
+  /**
    * WP2 (AA4, OD-6): partner outlets run for real on the book. On: Studio manages outlets, the
    * campaign budget pays the "up to $2" uplift (the campaign ending soonest first), and outlet
    * settlements are closed and paid through the disbursement driver. Off (default): the member and

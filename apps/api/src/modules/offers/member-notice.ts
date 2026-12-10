@@ -4,13 +4,15 @@ import { createSimulatedPush } from "@yourtal/drivers/push";
 
 export type NoticeCategory =
   | "competition_won"
+  | "claim_sent"
   | "tender_offer_received"
   | "tender_offer_won"
   | "tender_offer_lost"
   | "tender_awarded"
   | "tender_expired";
 
-type Locale = "en-AU" | "id-ID";
+export type NoticeLocale = "en-AU" | "id-ID";
+type Locale = NoticeLocale;
 type Copy = (args: Readonly<Record<string, string>>) => readonly [string, string];
 
 /** Both locales, written natively (id-ID strings are listed in ID-STRINGS-TO-CHECK.md). */
@@ -19,6 +21,12 @@ const COPY: Record<Locale, Record<NoticeCategory, Copy>> = {
     competition_won: (a) => [
       `${a["avatar"] ?? ""} won a competition`,
       `Your avatar won ${a["prize"] ?? ""}. It's in your wallet's prizes.`,
+    ],
+    claim_sent: (a) => [
+      `${a["item"] ?? ""} from ${a["business"] ?? ""} was sent`,
+      a["method"] === "email"
+        ? "It was sent to your avatar's email. Open your wallet to confirm it arrived."
+        : "Open your wallet to confirm it arrived.",
     ],
     tender_offer_received: (a) => [
       "New offer on your tender",
@@ -46,6 +54,12 @@ const COPY: Record<Locale, Record<NoticeCategory, Copy>> = {
       `${a["avatar"] ?? ""} menang kompetisi`,
       `Avatarmu memenangkan ${a["prize"] ?? ""}. Hadiahnya sudah ada di dompetmu.`,
     ],
+    claim_sent: (a) => [
+      `${a["item"] ?? ""} dari ${a["business"] ?? ""} sudah dikirim`,
+      a["method"] === "email"
+        ? "Dikirim ke email avatarmu. Buka dompetmu untuk memastikan sudah sampai."
+        : "Buka dompetmu untuk memastikan sudah sampai.",
+    ],
     tender_offer_received: (a) => [
       "Ada penawaran baru untuk tendermu",
       `${a["business"] ?? ""} mengajukan penawaran untuk ${a["title"] ?? ""}.`,
@@ -72,9 +86,20 @@ const COPY: Record<Locale, Record<NoticeCategory, Copy>> = {
 const logger = new Logger("MemberNotice");
 const push = createSimulatedPush();
 
+/** What was written (or already there), so a caller can mail the same words to the avatar. */
+export interface MemberNotice {
+  readonly title: string;
+  readonly body: string;
+  readonly locale: NoticeLocale;
+  readonly region: "AU" | "ID";
+  /** False when this `dedupeKey` had a notice already: a replay, nothing new was written. */
+  readonly created: boolean;
+}
+
 /**
  * An in-app notice (`me.notification`), once per `dedupeKey`, plus a simulated push where the
- * person allows it. Best effort: the thing being announced has already happened.
+ * person allows it. Best effort: the thing being announced has already happened. Answers the
+ * notice text (null when the member has no profile or the write failed).
  */
 export async function notifyMember(
   db: Pool | PoolClient,
@@ -85,14 +110,14 @@ export async function notifyMember(
     args: Readonly<Record<string, string>>;
     metadata?: Record<string, unknown>;
   },
-): Promise<void> {
+): Promise<MemberNotice | null> {
   try {
     const { rows } = await db.query<{ region: "AU" | "ID"; display_locale: Locale }>(
       `SELECT region, display_locale FROM identity.user_profile WHERE user_id = $1`,
       [input.userId],
     );
     const person = rows[0];
-    if (person === undefined) return;
+    if (person === undefined) return null;
     const [title, body] = COPY[person.display_locale][input.category](input.args);
     const inserted = await db.query(
       `INSERT INTO me.notification (user_id, region, category, title, body, metadata)
@@ -109,12 +134,19 @@ export async function notifyMember(
         input.dedupeKey,
       ],
     );
-    if (inserted.rowCount === 0) return;
+    const notice = {
+      title,
+      body,
+      locale: person.display_locale,
+      region: person.region,
+      created: inserted.rowCount !== 0,
+    };
+    if (!notice.created) return notice;
     const pref = await db.query<{ push_enabled: boolean }>(
       `SELECT push_enabled FROM me.notification_preference WHERE user_id = $1 AND category = $2`,
       [input.userId, input.category],
     );
-    if (pref.rows[0]?.push_enabled === false) return;
+    if (pref.rows[0]?.push_enabled === false) return notice;
     const sent = await push.send({
       idempotencyKey: `${input.category}:${input.dedupeKey}`,
       to: input.userId,
@@ -124,8 +156,10 @@ export async function notifyMember(
       body,
     });
     if (sent.isErr()) logger.warn(`${input.category} push not sent: ${sent.error.kind}`);
+    return notice;
   } catch (error) {
     logger.warn(`${input.category} notice failed: ${String(error)}`);
+    return null;
   }
 }
 

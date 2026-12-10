@@ -14,5 +14,7 @@
   "remaining": "{count, plural, =0 {No new names left today.} one {# new name left today.} other {# new names left today.}}",
   "resetsAt": "More from {time}.",
   "limitReached": "You've had three new names today. You can get another from {time}.",
-  "failed": "Your avatar's name couldn't be changed. Try again in a minute."
+  "failed": "Your avatar's name couldn't be changed. Try again in a minute.",
+  "inboxCta": "Open avatar inbox",
+  "inboxUnread": "{count} unread"
 }

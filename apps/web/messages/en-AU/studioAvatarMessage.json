@@ -1,0 +1,33 @@
+{
+  "button": "Message avatar",
+  "buttonFor": "Message avatar: {name}",
+  "title": "Message the avatar",
+  "description": "A message for {name}.",
+  "note": "Use this for messages about the entry, prize or handover only, such as when and how it will arrive. It is not for marketing. You only ever see the avatar, never the person behind it.",
+  "channelLabel": "How to send it",
+  "channel": {
+    "email": "Email",
+    "text": "Text",
+    "post": "Post"
+  },
+  "subjectLabel": "Subject",
+  "bodyLabel": "Message",
+  "counter": "{count} of {max} characters",
+  "send": "Send message",
+  "cancel": "Cancel",
+  "close": "Close",
+  "done": "Done",
+  "sent": {
+    "title": "Message sent",
+    "body": "Your message to {name} is on its way."
+  },
+  "demo": "Demo. A text or post goes to a demo number or P.O. Box, not a real phone or address.",
+  "error": {
+    "message_already_sent_today": "You have already messaged this avatar about this today. You can send another tomorrow.",
+    "avatar_unreachable": "This avatar can't receive that kind of message. Try another way to send it.",
+    "business_daily_limit": "Your business has reached its daily limit of messages to avatars. Try again tomorrow.",
+    "feature_off": "Messaging avatars isn't switched on yet.",
+    "target_not_found": "We couldn't find this entry or handover. Refresh the page and try again.",
+    "failed": "Something went wrong. Please try again."
+  }
+}

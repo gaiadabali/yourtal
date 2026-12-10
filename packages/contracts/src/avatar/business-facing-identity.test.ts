@@ -18,6 +18,7 @@ import * as boost from "../studio/boost";
 import * as competition from "../competition/competition";
 import * as tender from "../tender/tender";
 import * as holdingHandover from "../reward/holding-handover";
+import * as avatarInbox from "./avatar-inbox";
 
 /**
  * Businesses only ever deal with the avatar. Every schema a business (a brand in Studio, a counter
@@ -37,6 +38,14 @@ const BUSINESS_FACING_MODULES: Record<string, Record<string, unknown>> = {
   "competition/competition": competition,
   "tender/tender": tender,
   "reward/holding-handover": holdingHandover,
+  // WP4-T6: only what a business sends and is answered. The member-facing inbox and the staff
+  // tool in the same file name a user id on purpose, so they are not walked here.
+  "avatar/avatar-inbox (Studio message)": {
+    sendAvatarMessageSchema: avatarInbox.sendAvatarMessageSchema,
+    avatarMessageTargetSchema: avatarInbox.avatarMessageTargetSchema,
+    avatarMessageChannelSchema: avatarInbox.avatarMessageChannelSchema,
+    avatarMessageSentSchema: avatarInbox.avatarMessageSentSchema,
+  },
 };
 
 type JsonNode = Record<string, unknown>;
@@ -107,6 +116,35 @@ describe("business-facing schemas name the avatar, never the person", () => {
   it("the demo-address flags are booleans, never an address", () => {
     expect(holdingHandover.holdingClaimViewSchema.shape.demoAddress).toBeInstanceOf(z.ZodBoolean);
     expect(holdingHandover.studioHandoverSchema.shape.addressIsDemo).toBeInstanceOf(z.ZodBoolean);
+  });
+
+  it("a Studio message names a target of the business and no member", () => {
+    const base = { channel: "email", subject: "Hello", body: "Your prize is ready." } as const;
+    const id = "7d1b4c1e-3c47-4b53-9b64-9a1f6a0f2e11";
+    for (const target of [{ entryId: id }, { claimId: id }, { prizeHoldingId: id }]) {
+      expect(avatarInbox.sendAvatarMessageSchema.safeParse({ ...base, target }).success).toBe(true);
+    }
+    // A member can never be named: no user id or address in the target, and exactly one key.
+    for (const target of [
+      { userId: "u1" },
+      { entryId: id, claimId: id },
+      { email: "a@b.test" },
+      {},
+    ]) {
+      expect(avatarInbox.sendAvatarMessageSchema.safeParse({ ...base, target }).success).toBe(
+        false,
+      );
+    }
+  });
+
+  it("the answer to a business carries no contact", () => {
+    expect(Object.keys(avatarInbox.avatarMessageSentSchema.shape).sort()).toEqual([
+      "channel",
+      "demo",
+      "id",
+      "sentAt",
+      "state",
+    ]);
   });
 
   it("the avatar shape itself passes", () => {

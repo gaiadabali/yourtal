@@ -5805,6 +5805,455 @@
         }
       }
     },
+    "/api/me/avatar/inbox": {
+      "get": {
+        "summary": "The texts and post that reached the member's avatar, newest first",
+        "tags": [
+          "avatar"
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the previous page. Omit it for the first page.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 25 items of the caller's own inbox, discarded ones left out, and the unread count. `available: false` and no items while the inbox is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarInboxPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: the cursor was not one this inbox gave out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/avatar/inbox/{id}/read": {
+      "post": {
+        "summary": "Mark an inbox item read",
+        "tags": [
+          "avatar"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "An item in the caller's own avatar inbox.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The item. Reading it again changes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarInboxItem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`item_not_found`: no such item for the caller. Another member's item answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: the avatar inbox is switched off (AVATAR_INBOX, off by default).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/avatar/inbox/{id}/discard": {
+      "post": {
+        "summary": "Discard an inbox item; it no longer appears in the list",
+        "tags": [
+          "avatar"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "An item in the caller's own avatar inbox.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Discarded. Discarding it again is the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`item_not_found`: no such item for the caller. Another member's item answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: the avatar inbox is switched off (AVATAR_INBOX, off by default).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/avatar/inbox/{id}/forward": {
+      "post": {
+        "summary": "Ask for a piece of post to be forwarded",
+        "tags": [
+          "avatar"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "An item in the caller's own avatar inbox.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A demo item answers `forwarded: false` with `reason: demo_nothing_to_forward` and is unchanged. A real item moves to `forward_requested`; asking again answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarInboxForwardResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`item_not_found`: no such item for the caller. Another member's item answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: the avatar inbox is switched off (AVATAR_INBOX, off by default).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/avatar-inbox/simulate": {
+      "post": {
+        "summary": "Write a demo text or piece of post into a member's avatar inbox",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The member (by id), the channel, the sender the member sees, and the text.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffAvatarInboxSimulate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new item's id and time. Always demo; the member's number, box and email are never returned. Audited.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAvatarInboxSimulated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`avatar_not_found`: this member has no avatar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: AVATAR_INBOX is off. `contacts_off`: avatar contacts are off, so there is no inbox to fill. `contacts_not_demo`: the contacts are real, and demo items are never written for them.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/avatar-messages": {
+      "post": {
+        "summary": "Message the avatar behind one of the business's entries, claims or prizes",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The target (exactly one of `entryId`, `claimId`, `prizeHoldingId`), the channel (`email`, `text` or `post`), a subject and a body of 1,000 characters or fewer.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAvatarMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recorded and delivered: `email` to the avatar's own Spambank address, `text` and `post` as an item in the avatar's inbox (`demo: true` while the contacts are demo). No user id, address, number or box is ever returned. Needs the campaign edit capability, like marking a handover sent. Limits: one message per target per day, 200 per business per day.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarMessageSent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`target_not_found`: no such entry, claim or prize for this business. Another business's target answers exactly the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: AVATAR_MESSAGES (or AVATAR_INBOX) is off. `avatar_unreachable`: the avatar has no active mailbox, phone number or P.O. Box for that channel; nothing is recorded. `message_already_sent_today`: this target was already messaged today (UTC).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`business_daily_limit`: the business has sent 200 messages to avatars today (UTC).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/{tenantId}/studio/outlets": {
       "get": {
         "summary": "The business's partner outlets",
@@ -38578,6 +39027,189 @@
           "NT"
         ]
       },
+      "AvatarInboxForwardResult": {
+        "description": "The answer to asking for an item to be forwarded. A demo item cannot be: `forwarded` is false, `reason` says why, and the item is unchanged.",
+        "type": "object",
+        "properties": {
+          "forwarded": {
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "demo_nothing_to_forward"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/AvatarInboxItem"
+          }
+        },
+        "required": [
+          "forwarded",
+          "reason",
+          "item"
+        ],
+        "additionalProperties": false
+      },
+      "AvatarInboxItem": {
+        "description": "One text or piece of post in the avatar's inbox. `simulated` is true for a demo item: nothing was dialled or posted.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "text",
+              "post"
+            ]
+          },
+          "senderLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "business",
+              "staff_tool",
+              "vendor",
+              "handover"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "unread",
+              "read",
+              "forward_requested",
+              "discarded"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "senderLabel",
+          "subject",
+          "body",
+          "simulated",
+          "source",
+          "state",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "AvatarInboxPage": {
+        "description": "A page of the avatar inbox, newest first, discarded items left out. `available` is false while the inbox is switched off. `nextCursor` is opaque.",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "items": {
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvatarInboxItem"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "available",
+          "items",
+          "nextCursor",
+          "unread"
+        ],
+        "additionalProperties": false
+      },
+      "AvatarMessageSent": {
+        "description": "The answer to a business: that the message was recorded and delivered, never where. No address, number or box appears. `demo` is true when a text or post went to a demo number or box (an inbox item; nothing was dialled or posted).",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "text",
+              "post"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "recorded"
+            ]
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "state",
+          "demo",
+          "sentAt"
+        ],
+        "additionalProperties": false
+      },
       "Balance": {
         "description": "What the Wallet surface answers: what do I have, what is coming, what am I about to lose (docs/17 section 3).\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - pendingUnlockAt is set if and only if pendingPoints is positive.\n  - expiringAt is set if and only if expiringPoints is positive.\n  - expiringPoints cannot exceed availablePoints — points still in holdback cannot be about to expire.",
         "type": "object",
@@ -47817,6 +48449,83 @@
         ],
         "additionalProperties": false
       },
+      "SendAvatarMessage": {
+        "description": "A business's message to an avatar (OD-11, transactional only). `target` is exactly one of `entryId` (an entry in one of its competitions), `claimId` (the holding id of a claim on its handovers) or `prizeHoldingId` (a prize from one of its competitions). The member is found on the server; the business never names or learns who they are.",
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "entryId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "entryId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "claimId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "claimId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "prizeHoldingId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "prizeHoldingId"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "text",
+              "post"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "target",
+          "channel",
+          "subject",
+          "body"
+        ],
+        "additionalProperties": false
+      },
       "SetBoostRequest": {
         "description": "A live campaign's boost: a daily cash budget and a maximum bid per 1,000 boosted impressions, in the business's own currency's minor units.\n\nRules NOT enforced by this schema (they cannot be expressed in JSON Schema, and are\nenforced only by the Zod schema in @yourtal/contracts):\n  - endsAt must be after startsAt.",
         "type": "object",
@@ -48059,6 +48768,73 @@
           "pending",
           "approved"
         ]
+      },
+      "StaffAvatarInboxSimulate": {
+        "description": "Support or ops writing a demo text or piece of post into a member's avatar inbox.",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "text",
+              "post"
+            ]
+          },
+          "senderLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "subject": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "userId",
+          "channel",
+          "senderLabel",
+          "subject",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "StaffAvatarInboxSimulated": {
+        "description": "The item the staff tool wrote: its id and time, always demo. The member's contacts are never returned.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "simulated": {
+            "type": "boolean",
+            "const": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "simulated",
+          "createdAt"
+        ],
+        "additionalProperties": false
       },
       "StaffCashOutRow": {
         "description": "One cash-out request in the staff queue: request state, payout status (null on the book rail) and the payout account's last four digits.",
@@ -49094,12 +49870,16 @@
               },
               "handoversAvailable": {
                 "type": "boolean"
+              },
+              "messagesAvailable": {
+                "type": "boolean"
               }
             },
             "required": [
               "mode",
               "permittedJurisdictions",
-              "handoversAvailable"
+              "handoversAvailable",
+              "messagesAvailable"
             ],
             "additionalProperties": false
           }
@@ -49249,6 +50029,9 @@
           "available": {
             "type": "boolean"
           },
+          "messagesAvailable": {
+            "type": "boolean"
+          },
           "handovers": {
             "type": "array",
             "items": {
@@ -49258,6 +50041,7 @@
         },
         "required": [
           "available",
+          "messagesAvailable",
           "handovers"
         ],
         "additionalProperties": false

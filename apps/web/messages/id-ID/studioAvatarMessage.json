@@ -1,0 +1,33 @@
+{
+  "button": "Kirim pesan ke avatar",
+  "buttonFor": "Kirim pesan ke avatar: {name}",
+  "title": "Kirim pesan ke avatar",
+  "description": "Pesan untuk {name}.",
+  "note": "Pakai hanya untuk pesan soal keikutsertaan, hadiah, atau penyerahan ini, misalnya kapan dan bagaimana hadiah sampai. Bukan untuk pemasaran. Anda hanya melihat avatarnya, bukan orang di baliknya.",
+  "channelLabel": "Dikirim lewat",
+  "channel": {
+    "email": "Email",
+    "text": "Pesan teks",
+    "post": "Pos"
+  },
+  "subjectLabel": "Subjek",
+  "bodyLabel": "Isi pesan",
+  "counter": "{count} dari {max} karakter",
+  "send": "Kirim pesan",
+  "cancel": "Batal",
+  "close": "Tutup",
+  "done": "Selesai",
+  "sent": {
+    "title": "Pesan terkirim",
+    "body": "Pesan Anda untuk {name} sedang dalam perjalanan."
+  },
+  "demo": "Demo. Pesan teks atau kiriman pos masuk ke nomor atau Kotak Pos demo, bukan ke ponsel atau alamat sungguhan.",
+  "error": {
+    "message_already_sent_today": "Hari ini Anda sudah mengirim pesan ke avatar ini. Besok bisa kirim lagi.",
+    "avatar_unreachable": "Avatar ini belum bisa menerima pesan lewat jalur itu. Coba jalur lain.",
+    "business_daily_limit": "Bisnis Anda sudah mencapai batas pesan ke avatar hari ini. Coba lagi besok.",
+    "feature_off": "Fitur kirim pesan ke avatar belum diaktifkan.",
+    "target_not_found": "Keikutsertaan atau penyerahan ini tidak ditemukan. Muat ulang halamannya lalu coba lagi.",
+    "failed": "Ada yang tidak beres. Coba lagi ya."
+  }
+}

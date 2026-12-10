@@ -877,6 +877,10 @@ const TABLES_WITH_NO_MAPPING: Readonly<Record<string, string>> = {
     "WP3-T7: WalletLoyaltyAccount is a projection (balance and the avatar-held member number; user_id and region server-internal).",
   "reward.loyalty_credit":
     "WP3-T7: server-internal bookkeeping, one row per credited holding (retry-safe); never returned.",
+  "identity.avatar_inbox_item":
+    "WP4-T2: AvatarInboxItem is a projection (sender_label as senderLabel, created_at as createdAt); user_id, region, business_id and dedupe_key are server-internal and never reach a business.",
+  "identity.avatar_message":
+    "WP4-T6: the record of a business's message to an avatar (limits and audit); the business is only ever told AvatarMessageSent, never where it went, and the row is never returned.",
   "campaign.question_response":
     'Per-user checkpoint answers with their server-measured latency (YT-0122). Deliberately has no public contract and never will: `yourtal_app` holds INSERT and NO SELECT on it, so the application cannot read a row back — that missing grant IS the criterion "never exposed per-user to the business". A contract schema would describe a shape no application code can legitimately construct from a read.',
   "campaign.question_option": "Same question-bank note as campaign.question above.",

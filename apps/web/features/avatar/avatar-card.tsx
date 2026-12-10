@@ -13,6 +13,8 @@ import { regenerateAvatarNameAction } from "./avatar-actions";
 
 export interface AvatarCardProps {
   initialAvatar: Avatar;
+  /** Set only where the API says the avatar inbox is available (`GET /api/me/avatar/inbox`). */
+  inbox?: { unread: number } | null;
 }
 
 type Problem = { readonly kind: "limit"; readonly resetsAt: string } | { readonly kind: "failed" };
@@ -21,7 +23,7 @@ type Problem = { readonly kind: "limit"; readonly resetsAt: string } | { readonl
  * Me → Your avatar: the name, email, phone and P.O. Box businesses see instead of the member's
  * own. The name can only be swapped for another generated one, never typed.
  */
-export function AvatarCard({ initialAvatar }: AvatarCardProps) {
+export function AvatarCard({ initialAvatar, inbox = null }: AvatarCardProps) {
   const t = useTranslations("avatar");
   const demo = useTranslations("demo");
   const format = useFormatter();
@@ -116,6 +118,19 @@ export function AvatarCard({ initialAvatar }: AvatarCardProps) {
           <Text size="caption" tone="muted">
             {demo("contacts")}
           </Text>
+        ) : null}
+        {inbox ? (
+          <Link
+            href="/me/avatar-inbox"
+            className="inline-flex min-h-11 w-fit items-center gap-2 font-semibold text-accent-text underline"
+          >
+            {t("inboxCta")}
+            {inbox.unread > 0 ? (
+              <span className="text-caption font-normal text-fg-muted">
+                {t("inboxUnread", { count: inbox.unread })}
+              </span>
+            ) : null}
+          </Link>
         ) : null}
         <Text size="body-sm" tone="muted">
           {t("nameHint")}

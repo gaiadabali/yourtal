@@ -8,6 +8,7 @@ import { Badge } from "@yourtal/ui/badge";
 import { Button } from "@yourtal/ui/button";
 import { KeyValue } from "@yourtal/ui/key-value";
 import { Notice } from "@yourtal/ui/notice";
+import { AvatarMessageButton } from "@/features/studio/avatar-message/avatar-message-button";
 import { markHandoverSentAction } from "./handovers-actions";
 
 export interface HandoverRowProps {
@@ -15,6 +16,8 @@ export interface HandoverRowProps {
   businessId: string;
   /** Marking a handover sent is an edit: a role that may only look sees no button. */
   canEdit: boolean;
+  /** The list's `messagesAvailable`: "Message avatar" is hidden while it is off. */
+  messagesAvailable?: boolean;
 }
 
 const ERROR_KEYS = ["feature_off", "not_found"] as const;
@@ -24,7 +27,12 @@ const ERROR_KEYS = ["feature_off", "not_found"] as const;
  * gave them, and nothing else about the member. A demo P.O. Box arrives as null with
  * `addressIsDemo`, so there is no address here to send anything to.
  */
-export function HandoverRow({ handover, businessId, canEdit }: HandoverRowProps) {
+export function HandoverRow({
+  handover,
+  businessId,
+  canEdit,
+  messagesAvailable = false,
+}: HandoverRowProps) {
   const t = useTranslations("studioHandovers");
   const format = useFormatter();
   const router = useRouter();
@@ -101,6 +109,12 @@ export function HandoverRow({ handover, businessId, canEdit }: HandoverRowProps)
           </Button>
         )
       ) : null}
+      <AvatarMessageButton
+        available={messagesAvailable && canEdit}
+        businessId={businessId}
+        target={{ claimId: handover.holdingId }}
+        avatarName={avatar.avatarName}
+      />
       {error ? <Notice tone="danger">{t(`error.${error}`)}</Notice> : null}
     </li>
   );

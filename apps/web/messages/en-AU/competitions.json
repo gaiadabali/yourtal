@@ -153,6 +153,7 @@
       "avatarName": "Avatar name",
       "avatarEmail": "Avatar email",
       "contactVia": "Contact via",
+      "message": "Message",
       "viaAvatarContacts": "Avatar contacts",
       "viaAvatarEmail": "Avatar email",
       "none": "No entries yet.",

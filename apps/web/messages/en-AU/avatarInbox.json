@@ -1,0 +1,36 @@
+{
+  "title": "Avatar inbox",
+  "intro": "Texts and post sent to your avatar's phone number and P.O. Box land here.",
+  "back": "Back to Me",
+  "emailLine": "Email for your avatar arrives in your Spambank inbox.",
+  "emailCta": "Open Spambank",
+  "listLabel": "Messages for your avatar",
+  "unreadCount": "{count, plural, =0 {Everything is read.} other {# unread}}",
+  "unread": "Unread",
+  "channel": {
+    "text": "Text",
+    "post": "Post"
+  },
+  "noSubject": {
+    "text": "Text message",
+    "post": "Piece of post"
+  },
+  "from": "From {sender}",
+  "markRead": "Mark as read",
+  "discard": "Discard",
+  "discardAsk": "Discard this message? You can't get it back.",
+  "discardConfirm": "Yes, discard",
+  "keep": "Keep",
+  "forward": "Forward",
+  "forwardDemo": "This is a demo message. Nothing was posted or sent, so there is nothing to forward.",
+  "forwardRequested": "Forward requested.",
+  "actionFailed": "That didn't work. Try again in a minute.",
+  "loadMore": "Load more",
+  "loadMoreFailed": "More messages couldn't be loaded. Try again in a minute.",
+  "loadFailedTitle": "Couldn't load your avatar's inbox",
+  "loadFailedBody": "Something went wrong. Try again in a minute.",
+  "empty": {
+    "title": "Nothing here yet",
+    "body": "When a text or a piece of post is sent to your avatar, it shows up here."
+  }
+}

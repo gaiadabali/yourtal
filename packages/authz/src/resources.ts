@@ -361,6 +361,9 @@ export const RESOURCE_ACTIONS = {
     "redeem_code",
     "view_settings",
     "update_settings",
+    // WP4-T2: the avatar's inbox of texts and post; adults only (me.yaml).
+    "view_avatar_inbox",
+    "update_avatar_inbox",
   ],
 
   /**
@@ -414,6 +417,12 @@ export const RESOURCE_ACTIONS = {
    * `voucher_dispute`; every other staff role is refused.
    */
   reward_cash_out: ["view"],
+
+  /**
+   * WP4-T4: the staff tool that writes a demo text or piece of post into a member's avatar inbox.
+   * No attributes; support and ops only, the roles that help members. Every other role is refused.
+   */
+  avatar_inbox: ["simulate"],
 
   /**
    * TASKS.md 10.5.a: the real RiskGate's manual-review queue (10.4.b,

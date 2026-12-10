@@ -44,6 +44,7 @@
     "todayTotalLabel": "Confirmed total",
     "todayEmpty": "No redemptions yet today.",
     "todayUnnamedVoucher": "Voucher",
+    "todayCashSpend": "Cash spend",
     "remainingValueLabel": "Remaining voucher value: ",
     "expiresInMinutes": "Expires in {minutes} min"
   },
@@ -80,7 +81,8 @@
   "modes": {
     "label": "What are you doing?",
     "vouchers": "Vouchers",
-    "pickup": "Reward pickup"
+    "pickup": "Reward pickup",
+    "cash_spend": "Cash spend"
   },
   "pickup": {
     "manualCodeLabel": "Pickup code",
@@ -114,6 +116,51 @@
       "featureOff": {
         "heading": "Reward pickup isn't switched on",
         "body": "Ask your business's Admin to switch it on, then try again."
+      }
+    }
+  },
+  "cashSpend": {
+    "manualCodeLabel": "Spend code",
+    "manualCodeHelp": "Ask the customer to open Partner outlets in their Wallet and show the spend code.",
+    "manualCodePlaceholder": "e.g. K7M2Q9XT4P",
+    "lookUpButton": "Look up spend",
+    "scanHint": "Point the camera at the QR code on the customer's spend screen.",
+    "lookingUp": "Looking up…",
+    "foundHeading": "Take this off the bill?",
+    "foundBody": "Take the amount below off the customer's bill, then confirm. Nothing is recorded until you confirm.",
+    "outletLabel": "Outlet",
+    "memberCashLabel": "Member's cash",
+    "upliftLabel": "Uplift from the business",
+    "totalLabel": "Take off the bill",
+    "confirmButton": "Confirm spend",
+    "processing": "Recording the spend…",
+    "successHeading": "Spend recorded",
+    "successBody": "Take {amount} off the bill.",
+    "newSpendButton": "Record another spend",
+    "error": {
+      "notFound": {
+        "heading": "Code not found",
+        "body": "No spend matches that code at this outlet. Check it with the customer, or ask them to open a new code in their Wallet."
+      },
+      "expired": {
+        "heading": "Code expired",
+        "body": "That code is older than 15 minutes. Ask the customer to open a new one in their Wallet."
+      },
+      "alreadyUsed": {
+        "heading": "Already used",
+        "body": "This spend has already been taken off a bill. Don't take it off again."
+      },
+      "closed": {
+        "heading": "Code no longer open",
+        "body": "The customer cancelled this spend. Ask them to open a new code in their Wallet."
+      },
+      "insufficientCash": {
+        "heading": "Not enough cash",
+        "body": "The customer no longer has that much cash in their Wallet. Ask them to open a new code for a smaller amount."
+      },
+      "network": {
+        "heading": "Spend couldn't be recorded",
+        "body": "A network problem interrupted this spend. Try again; the same code is never taken off twice."
       }
     }
   },

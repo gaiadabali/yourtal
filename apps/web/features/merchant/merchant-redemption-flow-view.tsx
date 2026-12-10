@@ -11,6 +11,7 @@ import { MerchantConfirmPanel } from "./merchant-confirm-panel";
 import { MerchantOutcomePanel } from "./merchant-outcome-panel";
 import { MerchantConnectivityBanner } from "./merchant-connectivity-banner";
 import { MerchantTodayLogPanel } from "./merchant-today-log-panel";
+import type { OutletSpendLogEntry } from "./merchant-outlet-spend-state";
 
 export interface MerchantRedemptionFlowViewProps {
   step: MerchantRedemptionStep;
@@ -20,6 +21,7 @@ export interface MerchantRedemptionFlowViewProps {
   copy: MerchantCopy;
   isOnline: boolean;
   logEntries: readonly CounterLogEntry[];
+  spendLog?: readonly OutletSpendLogEntry[] | undefined;
   onSubmitCode: (code: string) => void;
   onScanDetect: (payload: string) => void;
   onContinue: (amountMinor: number) => void;
@@ -61,6 +63,7 @@ export function MerchantRedemptionFlowView({
   copy,
   isOnline,
   logEntries,
+  spendLog,
   onSubmitCode,
   onScanDetect,
   onContinue,
@@ -166,6 +169,7 @@ export function MerchantRedemptionFlowView({
       ) : null}
       <MerchantTodayLogPanel
         entries={logEntries}
+        spends={spendLog}
         locale={device.locale}
         currency={device.currency}
         region={device.region}

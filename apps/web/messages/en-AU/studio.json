@@ -368,12 +368,20 @@
         "simulated": "Simulated payment: nothing is charged.",
         "unpaidNote": "Viewers are paid from the cash pool only once the deposit is paid.",
         "pay": "Pay deposit",
+        "payUplift": "Set aside uplift",
+        "upliftLabel": "Uplift for partner outlets ({currency}, optional)",
+        "upliftNote": "Members spending at your partner outlets get up to this much extra, paid from your campaign budget (the campaign ending soonest pays first). Unspent uplift is refunded when the campaign ends. Test mode: nothing is charged.",
+        "upliftInvalid": "Enter an amount above zero, or leave it empty.",
         "payFailed": "The deposit couldn't be paid. Try again.",
         "rows": {
           "deposit": "Deposit",
           "payouts": "Paid out to viewers",
           "refund": "Refunded to you",
-          "held": "Still held"
+          "held": "Still held",
+          "upliftDeposit": "Uplift set aside for partner outlets",
+          "upliftSpent": "Uplift paid at outlets",
+          "upliftRefund": "Unspent uplift refunded to you",
+          "upliftHeld": "Uplift still held"
         },
         "refundPending": "After the campaign ends",
         "reconciled": "Reconciled",
@@ -385,7 +393,10 @@
         "event": {
           "deposit": "Deposit",
           "payout": "Payout",
-          "refund": "Refund"
+          "refund": "Refund",
+          "uplift_deposit": "Uplift set aside",
+          "uplift": "Uplift paid at an outlet",
+          "uplift_refund": "Uplift refund"
         },
         "reference": "ref {ref}",
         "eventsCapped": "Showing the latest {shown} of {total}. The totals above include all of them."

@@ -65,7 +65,8 @@ const TRADE_REFUSED: RouteErrorResponse = {
 
 const POOL_REFUSED: RouteErrorResponse = {
   status: 409,
-  description: "`cash_sim_disabled` or `deposit_already_paid`.",
+  description:
+    "`cash_sim_disabled`, `deposit_already_paid`, `partner_outlets_off` (an uplift line while PARTNER_OUTLETS is off), `uplift_already_funded` or `pool_settled`.",
   documented: true,
 };
 
@@ -105,6 +106,11 @@ const WALLET_COMPLETE_ROUTES: readonly RouteDefinition[] = [
     summary: "Pay the cash pool's deposit through the simulated rail",
     tags: ["studio", "campaign"],
     pathParams: [TENANT_ID_PARAM, CAMPAIGN_ID_PARAM],
+    requestBody: {
+      description:
+        "Optional. `upliftMinor` also sets aside the uplift line for partner outlets, once (needs PARTNER_OUTLETS). A plain deposit sends no body.",
+      schema: ref("PayDeposit"),
+    },
     successStatus: 200,
     successDescription: "The pool with its deposit paid; the cash terms are fixed from here.",
     successSchema: ref("CashPoolLedger"),

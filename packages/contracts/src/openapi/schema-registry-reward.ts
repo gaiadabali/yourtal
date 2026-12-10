@@ -1,4 +1,4 @@
-import { cashPoolLedgerSchema } from "../reward/cash-pool";
+import { cashPoolLedgerSchema, payDepositSchema } from "../reward/cash-pool";
 import {
   counterOutletSpendResultSchema,
   counterOutletSpendSchema,
@@ -102,6 +102,13 @@ export const REWARD_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: cashPoolLedgerSchema,
     description:
       "A campaign's cash pool over its life (docs/16 AA2): deposit state, payouts, refund, what is still held, and one reconciliation row per movement. Simulated: no payment moves.",
+    crossFieldRules: [],
+  },
+  {
+    id: "PayDeposit",
+    schema: payDepositSchema,
+    description:
+      "The optional body of the cash pool's deposit: an uplift amount to set aside for partner outlets (docs/16 AA4).",
     crossFieldRules: [],
   },
   {

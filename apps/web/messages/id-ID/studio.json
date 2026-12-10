@@ -368,12 +368,20 @@
         "simulated": "Pembayaran simulasi: tidak ada tagihan.",
         "unpaidNote": "Penonton baru dibayar dari dana reward tunai setelah deposit dibayar.",
         "pay": "Bayar deposit",
+        "payUplift": "Sisihkan tambahan nilai",
+        "upliftLabel": "Tambahan nilai untuk outlet mitra ({currency}, opsional)",
+        "upliftNote": "Anggota yang berbelanja di outlet mitra Anda mendapat tambahan sebesar ini, diambil dari anggaran kampanye Anda (kampanye yang paling dulu berakhir dipakai lebih dulu). Sisa yang tidak terpakai dikembalikan saat kampanye berakhir. Mode uji: tidak ada tagihan.",
+        "upliftInvalid": "Masukkan jumlah di atas nol, atau biarkan kosong.",
         "payFailed": "Deposit belum berhasil dibayar. Coba lagi.",
         "rows": {
           "deposit": "Deposit",
           "payouts": "Dibayarkan ke penonton",
           "refund": "Dikembalikan ke Anda",
-          "held": "Masih ditahan"
+          "held": "Masih ditahan",
+          "upliftDeposit": "Tambahan nilai yang disisihkan untuk outlet mitra",
+          "upliftSpent": "Tambahan nilai yang terpakai di outlet",
+          "upliftRefund": "Sisa tambahan nilai dikembalikan ke Anda",
+          "upliftHeld": "Tambahan nilai masih ditahan"
         },
         "refundPending": "Setelah kampanye berakhir",
         "reconciled": "Cocok",
@@ -385,7 +393,10 @@
         "event": {
           "deposit": "Deposit",
           "payout": "Pembayaran",
-          "refund": "Pengembalian"
+          "refund": "Pengembalian",
+          "uplift_deposit": "Tambahan nilai disisihkan",
+          "uplift": "Tambahan nilai terpakai di outlet",
+          "uplift_refund": "Pengembalian tambahan nilai"
         },
         "reference": "ref {ref}",
         "eventsCapped": "Menampilkan {shown} terbaru dari {total}. Total di atas sudah mencakup semuanya."

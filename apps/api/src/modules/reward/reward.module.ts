@@ -25,6 +25,7 @@ import {
   rewardCashSettingsProvider,
   rewardCashSimProvider,
   rewardHandoversProvider,
+  PARTNER_OUTLETS,
   partnerOutletsProvider,
   tradeSwapProvider,
 } from "./reward.tokens";
@@ -142,8 +143,9 @@ import { WalletHandoversController } from "./handover/wallet-handovers.controlle
     WalletActivityService,
     {
       provide: WALLET_OUTLET_SPENDS,
-      useFactory: (db: AppDb, terms: WalletTermsService) => new OutletSpends(db, terms),
-      inject: [CAMPAIGN_DB, WalletTermsService],
+      useFactory: (db: AppDb, terms: WalletTermsService, partnerOutlets: boolean) =>
+        new OutletSpends(db, terms, partnerOutlets),
+      inject: [CAMPAIGN_DB, WalletTermsService, PARTNER_OUTLETS],
     },
   ],
 })

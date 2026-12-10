@@ -20,6 +20,7 @@ export default async function WalletTradesPage() {
           items={tradeableItems(holdings.data)}
           offers={offers.data.offers}
           cashCurrency={holdings.data.cash?.currency ?? null}
+          swapEnabled={offers.data.swapEnabled}
         />
       ) : (
         <ErrorState

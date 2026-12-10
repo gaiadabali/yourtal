@@ -2,6 +2,7 @@ import {
   Body,
   ConflictException,
   BadGatewayException,
+  BadRequestException,
   Controller,
   Get,
   GoneException,
@@ -23,6 +24,7 @@ import {
   type VaultPrize,
 } from "@yourtal/contracts/reward/prize-vault";
 import {
+  counterTradeOfferSchema,
   createTradeOfferSchema,
   type TradeOfferList,
   type TradeOfferView,
@@ -56,6 +58,7 @@ import { WalletActivityService } from "./vault/wallet-activity.service";
 class CreateCashRequestDto extends createZodDto(createCashRequestSchema) {}
 class CreateOutletSpendDto extends createZodDto(createOutletSpendSchema) {}
 class CreateTradeOfferDto extends createZodDto(createTradeOfferSchema) {}
+class CounterTradeOfferDto extends createZodDto(counterTradeOfferSchema) {}
 class PrizeClaimDto extends createZodDto(prizeClaimActionSchema) {}
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -192,6 +195,20 @@ export class WalletCompleteController {
   @Idempotent({ retentionMs: DAY_MS })
   @Authorize({ kind: "wallet", action: "transfer" })
   @HttpCode(200)
+  @Post("trades/:offerId/counter")
+  async counter(
+    @Req() request: FastifyRequest,
+    @Param("offerId", UUID) offerId: string,
+    @Body() body: CounterTradeOfferDto,
+  ): Promise<TradeOfferView> {
+    const result = await this.trades.counter(await this.me(request), offerId, body.holdingId);
+    if (typeof result === "string") throw refusal(result);
+    return result;
+  }
+
+  @Idempotent({ retentionMs: DAY_MS })
+  @Authorize({ kind: "wallet", action: "transfer" })
+  @HttpCode(200)
   @Post("trades/:offerId/:action")
   async resolve(
     @Req() request: FastifyRequest,
@@ -261,6 +278,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   trade_to_self: "That is your own avatar.",
   item_not_tradeable: "This item cannot be traded.",
   item_already_offered: "This item is already on offer.",
+  item_in_handover: "This item has a pickup or claim in progress.",
+  swap_not_possible: "Only a prize, instant gift or freebie can be swapped, and not for a price.",
   price_needs_cash: "A price needs cash, which is not available here.",
   not_open: "This offer is no longer open.",
   step_not_allowed: "That step does not apply now.",
@@ -268,6 +287,13 @@ const MESSAGES: Readonly<Record<string, string>> = {
 };
 
 function refusal(code: string): Error {
+  // Only the swap flag reaches a trade route with this code; cash-out has its own message above.
+  if (code === "swap_off") {
+    return new ConflictException({ code: "feature_off", message: "Swaps are not available here." });
+  }
+  if (code === "swap_not_possible") {
+    return new BadRequestException({ code, message: MESSAGES[code] });
+  }
   if (NOT_FOUND.has(code)) return new NotFoundException({ code, message: "Not found." });
   if (code === "spend_expired") return new GoneException({ code, message: MESSAGES[code] });
   if (code === "provider_failed") return new BadGatewayException({ code, message: MESSAGES[code] });

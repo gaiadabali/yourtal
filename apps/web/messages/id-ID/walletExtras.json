@@ -108,6 +108,8 @@
     "modeLabel": "Caranya",
     "modeTransfer": "Berikan saja",
     "modeSell": "Jual dengan harga tunai",
+    "modeSwap": "Tukar dengan item miliknya",
+    "swapNote": "Tukar item tidak melibatkan uang. Penerima memilih salah satu itemnya, lalu kamu yang memutuskan mau menerimanya atau tidak.",
     "priceLabel": "Harga ({currency})",
     "invalidPrice": "Masukkan harga yang valid, misalnya {example}.",
     "send": "Kirim tawaran",
@@ -128,8 +130,21 @@
     "acceptLabel": "Terima {title}",
     "declineLabel": "Tolak {title}",
     "cancelLabel": "Batalkan tawaran {title}",
+    "acceptSwap": "Setuju bertukar",
+    "acceptSwapLabel": "Setuju menukar {title}",
+    "swapLine": "Tukar item, tanpa uang",
+    "offerSide": "Ditawarkan: {title}",
+    "counterSide": "Sebagai gantinya: {title}",
+    "chooseSwap": "Pilih item yang mau ditukar",
+    "chooseSwapPlaceholder": "Pilih salah satu itemmu",
+    "noSwapItems": "Belum ada itemmu yang bisa ditukar saat ini.",
+    "putUp": "Tawarkan untuk ditukar",
+    "putUpLabel": "Tawarkan item untuk menukar {title}",
+    "waitingForCounter": "Menunggu {avatar} memilih item.",
+    "waitingForDecision": "Menunggu keputusan {avatar}.",
     "state": {
       "offered": "Terbuka",
+      "countered": "Item dipilih",
       "accepted": "Diterima",
       "declined": "Ditolak",
       "cancelled": "Dibatalkan",
@@ -138,6 +153,7 @@
     "trail": "Perjalanannya",
     "event": {
       "offered": "Ditawarkan",
+      "countered": "Memilih item",
       "accepted": "Diterima",
       "declined": "Ditolak",
       "cancelled": "Dibatalkan",
@@ -159,7 +175,10 @@
       "price_needs_cash": "Harga membutuhkan uang tunai, dan itu belum tersedia sekarang.",
       "insufficient_cash": "Saldo tunaimu belum cukup untuk ini.",
       "not_open": "Tawaran itu sudah tidak terbuka.",
-      "terms_not_accepted": "Baca dan setujui dulu ketentuan dompet."
+      "terms_not_accepted": "Baca dan setujui dulu ketentuan dompet.",
+      "swap_not_possible": "Hanya hadiah utama, hadiah langsung, atau item gratis yang bisa ditukar, dan tidak dengan harga.",
+      "item_in_handover": "Item itu sedang dalam proses pengambilan atau klaim.",
+      "feature_off": "Fitur tukar item belum tersedia saat ini."
     }
   },
   "prizes": {

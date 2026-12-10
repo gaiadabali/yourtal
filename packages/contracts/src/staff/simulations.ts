@@ -9,6 +9,7 @@ export const SIMULATION_LEG_IDS = [
   "wallet_cash",
   "cash_out_payout",
   "business_deposit",
+  "partner_outlets",
   "payment_simulation",
   "avatar_contacts",
   "avatar_email",

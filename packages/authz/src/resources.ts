@@ -134,6 +134,16 @@ export const RESOURCE_ACTIONS = {
   /** A business's own outlets (YT-0502) -- what a listing's `locationIds` reference. */
   merchant_location: ["view", "create", "edit", "archive"],
 
+  /** WP2-T2: a business's partner outlets in Studio; owner and admin only (`partner_outlet.yaml`). */
+  partner_outlet: ["view", "create", "edit", "view_settlements"],
+
+  /**
+   * WP2-T5: a partner outlet's weekly settlement (what its business is paid). Finance reads the
+   * queue and approves; no attributes, the same "only the working role matters" shape as
+   * `reward_cash_out`. A business reads its own through `partner_outlet.view_settlements`.
+   */
+  outlet_settlement: ["view", "approve"],
+
   /** A consumer's own balance, history and vouchers. */
   wallet: [
     "view",

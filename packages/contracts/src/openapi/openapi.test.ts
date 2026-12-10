@@ -68,6 +68,14 @@ const LEDGER_AND_VOUCHER_INTERNAL_REASON =
   "ledger-internal/voucher-internal (1.2.a-c): an internal service-to-service operation type, not a public/business-facing HTTP contract -- see this file's comment above NOT_PUBLISHED.";
 
 const NOT_PUBLISHED: Readonly<Record<string, string>> = {
+  upliftLedgerSchema:
+    "WP2-T4: the `uplift` block of the cash-pool ledger, documented inline with CashPoolLedger.",
+  outletSettlementStateSchema:
+    "WP2-T5: a leaf enum (open, approved, paid, failed, account_needed) inlined into the settlement views.",
+  outletSettlementSchema:
+    "WP2-T5: one settlement row of StudioOutletSettlements, documented inline there.",
+  staffOutletSettlementQuerySchema:
+    "WP2-T5: the `state` query of the staff settlement queue, documented in route-registry.c-outlet-settlements.ts.",
   loyaltyCreditRequestedPayloadSchema:
     "WP3-T7: the payload of the planned loyalty.credit_requested event for the later live path; not sent, not an HTTP shape.",
   deliveredItemSchema:
@@ -216,6 +224,7 @@ const NOT_PUBLISHED: Readonly<Record<string, string>> = {
   outletFundingSchema: "OutletSpendView.funding, inlined there.",
   tradeItemKindSchema: "A leaf enum of CreateTradeOffer, inlined there.",
   tradeStateSchema: "A leaf enum of TradeOfferView, inlined there.",
+  swapItemKindSchema: "A leaf enum of TradeOfferView.counter, inlined there.",
   tradeAuditEventSchema: "One item of TradeOfferList.offers[].audit, inlined there.",
   prizeClaimStepSchema: "A leaf enum of VaultPrize, inlined there.",
   depositStateSchema: "A leaf enum of CashPoolLedger, inlined there.",

@@ -88,6 +88,10 @@ describe("the real facts", () => {
     expect(statusOf("cash-out")).toBe("SIMULATED");
     expect(statusOf("deposit")).toBe("SIMULATED");
     expect(statusOf("entries")).toBe("SIMULATED");
+    // WP2-T7: partner outlets (uplift from the campaign budget, settled to the outlet in demo money)
+    // and trading (sales in demo cash, swaps) both work as a demo.
+    expect(statusOf("wallet-2")).toBe("SIMULATED");
+    expect(statusOf("trade")).toBe("SIMULATED");
     expect(statusOf("cash-out-help")).toBe("NOT_BUILT");
     // WP3-T8: a business's loyalty points are added on a demo partner ledger.
     expect(statusOf("loyalty")).toBe("SIMULATED");

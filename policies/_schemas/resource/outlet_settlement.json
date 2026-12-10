@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "outlet_settlement",
+  "description": "A partner outlet's weekly settlement (WP2-T5), read from reward.outlet_settlement. No attributes: the question is only whether the caller holds the finance role, same shape as reward_cash_out. See policies/resource_policies/outlet_settlement.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

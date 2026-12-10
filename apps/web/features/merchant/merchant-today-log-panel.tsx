@@ -6,9 +6,22 @@ import type { MerchantLocale } from "./merchant-device";
 import { formatMerchantTime } from "./merchant-time";
 import type { Currency } from "@yourtal/contracts/money/currency";
 import type { Region } from "@yourtal/contracts/region";
+import type { OutletSpendLogEntry } from "./merchant-outlet-spend-state";
+
+interface LogRow {
+  key: string;
+  title: string;
+  /** Names a row that is not a voucher (a cash spend). */
+  detail: string | null;
+  amountMinor: number;
+  currency: Currency;
+  capturedAt: string;
+}
 
 export interface MerchantTodayLogPanelProps {
   entries: readonly CounterLogEntry[];
+  /** Cash spends taken off a bill at this counter since it opened, listed with the vouchers. */
+  spends?: readonly OutletSpendLogEntry[] | undefined;
   locale: MerchantLocale;
   /** The device region's own currency, for an empty log's total. */
   currency: Currency;
@@ -27,14 +40,36 @@ export interface MerchantTodayLogPanelProps {
  */
 export function MerchantTodayLogPanel({
   entries,
+  spends = [],
   locale,
   currency: deviceCurrency,
   region,
   copy,
 }: MerchantTodayLogPanelProps) {
-  const total = entries.reduce((sum, entry) => sum + entry.amountMinor, 0);
-  const sorted = [...entries].sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
-  const currency = entries[0]?.currency ?? deviceCurrency;
+  const rows: LogRow[] = [
+    ...entries.map((entry) => ({
+      key: entry.captureId,
+      title: entry.offerTitle ?? copy.todayUnnamedVoucher,
+      detail: null,
+      amountMinor: entry.amountMinor,
+      currency: entry.currency,
+      capturedAt: entry.capturedAt,
+    })),
+    ...spends.map((spend) => ({
+      key: `spend-${spend.spendId}`,
+      title: spend.outletName,
+      detail: copy.todayCashSpend,
+      amountMinor: spend.counterValueMinor,
+      currency: spend.currency,
+      capturedAt: spend.capturedAt,
+    })),
+  ].sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
+  const currency = rows[0]?.currency ?? deviceCurrency;
+  // A running total is one currency's; a device only ever sees its own region's.
+  const total = rows.reduce(
+    (sum, row) => (row.currency === currency ? sum + row.amountMinor : sum),
+    0,
+  );
 
   return (
     <Card>
@@ -47,23 +82,24 @@ export function MerchantTodayLogPanel({
         </p>
       </CardHeader>
       <CardContent>
-        {sorted.length === 0 ? (
+        {rows.length === 0 ? (
           <p className="text-sm font-sans text-fg-muted">{copy.todayEmpty}</p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {sorted.map((entry) => (
+            {rows.map((row) => (
               <li
-                key={entry.captureId}
+                key={row.key}
                 className="flex items-center justify-between border-b border-border pb-2 text-sm last:border-b-0"
               >
                 <div className="flex flex-col">
-                  <span className="text-fg">{entry.offerTitle ?? copy.todayUnnamedVoucher}</span>
+                  <span className="text-fg">{row.title}</span>
                   <span className="text-xs text-fg-muted">
-                    {formatMerchantTime(entry.capturedAt, locale, region)}
+                    {row.detail ? `${row.detail} · ` : ""}
+                    {formatMerchantTime(row.capturedAt, locale, region)}
                   </span>
                 </div>
                 <span className="tabular-nums text-fg">
-                  {formatMerchantMoney(entry.amountMinor, entry.currency, locale)}
+                  {formatMerchantMoney(row.amountMinor, row.currency, locale)}
                 </span>
               </li>
             ))}

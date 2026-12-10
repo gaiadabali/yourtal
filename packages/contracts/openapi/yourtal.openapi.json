@@ -3832,7 +3832,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled` or `deposit_already_paid`.",
+            "description": "`cash_sim_disabled`, `deposit_already_paid`, `partner_outlets_off` (an uplift line while PARTNER_OUTLETS is off), `uplift_already_funded` or `pool_settled`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3883,6 +3883,17 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "description": "Optional. `upliftMinor` also sets aside the uplift line for partner outlets, once (needs PARTNER_OUTLETS). A plain deposit sends no body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayDeposit"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "The pool with its deposit paid; the cash terms are fixed from here.",
@@ -3915,7 +3926,7 @@
             }
           },
           "409": {
-            "description": "`cash_sim_disabled` or `deposit_already_paid`.",
+            "description": "`cash_sim_disabled`, `deposit_already_paid`, `partner_outlets_off` (an uplift line while PARTNER_OUTLETS is off), `uplift_already_funded` or `pool_settled`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4385,7 +4396,93 @@
             }
           },
           "409": {
-            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, or `terms_not_accepted` (a priced offer needs the current wallet terms accepted, once published).",
+            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, `feature_off` (a swap while TRADE_SWAP is off), `item_in_handover` (a pickup code or post or email claim is in progress), or `terms_not_accepted` (a priced offer or a swap needs the current wallet terms accepted, once published). A swap of a voucher or with a price is refused as 400 `swap_not_possible`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet/trades/{offerId}/counter": {
+      "post": {
+        "summary": "Answer a received swap with one of your own holdings",
+        "tags": [
+          "wallet"
+        ],
+        "parameters": [
+          {
+            "name": "offerId",
+            "in": "path",
+            "required": true,
+            "description": "The swap offer.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The caller's own prize, instant gift or freebie to put up.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CounterTradeOffer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The offer, now countered; the sender decides.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeOfferView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such item, offer, outlet or wallet for the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, `feature_off` (a swap while TRADE_SWAP is off), `item_in_handover` (a pickup code or post or email claim is in progress), or `terms_not_accepted` (a priced offer or a swap needs the current wallet terms accepted, once published). A swap of a voucher or with a price is refused as 400 `swap_not_possible`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4441,7 +4538,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The offer as resolved; on accept the item (and any price) has moved.",
+            "description": "The offer as resolved; on accept the item (and any price) has moved. On a countered swap the sender accepts or declines, and both items move at once.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4471,7 +4568,7 @@
             }
           },
           "409": {
-            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, or `terms_not_accepted` (a priced offer needs the current wallet terms accepted, once published).",
+            "description": "`recipient_not_found`, `trade_to_self`, `item_not_tradeable`, `item_already_offered`, `price_needs_cash`, `insufficient_cash`, `not_open`, `feature_off` (a swap while TRADE_SWAP is off), `item_in_handover` (a pickup code or post or email claim is in progress), or `terms_not_accepted` (a priced offer or a swap needs the current wallet terms accepted, once published). A swap of a voucher or with a price is refused as 400 `swap_not_possible`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5687,6 +5784,423 @@
           },
           "409": {
             "description": "`claim_not_open`: the claim is already received or was cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/outlets": {
+      "get": {
+        "summary": "The business's partner outlets",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The business's own outlets, active or not. `available: false` and an empty list while partner outlets are off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioOutletList"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: partner outlets are switched off (PARTNER_OUTLETS, off by default). `region_not_supported`: outlets run in Australia only. `name_taken`: this business already has an outlet with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a partner outlet",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The new outlet.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudioOutlet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The outlet. When active it shows in members' outlet list straight away (partner outlets on).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioOutlet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here. OR: `invalid_district`: the postcode is not in the area list. A rate above 10 000 basis points, a blank or long name or a wrong type is refused by validation."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: partner outlets are switched off (PARTNER_OUTLETS, off by default). `region_not_supported`: outlets run in Australia only. `name_taken`: this business already has an outlet with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/outlets/{outletId}": {
+      "patch": {
+        "summary": "Change a partner outlet, or switch it on or off",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "outletId",
+            "in": "path",
+            "required": true,
+            "description": "One of this business's own outlets.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Any of the outlet's fields.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudioOutlet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The outlet as it is now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioOutlet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here. OR: `invalid_district`: the postcode is not in the area list. A rate above 10 000 basis points, a blank or long name or a wrong type is refused by validation."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such outlet for this business (`outlet_not_found`); another business's outlet answers the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: partner outlets are switched off (PARTNER_OUTLETS, off by default). `region_not_supported`: outlets run in Australia only. `name_taken`: this business already has an outlet with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{tenantId}/studio/outlet-settlements": {
+      "get": {
+        "summary": "A business's own outlet settlements, newest period first",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "description": "The business this route is scoped to (docs/13a's /api/:tenantId/* convention).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 100 settlements: member cash, uplift and total per outlet per week, with state. `available: false` while PARTNER_OUTLETS is off. Owner and admin only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioOutletSettlements"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/outlet-settlements": {
+      "get": {
+        "summary": "The outlet settlement queue, newest period first, for finance",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Narrows the queue to settlements in this state.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "approved",
+                "paid",
+                "failed",
+                "account_needed"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 100 settlements across businesses. Finance only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOutletSettlementList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body failed Zod validation (nestjs-zod's global ZodValidationPipe, apps/api/src/main.ts). Its exact response shape is nestjs-zod's own and is not modelled here."
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The PDP could not be reached or returned something this app could not parse (authz-error.mapper.ts's pdp_unavailable/pdp_protocol_error, logged server-side and never detailed here per docs/14 section 8 A10).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/outlet-settlements/{settlementId}/approve": {
+      "post": {
+        "summary": "Approve a settlement and send its transfer through the payout driver",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [
+          {
+            "name": "settlementId",
+            "in": "path",
+            "required": true,
+            "description": "The settlement.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settlement after the attempt: `paid` with a transfer reference, `account_needed` when the business has no ready payout account, `failed` when the transfer was declined, or still `approved` when the answer was lost and the next sweep repeats it. Repeating it never moves the money twice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOutletSettlement"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The PDP denied this action (authz-error.mapper.ts's `forbidden` case). Also the fail-closed response for a route with no @Authorize/@PublicRoute at all — should never reach a real deployment; authorized-routes.test.ts catches that at build time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`settlement_not_found`: no such settlement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`feature_off`: partner outlets are switched off (PARTNER_OUTLETS, off by default).",
             "content": {
               "application/json": {
                 "schema": {
@@ -40509,6 +41023,34 @@
           "heldMinor": {
             "$ref": "#/components/schemas/MinorUnits"
           },
+          "uplift": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "depositMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              },
+              "spentMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              },
+              "refundedMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              },
+              "heldMinor": {
+                "$ref": "#/components/schemas/MinorUnits"
+              }
+            },
+            "required": [
+              "enabled",
+              "depositMinor",
+              "spentMinor",
+              "refundedMinor",
+              "heldMinor"
+            ],
+            "additionalProperties": false
+          },
           "settled": {
             "type": "boolean"
           },
@@ -40529,7 +41071,10 @@
                   "enum": [
                     "deposit",
                     "payout",
-                    "refund"
+                    "refund",
+                    "uplift_deposit",
+                    "uplift",
+                    "uplift_refund"
                   ]
                 },
                 "amountMinor": {
@@ -40565,6 +41110,7 @@
           "paidOutMinor",
           "refundedMinor",
           "heldMinor",
+          "uplift",
           "settled",
           "reconciled",
           "simulated",
@@ -42105,6 +42651,21 @@
         ],
         "additionalProperties": false
       },
+      "CounterTradeOffer": {
+        "description": "The recipient's answer to a swap: one of their own prizes, instant gifts or freebies.",
+        "type": "object",
+        "properties": {
+          "holdingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "holdingId"
+        ],
+        "additionalProperties": false
+      },
       "CounterVoucherPreview": {
         "description": "POST /api/counter/lookup's read-only preview — no hold placed (8.2.a).",
         "type": "object",
@@ -42312,6 +42873,37 @@
         ],
         "additionalProperties": false
       },
+      "CreateStudioOutlet": {
+        "description": "A new outlet. The business is the route's tenant and the region comes from it; neither is in the body.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "district": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$"
+          },
+          "upliftBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "active": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "district",
+          "upliftBps",
+          "active"
+        ],
+        "additionalProperties": false
+      },
       "CreateTradeOffer": {
         "description": "Offer a voucher, prize, instant gift or freebie to another member by avatar name, as a transfer or for a cash price (docs/16 AA5).",
         "type": "object",
@@ -42344,13 +42936,18 @@
                 "type": "null"
               }
             ]
+          },
+          "swap": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
           "itemKind",
           "itemId",
           "recipientAvatarName",
-          "priceMinor"
+          "priceMinor",
+          "swap"
         ],
         "additionalProperties": false
       },
@@ -45011,6 +45608,18 @@
           "codeCount",
           "duplicate"
         ],
+        "additionalProperties": false
+      },
+      "PayDeposit": {
+        "description": "The optional body of the cash pool's deposit: an uplift amount to set aside for partner outlets (docs/16 AA4).",
+        "type": "object",
+        "properties": {
+          "upliftMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        },
         "additionalProperties": false
       },
       "PayoutAccount": {
@@ -47957,6 +48566,136 @@
         ],
         "additionalProperties": false
       },
+      "StaffOutletSettlement": {
+        "description": "One outlet settlement in the staff queue, with the business it is paid to. Demo money: never written to the ledger.",
+        "type": "object",
+        "properties": {
+          "settlementId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "outletId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "outletName": {
+            "type": "string"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "spendMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "upliftMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "totalMinor": {
+            "$ref": "#/components/schemas/MinorUnits"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "approved",
+              "paid",
+              "failed",
+              "account_needed"
+            ]
+          },
+          "transferRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approvedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failureReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "businessId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "settlementId",
+          "outletId",
+          "outletName",
+          "currency",
+          "periodStart",
+          "periodEnd",
+          "spendMinor",
+          "upliftMinor",
+          "totalMinor",
+          "state",
+          "transferRef",
+          "approvedAt",
+          "paidAt",
+          "failureReason",
+          "businessId"
+        ],
+        "additionalProperties": false
+      },
+      "StaffOutletSettlementList": {
+        "description": "The staff settlement queue; `available: false` while PARTNER_OUTLETS is off.",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "settlements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffOutletSettlement"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "settlements"
+        ],
+        "additionalProperties": false
+      },
       "StaffSimulations": {
         "description": "Every simulated money or vendor leg: its switch by name, its mode as a fixed word, and what going real needs.",
         "type": "object",
@@ -47980,6 +48719,7 @@
                     "wallet_cash",
                     "cash_out_payout",
                     "business_deposit",
+                    "partner_outlets",
                     "payment_simulation",
                     "avatar_contacts",
                     "avatar_email",
@@ -48522,6 +49262,193 @@
         ],
         "additionalProperties": false
       },
+      "StudioOutlet": {
+        "description": "One of the business's partner outlets: name, district (a postcode), uplift in basis points (10 000 doubles the cash spent) and whether it is active.",
+        "type": "object",
+        "properties": {
+          "outletId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "district": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "upliftBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "outletId",
+          "name",
+          "district",
+          "upliftBps",
+          "active",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "StudioOutletList": {
+        "description": "The business's outlets. `available` is false, and the list empty, while partner outlets are switched off.",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "outlets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudioOutlet"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "outlets"
+        ],
+        "additionalProperties": false
+      },
+      "StudioOutletSettlements": {
+        "description": "A business's outlet settlements: per outlet per week the members' cash, the uplift paid from campaign budgets and the total, with state; `accountNeeded` when one waits for payout details.",
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "accountNeeded": {
+            "type": "boolean"
+          },
+          "settlements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "settlementId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "outletId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "outletName": {
+                  "type": "string"
+                },
+                "currency": {
+                  "$ref": "#/components/schemas/Currency"
+                },
+                "periodStart": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "periodEnd": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "spendMinor": {
+                  "$ref": "#/components/schemas/MinorUnits"
+                },
+                "upliftMinor": {
+                  "$ref": "#/components/schemas/MinorUnits"
+                },
+                "totalMinor": {
+                  "$ref": "#/components/schemas/MinorUnits"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "approved",
+                    "paid",
+                    "failed",
+                    "account_needed"
+                  ]
+                },
+                "transferRef": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "approvedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "paidAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "failureReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "settlementId",
+                "outletId",
+                "outletName",
+                "currency",
+                "periodStart",
+                "periodEnd",
+                "spendMinor",
+                "upliftMinor",
+                "totalMinor",
+                "state",
+                "transferRef",
+                "approvedAt",
+                "paidAt",
+                "failureReason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "available",
+          "accountNeeded",
+          "settlements"
+        ],
+        "additionalProperties": false
+      },
       "StudioPayouts": {
         "description": "Studio's payouts panel: the account, whether a payout failed or waits for the account, and each approved statement's payout.",
         "type": "object",
@@ -48811,6 +49738,9 @@
         "description": "The member's sent and received trade offers, each with its audit trail.",
         "type": "object",
         "properties": {
+          "swapEnabled": {
+            "type": "boolean"
+          },
           "offers": {
             "type": "array",
             "items": {
@@ -48870,6 +49800,7 @@
                   "type": "string",
                   "enum": [
                     "offered",
+                    "countered",
                     "accepted",
                     "declined",
                     "cancelled",
@@ -48901,6 +49832,37 @@
                 "simulated": {
                   "type": "boolean"
                 },
+                "swap": {
+                  "type": "boolean"
+                },
+                "counter": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "prize",
+                            "instant_gift",
+                            "freebie"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "audit": {
                   "type": "array",
                   "items": {
@@ -48910,6 +49872,7 @@
                         "type": "string",
                         "enum": [
                           "offered",
+                          "countered",
                           "accepted",
                           "declined",
                           "cancelled",
@@ -48947,6 +49910,8 @@
                 "expiresAt",
                 "resolvedAt",
                 "simulated",
+                "swap",
+                "counter",
                 "audit"
               ],
               "additionalProperties": false
@@ -48954,6 +49919,7 @@
           }
         },
         "required": [
+          "swapEnabled",
           "offers"
         ],
         "additionalProperties": false
@@ -49016,6 +49982,7 @@
             "type": "string",
             "enum": [
               "offered",
+              "countered",
               "accepted",
               "declined",
               "cancelled",
@@ -49046,6 +50013,37 @@
           },
           "simulated": {
             "type": "boolean"
+          },
+          "swap": {
+            "type": "boolean"
+          },
+          "counter": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "prize",
+                      "instant_gift",
+                      "freebie"
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -49059,8 +50057,34 @@
           "createdAt",
           "expiresAt",
           "resolvedAt",
-          "simulated"
+          "simulated",
+          "swap",
+          "counter"
         ],
+        "additionalProperties": false
+      },
+      "UpdateStudioOutlet": {
+        "description": "Any of the outlet's fields; a body with none changes nothing.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "district": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$"
+          },
+          "upliftBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
         "additionalProperties": false
       },
       "UploadSidecarCaptionsRequest": {

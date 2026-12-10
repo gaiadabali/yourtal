@@ -14,6 +14,7 @@ export const STUDIO_ZONES = [
   "campaigns",
   "competitions",
   "handovers",
+  "outlets",
   "inventory",
   "tenders",
   "reports",
@@ -60,6 +61,7 @@ interface ZoneAccessRule {
  * | inventory  | supplier     | owner, admin, merchandiser, analyst              | owner, admin, merchandiser    |
  * | competitions | advertiser | as campaigns (competitions run through the campaign resource) | as campaigns |
  * | handovers  | advertiser   | as campaigns (freebies and gifts come from campaign baskets, prizes from competitions) | as campaigns |
+ * | outlets    | —            | owner, admin (`partner_outlet.yaml`)               | owner, admin                  |
  * | tenders    | supplier     | as inventory (bids run through the listing resource) | as inventory |
  * | reports    | —            | owner, admin, marketer, merchandiser, finance, analyst | (view only, no edit action)   |
  * | billing    | —            | owner, admin, finance                            | owner, finance                |
@@ -90,6 +92,12 @@ export const ZONE_ACCESS: Record<StudioZone, ZoneAccessRule> = {
     relationship: "advertiser",
     view: ["owner", "admin", "marketer", "analyst"],
     edit: ["owner", "admin", "marketer"],
+  },
+  // WP2-T2: the business's partner outlets. Owner and admin, as partner_outlet.yaml says.
+  outlets: {
+    relationship: null,
+    view: ["owner", "admin"],
+    edit: ["owner", "admin"],
   },
   tenders: {
     relationship: "supplier",

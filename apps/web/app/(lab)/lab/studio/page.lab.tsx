@@ -17,6 +17,7 @@ const LEDGER = {
   heldMinor: 7_500,
   settled: false,
   reconciled: true,
+  uplift: { enabled: false, depositMinor: 0, spentMinor: 0, refundedMinor: 0, heldMinor: 0 },
   simulated: true,
   events: [
     { kind: "deposit", amountMinor: 10_000, railRef: "SIM-1", at: "2026-12-01T00:00:00.000Z" },

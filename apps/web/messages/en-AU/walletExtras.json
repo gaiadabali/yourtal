@@ -108,6 +108,8 @@
     "modeLabel": "How",
     "modeTransfer": "Give it",
     "modeSell": "Sell it for cash",
+    "modeSwap": "Swap it for something of theirs",
+    "swapNote": "A swap moves no money. They choose one of their own items, and you decide whether to accept.",
     "priceLabel": "Price ({currency})",
     "invalidPrice": "Enter a price, like {example}.",
     "send": "Send offer",
@@ -128,8 +130,21 @@
     "acceptLabel": "Accept {title}",
     "declineLabel": "Decline {title}",
     "cancelLabel": "Cancel offer of {title}",
+    "acceptSwap": "Accept swap",
+    "acceptSwapLabel": "Accept swap of {title}",
+    "swapLine": "Swap, no money moves",
+    "offerSide": "Offered: {title}",
+    "counterSide": "In return: {title}",
+    "chooseSwap": "Choose what to swap",
+    "chooseSwapPlaceholder": "Choose one of your items",
+    "noSwapItems": "You have nothing that can be swapped right now.",
+    "putUp": "Offer this in swap",
+    "putUpLabel": "Offer an item in swap for {title}",
+    "waitingForCounter": "Waiting for {avatar} to choose an item.",
+    "waitingForDecision": "Waiting for {avatar} to decide.",
     "state": {
       "offered": "Open",
+      "countered": "Item chosen",
       "accepted": "Accepted",
       "declined": "Declined",
       "cancelled": "Cancelled",
@@ -138,6 +153,7 @@
     "trail": "What happened",
     "event": {
       "offered": "Offered",
+      "countered": "Item chosen",
       "accepted": "Accepted",
       "declined": "Declined",
       "cancelled": "Cancelled",
@@ -159,7 +175,10 @@
       "price_needs_cash": "A price needs cash, which isn't available right now.",
       "insufficient_cash": "You don't have enough cash for that.",
       "not_open": "That offer isn't open any more.",
-      "terms_not_accepted": "Read and accept the wallet terms first."
+      "terms_not_accepted": "Read and accept the wallet terms first.",
+      "swap_not_possible": "Only a prize, instant gift or freebie can be swapped, and not for a price.",
+      "item_in_handover": "That item has a pickup or claim in progress.",
+      "feature_off": "Swaps aren't available right now."
     }
   },
   "prizes": {

@@ -459,6 +459,11 @@ resources:
     id: self
     attr: {}
 
+  outlet_settlement_queue:
+    kind: outlet_settlement
+    id: queue
+    attr: {}
+
   cash_out_queue_self:
     kind: reward_cash_out
     id: self
@@ -624,3 +629,9 @@ resources:
     kind: auction
     id: auction-1
     attr: { region: "ID", sellerId: "wina", hasReason: false }
+
+  partner_outlet_kopi:
+    kind: partner_outlet
+    id: outlet-1
+    attr:
+      businessId: "biz-kopi"

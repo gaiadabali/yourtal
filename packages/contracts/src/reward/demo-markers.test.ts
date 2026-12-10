@@ -38,6 +38,8 @@ const offer = {
   createdAt: "2026-12-05T00:00:00.000Z",
   expiresAt: "2026-12-12T00:00:00.000Z",
   resolvedAt: null,
+  swap: false,
+  counter: null,
 };
 const prize = {
   holdingId: "00000000-0000-4000-8000-000000000f01",

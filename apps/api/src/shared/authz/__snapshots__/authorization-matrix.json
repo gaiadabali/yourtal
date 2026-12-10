@@ -58,6 +58,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -66,6 +68,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -142,6 +146,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -150,6 +156,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -331,6 +339,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -351,6 +361,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -536,6 +548,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -556,6 +570,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -779,6 +795,13 @@
       "view"
     ],
     "report-ID": [],
+    "partner_outlet-AU": [
+      "create",
+      "edit",
+      "view",
+      "view_settlements"
+    ],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -799,6 +822,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -1034,6 +1059,13 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [
+      "create",
+      "edit",
+      "view",
+      "view_settlements"
+    ],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1054,6 +1086,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -1124,6 +1158,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -1132,6 +1168,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -1186,6 +1224,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -1194,6 +1234,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -1336,6 +1378,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1360,6 +1404,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -1516,6 +1562,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1540,6 +1588,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -1692,6 +1742,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1712,6 +1764,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -1866,6 +1920,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -1886,6 +1942,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -2040,6 +2098,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2060,6 +2120,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -2220,6 +2282,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2240,6 +2304,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -2424,6 +2490,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2472,6 +2540,14 @@
       "propose_payout",
       "propose_payout_retry",
       "propose_refund",
+      "view"
+    ],
+    "outlet_settlement-AU": [
+      "approve",
+      "view"
+    ],
+    "outlet_settlement-ID": [
+      "approve",
       "view"
     ],
     "staff_console-AU": [
@@ -2646,6 +2722,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2694,6 +2772,14 @@
       "propose_payout",
       "propose_payout_retry",
       "propose_refund",
+      "view"
+    ],
+    "outlet_settlement-AU": [
+      "approve",
+      "view"
+    ],
+    "outlet_settlement-ID": [
+      "approve",
       "view"
     ],
     "staff_console-AU": [
@@ -2890,6 +2976,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -2916,6 +3004,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -3104,6 +3194,8 @@
     "report-ID": [
       "view"
     ],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [
       "delete",
       "enable",
@@ -3130,6 +3222,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [
       "view"
     ],
@@ -3198,6 +3292,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -3206,6 +3302,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],
@@ -3270,6 +3368,8 @@
     "listing-ID": [],
     "report-AU": [],
     "report-ID": [],
+    "partner_outlet-AU": [],
+    "partner_outlet-ID": [],
     "spambank-AU": [],
     "spambank-ID": [],
     "spambank_lead-AU": [],
@@ -3278,6 +3378,8 @@
     "reward_cash_out-ID": [],
     "ledger_adjustment-AU": [],
     "ledger_adjustment-ID": [],
+    "outlet_settlement-AU": [],
+    "outlet_settlement-ID": [],
     "staff_console-AU": [],
     "staff_console-ID": [],
     "voucher_dispute-AU": [],

@@ -1,4 +1,4 @@
-import { cashPoolLedgerSchema } from "../reward/cash-pool";
+import { cashPoolLedgerSchema, payDepositSchema } from "../reward/cash-pool";
 import {
   counterOutletSpendResultSchema,
   counterOutletSpendSchema,
@@ -9,6 +9,7 @@ import {
 } from "../reward/partner-outlet";
 import { prizeClaimActionSchema, prizeVaultSchema, vaultPrizeSchema } from "../reward/prize-vault";
 import {
+  counterTradeOfferSchema,
   createTradeOfferSchema,
   tradeOfferListSchema,
   tradeOfferViewSchema,
@@ -104,6 +105,13 @@ export const REWARD_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     crossFieldRules: [],
   },
   {
+    id: "PayDeposit",
+    schema: payDepositSchema,
+    description:
+      "The optional body of the cash pool's deposit: an uplift amount to set aside for partner outlets (docs/16 AA4).",
+    crossFieldRules: [],
+  },
+  {
     id: "CreateCashRequest",
     schema: createCashRequestSchema,
     description:
@@ -168,6 +176,13 @@ export const REWARD_CONTRACT_COMPONENTS: readonly ContractComponent[] = [
     schema: createTradeOfferSchema,
     description:
       "Offer a voucher, prize, instant gift or freebie to another member by avatar name, as a transfer or for a cash price (docs/16 AA5).",
+    crossFieldRules: [],
+  },
+  {
+    id: "CounterTradeOffer",
+    schema: counterTradeOfferSchema,
+    description:
+      "The recipient's answer to a swap: one of their own prizes, instant gifts or freebies.",
     crossFieldRules: [],
   },
   {

@@ -22,6 +22,24 @@ export const rewardHandoversProvider: FactoryProvider<boolean> = {
   inject: [APP_CONFIG],
 };
 
+/** `AppConfig.partnerOutlets.enabled` (WP2), as a plain boolean. */
+export const PARTNER_OUTLETS = Symbol("PARTNER_OUTLETS");
+
+export const partnerOutletsProvider: FactoryProvider<boolean> = {
+  provide: PARTNER_OUTLETS,
+  useFactory: (config: AppConfig): boolean => config.partnerOutlets?.enabled === true,
+  inject: [APP_CONFIG],
+};
+
+/** `AppConfig.tradeSwap.enabled` (WP2-T6), as a plain boolean. */
+export const TRADE_SWAP = Symbol("TRADE_SWAP");
+
+export const tradeSwapProvider: FactoryProvider<boolean> = {
+  provide: TRADE_SWAP,
+  useFactory: (config: AppConfig): boolean => config.tradeSwap?.enabled === true,
+  inject: [APP_CONFIG],
+};
+
 /** WP1 switches on top of the cash simulation (top-up OD-3, cash-out rail OD-4). */
 export interface RewardCashSettings {
   readonly topUpEnabled: boolean;

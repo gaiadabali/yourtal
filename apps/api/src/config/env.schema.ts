@@ -268,6 +268,16 @@ export const envSchema = z.object({
    */
   REWARD_HANDOVERS: z.enum(["true", "false"]).default("false"),
   /**
+   * WP2 (AA4, OD-6): partner outlets run for real on the book. On: Studio manages outlets, the
+   * campaign budget pays the "up to $2" uplift (the campaign ending soonest first), and outlet
+   * settlements are closed and paid through the disbursement driver. Off (default): the member and
+   * counter routes behave as before, and Studio shows nothing. Demo cash still needs
+   * REWARD_CASH_SIM_ENABLED.
+   */
+  PARTNER_OUTLETS: z.enum(["true", "false"]).default("false"),
+  /** WP2-T6 (OD-7): swaps of a prize, instant gift or freebie between two members. Off by default. */
+  TRADE_SWAP: z.enum(["true", "false"]).default("false"),
+  /**
    * WP3-T7 (OD-8): who credits a business's loyalty points. `record_only` (default) records a
    * reference and nothing else. `simulated` also keeps a demo balance per avatar-held account in
    * `reward.*`, under a member number we issue. Boot refuses `simulated` on APP_ENV=production.

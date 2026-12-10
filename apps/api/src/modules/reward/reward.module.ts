@@ -25,6 +25,9 @@ import {
   rewardCashSettingsProvider,
   rewardCashSimProvider,
   rewardHandoversProvider,
+  PARTNER_OUTLETS,
+  partnerOutletsProvider,
+  tradeSwapProvider,
 } from "./reward.tokens";
 import { WalletHoldingsController } from "./wallet-holdings.controller";
 import { EarningCheckModule } from "../auth/earning-check/earning-check.module";
@@ -37,7 +40,10 @@ import {
 } from "./cash/member-payout-account.service";
 import { CASH_RAIL, SimulatedCashRail } from "./cash/simulated-cash-rail";
 import { WalletCashService } from "./cash/wallet-cash.service";
+import { OutletSettlementService } from "./outlets/outlet-settlements";
 import { OutletSpends } from "./outlets/outlet-spends";
+import { StudioOutletSettlementsController } from "./outlets/studio-outlet-settlements.controller";
+import { StaffOutletSettlementsController } from "../staff/outlet-settlements/staff-outlet-settlements.controller";
 import { WalletTermsController } from "./terms/wallet-terms.controller";
 import { WalletTermsService } from "./terms/wallet-terms.service";
 import { walletTermsSettingsProvider } from "./terms/wallet-terms.tokens";
@@ -46,6 +52,7 @@ import { PrizeVaultService } from "./vault/prize-vault.service";
 import { WalletActivityService } from "./vault/wallet-activity.service";
 import { WALLET_OUTLET_SPENDS, WalletCompleteController } from "./wallet-complete.controller";
 import { handoverProviders } from "./handover/handover.providers";
+import { StudioOutletsController } from "./outlets/studio-outlets.controller";
 import { StudioHandoversController } from "./handover/studio-handovers.controller";
 import { WalletHandoversController } from "./handover/wallet-handovers.controller";
 
@@ -77,10 +84,15 @@ import { WalletHandoversController } from "./handover/wallet-handovers.controlle
     WalletTermsController,
     WalletHandoversController,
     StudioHandoversController,
+    StudioOutletsController,
+    StudioOutletSettlementsController,
+    StaffOutletSettlementsController,
   ],
   providers: [
     rewardCashSimProvider,
     rewardHandoversProvider,
+    partnerOutletsProvider,
+    tradeSwapProvider,
     ...handoverProviders,
     rewardCashSettingsProvider,
     walletTermsSettingsProvider,
@@ -130,14 +142,16 @@ import { WalletHandoversController } from "./handover/wallet-handovers.controlle
     },
     CashPayoutRunner,
     CashPoolService,
+    OutletSettlementService,
     WalletCashService,
     TradeService,
     PrizeVaultService,
     WalletActivityService,
     {
       provide: WALLET_OUTLET_SPENDS,
-      useFactory: (db: AppDb, terms: WalletTermsService) => new OutletSpends(db, terms),
-      inject: [CAMPAIGN_DB, WalletTermsService],
+      useFactory: (db: AppDb, terms: WalletTermsService, partnerOutlets: boolean) =>
+        new OutletSpends(db, terms, partnerOutlets),
+      inject: [CAMPAIGN_DB, WalletTermsService, PARTNER_OUTLETS],
     },
   ],
 })

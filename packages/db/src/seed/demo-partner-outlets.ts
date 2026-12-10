@@ -63,7 +63,44 @@ export async function ensureDemoPartnerOutlets(
       ],
     );
     seeded += rowCount ?? 0;
+    if (outlet.region === "AU") await ensureDemoUpliftLine(pool, business.id, business.currency);
   }
   log(`[seed] demo partner outlets: ${String(seeded)} new`);
   return seeded;
+}
+
+/** The demo uplift line (WP2-T4, AA4): AUD $200 set aside on one of the business's live campaigns. */
+const DEMO_UPLIFT_MINOR = 20_000;
+
+/**
+ * With PARTNER_OUTLETS on, a demo outlet's uplift is paid from its business's live campaign
+ * budget, so each demo business gets one demo uplift line, on a basket that holds no cash of its
+ * own. Seed only; skips a campaign that already has a basket, and a business with no live
+ * campaign yet (the next seed run picks it up).
+ */
+async function ensureDemoUpliftLine(pool: pg.Pool, businessId: string, currency: string) {
+  const { rows } = await pool.query<{ id: string }>(
+    `SELECT c.id FROM campaign.campaigns c
+      WHERE c.business_id = $1 AND c.lifecycle_state = 'live' AND c.region = 'AU'
+        AND (c.ends_at IS NULL OR c.ends_at > now())
+        AND NOT EXISTS (SELECT 1 FROM reward.campaign_basket b WHERE b.campaign_id = c.id)
+      ORDER BY c.ends_at DESC NULLS FIRST, c.id LIMIT 1`,
+    [businessId],
+  );
+  const campaign = rows[0];
+  if (campaign === undefined) return;
+  const ref = `SIM-DEMO-UPLIFT-${campaign.id.slice(0, 8)}`;
+  const inserted = await pool.query(
+    `INSERT INTO reward.campaign_basket
+       (campaign_id, region, cash_currency, deposit_paid_at, deposit_rail_ref, uplift_deposit_minor)
+     VALUES ($1, 'AU', $2, now(), $3, $4)
+     ON CONFLICT (campaign_id) DO NOTHING`,
+    [campaign.id, currency, ref, DEMO_UPLIFT_MINOR],
+  );
+  if ((inserted.rowCount ?? 0) === 0) return;
+  await pool.query(
+    `INSERT INTO reward.cash_pool_event (campaign_id, region, currency, kind, amount_minor, rail_ref, external_ref)
+     VALUES ($1, 'AU', $2, 'uplift_deposit', $3, $4, $5) ON CONFLICT (external_ref) DO NOTHING`,
+    [campaign.id, currency, DEMO_UPLIFT_MINOR, ref, `uplift-deposit:${campaign.id}`],
+  );
 }

@@ -49,6 +49,7 @@ export function simulationRegister(env: Environment): StaffSimulations {
   const draws = flag(env, "COMPETITIONS_STAGING_MODE");
   const godDraw = flag(env, "GOD_DRAW");
   const paysim = flag(env, "PAYSIM_ENABLED");
+  const partnerOutlets = flag(env, "PARTNER_OUTLETS");
   const email = emailMode(env);
   const loyalty = word(env, "LOYALTY_PARTNER_DRIVER", ["record_only", "simulated"], "record_only");
   const legs: SimulationLeg[] = [
@@ -76,6 +77,15 @@ export function simulationRegister(env: Environment): StaffSimulations {
       switchName: "REWARD_CASH_SIM_ENABLED",
       mode: "book",
       simulated: cashOn,
+      realNeeds: ["stripe_live_key", "cash_ledger_project"],
+    },
+    {
+      // WP2: uplift paid from the campaign budget on the book, and settlements sent to the outlet's
+      // business through the payout driver (paysim on staging). Demo cash only exists while that runs.
+      id: "partner_outlets",
+      switchName: "PARTNER_OUTLETS",
+      mode: partnerOutlets,
+      simulated: partnerOutlets === "on" && cashOn,
       realNeeds: ["stripe_live_key", "cash_ledger_project"],
     },
     {

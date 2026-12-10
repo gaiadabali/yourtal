@@ -4,6 +4,8 @@ import type { Pool } from "pg";
 import { APP_CONFIG } from "../../config/app-config.module";
 import type { AppConfig } from "../../config/app-config";
 import { createPool } from "../../shared/persistence/create-pool";
+import { EMAIL_DRIVER, EmailDriverModule } from "../../shared/drivers/email-driver.module";
+import type { EmailDriver } from "@yourtal/drivers/email";
 import { AvatarController } from "./avatar.controller";
 import { AvatarService } from "./avatar.service";
 import { AVATAR_CONTACT_PROVIDER } from "./contacts/avatar-contact-provider";
@@ -17,6 +19,11 @@ import { AvatarInboxController } from "./inbox/avatar-inbox.controller";
 import { AvatarInboxService } from "./inbox/avatar-inbox.service";
 import { PgAvatarInboxStore } from "./inbox/avatar-inbox.store";
 import { AVATAR_INBOX_ENABLED, avatarInboxEnabledProvider } from "./inbox/avatar-inbox.tokens";
+import { AvatarMailer } from "./mail/avatar-mailer";
+import { AvatarMessagesController } from "./messages/avatar-messages.controller";
+import { AvatarMessages } from "./messages/avatar-messages.service";
+import { PgAvatarMessageStore } from "./messages/avatar-messages.store";
+import { avatarMessagesEnabledProvider } from "./messages/avatar-messages.tokens";
 
 /** The avatar's own small pool: a few single-statement reads and writes per request. */
 @Injectable()
@@ -40,9 +47,12 @@ export class AvatarDb implements OnApplicationShutdown {
  * avatar, and the provider so an account deletion can release its contacts.
  * WP4: the avatar's inbox of texts and post (AVATAR_INBOX, off by default). It exports
  * `AvatarInboxService`, the one writer later tickets use, and the switch as a boolean.
+ * WP4-T5: `AvatarMailer` mails the avatar's own Spambank address (notices, business messages).
+ * WP4-T6: Studio's message to an avatar (AVATAR_MESSAGES, off by default).
  */
 @Module({
-  controllers: [AvatarController, AvatarInboxController],
+  imports: [EmailDriverModule],
+  controllers: [AvatarController, AvatarInboxController, AvatarMessagesController],
   providers: [
     AvatarDb,
     {
@@ -62,8 +72,31 @@ export class AvatarDb implements OnApplicationShutdown {
       inject: [AvatarDb],
     },
     avatarInboxEnabledProvider,
+    avatarMessagesEnabledProvider,
+    {
+      provide: AvatarMailer,
+      useFactory: (email: EmailDriver, avatars: AvatarService, enabled: boolean) =>
+        new AvatarMailer({ email, avatars, enabled }),
+      inject: [EMAIL_DRIVER, AvatarService, AVATAR_INBOX_ENABLED],
+    },
+    {
+      provide: AvatarMessages,
+      useFactory: (
+        db: AvatarDb,
+        avatars: AvatarService,
+        inbox: AvatarInboxService,
+        mailer: AvatarMailer,
+      ) => new AvatarMessages({ store: new PgAvatarMessageStore(db.pool), avatars, inbox, mailer }),
+      inject: [AvatarDb, AvatarService, AvatarInboxService, AvatarMailer],
+    },
   ],
-  exports: [AvatarService, AVATAR_CONTACT_PROVIDER, AvatarInboxService, AVATAR_INBOX_ENABLED],
+  exports: [
+    AvatarService,
+    AVATAR_CONTACT_PROVIDER,
+    AvatarInboxService,
+    AVATAR_INBOX_ENABLED,
+    AvatarMailer,
+  ],
 })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- NestJS module classes carry only decorator metadata
 export class AvatarModule {}

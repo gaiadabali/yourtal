@@ -128,6 +128,14 @@ export class AvatarService {
     return this.deps.store.find(userId);
   }
 
+  /**
+   * The avatar's own address: the member's active Spambank mailbox, or null. Never the address the
+   * member signed up with. Notices and business messages are mailed to this and nothing else.
+   */
+  emailOf(userId: string): Promise<string | null> {
+    return this.deps.store.emailOf(userId);
+  }
+
   /** What the member sees on their avatar card. */
   async view(person: AvatarPerson): Promise<Avatar> {
     return this.present(person, await this.ensure(person));

@@ -4,6 +4,7 @@ import type { AppConfig } from "../../config/app-config";
 import { IdentityModule } from "../identity/identity.module";
 import { AvatarModule } from "../avatar/avatar.module";
 import { AvatarService } from "../avatar/avatar.service";
+import { AvatarMailer } from "../avatar/mail/avatar-mailer";
 import { CompetitionService } from "./competition/competition.service";
 import { CompetitionStore } from "./competition/competition.store";
 import {
@@ -41,15 +42,21 @@ import { TenderStore } from "./tender/tender.store";
     OffersDb,
     {
       provide: CompetitionService,
-      useFactory: (db: OffersDb, avatars: AvatarService, config: AppConfig) =>
+      useFactory: (
+        db: OffersDb,
+        avatars: AvatarService,
+        avatarMailer: AvatarMailer,
+        config: AppConfig,
+      ) =>
         new CompetitionService({
           store: new CompetitionStore(db.pool),
           avatars,
+          avatarMailer,
           stagingEnabled:
             config.appEnv !== "production" && config.competitionsStaging?.enabled === true,
           handoversEnabled: config.rewardHandovers?.enabled === true,
         }),
-      inject: [OffersDb, AvatarService, APP_CONFIG],
+      inject: [OffersDb, AvatarService, AvatarMailer, APP_CONFIG],
     },
     {
       // WP5-T3: GOD's own draw, off unless GOD_DRAW names a house business.

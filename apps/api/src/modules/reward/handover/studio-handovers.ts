@@ -7,12 +7,15 @@ import type {
   StudioHandoverTab,
 } from "@yourtal/contracts/reward/holding-handover";
 import type { AppDb } from "../../../shared/persistence/drizzle-client";
+import type { ClaimSentNotices } from "./claim-sent-notices";
 import { COMPETITION_PRIZE_PREFIX, isHandoverKind, sentTransition } from "./handover-rules";
 
 export type StudioHandoverError = "handover_not_found" | "claim_not_open";
 
 type Row = {
   holding_id: string;
+  user_id: string;
+  region: "AU" | "ID";
   method: ClaimMethod;
   state: HoldingClaimState;
   avatar_snapshot: unknown;
@@ -26,8 +29,9 @@ type Row = {
   external_ref: string;
 };
 
-const COLUMNS = sql`c.holding_id, c.method, c.state, c.avatar_snapshot, c.address_is_demo, c.created_at,
-  c.sent_at, c.received_at, h.title, h.kind, h.quantity::text AS quantity, h.external_ref`;
+const COLUMNS = sql`c.holding_id, c.user_id, c.region, c.method, c.state, c.avatar_snapshot,
+  c.address_is_demo, c.created_at, c.sent_at, c.received_at, h.title, h.kind,
+  h.quantity::text AS quantity, h.external_ref`;
 
 const STATE_OF_TAB: Readonly<Record<StudioHandoverTab, HoldingClaimState>> = {
   to_send: "requested",
@@ -44,10 +48,15 @@ const iso = (value: Date | null): string | null =>
  * WP3-T5: the business's queue of post and email claims, its own only (`c.business_id`), prizes
  * from its competitions included. Every row names the member by avatar alone: the snapshot was
  * made by `toBusinessFacingMember` at claim time and is checked against the same schema here.
- * Nothing in the query reads a user id, a real email or an address.
+ * The member's id is read only to tell them it was sent (`tellMember`); `toStudioHandover` builds
+ * the view field by field, so it never reaches the business, and no real email or address is read.
  */
 export class StudioHandovers {
-  constructor(private readonly db: AppDb) {}
+  constructor(
+    private readonly db: AppDb,
+    /** WP4-T5/T7: told once when a claim really moves to sent; absent in older wiring. */
+    private readonly notices?: Pick<ClaimSentNotices, "notify">,
+  ) {}
 
   async list(businessId: string, tab: StudioHandoverTab): Promise<StudioHandover[]> {
     const found = await this.db.execute<Row>(sql`
@@ -66,7 +75,7 @@ export class StudioHandovers {
     holdingId: string,
     now: Date = new Date(),
   ): Promise<StudioHandover | StudioHandoverError> {
-    return this.db.transaction(async (tx) => {
+    const moved = await this.db.transaction(async (tx) => {
       const locked = await tx.execute<Row>(sql`
         SELECT ${COLUMNS} FROM reward.holding_claim c JOIN reward.holding h ON h.id = c.holding_id
          WHERE c.holding_id = ${holdingId} AND c.business_id = ${businessId} FOR UPDATE OF c`);
@@ -83,7 +92,25 @@ export class StudioHandovers {
         current = { ...row, state: "sent", sent_at: now };
       }
       const view = toStudioHandover(current);
-      return view ?? "handover_not_found";
+      return view === null ? "handover_not_found" : { view, row: current, marked: next === "mark" };
+    });
+    if (typeof moved === "string") return moved;
+    // Only the move itself tells the member: a replay on a sent claim stays quiet.
+    if (moved.marked) await this.tellMember(businessId, moved.row, now);
+    return moved.view;
+  }
+
+  private async tellMember(businessId: string, row: Row, sentAt: Date): Promise<void> {
+    if (this.notices === undefined) return;
+    await this.notices.notify({
+      userId: row.user_id,
+      region: row.region,
+      businessId,
+      holdingId: row.holding_id,
+      itemTitle: row.title,
+      method: row.method,
+      addressIsDemo: row.address_is_demo,
+      sentAt,
     });
   }
 }

@@ -13,6 +13,7 @@ import type { CompetitionEntryForm } from "@yourtal/contracts/competition/compet
 import type { StaffCompetition } from "@yourtal/contracts/competition/god-draw";
 import { commitmentOf } from "@yourtal/contracts/competition/draw";
 import type { AvatarPerson, AvatarService } from "../../avatar/avatar.service";
+import type { AvatarMailer } from "../../avatar/mail/avatar-mailer";
 import { notifyMember } from "../member-notice";
 import { competitionModeFor, jurisdictionInRegion, mayDraw } from "./competition-gate";
 import type { CompetitionRow, CompetitionStore, DrawRow, EntryRow } from "./competition.store";
@@ -32,6 +33,8 @@ export interface CompetitionDeps {
   readonly stagingEnabled: boolean;
   /** WP3: whether Studio shows the prize handover picker; the methods are stored either way. */
   readonly handoversEnabled?: boolean;
+  /** WP4-T5: also mails the winner's avatar address (only while AVATAR_INBOX is on). */
+  readonly avatarMailer?: Pick<AvatarMailer, "send">;
   readonly now?: () => Date;
 }
 
@@ -177,13 +180,17 @@ export class CompetitionService {
       return { row: { ...row, state: "drawn" as const }, winner };
     });
     if (outcome.winner !== null) {
-      await notifyMember(this.store.pool, {
+      const notice = await notifyMember(this.store.pool, {
         userId: outcome.winner.userId,
         category: "competition_won",
         dedupeKey: `competition:${outcome.row.id}`,
         args: { avatar: outcome.winner.member.avatarName, prize: outcome.row.prizeTitle },
         metadata: { competitionId: outcome.row.id, channel: "avatar" },
       });
+      // The same words to the avatar's own address; a replayed notice mails nothing again.
+      if (notice?.created === true) {
+        await this.mailWinner(outcome.row, outcome.winner.userId, notice);
+      }
       await this.store.audit(this.store.pool, {
         competitionId: outcome.row.id,
         region: outcome.row.region,
@@ -196,6 +203,24 @@ export class CompetitionService {
     const [view] = await this.studioViews([outcome.row]);
     if (view === undefined) throw new CompetitionError("competition_not_found");
     return view;
+  }
+
+  private async mailWinner(
+    row: CompetitionRow,
+    userId: string,
+    notice: { readonly title: string; readonly body: string },
+  ): Promise<void> {
+    const mailer = this.deps.avatarMailer;
+    if (mailer === undefined) return;
+    const names = await this.store.businessNames([row.businessId]);
+    await mailer.send({
+      userId,
+      region: row.region,
+      businessName: names.get(row.businessId) ?? "",
+      subject: notice.title,
+      body: notice.body,
+      dedupeKey: `competition-won:${row.id}`,
+    });
   }
 
   private async issuePrize(
